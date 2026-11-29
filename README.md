@@ -19,8 +19,9 @@ A static, zero-build GitHub Pages study hub (`index.html` + `manifest.json` + `s
 ### 1. Fork or Use This Template
 Click **Use this template** (or **Fork**) on GitHub, then clone your new repository locally.
 
-### 2. Enable GitHub Pages
-In your GitHub repository go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+### 2. Enable GitHub Pages (Auto-Configured)
+- **If you clicked "Use this template"** on a public repo, `.github/workflows/pages.yml` (`enablement: true`) automatically enables GitHub Pages on your first push.
+- **If you clicked "Fork":** GitHub pauses Actions on new forks by default—open the **Actions** tab once and click **"Enable workflows"** (or set **Settings → Pages → Build and deployment → Source: GitHub Actions**).
 
 ### 3. Add a Subject & Prompt Your AI
 Create a folder at the repository root for your course (any root folder is automatically a subject):
@@ -59,7 +60,7 @@ Because the app engine (`index.html`, `sw.js`, `.github/`, `AGENTS.md`, `AUTHORI
 - On GitHub: click **Sync fork** on your repository page.
 - Locally via CLI:
   ```bash
-  git remote add upstream https://github.com/<owner>/study-hub.git
+  git remote add upstream https://github.com/SthNoWork/study-hub.git
   git pull upstream main
   node .github/scripts/generate-manifest.js
   ```

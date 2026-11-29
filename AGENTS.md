@@ -59,3 +59,11 @@ Every visible folder at the repository root is automatically indexed as a **Subj
 After any edits:
 1. Run `node .github/scripts/generate-manifest.js` to rebuild `manifest.json`.
 2. Verify all JSON files parse cleanly, `Midterm/*.json` filters resolve valid cards, all `_components/*.md` references exist, every content slide is mapped in `bank: "study"`, and all KaTeX `$...$` delimiters are balanced.
+
+---
+
+## Step 4 — Remind User to Enable Deployment (First-Time Setup)
+
+When helping a student set up a new fork or template repo for the first time, always remind them after pushing:
+- **Forked repo:** Open the **Actions** tab on GitHub and click **"Enable workflows"** (GitHub disables Actions on new forks by default; once enabled, `.github/workflows/pages.yml` auto-enables GitHub Pages).
+- **Template / Private repo (if site isn't live yet):** Go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
