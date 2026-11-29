@@ -1,6 +1,6 @@
 {
-  "title": "Network System Design (SE026) — Midterm Shortcut (Teacher Mock & Guide Focus)",
-  "blueprint": "**Shortcut Guide (`Note.md`):** Built around the teacher's **20-question mock midterm (`Quiz/mock-midterm.md`)** and the teacher-provided **6-Hour Midterm Study Guide (`Extra/midterm-study-guide.pdf`)**, pairing every tested question with its backing **study + worked-formula cards** across **Weeks 1–7**.",
+  "title": "Network System Design (SE026) — Midterm Shortcut (Teacher Mock & Review Focus)",
+  "blueprint": "**Shortcut Guide (`Note.md`):** Built around the teacher's **20-question mock midterm (`Quiz/mock-midterm.md`)** and the teacher's **Week 7 Midterm Review (`Extra/midterm-review.pdf`)**, pairing every tested question with its backing **Week 1–6 study + worked-formula cards**.",
   "links": [
     { "label": "Course Overview", "path": "../overview.md" },
     { "label": "Midterm — Full Guide", "path": "midterm-full.json" },
@@ -11,16 +11,16 @@
     "week": [1, 2, 3, 4, 5, 6, 7],
     "any": [
       { "bank": "quiz" },
+      { "bank": "study", "week": [7] },
       {
         "bank": "study",
         "ids": [
-          "study-w1-q2", "study-w1-q6", "study-w1-q7", "study-w1-q8", "study-w1-q12",
-          "study-w2-q2", "study-w2-q4", "study-w2-q5", "study-w2-q8", "study-w2-q10", "study-w2-q12", "study-w2-q14", "study-w2-q15",
-          "study-w3-q8", "study-w3-q9", "study-w3-q12", "study-w3-q13",
+          "study-w1-q2", "study-w1-q6", "study-w1-q7", "study-w1-q8",
+          "study-w2-q2", "study-w2-q5", "study-w2-q10", "study-w2-q14", "study-w2-q15",
+          "study-w3-q8", "study-w3-q12", "study-w3-q13",
           "study-w4-q5", "study-w4-q8",
-          "study-w5-q5", "study-w5-q8", "study-w5-q11", "study-w5-q12", "study-w5-q15", "study-w5-q17", "study-w5-q20",
-          "study-w6-q3", "study-w6-q4", "study-w6-q5", "study-w6-q7", "study-w6-q8", "study-w6-q11", "study-w6-q12", "study-w6-q15", "study-w6-q16", "study-w6-q17",
-          "study-w7-q5", "study-w7-q8", "study-w7-q9", "study-w7-q10", "study-w7-q11"
+          "study-w5-q5", "study-w5-q11", "study-w5-q12", "study-w5-q15", "study-w5-q17", "study-w5-q20",
+          "study-w6-q3", "study-w6-q5", "study-w6-q7", "study-w6-q8", "study-w6-q11", "study-w6-q15", "study-w6-q17"
         ]
       }
     ]

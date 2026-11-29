@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T18:54:06.911Z",
+  "generatedAt": "2026-11-29T19:05:41.117Z",
   "subjects": [
     {
       "name": "Network System Design",
@@ -94,12 +94,6 @@
               "name": "w06-slides.pdf",
               "path": "Slides/w06-slides.pdf",
               "type": "pdf"
-            },
-            {
-              "title": "Week 07 Review",
-              "name": "w07-review.pdf",
-              "path": "Slides/w07-review.pdf",
-              "type": "pdf"
             }
           ]
         },
@@ -107,9 +101,15 @@
           "name": "Extra",
           "files": [
             {
-              "title": "Midterm Study Guide",
-              "name": "midterm-study-guide.pdf",
-              "path": "Extra/midterm-study-guide.pdf",
+              "title": "Midterm Review",
+              "name": "midterm-review.pdf",
+              "path": "Extra/midterm-review.pdf",
+              "type": "pdf"
+            },
+            {
+              "title": "Student Midterm Guide",
+              "name": "student-midterm-guide.pdf",
+              "path": "Extra/student-midterm-guide.pdf",
               "type": "pdf"
             }
           ]

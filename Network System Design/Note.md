@@ -2,15 +2,18 @@
 
 ## Exam Scope
 
-- **Midterm:** Lectures 1–7 (`Week 01` – `Week 07 Midterm Review`, Labs 1–6) · 30% · 90-minute paper exam (written answers + calculation working)
+- **Midterm:** Lectures 1–6 (`Slides/w01-slides.pdf` – `w06-slides.pdf`, Labs 1–6) + Teacher's Week 7 Midterm Review (`Extra/midterm-review.pdf`) · 30% · 90-minute paper exam (written answers + calculation working)
 - **Final:** TBD _(append future weeks here when released)_
 
 ## Quiz & Shortcut Guidance
 
-- The quiz.md is what the mock midterm given by the teacher. so take that as guidance on what to focus (`Quiz/mock-midterm.md`)
-- `Extra/midterm-study-guide.pdf` was **also given by the teacher** as official midterm prep guidance.
-- **Default rule:** Assume all quizzes/mock tests/teacher study guides are hand-picked by the teacher unless stated otherwise here.
-- `Midterm/midterm-shortcut.json` combines all 20 mock midterm questions (`Quiz/mock-midterm.md`) with the core study & worked-formula cards matching both `Quiz/mock-midterm.md` and the teacher's `Extra/midterm-study-guide.pdf`.
+- **Teacher-provided exam signals:**
+  - `Quiz/mock-midterm.md` — mock midterm given by the teacher (use as primary guidance on what to focus).
+  - `Extra/midterm-review.pdf` — official Week 7 Midterm Review deck given by the teacher (37 slides).
+- **Student-made extra (NOT teacher-provided):**
+  - `Extra/student-midterm-guide.pdf` — student-made 6-hour study guide (optional reference only; do not treat as teacher-picked exam focus).
+- **Default rule:** Assume all quizzes/mock tests/teacher review decks are hand-picked by the teacher unless stated otherwise here.
+- `Midterm/midterm-shortcut.json` focuses strictly on the 20 mock midterm questions (`Quiz/mock-midterm.md`), all 11 Week 7 teacher review cards (`Extra/midterm-review.pdf`), and the core Week 1–6 study/worked-formula cards backing them.
 
 ## User Notes
 
