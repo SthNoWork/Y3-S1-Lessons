@@ -38,57 +38,57 @@
     {
       "week": 2,
       "title": "Week 2: Protocol Layers, Performance & Security",
-      "rememberSlide": "Slide 2 & 22",
+      "rememberSlide": "Slides 2 & 22",
       "remember": [
-        "Total nodal delay = d_proc + d_queue + d_trans (L/R) + d_prop (d/s); traffic intensity La/R -> 1 drives queueing delay up.",
-        "End-to-end ideal throughput is limited by the slowest (bottleneck) link along the path.",
-        "5-layer Internet stack: Application -> Transport (Ht, segment) -> Network (Hn, datagram) -> Link (Hl, frame) -> Physical; OSI adds Session and Presentation.",
-        "Routers strip the incoming link frame and build a new frame for the next link while keeping IP source/destination intact (without NAT or tunnels).",
-        "Attacks (sniffing, IP spoofing, DoS) require defenses (authentication, confidentiality/encryption, integrity, VPNs, off-by-default firewalls)."
+        "Total nodal delay is $d_{\\text{nodal}} = d_{\\text{proc}} + d_{\\text{queue}} + d_{\\text{trans}} + d_{\\text{prop}}$, where $d_{\\text{trans}} = L/R$ and $d_{\\text{prop}} = d/s$; traffic intensity $La/R \\to 1$ drives queueing delay sharply up.",
+        "End-to-end ideal throughput is bounded by the slowest (bottleneck) link along the path ($R_{\\min}$).",
+        "The 5-layer Internet stack is Application -> Transport ($H_t$, segment) -> Network ($H_n$, datagram) -> Link ($H_l$, frame) -> Physical; the 7-layer OSI model adds Session and Presentation.",
+        "Routers strip the incoming link frame ($H_l$) and build a new frame for the outgoing link while keeping IP source and destination ($H_n$) intact (absent NAT or tunnels).",
+        "Attacks (packet sniffing, IP spoofing, DoS) require layered defenses: authentication, confidentiality (encryption), integrity checks, VPNs, and off-by-default firewalls."
       ],
       "callout": {
         "type": "TIP",
-        "text": "**Exam Trap:** Even when traffic is encrypted (HTTPS), a packet capture still reveals IP addresses, ports, packet sizes, timing, and DNS/SNI metadata."
+        "text": "**Exam Trap:** Even when traffic is encrypted (HTTPS), a Wireshark capture still exposes IP addresses, TCP/UDP ports, packet sizes, timing, and DNS/SNI metadata."
       }
     },
     {
       "week": 3,
       "title": "Week 3: Application Requirements, HTTP & DNS",
-      "rememberSlide": "Slide 3 & 25",
+      "rememberSlide": "Slides 3 & 25",
       "remember": [
-        "Application endpoints need IP address + transport protocol + port number because many processes share one host.",
-        "HTTP/1.1 and HTTP/2 commonly use TCP; HTTP/3 runs over QUIC (UDP) for per-object stream control and built-in security.",
+        "Application endpoints require IP address + transport protocol + port number because many processes share one host.",
+        "HTTP/1.1 and HTTP/2 commonly run over TCP; HTTP/3 runs over QUIC (UDP) for independent stream recovery and built-in TLS 1.3 security.",
         "DNS is a hierarchical distributed database (Root -> TLD -> Authoritative) with local caching governed by TTL.",
-        "DNS A records map names to IPv4; AAAA to IPv6; CNAME to a canonical alias; NS to authoritative name server; MX to mail server.",
-        "DNS resolution, TCP connection, TLS, and HTTP response are separate dependencies; a 200 OK text/html can still be a login form rather than a PDF."
+        "DNS `A` records map names to IPv4; `AAAA` to IPv6; `CNAME` to a canonical alias; `NS` to an authoritative name server; `MX` to a mail server.",
+        "DNS resolution, TCP connection, TLS, and HTTP response are separate dependencies; an `HTTP 200 OK` `text/html` can still be a login page rather than a PDF."
       ],
       "callout": {
         "type": "IMPORTANT",
-        "text": "**Lab 3 Distinction:** Missing resource (`404`) proves the HTTP server responded; stopped server produces a browser connection error with no HTTP status; `127.0.0.1` needs no DNS."
+        "text": "**Lab 3 Distinction:** Missing resource (`404`) proves the HTTP server responded; a stopped server gives a browser connection error with no HTTP status; `127.0.0.1` requires no DNS lookup."
       }
     },
     {
       "week": 4,
       "title": "Week 4: TCP and UDP Socket Applications",
-      "rememberSlide": "Slide 3 & 23",
+      "rememberSlide": "Slides 3 & 23",
       "remember": [
-        "Sockets are the door between an application process (controlled by developer) and the OS transport stack.",
-        "TCP (SOCK_STREAM) provides a reliable ordered byte stream—applications must define message framing (e.g., newline '\\n' + recv loop).",
-        "UDP (SOCK_DGRAM) sends discrete datagrams without a handshake, delivery guarantee, or ordering guarantee.",
-        "Ordinary TCP/UDP sockets send plaintext; encryption requires TLS over TCP or QUIC (TLS 1.3) over UDP.",
-        "A server binds a known port (e.g., 127.0.0.1:12000) while clients receive OS-assigned ephemeral ports."
+        "Sockets are the OS interface door between an application process (developer-controlled) and the OS transport stack.",
+        "TCP (`SOCK_STREAM`) provides a reliable, ordered byte stream—applications must supply message framing (e.g., `\\n` delimiter + `recv()` loop).",
+        "UDP (`SOCK_DGRAM`) preserves datagram boundaries without a handshake, delivery guarantee, or ordering guarantee.",
+        "Plain TCP and UDP sockets provide no built-in encryption or minimum speed; TLS over TCP or QUIC over UDP is required for confidentiality.",
+        "A server binds a known port (e.g., `127.0.0.1:12000`) while each client connection receives an OS-assigned ephemeral port."
       ]
     },
     {
       "week": 5,
       "title": "Week 5: Transport Choices & Reliable Transfer (rdt)",
-      "rememberSlide": "Slide 13 & 41",
+      "rememberSlide": "Slides 13 & 41",
       "remember": [
         "Transport layer delivers between processes (multiplexing/demultiplexing via ports); network layer delivers between hosts.",
-        "rdt progression: rdt1.0 (ideal) -> rdt2.0 (checksum, ACK/NAK) -> rdt2.1 (0/1 labels for corrupted feedback) -> rdt2.2 (ACK-only) -> rdt3.0 (timer + timeout).",
-        "When an ACK is lost, the receiver has already delivered DATA; on retry it suppresses duplicate delivery and repeats the ACK.",
-        "Stop-and-wait utilisation: T_tx = L/R, Cycle = T_tx + RTT, U = T_tx / Cycle; pipelining keeps multiple packets in flight to fill idle RTT.",
-        "Toy DATA0/ACK0 labels identify whole teaching messages—never confuse them with TCP byte sequence numbers."
+        "`rdt` progression: `rdt1.0` (ideal) -> `rdt2.0` (checksum, ACK/NAK) -> `rdt2.1` (0/1 labels for corrupted feedback) -> `rdt2.2` (ACK-only) -> `rdt3.0` (timer + timeout).",
+        "When an ACK is lost or delayed, the receiver has already delivered DATA; on retry it suppresses duplicate delivery and repeats the ACK.",
+        "Stop-and-wait utilisation is $U = \\frac{T_{\\text{tx}}}{T_{\\text{tx}} + \\text{RTT}}$ ($T_{\\text{tx}} = L/R$); pipelining keeps multiple packets in flight to fill idle RTT.",
+        "Toy `DATA0`/`ACK0` labels identify whole teaching messages—never confuse them with TCP byte sequence numbers."
       ],
       "callout": {
         "type": "WARNING",
@@ -98,29 +98,28 @@
     {
       "week": 6,
       "title": "Week 6: TCP Mechanics & Performance Design",
-      "rememberSlide": "Slide 2 & 29",
+      "rememberSlide": "Slides 3, 26 & 29",
       "remember": [
-        "TCP numbers bytes (not segments): Last byte = Seq + Bytes - 1; cumulative ACK = next expected byte (points to first missing byte).",
-        "3-way handshake: SYN (1 seq #) -> SYN-ACK (1 seq #) -> pure ACK (0 seq #); first data starts at ISN + 1.",
-        "TimeoutInterval = EstimatedRTT + 4 * DevRTT; DevRTT smooths RTT variation (beta = 0.25).",
-        "Flow control (rwnd, receiver buffer) protects one receiver; congestion control (cwnd, network path) protects the network.",
-        "Slow Start doubles cwnd (4 -> 8 -> 16 MSS) up to ssthresh; AIMD adds +1 MSS/RTT and halves on loss; window-limited rate approx Window / RTT."
+        "TCP numbers bytes: $\\text{Last byte} = \\text{Seq} + \\text{Bytes} - 1$; `SYN` and `FIN` each consume 1 sequence number while a pure `ACK` consumes 0.",
+        "Cumulative ACKs report the next contiguous byte expected (pointing to the first missing gap even when later out-of-order segments are buffered).",
+        "Effective unacknowledged window is $\\min(\\text{rwnd}, \\text{cwnd})$; window-limited rate is $\\approx \\text{Window (bytes)} / \\text{RTT (s)} \\times 8$.",
+        "Ideal file transfer lower bound is $\\text{File bits} / R_{\\text{bottleneck}}$ (decimal units: $1\\text{ MB} = 10^6\\text{ bytes}$); useful throughput counts only hash-verified transfers.",
+        "A reproducible performance test fixes workload, path, exact timer start/stop boundaries, and file-hash acceptance criteria."
       ],
       "callout": {
         "type": "TIP",
-        "text": "**Lab 6 Rule:** Ideal transfer time = File bits / Bottleneck bit rate (decimal units: 1 MB = 10^6 bytes). Useful throughput = Verified file bits / Elapsed s (invalid hash trials do not count)."
+        "text": "**Exam Trap:** In AIMD, `MSS` counts payload bytes only; in `DevRTT = (1-0.25)*DevRTT + 0.25*|SampleRTT - EstimatedRTT|`, `TimeoutInterval = EstimatedRTT + 4*DevRTT`."
       }
     },
     {
       "week": 7,
       "title": "Week 7: Midterm Review & Design Validation",
-      "rememberSlide": "Slide 37",
+      "rememberSlide": "Slides 35–37",
       "remember": [
-        "Establish Requirements (confirm with users), Assumptions (measure under stated conditions), and Observations (record exact scope).",
-        "Troubleshoot layer-by-layer: Gateway ping (ICMP) -> DNS lookup -> TCP port test -> HTTP status & content -> account/task test.",
-        "Upgrading a 100 Mbit/s local switch to 1 Gbit/s will not speed up a 20 Mbit/s Internet bottleneck.",
-        "Access control validation must test both allowed users (e.g., office PCs printing) and denied users (e.g., students blocked).",
-        "Never approve a design without representative load/task tests and recording unresolved assumptions."
+        "Start from testable requirements (`[location], [user group], [task], [conditions], [target]`) and record unresolved assumptions honestly.",
+        "Upgrading a local `100 Mbit/s` switch to `1 Gbit/s` cannot accelerate remote downloads when the `20 Mbit/s` ISP uplink is the bottleneck.",
+        "Troubleshoot strictly layer-by-layer: Gateway Ping (ICMP) -> DNS (`A` record) -> TCP Port (`:443`) -> HTTP status & body verification.",
+        "Validate access control policies (e.g., staff-only printer) with separate allowed and denied tests using representative accounts."
       ]
     }
   ],
@@ -129,449 +128,1666 @@
       "id": "study-w1-q1",
       "bank": "study",
       "week": 1,
-      "slides": [4, 7],
-      "tag": ["theory"],
-      "meta": ["Concept · Slides 4–7"],
-      "question": "What are the roles of an endpoint, switch, access point, router, and default gateway in a small LAN?",
-      "answer": "**Key takeaway:** Endpoints originate/receive data, APs and switches connect them inside the LAN, and the gateway router forwards IP packets to other networks.\n\n- **Endpoint / host:** A device (laptop, office PC, server) at the start or end of a data exchange.\n- **Access point (AP):** Connects Wi-Fi devices to the LAN.\n- **Switch:** Connects wired devices within a LAN using Ethernet ports.\n- **Router & default gateway:** Forwards IP packets between networks; the default gateway is a host's next router for reaching remote networks."
+      "slides": [
+        2,
+        3,
+        4
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "What are the core aims of Network System Design (SE026) and how does a design link user needs to evidence?",
+      "answer": "Network System Design (`SE026`) connects endpoints, access devices, routers, and application services so user workflows succeed reliably, fast enough, and securely—and proves those claims with **observed evidence** rather than guesses.\n\n- **4 Lecture 1 Outcomes (`Slide 2`):** Identify device roles in a small network, observe live connection settings (`ipconfig`/`ip`) and run `ping`, explain what `ping` does and does not prove, and propose a justified design distinguishing requirements from assumptions.\n- **Engineering Principle (`Slides 3–4`):** Every topology choice must trace back to a stated user need (e.g., remote Moodle vs local printing) and include a testable way to verify it."
     },
     {
       "id": "study-w1-q2",
       "bank": "study",
       "week": 1,
-      "slides": [8, 9, 10],
-      "tag": ["practical"],
-      "meta": ["Slides 8–10"],
-      "question": "Compare the path of local printing versus remote Moodle access in the teaching-building network.",
-      "answer": "**Key takeaway:** Local printing stays inside the LAN through the switch, while remote Moodle traffic must cross the default gateway router and ISP.\n\n- **Local printer path:** Student laptop -> Wi-Fi -> Access Point -> Ethernet -> LAN Switch -> Printer (same local network; can still work if the Internet uplink fails).\n- **Remote Moodle path:** Student laptop -> Wi-Fi -> AP -> Switch -> Gateway Router -> ISP / Internet -> Remote Moodle server.\n- **Home Wi-Fi router note:** A single consumer box often combines AP (Wi-Fi), switch (Ethernet ports), and router (LAN-to-ISP).",
-      "components": ["_components/campus-topology.md"]
+      "slides": [
+        5,
+        6,
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "What roles do Endpoints, Access Points (APs), Switches, and Gateway Routers play in a campus LAN?",
+      "answer": "Each device operates at a distinct scope in the teaching-building network (`Slides 5–7`):\n\n| Device | Role in Network | Campus Example |\n| :--- | :--- | :--- |\n| **Endpoint (Host)** | Originates or consumes application traffic | 60 student laptops, 5 staff PCs, 1 network printer |\n| **Access Point (AP)** | Connects Wi-Fi devices wirelessly into the wired LAN | Provisional APs serving Teaching Rooms 1 & 2 |\n| **LAN Switch** | Connects wired Ethernet devices and AP uplinks inside the same LAN | `100 Mbit/s` switch linking PCs, printer, APs, and router |\n| **Gateway Router** | Forwards IP packets between the local LAN and external networks (ISP/Internet) | Connects building LAN to `20 Mbit/s` ISP uplink |\n\n- **Exam tip:** An AP bridges wireless clients onto the LAN, a switch connects devices *within* one LAN, and only the **gateway router** crosses network boundaries.",
+      "components": [
+        "_components/campus-topology.md"
+      ]
     },
     {
       "id": "study-w1-q3",
       "bank": "study",
       "week": 1,
-      "slides": [13, 14, 15],
-      "tag": ["practical"],
-      "meta": ["Slides 13–15 · Lab 1"],
-      "question": "Explain what interface, IPv4 address, mask/prefix, default gateway, and DHCP mean in a connection record.",
-      "answer": "**Key takeaway:** DHCP automatically supplies an interface's IPv4 address, subnet mask/prefix, and default gateway so the host can reach local and remote networks.\n\n- **Interface:** The active adapter in use (e.g., Wi-Fi or Ethernet).\n- **IPv4 address:** The 32-bit address assigned to that interface (e.g., `192.168.10.25`).\n- **Mask or prefix:** Identifies the network portion of the address (`255.255.255.0` = `/24`).\n- **Default gateway:** The next-hop router for remote destinations (`192.168.10.1`).\n- **Commands:** Windows `ipconfig` (`route print -4`), Linux `ip -br address` / `ip route show default`, macOS `route -n get default` / `ifconfig`."
+      "slides": [
+        8
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Concept"
+      ],
+      "question": "What are an IPv4 Address, Subnet Mask (/24), Default Gateway, and DHCP?",
+      "answer": "These four Layer-3 configuration parameters let a host communicate on its local subnet and reach external networks:\n\n- **IPv4 Address:** A 32-bit dotted-decimal identifier (e.g., `192.168.10.25`) assigned to a specific active network interface (NIC).\n- **Subnet Mask / Prefix (`/24`):** Defines which part of the IP address is the local network vs host (`255.255.255.0` = `/24` means the first 24 bits identify the local LAN; traffic inside it goes directly via Layer 2, while everything else goes to the router).\n- **Default Gateway:** The LAN-side IP address of the router (e.g., `192.168.10.1`) where the host sends packets destined for external networks.\n- **DHCP (Dynamic Host Configuration Protocol):** Automatically leases an IPv4 address, subnet mask, default gateway, and local DNS resolver to joining hosts without manual entry."
     },
     {
       "id": "study-w1-q4",
       "bank": "study",
       "week": 1,
-      "slides": [18, 19, 20],
-      "tag": ["theory"],
-      "meta": ["Slides 18–20 · Lab 1"],
-      "question": "What is ICMP ping, how do you interpret RTT, and what are ping's limits as design evidence?",
-      "answer": "**Key takeaway:** Ping sends ICMP echo probes to test IP reachability and RTT, but it cannot measure download throughput or prove an application works.\n\n- **Worked RTT (`Slide 19`):** 4 probes sent, 3 replies (`12, 15, 18 ms`) -> Mean RTT = `(12 + 15 + 18) / 3 = 15 ms`. One unanswered probe is an observation, not a diagnosis; a timeout is **not** zero delay.\n- **Loopback (`127.0.0.1`):** Tests only the local IPv4 stack inside your computer, not the Wi-Fi/Ethernet link or gateway.\n- **Limits:** A gateway ping reply does not prove Moodle login works or choose Internet capacity for 60 users; missing replies may reflect ICMP filtering or a connectivity fault."
+      "slides": [
+        8,
+        9,
+        10
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Lab 1"
+      ],
+      "question": "Which read-only commands observe your active interface, IPv4 address, mask, and default gateway on Windows, Linux, and macOS?",
+      "answer": "Use OS-native read-only network inspection commands on the **active** Wi-Fi or Ethernet adapter (ignoring disconnected adapters/VPN confusion):\n\n| OS | Commands (`Lab 1, p. 3`) | How to Read |\n| :--- | :--- | :--- |\n| **Windows** | `ipconfig` (and `route print -4` if needed) | Match connected adapter to IPv4 address, subnet mask, default gateway |\n| **Linux** | `ip -br address` & `ip route show default` | Default route shows `via <gateway>` and `dev <interface>` |\n| **macOS** | `route -n get default` & `ifconfig` | Read gateway + interface (not always `en0`), then inspect in `ifconfig` |\n\n- **Worked Sample (`Lab 1`):** Interface `Wi-Fi`, IPv4 `192.168.10.25`, mask `255.255.255.0` (`/24`), default gateway `192.168.10.1`.\n- **Exam tip:** Live settings observed on your laptop are **evidence of your current connection**, never proof of a fictional design topology."
     },
     {
       "id": "study-w1-q5",
       "bank": "study",
       "week": 1,
-      "slides": [22, 23, 24, 27, 28],
-      "tag": ["practical"],
-      "meta": ["Slides 22–28 · Lab 1"],
-      "question": "Distinguish Requirements, Constraints, Assumptions, and Open Questions, and explain access tradeoffs and failure points.",
-      "answer": "**Key takeaway:** Separate what users need from fixed limits, unconfirmed planning assumptions, and unknowns, then match access media and failure points to validation checks.\n\n- **4 Statement Types:** *Requirement* = need the design must satisfy; *Constraint* = fixed limit; *Assumption* = planning claim needing confirmation (e.g., AP count); *Open question* = missing info (budget, cable routes, simultaneous users).\n- **Access Tradeoffs:** Ethernet = stable for fixed PCs (needs cables/ports); Wi-Fi = mobility for laptops (coverage, interference, shared airtime); Mixed = fits both (more equipment to manage).\n- **Failure Points:** Failed AP disconnects its Wi-Fi room; failed shared switch affects multiple devices; failed gateway/ISP stops Internet while local LAN printing may still work."
+      "slides": [
+        11
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Concept"
+      ],
+      "question": "What are ICMP, ping, Loopback (127.0.0.1), and Round-Trip Time (RTT)?",
+      "answer": "Ping is the baseline Layer-3 reachability probe used before diagnosing higher layers:\n\n- **ICMP (Internet Control Message Protocol):** Network-layer control protocol used for error reporting and diagnostics (Echo Request and Echo Reply).\n- **`ping`:** Sends a fixed count of ICMP Echo Request probes (`ping -4 -n 4` on Windows, `ping -4 -c 4` on Linux, `ping -c 4` on macOS) and reports replies.\n- **Loopback (`127.0.0.1`):** Virtual internal interface testing the host OS's own IPv4 stack without touching physical cables, Wi-Fi, or routers.\n- **RTT (Round-Trip Time):** Elapsed time in milliseconds from sending a probe to receiving its reply (outward + return path)."
+    },
+    {
+      "id": "study-w1-q6",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Lab 1"
+      ],
+      "question": "What does a ping to 127.0.0.1 vs the default gateway prove, what can cause a timeout, and what does ping NOT prove?",
+      "answer": "A `ping` reply proves **only IP/ICMP reachability** for those small probes—never full application health or multi-user capacity (`Slides 11–14`):\n\n- **Loopback (`127.0.0.1`):** Verifies the local IPv4 software stack works inside your OS; does **not** test the NIC, Wi-Fi, switch, gateway, or Internet.\n- **Gateway Ping:** Verifies local link + IP/ICMP reachability to the gateway router; does **not** prove DNS resolution, TCP port `:443`, TLS certificates, or Moodle login.\n- **Missing Reply / `< 1 ms` Traps (`Lab 1`):** A timeout may mean ICMP filtering (firewall policy) *or* a broken link—keep failed evidence and investigate. Displayed `< 1 ms` is **not** proof of zero delay.\n- **Capacity Limit:** `ping` sends tiny probes one host at a time; it cannot determine Internet bandwidth needed for 60 concurrent students."
+    },
+    {
+      "id": "study-w1-q7",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Trace the packet paths for local office printing vs remote Moodle access, and explain which stays inside the LAN.",
+      "answer": "Local services stay inside the building LAN, whereas remote services cross the gateway router and ISP (`Slides 15–18`):\n\n- **Local Printing Path:** `Student Laptop -> Wi-Fi (AP) -> LAN Switch -> Ethernet -> Office Network Printer`. Traffic stays inside the LAN and uses **zero** ISP Internet bandwidth.\n- **Remote Moodle / Video Path:** `Student Laptop -> Wi-Fi (AP) -> LAN Switch -> Gateway Router -> ISP/Internet -> Remote Moodle Server`.\n- **Clarification:** Even if the Internet link goes down, local printing across the LAN switch still works as long as local switching and addressing are healthy."
+    },
+    {
+      "id": "study-w1-q8",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        19,
+        20,
+        21,
+        22
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How do Requirements, Constraints, Assumptions, and Open Questions differ in network design?",
+      "answer": "Every planning statement falls into one of four strict categories (`Slides 19–22` & `Lab 1, p. 2`):\n\n| Category | Meaning | Campus Example |\n| :--- | :--- | :--- |\n| **Requirement** | A user/service need the design must satisfy | 60 students in 2 rooms need remote Moodle and video meetings; 5 office PCs need local printing |\n| **Constraint** | A fixed limit on choices you can make | Fixed budget ceiling, existing building layout, or approved ISP cap |\n| **Assumption** | A reasonable planning claim needing confirmation | Provisional AP count (e.g., 1 AP per room) or assumed simultaneous user ratio |\n| **Open Question** | Missing information to ask stakeholders before committing | Unconfirmed ISP speed, actual budget, cable routes, and simultaneous peak users |\n\n- **Exam tip:** Never invent budgets or link capacities to fill gaps—label unknown values explicitly as **unknown / open questions**."
+    },
+    {
+      "id": "study-w1-q9",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        23,
+        24,
+        25,
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "What are the wired vs wireless access tradeoffs, why label AP counts provisional, and how do you identify failure points and validation tests?",
+      "answer": "Access choices balance mobility against contention and predictable capacity (`Slides 23–26`):\n\n- **Wired (Ethernet) vs Wireless (Wi-Fi):** Fixed office PCs and the printer belong on Ethernet (stable throughput, no airtime contention); 60 student laptops require Wi-Fi APs for classroom mobility, accepting shared airtime and interference limits.\n- **Provisional AP Counts:** Any AP count/placement must be labeled **provisional** until RF coverage and simultaneous client demand are surveyed.\n- **Single Points of Failure:** Shared uplinks (the `100 Mbit/s` LAN switch or single gateway router) affect all connected users if they fail.\n- **Validation Rule:** Test actual user tasks (e.g., logging into Moodle and downloading a file), not just ICMP `ping`."
+    },
+    {
+      "id": "study-w1-q10",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Lab 1 & Exam Format"
+      ],
+      "question": "How is the SE026 course assessed, and what honesty rules govern Lab 1 evidence?",
+      "answer": "SE026 evaluation combines coursework labs with written exams (`Slide 30` & `Lab 1, p. 6`):\n\n- **Assessment Weights:** Attendance **10%**, Class activities & quizzes **10%**, Assignments/Labs 1–6 **10%**, **Midterm examination 30%** (90-minute paper exam requiring written answers and calculation working), Final examination **40%**.\n- **Lab 1 Evidence Honesty (`Slides 27–29, 31`):** Label sample outputs explicitly as samples, never copy someone else's IP/ping screenshot as your own, and never claim your personal/classroom observation proves the fictional teaching-building topology."
+    },
+    {
+      "id": "study-w1-q11",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        32
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "Answer the four Week 1 Exit Ticket checkpoints (AP vs router, local vs remote, requirement vs assumption, ping limit).",
+      "answer": "Four foundational Week 1 checks (`Slide 32`):\n\n1. **AP vs Router:** An AP connects Wi-Fi stations into the LAN; a router forwards IP packets between separate networks.\n2. **Local vs Remote Path:** Student laptop to local printer stays inside the LAN (`Laptop -> AP -> Switch -> Printer`); remote Moodle crosses `Gateway Router -> ISP`.\n3. **Requirement vs Assumption:** Requirement = user need (*students in both rooms need Moodle*); Assumption = unverified design claim (*two provisional APs cover all 60 laptops*).\n4. **Ping Limit:** A gateway `ping` reply proves local ICMP reachability, **not** Moodle web login or 60-user capacity."
+    },
+    {
+      "id": "study-w1-q12",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        11,
+        20
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: Classify 4 campus planning statements and interpret a Lab 1 gateway ping summary (4 sent, 3 replies, RTTs 12, 15, 18 ms).",
+      "answer": "**Part A — Statement Classification:**\n1. *\"Office staff must print to the local printer from 5 fixed PCs\"* -> **Requirement** (user need + scope + service).\n2. *\"Only existing ceiling conduits may be used\"* -> **Constraint** (fixed physical limit).\n3. *\"At most 40 of 60 students will stream video at once\"* -> **Assumption** (planning claim needing confirmation).\n4. *\"What is the ISP upload/download contract speed?\"* -> **Open Question** (missing fact).\n\n**Part B — Ping Interpretation:**\n- **Sent/Replies:** 4 sent, 3 replies (25% probe loss), average RTT = $(12 + 15 + 18) / 3 = 15\\text{ ms}$.\n- **Supported Conclusion:** The host reached the gateway IP for 3 of 4 ICMP probes; 1 probe was lost or dropped.\n- **Not Proven:** Does not prove why 1 probe dropped, does not test DNS/TLS/HTTP, and cannot size ISP bandwidth."
     },
     {
       "id": "study-w2-q1",
       "bank": "study",
       "week": 2,
-      "slides": [3, 4, 5, 6],
-      "tag": ["theory", "formula"],
-      "meta": ["Slides 3–6"],
-      "question": "Explain the four sources of nodal packet delay, traffic intensity (La/R), and how packet loss occurs.",
-      "answer": "**Key takeaway:** Total nodal delay adds processing, queueing, transmission (L/R), and propagation (d/s), while a full output buffer drops arriving packets.\n\n- **Formula (`d_nodal = d_proc + d_queue + d_trans + d_prop`):**\n  1. **Processing (`d_proc`):** Check bit errors & choose output link (< microseconds).\n  2. **Queueing (`d_queue`):** Wait for link; depends on traffic intensity `La/R` (small near `0`, blows up as `La/R -> 1`, infinite if `> 1`).\n  3. **Transmission (`d_trans = L/R`):** Time to push packet bits onto the link (`L` bits / `R` bit/s).\n  4. **Propagation (`d_prop = d/s`):** Travel across physical medium (`d` metres / `s ≈ 2×10^8 m/s`).\n- **Packet loss:** Buffers have finite capacity; packets arriving at a full queue are dropped."
+      "slides": [
+        2
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "What are Week 2's two unifying ideas about delay, bottlenecks, trust boundaries, and packet observations?",
+      "answer": "Week 2 pairs quantitative path performance with structural security boundaries (`Slide 2`):\n\n1. **Delay & Bottlenecks:** Transmission delay is $L/R$, propagation is $d/s$, queueing varies dynamically with load ($La/R$), and processing happens at each forwarding device.\n2. **Architecture vs Observation:** A design must account for bottlenecks, service dependencies, and trust boundaries. A **packet capture** describes *one capture point* on the wire, while a **topology** proposes the intended end-to-end architecture."
     },
     {
       "id": "study-w2-q2",
       "bank": "study",
       "week": 2,
-      "slides": [7, 8, 18, 19],
-      "tag": ["practical", "formula"],
-      "meta": ["Slides 7–8 · L7 18–19"],
-      "question": "Explain bottleneck throughput and how to calculate ideal file transfer time and shared-link capacity.",
-      "answer": "**Key takeaway:** Ideal end-to-end throughput equals the slowest link rate on the path, and ideal transfer time divides total file bits by that bottleneck rate.\n\n- **Bottleneck link:** Constrains average end-to-end throughput (`min(R_s, R_c)`).\n- **Worked Example:** `10 MB` file = `80 Mbit` over `100, 20, 50 Mbit/s` links -> bottleneck = `20 Mbit/s` -> `80 / 20 = 4 s` (excludes overhead, setup, loss, competing traffic).\n- **Shared capacity:** `30 clients × 5 MB = 150 MB = 1,200 Mbit` over `20 Mbit/s` -> `1,200 / 20 = 60 s` ideal."
+      "slides": [
+        3,
+        4
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "question": "State the four sources of nodal delay and explain how transmission delay differs from propagation delay.",
+      "answer": "Total delay at a single forwarding node sums four independent components (`Slides 3–4`):\n\n$$d_{\\text{nodal}} = d_{\\text{proc}} + d_{\\text{queue}} + d_{\\text{trans}} + d_{\\text{prop}}$$\n\n- **$d_{\\text{proc}}$ (Nodal processing):** Time to check bit errors and determine the output link (typically $< \\mu\\text{s}$).\n- **$d_{\\text{queue}}$ (Queueing delay):** Time waiting in the output-link buffer behind earlier packets; varies with router congestion.\n- **$d_{\\text{trans}} = \\frac{L}{R}$ (Transmission delay):** Time to push all $L$ **bits** of the packet onto the wire at link rate $R$ (**bit/s**). Depends on packet size and link speed, *not* cable distance.\n- **$d_{\\text{prop}} = \\frac{d}{s}$ (Propagation delay):** Time for one bit/signal to travel physical distance $d$ (metres) at signal speed $s \\approx 2 \\times 10^8\\text{ m/s}$. Depends on distance, *not* packet size or bit rate."
     },
     {
       "id": "study-w2-q3",
       "bank": "study",
       "week": 2,
-      "slides": [9, 10, 11, 12],
-      "tag": ["theory"],
-      "meta": ["Slides 9–12 · Lab 2"],
-      "question": "What are the three network attack types (sniffing, IP spoofing, DoS) and the five lines of defense?",
-      "answer": "**Key takeaway:** Attackers intercept plaintext, forge source IPs, or flood resources; defenses combine authentication, encryption, integrity checks, VPNs, and firewalls.\n\n- **Attacks:** *Packet sniffing* (promiscuous NIC reads broadcast/Wi-Fi traffic, e.g., Wireshark on plain HTTP), *IP spoofing* (injecting packets with false source IP), *DoS / Botnet* (overwhelming target with bogus traffic from compromised hosts).\n- **Defenses:** *Authentication* (prove identity), *Confidentiality* (encryption), *Integrity checks* (digital signatures), *Access restrictions* (VPNs), *Firewalls* (off-by-default packet filtering & DoS detection)."
+      "slides": [
+        5
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Concept"
+      ],
+      "question": "What is Traffic Intensity (La/R) and why does queueing delay behave nonlinearly?",
+      "answer": "Traffic intensity measures how close a link's incoming bit arrival rate is to its outgoing service capacity (`Slide 5`):\n\n$$\\text{Traffic Intensity} = \\frac{L \\cdot a}{R}$$\n\n- **$L$:** Packet length (bits).\n- **$a$:** Average packet arrival rate (packets/s), so $L \\cdot a$ is the average **bit arrival rate** (bit/s).\n- **$R$:** Link transmission bandwidth (bit/s).\n- **Why nonlinear:** Even when average $La/R < 1$, random bursts arrive while earlier packets are still being transmitted, causing queues to grow steeply as arrival rate approaches service capacity."
     },
     {
       "id": "study-w2-q4",
       "bank": "study",
       "week": 2,
-      "slides": [13, 14, 15, 16, 17, 18, 19],
-      "tag": ["theory"],
-      "meta": ["Concept · Slides 13–19"],
-      "question": "What is the 5-layer Internet protocol stack, how does encapsulation work, and what changes at a router versus a switch?",
-      "answer": "**Key takeaway:** Each layer adds its own header down the stack; switches inspect only link frames, while routers strip and rebuild the link frame without changing IP addresses.\n\n- **5-Layer Stack (+ OSI difference):** Application (`M`) -> Transport (`Ht + M`, segment) -> Network (`Hn + Ht + M`, datagram) -> Link (`Hl + Hn + Ht + M`, frame) -> Physical (bits). *OSI adds Session & Presentation layers.*\n- **At a Router (no NAT/tunnel):** Removes incoming Ethernet frame (`Hl1`), reads IP header (`Hn`), forwards the same IP packet in a new link frame (`Hl2`) for the next hop. Thus destination MAC is the next-hop router, not the remote server.",
-      "components": ["_components/encapsulation-forwarding.md"]
+      "slides": [
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How does queueing delay react across La/R regimes, and what causes packet loss in routers?",
+      "answer": "Router output queues have **finite buffer capacity** (`Slides 5–6`):\n\n- **$La/R \\approx 0$:** Average queueing delay is small.\n- **$La/R \\to 1$:** Average queueing delay grows rapidly toward infinity.\n- **$La/R > 1$:** Bits arrive faster than the link can transmit them—delay would grow without bound, so the finite buffer fills up.\n- **Packet Loss:** Any packet arriving at a **full buffer** is dropped (lost). Lost packets may be retransmitted by the source end system (e.g., TCP), by a previous node, or not at all (e.g., UDP)."
     },
     {
       "id": "study-w2-q5",
       "bank": "study",
       "week": 2,
-      "slides": [20, 22],
-      "tag": ["practical"],
-      "meta": ["Slides 20–22 · Lab 2"],
-      "question": "In Lab 2 (Wireshark & Trust Boundaries), what does an encrypted capture still reveal and how do you restrict payroll access?",
-      "answer": "**Key takeaway:** Encrypted captures still expose IP/port metadata, packet sizes, and timing; trust boundaries separate student and finance networks with verified allow/deny controls.\n\n- **Encrypted capture limits:** Payload is hidden, but Wireshark still sees source/dest MAC & IP, TCP/UDP ports, packet timing, and sizes.\n- **Trust boundary design (`Lab 2`):** Group Student Lab, Finance Office, and Management separately; permit both to reach Internet, restrict Payroll to Finance only, and require HTTPS (instead of plain HTTP) to stop credential sniffing."
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "question": "Define instantaneous vs average throughput and the Bottleneck Link rule.",
+      "answer": "Throughput is the rate (bits/time unit) at which bits are delivered from sender to receiver (`Slides 7–8`):\n\n- **Instantaneous vs Average:** Instantaneous throughput is the rate at a single moment; average throughput is $\\text{File bits} / \\text{Total transfer time}$ over the whole transfer.\n- **Bottleneck Link Rule:** For a server link $R_s$ and client link $R_c$ carrying one flow, sustained end-to-end throughput is bounded by $\\min(R_s, R_c)$—more generally, the **slowest link ($R_{\\min}$)** along the path.\n- **Real-world proof:** Upgrading a building LAN switch from `100 Mbit/s` to `1 Gbit/s` leaves remote Moodle download speed unchanged if the campus ISP uplink remains `20 Mbit/s`—the WAN uplink is the active bottleneck."
+    },
+    {
+      "id": "study-w2-q6",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        9,
+        10,
+        11
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "Compare the three network attack vectors: Packet Sniffing, IP Spoofing, and Denial of Service (DoS).",
+      "answer": "Three foundational network threats target confidentiality, identity authenticity, and availability (`Slides 9–11`):\n\n| Attack | Mechanism | Impact / Example |\n| :--- | :--- | :--- |\n| **Packet Sniffing** | Passive eavesdropping via a promiscuous NIC on broadcast media (Wi-Fi/shared Ethernet) | Reads plaintext passwords/HTTP payloads; Wireshark uses packet capture (`pcap`) |\n| **IP Spoofing** | Injecting packets with a forged source IP address | Impersonates another host (`src: B` forged by attacker `C`) |\n| **Denial of Service (DoS / Botnet)** | (1) Select target -> (2) Compromise hosts (botnet) -> (3) Flood target with bogus traffic | Exhausts server CPU/memory or link bandwidth for legitimate users |"
+    },
+    {
+      "id": "study-w2-q7",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        12
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "What are the five lines of network security defense?",
+      "answer": "Layered defenses counter interception, forgery, unauthorized access, and flooding (`Slide 12`):\n\n1. **Authentication:** Proving identity (cellular networks provide hardware SIM identity; the traditional Internet lacks built-in hardware identity).\n2. **Confidentiality:** Protecting payloads against sniffing via **encryption** (e.g., TLS/HTTPS, VPNs).\n3. **Integrity Checks:** **Digital signatures** and message authentication codes prevent/detect tampering.\n4. **Access Restrictions:** Password/key-protected **VPNs** and role-based access rules.\n5. **Firewalls:** Specialized middleboxes placed at access/core boundaries running **off-by-default** packet filters to restrict senders, receivers, apps, and react to DoS traffic."
+    },
+    {
+      "id": "study-w2-q8",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Why use protocol layering, and what are the 5 layers of the Internet protocol stack?",
+      "answer": "Layering modularizes complex networking systems so one layer's implementation can change transparently without rewriting the rest (`Slides 13–14`):\n\n| Layer | Responsibility | Example Protocols |\n| :--- | :--- | :--- |\n| **5. Application** | Supports user-facing network applications | HTTP, IMAP, SMTP, DNS |\n| **4. Transport** | Process-to-process data transfer | TCP, UDP |\n| **3. Network** | Routing datagrams host-to-host across networks | IP, routing protocols |\n| **2. Link** | Frame transfer between neighboring nodes on one link | Ethernet, 802.11 (Wi-Fi), PPP |\n| **1. Physical** | Transmitting raw bits \"on the wire\" / radio | Copper, fiber, RF signals |"
+    },
+    {
+      "id": "study-w2-q9",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        15
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Concept"
+      ],
+      "question": "What is Encapsulation, and what are the protocol data unit names at each layer?",
+      "answer": "**Encapsulation** is the process of wrapping an upper-layer data unit inside a lower-layer header ($H$) as a packet travels down the sender's protocol stack (`Slides 15–18`):\n\n- **Application layer:** **Message** ($M$)\n- **Transport layer:** **Segment** ($[H_t \\mid M]$)\n- **Network layer:** **Datagram** ($[H_n \\mid H_t \\mid M]$)\n- **Link layer:** **Frame** ($[H_l \\mid H_n \\mid H_t \\mid M]$)\n\n- **Exam tip:** Each receiving layer strips only its own header and passes the inner payload upward."
+    },
+    {
+      "id": "study-w2-q10",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How does encapsulation behave at a LAN Switch vs a Router (and why can Destination MAC differ from the remote server's IP)?",
+      "answer": "Switches and routers implement different protocol layers (`Slide 18` & `Lab 2, p. 3–4`):\n\n- **LAN Switch (Layers 1–2):** Forwards link-layer **frames** inside the local Ethernet/Wi-Fi LAN without inspecting IP headers.\n- **Router (Layers 1–3):** Strips the incoming link-layer frame ($H_l$), reads the **IP header ($H_n$)** to choose the next hop, and builds a **brand-new link-layer frame ($H_{l2}$)** for the outgoing link.\n- **IP Preservation:** Absent NAT, tunnels, or proxies, source and destination **IP addresses ($H_n$)** remain unchanged end-to-end.\n- **Lab 2 Reflection:** On a client-side capture, the Ethernet **destination MAC** belongs to the **local default gateway router** (next hop on Link 1), not the remote web server named by the destination IP.",
+      "components": [
+        "_components/encapsulation-forwarding.md"
+      ]
+    },
+    {
+      "id": "study-w2-q11",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        19
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "Which two layers exist in the 7-layer ISO/OSI reference model that are omitted from the 5-layer Internet stack?",
+      "answer": "The 7-layer ISO/OSI model adds **Presentation** and **Session** between Application and Transport (`Slide 19`):\n\n- **Presentation layer:** Data interpretation services such as encryption, compression, and machine-specific encoding conventions.\n- **Session layer:** Synchronization, checkpointing, and recovery of a data exchange.\n- **Internet Stack Rule:** The 5-layer Internet stack omits both layers—if an application needs encryption, compression, or checkpoints, the **application** (or an app-level library like TLS) must implement them."
+    },
+    {
+      "id": "study-w2-q12",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        20
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Lab 2"
+      ],
+      "question": "How does Wireshark capture traffic, and what evidence limits apply to a single-point trace (DNS/HTTP/Trust Boundaries)?",
+      "answer": "Wireshark reads copies of Ethernet frames passed to/from the OS network interface (`Slide 20` & `Lab 2`):\n\n- **Lab 2 Inspection:** Use `dns` display filter (UDP port `53` query/response), `http` display filter (expand Ethernet II, IPv4, TCP, HTTP), and `Follow > TCP Stream` (shows plaintext HTTP/1.1 request/response).\n- **Evidence Limit (`Lab 2, p. 2`):** Seeing DNS over UDP in one trace does **not** prove every DNS exchange uses UDP (large responses/zone transfers can use TCP).\n- **Trust Boundaries (`Lab 2, p. 3`):** In a building shared by a student lab and finance office, segment student vs finance/payroll trust groups, restrict student -> payroll paths via off-by-default firewall/VLAN rules, test both allowed (finance) and denied (student) access, and replace plain HTTP with HTTPS/TLS to defeat sniffing."
+    },
+    {
+      "id": "study-w2-q13",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        21,
+        22
+      ],
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "question": "Verify the Slide 21 worked nodal delay sum and answer both Week 2 Checkpoint questions.",
+      "answer": "**Slide 21 Worked Reasoning:**\n- $d_{\\text{nodal}} = 0.1\\text{ ms (proc)} + 2\\text{ ms (queue)} + 0.12\\text{ ms (trans)} + 1\\text{ ms (prop)} = \\mathbf{3.22\\text{ ms}}$.\n\n**Slide 22 Checkpoint Answers:**\n1. **What changes if packet length ($L$) doubles?** Transmission delay $d_{\\text{trans}} = L/R$ **doubles**; propagation delay $d_{\\text{prop}} = d/s$ stays **unchanged**.\n2. **What can an encrypted packet capture still reveal?** Payload bytes are hidden, but Wireshark still exposes **source/destination IPs**, **TCP/UDP ports**, **packet sizes**, **inter-packet timing**, and unencrypted **DNS queries / TLS SNI hostnames**."
+    },
+    {
+      "id": "study-w2-q14",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        4,
+        21
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: Compute d_trans, d_prop, and total delay for a 2,500-byte packet on a 10 Mbit/s, 300 km link (s = 2x10^8 m/s), then re-evaluate if packet length doubles.",
+      "answer": "**Step 1 — Convert units first (never mix bytes with bits or km with m):**\n- $L = 2,500\\text{ bytes} \\times 8 = 20,000\\text{ bits}$\n- $R = 10\\text{ Mbit/s} = 10,000,000\\text{ bit/s}$\n- $d = 300\\text{ km} = 300,000\\text{ m}$\n\n**Step 2 — Calculate delays:**\n- $d_{\\text{trans}} = \\frac{L}{R} = \\frac{20,000}{10,000,000} = 0.002\\text{ s} = \\mathbf{2.0\\text{ ms}}$\n- $d_{\\text{prop}} = \\frac{d}{s} = \\frac{300,000}{2 \\times 10^8} = 0.0015\\text{ s} = \\mathbf{1.5\\text{ ms}}$\n- Total (excluding $d_{\\text{proc}}, d_{\\text{queue}}$) = $2.0 + 1.5 = \\mathbf{3.5\\text{ ms}}$.\n\n**Step 3 — Double packet length ($L = 5,000\\text{ bytes}$):**\n- $d_{\\text{trans}}$ doubles to $\\mathbf{4.0\\text{ ms}}$; $d_{\\text{prop}}$ remains $\\mathbf{1.5\\text{ ms}}$ -> new total = $\\mathbf{5.5\\text{ ms}}$."
+    },
+    {
+      "id": "study-w2-q15",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        8
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: Find the ideal transfer time for a 15 MB file across three links of 100 Mbit/s, 12 Mbit/s, and 40 Mbit/s (decimal units).",
+      "answer": "**Step 1 — Identify the bottleneck link:**\n- $R_{\\text{bottleneck}} = \\min(100, 12, 40) = \\mathbf{12\\text{ Mbit/s}} = 12,000,000\\text{ bit/s}$.\n\n**Step 2 — Convert file size using decimal units ($1\\text{ MB} = 10^6\\text{ bytes}$):**\n- $\\text{File bits} = 15\\text{ MB} \\times 10^6\\text{ bytes/MB} \\times 8\\text{ bits/byte} = \\mathbf{120,000,000\\text{ bits}}$.\n\n**Step 3 — Compute ideal lower-bound time:**\n$$T_{\\text{ideal}} = \\frac{120,000,000\\text{ bits}}{12,000,000\\text{ bit/s}} = \\mathbf{10\\text{ s}}$$\n- **Clarification:** Excludes TCP handshake, headers, packet loss, and competing traffic."
     },
     {
       "id": "study-w3-q1",
       "bank": "study",
       "week": 3,
-      "slides": [4, 5, 6, 7, 8, 9, 10],
-      "tag": ["theory"],
-      "meta": ["Concept · Slides 4–10"],
-      "question": "Compare Client-Server vs P2P architectures and explain why an IP address alone cannot identify a server process.",
-      "answer": "**Key takeaway:** Client-server uses an always-on host while P2P peers both request and serve; identifying a process requires IP address, transport protocol, and port number.\n\n- **Client-Server vs P2P:** Client-server has an always-on server with a permanent IP (HTTP, IMAP, FTP); P2P has direct peer communication and self-scalability (BitTorrent) with harder management.\n- **Process Addressing:** Many processes run on the same host, so the identifier combines **IP address + port number** (e.g., `128.119.245.12:80`).\n- **Application-layer protocol:** Defines message types, syntax, semantics, and rules (open RFCs like HTTP/SMTP vs proprietary like Zoom)."
+      "slides": [
+        2,
+        3,
+        4
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "Why do network applications run only on end systems rather than network-core routers, and what are Week 3's core ideas?",
+      "answer": "Network-core devices (routers/switches) do **not** run user applications—code runs on end systems (browsers, web servers), enabling rapid app deployment without upgrading core routers (`Slides 2–4`).\n\n- **Week 3 Core Ideas (`Slide 3`):**\n  1. HTTP/1.1 & HTTP/2 commonly use TCP; HTTP/3 uses QUIC over UDP.\n  2. Application needs drive bandwidth, latency, availability, and security; requirements state workload, user scope, and acceptance criteria.\n  3. DNS `A`/`AAAA` resolution, transport connection, TLS, and HTTP response are **separate dependencies**."
     },
     {
       "id": "study-w3-q2",
       "bank": "study",
       "week": 3,
-      "slides": [11, 12],
-      "tag": ["theory"],
-      "meta": ["Slides 11–12"],
-      "question": "What four transport service requirements do applications care about, and which apps tolerate loss?",
-      "answer": "**Key takeaway:** Applications evaluate data integrity (loss), timing (delay), throughput, and security; file transfer/web/email need zero loss while live audio/video/games tolerate some loss.\n\n- **No loss, elastic throughput:** File transfer, e-mail, Web documents, text messaging.\n- **Loss-tolerant, time-sensitive (10s of ms) + min throughput:** Real-time audio (`5 Kbps–1 Mbps`), video (`10 Kbps–5 Mbps`), interactive games."
+      "slides": [
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Compare Client-Server and Peer-to-Peer (P2P) application architectures.",
+      "answer": "Distributed applications choose between centralized coordination and self-scaling peer exchange (`Slides 5–6`):\n\n| Architecture | Characteristics | Tradeoff & Examples |\n| :--- | :--- | :--- |\n| **Client-Server** | Always-on server with permanent IP (often in data centers); clients may be intermittent with dynamic IPs and never talk directly to each other | Simple management, but server bandwidth/compute must scale centrally (`HTTP`, `IMAP`, `FTP`) |\n| **Peer-to-Peer (P2P)** | No always-on server; arbitrary end systems act as both client and server | **Self-scalability** (new peers bring upload capacity + demand), but intermittent peers & dynamic IPs complicate management (`BitTorrent`) |"
     },
     {
       "id": "study-w3-q3",
       "bank": "study",
       "week": 3,
-      "slides": [13, 14, 15, 16, 17, 18],
-      "tag": ["theory"],
-      "meta": ["Slides 13–18"],
-      "question": "Explain HTTP request/response structure, common status codes, and how HTTP/3 improves over HTTP/2.",
-      "answer": "**Key takeaway:** HTTP exchanges ASCII headers and payloads; HTTP/3 moves to QUIC over UDP to add built-in security and avoid TCP head-of-line stalling across objects.\n\n- **HTTP Messages:** Request line (`GET /index.html HTTP/1.1`) + headers (`Host:`, `Connection: keep-alive`) + blank `\\r\\n`. Response status line (`HTTP/1.1 200 OK`) + headers (`Content-Type`, `Content-Length`) + body.\n- **Status Codes:** `200 OK`, `301 Moved Permanently` (check `Location:` header), `400 Bad Request`, `404 Not Found`, `505 HTTP Version Not Supported`.\n- **HTTP/2 vs HTTP/3:** HTTP/2 over one TCP connection still stalls all objects on packet loss; HTTP/3 uses QUIC over UDP for per-object error/congestion control and security."
+      "slides": [
+        7,
+        8,
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How do processes communicate across hosts, what is a Socket, and why is an IP address alone insufficient to identify a process?",
+      "answer": "A running program is a **process**: same-host processes use OS IPC, while cross-host processes exchange messages through **sockets** (`Slides 7–9`):\n\n- **Socket:** The software interface (\"door\") between an app process (developer-controlled) and the OS transport protocol stack.\n- **Client vs Server Process:** Client initiates communication; server waits to be contacted.\n- **Why IP Alone Fails:** Many processes run concurrently on a single host IP. Identifying a process requires **IP address + transport protocol + port number** (e.g., `128.119.245.12`, `TCP`, port `80` for HTTP; port `25` for SMTP)."
     },
     {
       "id": "study-w3-q4",
       "bank": "study",
       "week": 3,
-      "slides": [19, 20, 21, 22, 23],
-      "tag": ["theory"],
-      "meta": ["Concept · Slides 19–23"],
-      "question": "What is DNS, how does hierarchical resolution and TTL caching work, and what do A, AAAA, CNAME, NS, and MX records store?",
-      "answer": "**Key takeaway:** DNS is a distributed hierarchical database mapping hostnames to IP addresses, cached by local resolvers up to each record's TTL.\n\n- **Hierarchy:** Client -> Local DNS server -> Root -> Top-Level Domain (`.com`, `.edu`) -> Authoritative server.\n- **TTL Caching:** Speeds up replies, but cached entries can become stale until TTL expires when a host changes IP.\n- **Record Types `(name, value, type, ttl)`:** `A` = IPv4 address; `AAAA` = IPv6 address; `CNAME` = alias to canonical hostname; `NS` = authoritative name server; `MX` = mail server."
+      "slides": [
+        10
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "What 4 elements does an application-layer protocol define, and how do open protocols differ from proprietary ones?",
+      "answer": "An application-layer protocol specifies four rules (`Slide 10`):\n\n1. **Types of messages exchanged** (e.g., HTTP request vs response).\n2. **Message syntax** (fields and how they are delineated).\n3. **Message semantics** (meaning of values inside those fields).\n4. **Rules for timing** (when and how processes send and respond).\n\n- **Open vs Proprietary:** **Open protocols** are published in RFCs so independent implementations interoperate (`HTTP`, `SMTP`); **proprietary protocols** (`Zoom`) keep their specification private."
     },
     {
       "id": "study-w3-q5",
       "bank": "study",
       "week": 3,
-      "slides": [24, 25],
-      "tag": ["practical"],
-      "meta": ["Slides 24–25 · Lab 3"],
-      "question": "In Lab 3, how does a 404 response differ from a DNS failure or stopped server, and why do browser DevTools show HTTPS headers?",
-      "answer": "**Key takeaway:** A 404 proves DNS, TCP, and the HTTP server all worked; DevTools inspects headers inside the browser before encryption/after decryption.\n\n- **404 vs Stopped Server vs DNS failure:** `404` (`missing.txt`) = HTTP server answered; stopped server = browser connection error with no HTTP status; DNS failure (`nslookup`) = name never resolved to an IP.\n- **Loopback (`127.0.0.1:8000`):** Works without public DNS.\n- **DevTools vs Wireshark:** Browser DevTools sit inside the endpoint after TLS decryption, whereas an on-wire capture sees only encrypted payloads."
+      "slides": [
+        11,
+        12
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "What four transport service dimensions do applications require (with examples of elastic vs loss-tolerant apps)?",
+      "answer": "Applications specify transport needs along four dimensions (`Slides 11–12`):\n\n- **Data Integrity:** File transfer, email, web docs, and text messaging require **no loss**; real-time/streaming audio & video and interactive games are **loss-tolerant**.\n- **Timing:** Interactive voice/games require low delay (tens of ms); file transfer/email are not strictly time-sensitive.\n- **Throughput:** Multimedia requires a minimum bit rate (e.g., `5 Kbps–5 Mbps`), whereas **elastic apps** (web, email, downloads) use whatever rate is available.\n- **Security:** Encryption, data integrity, and authentication."
+    },
+    {
+      "id": "study-w3-q6",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "How are web pages structured with URLs, and how does HTTP operate as an application protocol?",
+      "answer": "A web page consists of a **base HTML file** referencing multiple **objects** (images, scripts, stylesheets), each addressable by a URL (`hostname + pathname`, e.g., `www.someschool.edu/someDept/pic.gif`) (`Slides 13–14`).\n\n- **HTTP (HyperText Transfer Protocol):** Uses the client-server model where a browser client sends HTTP request messages and a web server (e.g., Apache) returns HTTP response messages carrying the requested objects."
+    },
+    {
+      "id": "study-w3-q7",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        15,
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Describe the structure of HTTP/1.1 request and response messages.",
+      "answer": "HTTP/1.1 messages are ASCII text divided into a start line, header lines (`\\r\\n`-terminated), a blank line (`\\r\\n`), and an optional body (`Slides 15–16`):\n\n- **Request:** Request line (`GET /index.html HTTP/1.1\\r\\n`) + headers (`Host:`, `User-Agent:`, `Accept:`, `Connection: keep-alive`) + blank `\\r\\n`.\n- **Response:** Status line (`HTTP/1.1 200 OK`) + headers (`Date:`, `Server:`, `Last-Modified:`, `ETag:`, `Content-Length:`, `Content-Type: text/html; charset=UTF-8`) + blank `\\r\\n` + body.\n- **Exam tip:** `Content-Type` describes the returned representation, while the status code describes the HTTP outcome—neither alone proves the body is the intended document."
+    },
+    {
+      "id": "study-w3-q8",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "State the meanings of HTTP status codes 200, 301, 400, 404, 503, and 505, and explain the 200 OK text/html trap.",
+      "answer": "Status codes appear in the first line of the server's HTTP response (`Slide 17` & `Quiz Q20`):\n\n- **`200 OK`:** Request succeeded; object follows in body.\n- **`301 Moved Permanently`:** Resource moved; new URL is in the `Location:` header.\n- **`400 Bad Request`:** Server could not parse client syntax.\n- **`404 Not Found`:** Requested document missing on server (proves DNS, TCP, and HTTP server **all worked**!).\n- **`503 Service Unavailable`:** HTTP responder unavailable.\n- **`505 HTTP Version Not Supported`:** Protocol version unsupported.\n- **200 OK Trap:** Receiving `200 OK` with `Content-Type: text/html` when expecting a PDF typically means the server returned an HTML login form—inspect the final URL and page body, and test with an authenticated account."
+    },
+    {
+      "id": "study-w3-q9",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Why did HTTP evolve from HTTP/2 (over TCP) to HTTP/3 (over QUIC/UDP)?",
+      "answer": "HTTP/2 multiplexes multiple web objects over a **single TCP connection**, creating two limitations that HTTP/3 solves (`Slide 18`):\n\n- **Head-of-Line (HoL) Blocking in HTTP/2:** If one TCP segment is lost, TCP's ordered byte stream stalls delivery of *all* multiplexed objects until retransmission completes; vanilla TCP also lacks built-in encryption.\n- **HTTP/3 over QUIC (UDP):** Provides built-in **TLS 1.3 security** and **independent per-object streams** over UDP so loss in one stream does not block other streams.\n- **Real-world proof:** Google pioneered QUIC (standardized in RFC 9000 / RFC 9114) specifically because mobile and lossy Wi-Fi users suffered severe TCP HoL stalls on HTTP/2—and 0-RTT reconnection cuts handshake latency."
+    },
+    {
+      "id": "study-w3-q10",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        19
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Concept"
+      ],
+      "question": "What is DNS and why is a core Internet lookup function implemented as an application-layer protocol?",
+      "answer": "**DNS (Domain Name System)** translates human-readable hostnames (`cs.umass.edu`) into 32-bit IPv4 (or 128-bit IPv6) addresses (`Slide 19`).\n\n- **Architecture:** A distributed database implemented across a hierarchy of name servers rather than one central directory.\n- **Why Application-Layer:** Hosts and DNS servers exchange DNS query/reply messages using end-system protocols (typically UDP port `53`), keeping complexity at the network **edge** rather than inside core IP routers."
+    },
+    {
+      "id": "study-w3-q11",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        19,
+        20,
+        21
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How does the DNS server hierarchy (Root -> TLD -> Authoritative) work with Local DNS Name Servers?",
+      "answer": "A host sends queries to its **Local DNS name server** (configured by ISP/DHCP; inspect with `ipconfig /all` on Windows or `scutil --dns` on macOS) (`Slides 20–21`):\n\n1. **Cache Hit:** If the local DNS server already cached the mapping, it replies immediately.\n2. **Hierarchy Traversal (Cache Miss):** Otherwise it queries **Root DNS servers** -> **Top-Level Domain (TLD)** servers (`.com`, `.edu`, `.org`) -> **Authoritative DNS servers** (e.g., `amazon.com`) to obtain the IP address.\n- **Clarification:** Local DNS servers act as proxies for clients and do not strictly sit inside the global Root/TLD/Authoritative tree."
+    },
+    {
+      "id": "study-w3-q12",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        22,
+        23
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How does DNS caching (TTL) work, and what are the four DNS Resource Record (RR) types?",
+      "answer": "Name servers cache resolved `(name, value, type, ttl)` records to speed up responses and reduce root/TLD load, expiring entries after **TTL** seconds (`Slides 22–23`):\n\n- **Caching Tradeoff:** Cached entries can become temporarily **stale** if a host changes IP before TTL expires—DNS provides best-effort translation.\n- **Resource Record Types (`Slide 23` & `Slide 3`):**\n  - **`A`:** Hostname -> IPv4 address.\n  - **`AAAA`:** Hostname -> IPv6 address.\n  - **`NS`:** Domain -> hostname of its authoritative name server.\n  - **`CNAME`:** Alias hostname -> canonical (real) hostname (e.g., `www.ibm.com` -> `servereast.backup2.ibm.com`).\n  - **`MX`:** Domain -> SMTP mail server name."
+    },
+    {
+      "id": "study-w3-q13",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        24,
+        25
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Lab 3 & Checkpoints"
+      ],
+      "question": "Explain the Week 3 Checkpoint answers and Lab 3 findings (HTTP error vs DNS failure, DevTools vs Wireshark, local server outcomes, acceptance format).",
+      "answer": "**Week 3 Checkpoints (`Slide 25`) & Lab 3 (`pp. 2–5`):**\n\n1. **HTTP Error vs DNS Failure:** A **DNS failure** means the hostname never resolved to an IP (no server reached). An **HTTP error** (`404`, `503`) proves DNS resolution *and* TCP connection **succeeded**, and the HTTP server replied.\n2. **DevTools vs Encrypted Capture:** Browser DevTools inspect requests/responses **inside the browser** before TLS encryption / after TLS decryption, whereas Wireshark captures encrypted ciphertext on the wire.\n3. **Lab 3 Outcomes (`py -m http.server 8000 --bind 127.0.0.1`):** `index.html` -> `200 OK`; `missing.txt` -> `404` (server responded); Ctrl+C stopped server -> browser connection error with **no HTTP status**; `127.0.0.1` needs no public DNS.\n4. **Acceptance Test Format (`Lab 3, p. 5`):** *\"From [location], [user group] can [task] under [conditions], meeting [observable target].\"*"
     },
     {
       "id": "study-w4-q1",
       "bank": "study",
       "week": 4,
-      "slides": [3, 5, 6, 9, 10],
-      "tag": ["theory"],
-      "meta": ["Concept · Slides 3–10"],
-      "question": "What is a socket, how are endpoints identified in the echo lab, and do TCP/UDP sockets encrypt payloads?",
-      "answer": "**Key takeaway:** A socket is the software door between an app process and the OS transport stack; plain sockets do not encrypt traffic.\n\n- **Endpoint tuple:** IP address + transport protocol + port (`127.0.0.1`, `TCP 12000` vs `UDP 12000` are distinct endpoints; client receives an ephemeral port).\n- **Security:** Ordinary TCP/UDP sockets send plaintext (`echo.py` is unencrypted); security requires TLS over TCP or QUIC (TLS 1.3) over UDP."
+      "slides": [
+        2,
+        3,
+        4
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "What are Week 4's core socket ideas about ports, framing, and transport guarantees?",
+      "answer": "Week 4 connects transport theory to Python socket code (`Slides 2–4`):\n\n- **Socket Role:** A socket sits between the application process and the OS transport stack.\n- **Key Rules (`Slide 3`):**\n  1. Processes require an IP address + protocol + port number.\n  2. TCP delivers an ordered **byte stream** requiring application message framing (`\\n` + `recv()` loop).\n  3. UDP sends discrete datagrams without delivery or ordering guarantees.\n  4. Plain TCP/UDP sockets provide **no encryption** and **no minimum speed**."
     },
     {
       "id": "study-w4-q2",
       "bank": "study",
       "week": 4,
-      "slides": [12, 13, 14, 15],
-      "tag": ["practical"],
-      "meta": ["Slides 12–15 · Lab 4"],
-      "question": "How does a UDP client/server socket exchange work, and what happens when the UDP server is stopped?",
-      "answer": "**Key takeaway:** UDP uses SOCK_DGRAM without a handshake and preserves datagram boundaries; a stopped server yields a timeout or OS error (not proof of random packet loss).\n\n- **UDP Calls:** Server creates `socket(AF_INET, SOCK_DGRAM)`, binds port `12000`, reads datagram + client address, and replies. Client creates `SOCK_DGRAM`, sends datagram to `(serverIP, 12000)`, waits with a timeout, and closes.\n- **Stopped Server (`Lab 4`):** Client hits a receive timeout or OS error (`ConnectionResetError` on Windows)—do not invent packet-loss evidence from an absent server."
+      "slides": [
+        5
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Concept"
+      ],
+      "question": "What are SOCK_STREAM, SOCK_DGRAM, Loopback (127.0.0.1), and Ephemeral Ports?",
+      "answer": "Python's `socket` module selects transport behavior using address family and socket type constants:\n\n- **`SOCK_STREAM`:** Selects **TCP**—connection-oriented, reliable, ordered byte stream.\n- **`SOCK_DGRAM`:** Selects **UDP**—connectionless, unreliable discrete datagrams preserving message boundaries.\n- **`127.0.0.1` (Loopback):** Host-internal IPv4 address used in Lab 4 (`127.0.0.1:12000`) so client and server run on one computer without crossing an external link.\n- **Ephemeral Port:** A temporary dynamic client source port chosen by the OS (changing between runs) so the server can reply to that specific client process."
     },
     {
       "id": "study-w4-q3",
       "bank": "study",
       "week": 4,
-      "slides": [16, 17, 18, 19, 20],
-      "tag": ["practical"],
-      "meta": ["Slides 16–20 · Lab 4"],
-      "question": "How does a TCP client/server socket exchange work, and why does a TCP byte stream require message framing?",
-      "answer": "**Key takeaway:** TCP uses SOCK_STREAM with accept() creating a per-client connectionSocket; because TCP is a byte stream, one recv() may return partial data until a delimiter like \\n arrives.\n\n- **TCP Calls:** Server creates welcoming `serverSocket` (`listen`), calls `accept()` -> returns new `connectionSocket` per client. Client calls `connect()`, then `sendall()` and `recv()` in a loop.\n- **Framing (`echo.py`):** Sends bytes + `\\n` and loops `recv()` until `\\n`, close, or `4096`-byte limit. One `send`/`recv` is not one message."
+      "slides": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Lab 4"
+      ],
+      "question": "Trace the TCP server and client socket call sequence in Lab 4 (echo.py tcp).",
+      "answer": "A TCP application splits socket setup into a listening socket and an accepted connection socket (`Slides 5–8` & `Lab 4, p. 2`):\n\n1. **Server:** `socket(AF_INET, SOCK_STREAM)` -> `bind((\"127.0.0.1\", 12000))` -> `listen()` -> `accept()` returns a dedicated `(connectionSocket, clientAddr)` for that client.\n2. **Client:** `socket(AF_INET, SOCK_STREAM)` -> `connect((\"127.0.0.1\", 12000))` (completes 3-way handshake; OS assigns an ephemeral port).\n3. **Exchange:** `sendall()` sends bytes + `\\n`; receiver loops `recv()` until `\\n`, close, or `4096`-byte limit."
+    },
+    {
+      "id": "study-w4-q4",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        9,
+        10,
+        11
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Lab 4"
+      ],
+      "question": "How does UDP socket communication (SOCK_DGRAM) differ from TCP in setup and message boundaries?",
+      "answer": "UDP requires no `listen()`, `accept()`, or `connect()` handshake (`Slides 9–11` & `Lab 4, p. 3`):\n\n- **Server:** `socket(AF_INET, SOCK_DGRAM)` -> `bind((\"127.0.0.1\", 12000))` -> `recvfrom()` returns `(datagram, clientAddr)` -> `sendto(reply, clientAddr)`.\n- **Datagram Boundaries:** Each `sendto()` sends one discrete datagram and one `recvfrom()` reads one datagram (no byte-stream merging/splitting), though **delivery and order are not guaranteed**."
+    },
+    {
+      "id": "study-w4-q5",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        12,
+        13,
+        14
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Lab 4"
+      ],
+      "question": "Why does a TCP receiver need a recv() loop and a framing delimiter like newline (\\n)?",
+      "answer": "TCP treats application writes as an unstructured, ordered **byte stream**—it does **not** preserve `send()` call boundaries (`Slides 12–14` & `Lab 4, p. 2`):\n\n- **Split / Merged Reads:** One `sendall(\"HELLO\\n\")` can arrive across two `recv()` calls (`\"HE\"` then `\"LLO\\n\"`), or two sends can arrive in one `recv()`.\n- **Framing in `echo.py`:** Appends `\\n` to each encoded message and loops `recv()` until `\\n`, socket close, or the `4096`-byte safety cap.\n- **Constraint:** Messages must not contain embedded newlines or exceed `4096` bytes under this simple delimiter protocol."
+    },
+    {
+      "id": "study-w4-q6",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        15,
+        16
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "Contrast the server's bound port with the client's ephemeral port when running multiple echo runs.",
+      "answer": "Client and server ports play asymmetric roles (`Slides 15–16` & `Lab 4, p. 2`):\n\n- **Server Port (`12000`):** Fixed and explicitly bound so clients know where to send requests.\n- **Client Ephemeral Port:** Automatically assigned by the OS for each run (e.g., `54122`, then `54123` on `\"Mixed CASE 123\"`). Never hardcode or require a fixed client port.\n- **Protocol Context:** `TCP 12000` and `UDP 12000` are independent endpoints on the same host."
+    },
+    {
+      "id": "study-w4-q7",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        17,
+        18,
+        19
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Lab 4"
+      ],
+      "question": "What happens when you stop the TCP or UDP echo server and run the client, and what does that failure NOT prove?",
+      "answer": "Stopping the server (`Ctrl+C`) isolates an **absent-server / endpoint** condition (`Slides 17–19` & `Lab 4, pp. 2–3`):\n\n- **Stopped TCP Server:** Client fails immediately with connection refused / connection error (no listening socket).\n- **Stopped UDP Server:** Client blocks until its receive timeout expires *or* receives an OS-specific error (Windows often raises `ConnectionResetError` via local ICMP Port Unreachable)—do **not** claim every absent-server UDP run must time out.\n- **Evidence Limit:** Neither a stopped-server error nor a successful `127.0.0.1` echo proves random Internet packet loss or WAN latency."
+    },
+    {
+      "id": "study-w4-q8",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "Answer the four Week 4 Checkpoint reflection questions (IP alone, TCP framing, UDP ACKs, TCP encryption/speed).",
+      "answer": "Four transport realities tested in Lab 4 (`Slides 20–23`):\n\n1. **Why is IP alone insufficient?** Multiple processes share one host IP, so transport protocol + port number are needed to demultiplex to the right socket.\n2. **What supplies TCP framing in `echo.py`?** Application-level `\\n` delimiter + `recv()` accumulation loop (up to `4096` bytes or close).\n3. **Can a UDP app add ACKs/retries?** **Yes**—UDP does not forbid reliability; the application or protocol above UDP (e.g., QUIC) must implement its own sequence numbers, ACKs, and timers.\n4. **Does TCP alone give encryption or minimum speed?** **No**—TCP gives neither confidentiality (needs TLS) nor a guaranteed bit rate / deadline."
     },
     {
       "id": "study-w5-q1",
       "bank": "study",
       "week": 5,
-      "slides": [4, 5, 6, 9],
-      "tag": ["theory"],
-      "meta": ["Concept · Slides 4–9"],
-      "question": "How does transport-layer multiplexing/demultiplexing differ from network-layer delivery, and what is in a UDP header?",
-      "answer": "**Key takeaway:** Network layer delivers between hosts (houses) while transport layer delivers between processes (kids) using port numbers; UDP headers carry 4 fields.\n\n- **Multiplexing / Demultiplexing:** Sender gathers data from sockets and adds transport header; receiver uses header ports to deliver segments to the right socket.\n- **UDP Header (8 bytes):** `source port #` (16 bits), `dest port #` (16 bits), `length` (bytes including header), and `checksum` (error detection)."
+      "slides": [
+        2,
+        3
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "How do application priorities differ between configuration file delivery and a live sensor display?",
+      "answer": "Transport design begins with what the user needs and which failures the app can tolerate (`Slides 2–3`):\n\n- **Configuration File Delivery:** Requires **100% complete, uncorrupted, intended version** delivered to an authorized user (delay is secondary).\n- **Live Sensor Display:** Requires **fresh/recent readings** (`<= 200 ms` old); an occasional missed sample is acceptable, whereas stalling to retransmit old values hurts freshness."
     },
     {
       "id": "study-w5-q2",
       "bank": "study",
       "week": 5,
-      "slides": [10, 11, 13, 15, 16, 17, 18, 19, 20],
-      "tag": ["theory"],
-      "meta": ["Slides 10–20"],
-      "question": "Trace how rdt1.0 through rdt2.2 handle bit errors and corrupted ACK/NAK feedback.",
-      "answer": "**Key takeaway:** rdt2.0 adds checksums and ACK/NAK, rdt2.1 adds 0/1 sequence labels so receivers suppress duplicate retries, and rdt2.2 replaces NAKs by repeating the last-good ACK.\n\n- **5 Failure Types:** Loss, Delay, Corruption, Duplicate, Reordering.\n- **Detection vs Recovery:** Checksum *detects* bit flips; ACK/NAK/retry *recovers*.\n- **rdt2.0 fatal flaw:** If ACK/NAK is corrupted, sender cannot tell if receiver got the packet -> must retransmit, risking duplicates.\n- **rdt2.1 -> rdt2.2:** `0/1` sequence labels let receiver discard duplicates and repeat ACK; `rdt2.2` drops NAK and repeats last-good `ACK0`/`ACK1`."
+      "slides": [
+        4
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Distinguish Transport-layer vs Network-layer services using the household analogy.",
+      "answer": "Network layer connects hosts; Transport layer extends that service to individual running processes (`Slide 4`):\n\n- **Network Layer (Postal Service):** Host-to-host delivery between houses (Ann's house <-> Bill's house).\n- **Transport Layer (Ann & Bill):** Process-to-process delivery among the 12 kids inside each house, relying on and enhancing network-layer delivery."
     },
     {
       "id": "study-w5-q3",
       "bank": "study",
       "week": 5,
-      "slides": [21, 22, 23, 24, 25, 26, 27],
-      "tag": ["practical"],
-      "meta": ["Slides 21–27 · Lab 5"],
-      "question": "How does rdt3.0 handle packet loss and ACK loss without delivering duplicates, and what does a timeout actually prove?",
-      "answer": "**Key takeaway:** rdt3.0 adds a countdown timer; if an ACK is lost or late, the receiver has already delivered DATA once, suppresses the duplicate retry, and repeats its ACK.\n\n- **Timeout ambiguity:** A timeout only shows the sender did not receive the matching ACK in time—it cannot tell whether DATA was lost, ACK was lost, or ACK was delayed.\n- **Toy labels vs TCP:** `DATA0`/`ACK0` identify whole teaching messages; never treat `ACK0` as a TCP byte acknowledgement.",
-      "components": ["_components/rdt30-ack-loss.md"]
+      "slides": [
+        5
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Concept"
+      ],
+      "question": "What are Multiplexing and Demultiplexing in the transport layer?",
+      "answer": "Multiplexing and demultiplexing let many application sockets share one host IP connection (`Slide 5`):\n\n- **Multiplexing (Sender):** Gathers application data from multiple sockets, prepends a transport header ($H_t$ with source/destination port numbers), and passes segments to IP.\n- **Demultiplexing (Receiver):** Reads port numbers (and for TCP, also source IP + source port 4-tuple) in $H_t$ to deliver each incoming segment to the exact destination socket."
     },
     {
       "id": "study-w5-q4",
       "bank": "study",
       "week": 5,
-      "slides": [29, 30, 31, 32, 33, 34, 35, 36],
-      "tag": ["practical", "formula"],
-      "meta": ["Slides 29–36 · Lab 5"],
-      "question": "How do you calculate ideal stop-and-wait utilisation U, and why does pipelining improve it?",
-      "answer": "**Key takeaway:** Stop-and-wait utilisation U = T_tx / (T_tx + RTT) is low when RTT is long; pipelining keeps multiple packets in flight to fill the waiting time.\n\n- **Worked Example (`Slides 31–32`):** `L = 10,000 bits`, `R = 10 Mbit/s` -> `T_tx = 1 ms`. With `RTT = 20 ms`, `Cycle = 21 ms` -> `U = 1 / 21 = 4.76%`.\n- **With 3-packet pipeline (`Slide 36`):** `3 ms` busy in `21 ms` -> `3 / 21 = 14.29%` (21 packets could fill 100% ideally).\n- **Pipeline needs:** Larger sequence-number space, sender/receiver buffering, and congestion/capacity controls."
+      "slides": [
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Why can TCP port 12000 and UDP port 12000 coexist on 127.0.0.1 without conflict?",
+      "answer": "Transport endpoints are qualified by **protocol context** as well as IP and numeric port (`Slide 6`):\n\n- `(127.0.0.1, TCP, 12000)` and `(127.0.0.1, UDP, 12000)` are distinct endpoints managed separately by the OS transport demultiplexer.\n- **Exam tip:** Always state **both** transport protocol and port number when specifying an endpoint."
     },
     {
       "id": "study-w5-q5",
       "bank": "study",
       "week": 5,
-      "slides": [37, 38, 39, 40],
-      "tag": ["practical"],
-      "meta": ["Slides 37–40 · Lab 5"],
-      "question": "Compare transport and application choices for (a) a 50 MB authorised config file vs (b) 20 Hz live sensor readings (< 200 ms).",
-      "answer": "**Key takeaway:** The config file needs TCP + TLS + version/hash verification + resume, while fresh sensor readings can use UDP (or QUIC) with timestamps, sequence IDs, and congestion control.\n\n- **50 MB Config File:** Use **TCP + TLS** (authentication & confidentiality), verify intended version and complete content (file hash/length), and support resume/retry on mid-transfer drop.\n- **Sensor Readings (20/s, drop > 200 ms):** **UDP** fits if occasional loss is fine; app adds message IDs, timestamps (requires shared-clock assumption) to discard stale > 200 ms or duplicate readings, and rate reduction on congestion (or use mature **QUIC**)."
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Compare TCP and UDP across all 5 service properties, and illustrate byte-stream framing with HELLO\\n.",
+      "answer": "TCP and UDP differ fundamentally in data model, reliability, framing, and congestion control (`Slides 7–8`):\n\n| Property | TCP | UDP |\n| :--- | :--- | :--- |\n| **Application data** | Ordered byte stream | Separate datagrams |\n| **Delivery / order** | Reliable stream while connected | No built-in delivery/order guarantee |\n| **Message boundaries** | Application supplies framing | Preserves datagram boundaries |\n| **Congestion control** | Built-in transport mechanisms | Application/protocol responsibility |\n| **Encryption** | Needs TLS above TCP | Needs DTLS/QUIC above UDP |\n\n- **`HELLO\\n` Example (`Slide 8`):** Read A (`\"HE\"` then `\"LLO\\n\"`) and Read B (`\"HELLO\\n\"`) carry identical ordered bytes—the application accumulates until `\\n`."
+    },
+    {
+      "id": "study-w5-q6",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "What are the 4 fields in a UDP segment header, and how does error Detection differ from Recovery?",
+      "answer": "The minimal UDP header is 8 bytes (two 32-bit rows) followed by application payload (`Slides 9–10`):\n\n- **UDP Header Fields:** `source port #` (16 bits), `dest port #` (16 bits), `length` (bytes of UDP segment **including header**), `checksum` (bit-error detection).\n- **Detection vs Recovery (`Slide 10`):**\n  - **Detection** asks: *Did the received bits pass the checksum?* (e.g., `0101 1010` flipped to `0100 1010`).\n  - **Recovery** asks: *What should we send or do next?* (UDP checksum only detects errors; it performs no retransmission)."
+    },
+    {
+      "id": "study-w5-q7",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        11,
+        12
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "Define the 5 channel failure events and distinguish reliable service abstraction from implementation.",
+      "answer": "Unreliable channels exhibit five distinct failure modes (`Slides 11–12`):\n\n- **Loss:** A DATA packet or ACK never arrives.\n- **Delay:** A message arrives later than expected.\n- **Corruption:** Received bits differ from transmitted bits.\n- **Duplicate:** A repeated copy arrives.\n- **Reordering:** Arrival order differs from send order.\n\n- **Abstraction vs Implementation (`Slide 12`):** Upper layers see a clean *reliable channel abstraction* (`rdt_send`/`deliver_data`), implemented underneath by sender/receiver reliable-transfer protocols over an unreliable network channel (`udt_send`/`rdt_rcv`)."
+    },
+    {
+      "id": "study-w5-q8",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        13,
+        14,
+        15
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Summarize the rdt1.0 -> rdt3.0 progression, FSM event/action notation, and rdt1.0 assumptions.",
+      "answer": "The `rdt` teaching sequence adds one channel failure at a time (`Slides 13–15`):\n\n| Model | Channel Assumption | Mechanism Introduced |\n| :--- | :--- | :--- |\n| **`rdt1.0`** | No errors, no loss | Separate sender/receiver FSMs; basic send & deliver |\n| **`rdt2.0`** | Bit errors, no loss | Checksum + `ACK`/`NAK` + stop-and-wait retry |\n| **`rdt2.1`** | Feedback (`ACK`/`NAK`) may corrupt | `0`/`1` sequence labels + duplicate suppression |\n| **`rdt2.2`** | Bit errors + corrupted feedback | `ACK`-only feedback (repeat last-good `ACK`) |\n| **`rdt3.0`** | Bit errors **and** packet/ACK loss | Countdown timer + timeout retransmission |\n\n- **FSM State (`Slide 14`):** A state records what the protocol is waiting for; transitions use `event / action` labels."
+    },
+    {
+      "id": "study-w5-q9",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        16,
+        17,
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How does rdt2.0 recover from bit errors, and what is its fatal flaw?",
+      "answer": "`rdt2.0` uses a checksum, `ACK`/`NAK` feedback, and **stop-and-wait** (send one packet, wait before sending the next) (`Slides 16–18`):\n\n- **Error Recovery (`Slide 17`):** Sender buffers `ALPHA` -> receiver detects corruption via checksum and sends `NAK` -> sender resends `ALPHA` -> receiver delivers once and sends `ACK`.\n- **Fatal Flaw (`Slide 18`):** If `ACK` or `NAK` itself is **corrupted**, the sender does not know whether the receiver accepted `ALPHA`. Simply retransmitting without sequence numbers risks **silent duplicate delivery**."
+    },
+    {
+      "id": "study-w5-q10",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        19,
+        20
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How do rdt2.1 and rdt2.2 fix corrupted feedback and eliminate NAKs?",
+      "answer": "Alternating `0`/`1` sequence labels let the receiver detect retries cleanly (`Slides 19–20`):\n\n- **`rdt2.1` (`Slide 19`):** Sender tags each packet (`DATA0`/`DATA1`) and keeps the **same label** on retry until a valid `ACK` advances it. If `ACK` was garbled, the receiver already delivered `0` and expects `1`—so on duplicate `DATA0`, it **suppresses delivery** and re-acknowledges `0`.\n- **`rdt2.2` (`Slide 20`):** Removes `NAK` completely. Receiver acknowledges the **last good packet** (`ACK0` when expecting `DATA1` and `DATA1` arrives corrupted). Receiving duplicate `ACK0` tells the sender to resend `DATA1`."
+    },
+    {
+      "id": "study-w5-q11",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        21,
+        22
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "What mechanism does rdt3.0 add for packet loss, and what state rules govern sender and receiver?",
+      "answer": "`rdt3.0` handles channels with both **bit errors and packet/ACK loss** by adding a **countdown timer** (`Slides 21–22`):\n\n| Side / State | Event | Action |\n| :--- | :--- | :--- |\n| **Sender waits for `ACK b`** | Matching valid `ACK b` | Stop timer, advance label (`0 <-> 1`) |\n| **Sender waits for `ACK b`** | **Timeout** | Resend `DATA b`, restart timer |\n| **Receiver expects `b`** | Valid `DATA b` | Deliver once, send `ACK b`, toggle expectation |\n| **Receiver expects `b`** | Valid old `DATA` | Repeat old `ACK`, **suppress delivery** |\n\n- **Rule:** Wrong-label or corrupted ACKs never advance the sender; it simply waits for timeout or the matching ACK."
+    },
+    {
+      "id": "study-w5-q12",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        23,
+        24,
+        25
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "question": "Trace the 4 rdt3.0 scenarios (no loss, packet loss, ACK loss, premature timeout) and explain why delivery precedes sender certainty.",
+      "answer": "In all four `rdt3.0` traces, sequence labels prevent duplicates while timeouts guarantee eventual progress (`Slides 23–25`):\n\n- **(a) No loss & (b) Packet loss:** Lost `pkt1` triggers timeout -> sender resends `pkt1` -> receiver accepts and sends `ack1`.\n- **(c) ACK loss (`Slide 25`):** Receiver gets `DATA0 (ALPHA)`, delivers once, sends `ACK0` -> `ACK0` is lost -> sender times out and resends `DATA0` -> receiver sees duplicate `0`, **suppresses redelivery**, and **repeats `ACK0`**.\n- **(d) Premature timeout / delayed ACK:** Late `ack1` and duplicate `pkt1` are safely handled without double delivery; sender ignores extra stale `ack1`.\n- **Core Insight:** Delivery at the receiver can precede sender certainty—the sender retries because it lacks `ACK`, not because the receiver failed.",
+      "components": [
+        "_components/rdt30-ack-loss.md"
+      ]
+    },
+    {
+      "id": "study-w5-q13",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        26,
+        27,
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Lab 5"
+      ],
+      "question": "How do toy rdt labels differ from TCP byte numbers, what happens in the Slide 27 ALPHA discussion, and what does the Lab 5 simulator model?",
+      "answer": "**Sequence Labels vs TCP (`Slide 26`):** `DATA0`/`ACK0` label **whole teaching-model messages**—never interpret `ACK0` as a TCP byte acknowledgement.\n\n- **Slide 27 Discussion (`ACK0` lost on `ALPHA`):** Sender times out and resends `DATA0`. Receiver (already expecting `1`) recognizes duplicate `0`, **suppresses redelivery** (**1 total delivery** of `ALPHA`), and **repeats `ACK0`**. Sender receives `ACK0`, stops timer, and advances to `DATA1`.\n- **Lab 5 Simulator (`Slide 28` & `Lab 5, pp. 2–3`):** `reliable_transfer.py` simulates `no-loss`, `data-loss`, `ack-loss`, `delayed-ack`, and `combined-loss` using **logical timestamps** (not seconds, no real packets, no bit corruption, no TCP). In `ack-loss`, `DATA` transmissions (e.g., 3) exceed application deliveries (2)."
+    },
+    {
+      "id": "study-w5-q14",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Concept"
+      ],
+      "question": "What is Stop-and-Wait Utilisation (U), and why does stop-and-wait perform poorly on fast links with noticeable RTT?",
+      "answer": "**Stop-and-Wait Utilisation ($U$)** is the fraction of each send-and-wait cycle that the sender spends actively putting packet bits onto the wire (`Slides 29–30`):\n\n$$U = \\frac{T_{\\text{tx}}}{T_{\\text{tx}} + \\text{RTT}}, \\quad T_{\\text{tx}} = \\frac{L}{R}$$\n\n- **Why it is tiny:** High-speed links push $L$ bits onto the wire in microseconds or ~1 ms ($T_{\\text{tx}}$), then the sender sits completely idle for the entire round-trip propagation wait ($\text{RTT}$) before sending the next packet."
+    },
+    {
+      "id": "study-w5-q15",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        29,
+        30,
+        31,
+        32
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "question": "Calculate stop-and-wait utilisation for a 10,000-bit packet on a 10 Mbit/s link with RTT = 20 ms, and state the denominator assumptions.",
+      "answer": "**Ideal Stop-and-Wait Model (`Slides 29–32`):**\n1. **Sending time ($T_{\\text{tx}}$):** $R = 10\\text{ Mbit/s} = 10,000,000\\text{ bit/s} \\implies T_{\\text{tx}} = \\frac{10,000}{10,000,000} = 0.001\\text{ s} = \\mathbf{1\\text{ ms}}$.\n2. **Complete cycle:** $\\text{Cycle} = T_{\\text{tx}} + \\text{RTT} = 1 + 20 = \\mathbf{21\\text{ ms}}$.\n3. **Utilisation:** $U = \\frac{1}{21} \\approx 0.047619 = \\mathbf{4.76\\%}$ (about `95.24%` idle!).\n\n- **Denominator Assumptions (`Slide 30`):** Assumes **no packet loss**, **one packet in flight**, **negligible ACK transmission & processing time**, and $\\text{RTT}$ represents round-trip propagation wait."
+    },
+    {
+      "id": "study-w5-q16",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        33
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Lab 5"
+      ],
+      "question": "Solve the Slide 33 / Lab 5 \"Your Turn\" exercise (8,000-bit packet, 10 Mbit/s link, Case A: RTT = 40 ms vs Case B: RTT = 4 ms).",
+      "answer": "Given $T_{\\text{tx}} = \\frac{8,000}{10,000,000} = 0.0008\\text{ s} = \\mathbf{0.8\\text{ ms}}$ (`Slide 33` & `Lab 5, p. 4`):\n\n| Step | Case A (`RTT = 40 ms`) | Case B (`RTT = 4 ms`) |\n| :--- | :--- | :--- |\n| **1. Cycle ($T_{\\text{tx}} + \\text{RTT}$)** | $0.8 + 40 = \\mathbf{40.8\\text{ ms}}$ | $0.8 + 4 = \\mathbf{4.8\\text{ ms}}$ |\n| **2. Busy fraction ($U$)** | $0.8 / 40.8 \\approx \\mathbf{0.019608}$ | $0.8 / 4.8 \\approx \\mathbf{0.166667}$ |\n| **3. Busy percentage** | $\\mathbf{1.96\\%}$ | $\\mathbf{16.67\\%}$ |\n\n- **Conclusion:** **Case B** keeps the sender busy for a much larger fraction (`16.67%` vs `1.96%`) because its propagation waiting time is 10x shorter."
+    },
+    {
+      "id": "study-w5-q17",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        34,
+        35,
+        36
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "question": "How does Pipelining raise link utilisation, and what new protocol mechanisms does it require?",
+      "answer": "**Pipelining** allows the sender to transmit multiple unacknowledged packets in flight before the first ACK returns (`Slides 34–36`):\n\n- **Utilisation Gain (`Slide 36`):** With $T_{\\text{tx}} = 1\\text{ ms}$ and $\\text{RTT} = 20\\text{ ms}$, sending **3 packets** in flight raises busy fraction from $1/21$ (`4.76%`) to $3/21 = \\mathbf{14.29\\%}$. An ideal window of **21 packets** fills all 21 boxes (**100% cap**; real losses, overhead, and bottlenecks prevent exceeding 100%).\n- **3 Required Additions (`Slide 34`):** A larger **sequence number space** (0/1 is no longer enough), sender/receiver **buffering**, and **capacity controls** (flow/congestion windows)."
+    },
+    {
+      "id": "study-w5-q18",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        37,
+        38,
+        39
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Lab 5 Design Cases"
+      ],
+      "question": "Design transport, verification, and failure recovery for the two Week 5 cases (50 MB configuration file vs 20 Hz live sensor display).",
+      "answer": "Transport alone never defines application success (`Slides 37–39` & `Lab 5, p. 5`):\n\n1. **50 MB Config File (`Slide 38`):** Choose **TCP + TLS** (or HTTPS). Identify intended version via filename/version ID + **cryptographic hash** (distinguishes complete from partial transfer); restrict access via user authentication; handle mid-transfer disconnect via **HTTP Range resume or retry policy**.\n2. **20 Hz Live Sensor (`Slide 39`):** **UDP** fits (occasional missed reading acceptable, freshness `<= 200 ms` matters). Add **sequence ID + timestamp** per message, discard stale readings (`> 200 ms`, noting a **shared-clock / synchronized time assumption**), suppress duplicates, and enforce sender rate/congestion control."
+    },
+    {
+      "id": "study-w5-q19",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        40,
+        41
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "Can reliable mechanisms live above UDP (e.g., QUIC), and answer the four Week 5 Review Questions.",
+      "answer": "**Reliable Mechanisms Above UDP (`Slide 40`):** A protocol layered on top of UDP can implement ACKs, retransmissions, and congestion control—**QUIC** supplies secure, reliable streams over UDP. Using a mature protocol avoids reinventing subtle recovery bugs.\n\n**Week 5 Review Answers (`Slide 41`):**\n1. **Why timeout doesn't prove DATA loss:** A lost ACK or delayed ACK triggers the exact same sender timeout.\n2. **Why ACK duplicate without redelivering:** Keeps application data once-only while letting the sender advance past its stuck state.\n3. **Utilisation denominator assumptions:** No loss, one packet in flight, negligible ACK transmission/processing.\n4. **Remaining app needs after picking transport:** Content identity/versioning, completion/hash check, authentication/encryption, and retry/resume/freshness policy."
+    },
+    {
+      "id": "study-w5-q20",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        30,
+        36
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: A 1,500-byte packet crosses a 12 Mbit/s link with RTT = 24 ms. Find stop-and-wait utilisation U and the minimum ideal pipeline window N to reach 100% utilisation.",
+      "answer": "**Step 1 — Convert packet size to bits and rate to bit/s:**\n- $L = 1,500\\text{ bytes} \\times 8 = 12,000\\text{ bits}$\n- $R = 12\\text{ Mbit/s} = 12,000,000\\text{ bit/s}$\n\n**Step 2 — Calculate $T_{\\text{tx}}$ and Stop-and-Wait $U$:**\n- $T_{\\text{tx}} = \\frac{12,000}{12,000,000} = 0.001\\text{ s} = \\mathbf{1\\text{ ms}}$\n- $\\text{Cycle} = 1 + 24 = \\mathbf{25\\text{ ms}}$\n- $U = \\frac{1}{25} = 0.04 = \\mathbf{4\\%}$\n\n**Step 3 — Minimum ideal pipeline window $N$ for 100% utilisation:**\n- $N = \\frac{\\text{Cycle}}{T_{\\text{tx}}} = \\frac{25\\text{ ms}}{1\\text{ ms}} = \\mathbf{25\\text{ packets}}$ in flight."
     },
     {
       "id": "study-w6-q1",
       "bank": "study",
       "week": 6,
-      "slides": [3, 4, 5, 6, 7, 12, 13],
-      "tag": ["practical", "formula"],
-      "meta": ["Concept · Slides 3–13 · Lab 6"],
-      "question": "How does TCP (RFC 9293) number bytes and compute cumulative ACKs when a segment is missing?",
-      "answer": "**Key takeaway:** TCP numbers data bytes (Last byte = Seq + Bytes - 1), and cumulative ACKs always name the next contiguous byte expected—pointing to the first missing byte.\n\n- **Segment header (`Slide 5`):** Source/dest ports, 32-bit byte `sequence number`, `acknowledgement number`, `receive window` (flow control), checksum, and flags (`C, E, U, A, P, R, S, F`).\n- **Cumulative ACK with gap (`Slide 12`):** `101–104` arrives -> `ACK 105`; `105–108` lost; `109–112` arrives & is buffered -> still `ACK 105`; `105–108` retransmitted & accepted -> jumps to `ACK 113`."
+      "slides": [
+        2,
+        3,
+        4
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "How does TCP reliable transfer differ from Week 5's toy labels, and what does RFC 9293 NOT guarantee?",
+      "answer": "TCP translates reliable-transfer principles into a production bidirectional byte stream (`Slides 2–4`):\n\n- **Byte Numbering (`Slide 3`):** Instead of packet `0`/`1` labels, TCP numbers **individual bytes** in each direction; connection setup chooses starting sequence numbers; ACKs report the **next expected byte**.\n- **RFC 9293 Service Boundaries (`Slide 4`):** Provides a reliable, ordered byte stream in each direction *while the connection operates*. Applications still define **message framing**, handle abrupt **connection failure**, and must layer TLS if **encryption** or **delivery deadlines** are needed."
     },
     {
       "id": "study-w6-q2",
       "bank": "study",
       "week": 6,
-      "slides": [9, 10, 11],
-      "tag": ["theory", "formula"],
-      "meta": ["Slides 9–11"],
-      "question": "How does TCP set TimeoutInterval from EstimatedRTT and DevRTT, and what happens on premature timeout?",
-      "answer": "**Key takeaway:** TimeoutInterval = EstimatedRTT + 4 * DevRTT adds a safety margin for RTT jitter; premature timeouts cause unnecessary retransmissions but cumulative ACKs advance SendBase safely.\n\n- **Too short vs too long:** Too short -> premature timeouts & duplicate sends; too long -> slow loss recovery.\n- **Formula:** `TimeoutInterval = EstimatedRTT + 4*DevRTT`, where `DevRTT = (1 - beta)*DevRTT + beta*|SampleRTT - EstimatedRTT|` (`beta = 0.25`). Avoid sampling retransmitted segments (ambiguous ACK)."
+      "slides": [
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Identify the key fields in the TCP segment header structure (RFC 9293).",
+      "answer": "A standard TCP header starts with 20 bytes (five 32-bit rows) before optional fields and payload (`Slide 5`):\n\n- **Ports (16 bits each):** `source port #`, `dest port #` (demultiplexing).\n- **Sequence & Acknowledgement Numbers (32 bits each):** `sequence number` counts **bytes into the bytestream** (not segments!); `acknowledgement number` names the next expected byte.\n- **Header Length (`head len`):** Length of TCP header.\n- **Control Flags:** `C, E` (ECN congestion notification), `A` (valid ACK bit), `R, S, F` (`RST`, `SYN`, `FIN` connection management), `P, U`.\n- **Receive Window (`rwnd`):** Flow control—bytes receiver buffer is willing to accept.\n- **Internet Checksum + Options + Application Data.**"
     },
     {
       "id": "study-w6-q3",
       "bank": "study",
       "week": 6,
-      "slides": [14, 15, 20, 21],
-      "tag": ["theory"],
-      "meta": ["Concept · Slides 14–21"],
-      "question": "Distinguish TCP flow control (rwnd) from congestion control (cwnd) and explain ECN.",
-      "answer": "**Key takeaway:** rwnd protects one receiver's buffer from overflowing, whereas cwnd throttles the sender to match network path congestion.\n\n- **Effective Window Limit:** `min(rwnd, cwnd)`. Example: `rwnd = 12 kB`, `cwnd = 8 kB` -> limit is `8 kB`; with `5 kB` in flight, `3 kB` more can be sent.\n- **ECN (Explicit Congestion Notification):** Routers mark packets to signal congestion before buffer overflow; receiver echoes the mark back to the sender."
+      "slides": [
+        6,
+        7,
+        8
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "question": "How do you compute TCP last byte and ACK numbers? Solve Slide 7 (Seq=210, 6 bytes) and explain the Slide 8 Telnet trace.",
+      "answer": "**Byte Numbering Rules (`Slide 6`):**\n- $\\text{Last byte} = \\text{Seq} + \\text{Bytes} - 1$\n- $\\text{In-order ACK} = \\text{Seq} + \\text{Bytes}$ (next expected byte)\n\n**Slide 7 Practice (`Seq = 210`, `6` payload bytes):**\n1. Carries bytes **210 through 215** ($210 + 6 - 1 = 215$).\n2. In-order ACK from B = **216** ($210 + 6$).\n3. Next segment from A (4 bytes) starts at **Seq = 216**.\n\n**Slide 8 Telnet Trace (`'C'` = 1 byte):**\n- Host A sends `Seq=42, ACK=79, data='C'` -> Host B ACKs receipt (`ACK=43`) and echoes `'C'` (`Seq=79`, 1 byte) -> Host A confirms echoed `'C'` with `Seq=43, ACK=80`."
     },
     {
       "id": "study-w6-q4",
       "bank": "study",
       "week": 6,
-      "slides": [16, 17, 18, 19, 26],
-      "tag": ["practical"],
-      "meta": ["Slides 16–26 · Lab 6"],
-      "question": "Trace the TCP 3-way handshake sequence/ACK numbers and connection closing (FIN).",
-      "answer": "**Key takeaway:** SYN and FIN each consume 1 sequence number while a pure ACK consumes 0; first data starts at ISN + 1.\n\n- **Worked Handshake (`Slide 26`):** A starts `100`, B starts `700`.\n  1. A -> B: `SYN, Seq=100` (uses 1 seq #).\n  2. B -> A: `SYN, ACK, Seq=700, ACK=101` (acks A's SYN).\n  3. A -> B: `ACK, Seq=101, ACK=701` (pure ACK uses 0 seq #).\n- **First data:** A's starts at `101`, B's at `701`.\n- **Closing (`Slide 19`):** Each side sends `FIN = 1` and replies with `ACK`.",
-      "components": ["_components/tcp-handshake-bytes.md"]
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "question": "How does TCP estimate RTT and compute TimeoutInterval, and why avoid measuring SampleRTT on retransmitted segments?",
+      "answer": "TCP sets `TimeoutInterval` longer than typical RTT—too short causes premature timeouts/wasted retries, while too long slows loss reaction (`Slides 9–10`):\n\n$$\\text{DevRTT} = (1 - \\beta)\\,\\text{DevRTT} + \\beta\\,\\lvert\\text{SampleRTT} - \\text{EstimatedRTT}\\rvert \\quad (\\beta = 0.25)$$\n$$\\text{TimeoutInterval} = \\text{EstimatedRTT} + 4 \\times \\text{DevRTT}$$\n\n- **Retransmission Ambiguity (`Slide 9`):** `SampleRTT` is omitted for retransmitted segments because the sender cannot tell whether the returning ACK confirms the original transmission or the retry."
     },
     {
       "id": "study-w6-q5",
       "bank": "study",
       "week": 6,
-      "slides": [22, 23, 24, 25],
-      "tag": ["theory", "formula"],
-      "meta": ["Slides 22–25"],
-      "question": "Explain Slow Start, AIMD, CUBIC, window-limited throughput, and QUIC 0-RTT replay limits.",
-      "answer": "**Key takeaway:** Slow Start grows exponentially to ssthresh, AIMD grows +1 MSS/RTT and halves on loss, and window-limited rate is Window / RTT.\n\n- **Slow Start & AIMD:** Slow start grows `4 -> 8 -> 16 MSS` per RTT until `ssthresh`; AIMD adds `1 MSS/RTT` (`10, 11, 12`) and cuts to half (`6`) on loss. **CUBIC** grows slowly near the previous peak, faster past it.\n- **Window-limited rate (`Slide 23`):** `40,000 bytes / 0.04 s = 1,000,000 B/s = 8 Mb/s` (capped by `min(8, 10) = 8 Mb/s`; if RTT doubles, rate halves).\n- **QUIC:** Secures streams over UDP with independent per-stream delivery; **0-RTT** early data can be **replayed**, so apps restrict non-idempotent actions."
+      "slides": [
+        11,
+        12,
+        13
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "question": "Explain TCP cumulative ACKs across a gap (Slides 11–12) and solve the Slide 13 practice (missing 710–719, buffered 720–729).",
+      "answer": "TCP sends **cumulative ACKs** naming the **first missing byte**—not the highest buffered byte (`Slides 11–13`):\n\n- **Slide 12 Example:** `101–104` arrives -> `ACK 105`. `105–108` lost. `109–112` arrives & is buffered -> B repeats **`ACK 105`**. Once `105–108` arrives -> B advances to **`ACK 113`**.\n- **Slide 13 Practice (has through `709`; `710–719` lost):**\n  1. `720–729` arrives and is buffered -> B sends **`ACK 710`** (still missing `710`).\n  2. A resends `710–719` and B receives it -> B sends **`ACK 730`**.\n  3. Last contiguous byte with no missing bytes before it = **`729`**."
     },
     {
       "id": "study-w6-q6",
       "bank": "study",
       "week": 6,
-      "slides": [28, 29],
-      "tag": ["practical", "formula"],
-      "meta": ["Slides 28–29 · Lab 6"],
-      "question": "How do you compute useful throughput and design a reproducible file-transfer performance test?",
-      "answer": "**Key takeaway:** Useful throughput divides verified file bits by elapsed seconds, and a reproducible test fixes workload, path, timer boundaries, and file-hash acceptance.\n\n- **Formula:** `Useful throughput = verified file bits / elapsed seconds` (invalid/corrupted hash trials cannot count).\n- **4 Test Elements (`Slide 29`):** *Workload* (file identity, bytes, client count), *Path* (source, dest, link conditions, competing traffic), *Measurement* (exact timer start/stop, elapsed time, successful trials), *Acceptance* (target + matching file hash)."
+      "slides": [
+        14,
+        20
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Concept"
+      ],
+      "question": "What is the difference between TCP Flow Control (rwnd) and Congestion Control (cwnd)?",
+      "answer": "Although both cap unacknowledged bytes in flight, they protect completely different bottlenecks (`Slides 14–15, 20`):\n\n- **Flow Control (`rwnd`):** Prevents **one fast sender from overflowing one slow receiver's socket buffer** (when the receiving app reads slower than IP delivers). Advertised by the **receiver** in every TCP header.\n- **Congestion Control (`cwnd`):** Prevents **too many senders from overwhelming shared network routers** (queueing delay and router buffer overflow). Maintained independently by the **sender** from path feedback."
+    },
+    {
+      "id": "study-w6-q7",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        14,
+        15
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "question": "How do rwnd and cwnd combine to limit bytes in flight? Verify with the Slide 15 example.",
+      "answer": "The sender's unacknowledged bytes cannot exceed the smaller of the two windows (`Slide 15`):\n\n$$\\text{Max in-flight} = \\min(\\text{rwnd}, \\text{cwnd}), \\quad \\text{Sendable now} = \\min(\\text{rwnd}, \\text{cwnd}) - \\text{Outstanding}$$\n\n- **Slide 15 Example:** `rwnd = 12 kB`, `cwnd = 8 kB` -> current limit is $\\min(12, 8) = \\mathbf{8\\text{ kB}}$. If `5 kB` is already sent and unacknowledged, the sender can send up to $8 - 5 = \\mathbf{3\\text{ kB}}$ more."
+    },
+    {
+      "id": "study-w6-q8",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        16,
+        17,
+        18,
+        26
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "question": "Trace the TCP 3-way handshake states and sequence rules, and solve Slide 18 (A=350, B=900) & Slide 26 (A=100, B=700).",
+      "answer": "Before exchanging data, client and server establish connection variables (`ESTAB`) and initial sequence numbers (`ISN`) (`Slides 16–18, 26`):\n\n- **Rules:** `SYN` consumes **1** sequence number; a pure `ACK` (no data) consumes **0**.\n- **3 Messages & States (`Slide 17`):**\n  1. Client (`CLOSED -> SYNSENT`): `SYN=1, Seq=x`.\n  2. Server (`LISTEN -> SYN RCVD`): `SYN=1, ACK=1, Seq=y, ACKnum=x+1`.\n  3. Client (`SYNSENT -> ESTAB`): `ACK=1, Seq=x+1, ACKnum=y+1` (Server enters `ESTAB`).\n- **Slide 18 (`A=350, B=900`):** B's `SYN,ACK` has `Seq=900, ACK=351`; A's pure `ACK` has `Seq=351, ACK=901`; first data byte: A = `351`, B = `901`.\n- **Slide 26 (`A=100, B=700`):** B's `SYN,ACK` = `Seq=700, ACK=101`; A's final `ACK` = `Seq=101, ACK=701`; first data byte: A = `101`, B = `701`.",
+      "components": [
+        "_components/tcp-handshake-bytes.md"
+      ]
+    },
+    {
+      "id": "study-w6-q9",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        19
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "How does TCP gracefully close both directions of a connection?",
+      "answer": "Because TCP is full-duplex, each side closes its own sending direction independently (`Slide 19`):\n\n- Sender transmits a segment with **`FIN = 1`** (which consumes **1** sequence number, like `SYN`).\n- Receiver replies with **`ACK`**; when ready, it sends its own `FIN = 1` (which can be combined with its `ACK`), and simultaneous `FIN` exchanges are supported."
+    },
+    {
+      "id": "study-w6-q10",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        20,
+        21
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How does network congestion manifest, how does ECN work, and why is rising delay alone not a diagnosis?",
+      "answer": "Congestion causes two primary symptoms at routers (`Slides 20–21`):\n\n- **Manifestations:** Long **queueing delays** in router buffers and **packet loss** from buffer overflow.\n- **Explicit Congestion Notification (ECN):** Routers mark congestion bits (`C`/`E` in TCP/IP headers) before buffers overflow, and the receiver echoes the mark back so the sender slows down proactively.\n- **Diagnostic Caution (`Slide 21`):** An observed RTT/delay spike prompts investigation—it is **not** automatic proof of congestion (it could stem from routing changes, Wi-Fi interference, or server load)."
+    },
+    {
+      "id": "study-w6-q11",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        22,
+        24
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Contrast Slow Start, AIMD congestion avoidance, and CUBIC.",
+      "answer": "TCP adjusts `cwnd` (measured in **MSS = Maximum Segment Size**, payload bytes only) across three phases (`Slides 22, 24`):\n\n- **Slow Start (`Slide 24`):** Incoming ACKs grow `cwnd` exponentially each RTT (`4 -> 8 -> 16 MSS`) until reaching **`ssthresh`** (slow-start threshold).\n- **AIMD (`Slide 22`):** In congestion avoidance, sender adds **+1 MSS per RTT** (`10, 11, 12 MSS`) and on loss **halves** the window (e.g., `12 -> 6 MSS`).\n- **CUBIC (`Slide 22`):** Uses a cubic growth curve—after a cut, it grows slowly near the previous peak (avoiding immediate repeat loss) and accelerates once beyond that peak.\n- **Real-world proof:** Linux adopted **CUBIC** as its default TCP congestion control (standardized in RFC 9438) because classic AIMD (`+1 MSS/RTT`) recovers far too slowly on high bandwidth-delay-product fiber and cloud paths."
+    },
+    {
+      "id": "study-w6-q12",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        23
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "question": "How do you estimate window-limited TCP rate (Slide 23), and what happens if RTT doubles?",
+      "answer": "A steady TCP window limits how many bytes can be delivered per RTT (`Slide 23`):\n\n$$\\text{Window-limited rate} \\approx \\frac{\\text{Window (bytes)}}{\\text{RTT (s)}} \\times 8\\text{ bit/byte}$$\n\n- **Slide 23 Worked Example:** `Window = 40,000 B`, `RTT = 0.04 s`, path = `10 Mb/s`:\n  - $\\frac{40,000}{0.04} = 1,000,000\\text{ bytes/s} \\times 8 = \\mathbf{8\\text{ Mb/s}}$.\n  - Idealized bound = $\\min(8\\text{ Mb/s}, 10\\text{ Mb/s}) = \\mathbf{8\\text{ Mb/s}}$.\n- **If RTT Doubles (`0.08 s`) with Fixed Window:** Rate **halves** to $\\mathbf{4\\text{ Mb/s}}$."
+    },
+    {
+      "id": "study-w6-q13",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "How does QUIC transport achieve secure multi-streaming over UDP, and what security risk applies to 0-RTT?",
+      "answer": "QUIC rebuilds reliable, encrypted transport directly above UDP (`Slide 25`):\n\n- **Key Properties:** Uses **TLS 1.3** to encrypt transport & app streams; multiple streams **share path congestion control** while delivering **independently** (preventing cross-stream HoL blocking).\n- **0-RTT Replay Risk:** Eligible returning clients can send early application data immediately (`0-RTT`), but because early data can be **replayed** by network attackers, applications restrict 0-RTT to safe/idempotent operations."
+    },
+    {
+      "id": "study-w6-q14",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Lab 6"
+      ],
+      "question": "Solve Slide 27 TCP byte numbering (301 + 100 B, gap 401–500) and Lab 6 warm-up (81 + 3 B, gap 84–85, + 2 B at 86).",
+      "answer": "**Slide 27 Practice (`A starts at 301, 100 bytes`):**\n1. First segment = `301–400` (`301+100-1=400`), next expected = **`401`**.\n2. `401–500` lost, B buffers `501–600` -> B sends **`ACK 401`** (first missing byte).\n3. A retransmits `401–500` and B accepts it -> B now has contiguous `301–600`, so ACK jumps to **`601`**.\n\n**Lab 6 Warm-Up (`expects 81`, `p. 1–2`):**\n- `81..83` arrives -> `ACK 84`. `84..85` missing; `86..87` buffered -> **`ACK 84`** stays unchanged.\n- **Lab 6 Trace Caution:** Without explicit timer/dup-ACK evidence in a modeled CSV, do **not** guess the retransmission trigger or infer loss cause from timestamp gaps alone."
+    },
+    {
+      "id": "study-w6-q15",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        28,
+        29
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Lab 6"
+      ],
+      "question": "Compute ideal transfer time (Slide 28 & Lab 6) vs useful throughput, and list the 4 fields of a reproducible performance test.",
+      "answer": "**Ideal Lower Bound (`Slide 28` & `Lab 6, p. 3`):**\n- **Slide 28 (`3 MB` over `12 Mb/s`):** $3\\text{ MB} = 3,000,000 \\times 8 = 24,000,000\\text{ bits} \\implies 24,000,000 / 12,000,000 = \\mathbf{2\\text{ s}}$.\n- **Lab 6 (`8 MB` over `10 Mb/s`):** $8\\text{ MB} = 64,000,000\\text{ bits} \\implies 64,000,000 / 10,000,000 = \\mathbf{6.4\\text{ s}}$.\n- **Useful Throughput (`Slide 28`):** $\\frac{\\text{Verified file bits}}{\\text{Elapsed seconds}}$ — hash-failed/corrupted trials cannot count, and cherry-picking only the fastest trial hides failures against an \"every trial <= 9 s\" rule.\n\n**Reproducible Test Plan (`Slide 29`):** Fix & record **Workload** (file, bytes, clients), **Path** (endpoints, links, competing traffic), **Measurement** (timer start/stop, trials), and **Acceptance** (target + matching file hash)."
+    },
+    {
+      "id": "study-w6-q16",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        10,
+        22
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: Given EstimatedRTT = 40 ms, DevRTT = 6 ms, SampleRTT = 52 ms (beta = 0.25), find the new TimeoutInterval; also trace cwnd from 4 MSS (ssthresh = 16) across 3 RTTs + loss.",
+      "answer": "**Part A — Adaptive Timeout (`Slide 10`):**\n1. $|\\text{SampleRTT} - \\text{EstimatedRTT}| = |52 - 40| = 12\\text{ ms}$.\n2. $\\text{DevRTT}_{\\text{new}} = 0.75(6) + 0.25(12) = 4.5 + 3.0 = \\mathbf{7.5\\text{ ms}}$.\n3. $\\text{EstimatedRTT}_{\\text{new}} = (1 - 0.125)(40) + 0.125(52) = 35 + 6.5 = \\mathbf{41.5\\text{ ms}}$ (standard $\\alpha = 0.125$).\n4. $\\text{TimeoutInterval} = 41.5 + 4(7.5) = \\mathbf{71.5\\text{ ms}}$ (using pre-update `EstimatedRTT = 40 ms` gives $40 + 30 = 70\\text{ ms}$).\n\n**Part B — Slow Start + AIMD Trace (`Slides 22, 24`):**\n- Start `4 MSS` -> RTT 1: `8 MSS` -> RTT 2: `16 MSS` (hits `ssthresh = 16`, enters AIMD) -> RTT 3: `+1` = `17 MSS` -> Loss event halves window: $\\approx \\mathbf{8.5\\text{ MSS}}$ (or `8 MSS` integer)."
+    },
+    {
+      "id": "study-w6-q17",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        15,
+        23,
+        28
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: A TCP sender has rwnd = 32,000 B, cwnd = 50,000 B, Outstanding = 18,000 B, RTT = 0.05 s, bottleneck = 8 Mb/s. Find sendable bytes, window-limited rate, and verified throughput for an 8 MB file finishing in 12.5 s.",
+      "answer": "**1. Additional Sendable Bytes:**\n- $\\text{Sendable} = \\min(32,000,\\, 50,000) - 18,000 = 32,000 - 18,000 = \\mathbf{14,000\\text{ bytes}}$.\n\n**2. Window-Limited Rate vs Bottleneck:**\n- Effective window = $32,000\\text{ bytes}$.\n- $\\text{Window rate} \\approx \\frac{32,000}{0.05\\text{ s}} \\times 8 = 640,000 \\times 8 = 5,120,000\\text{ bit/s} = \\mathbf{5.12\\text{ Mb/s}}$.\n- Since $5.12\\text{ Mb/s} < 8\\text{ Mb/s}$, the **receive window** (`rwnd`) caps throughput below the link bottleneck!\n\n**3. Verified Useful Throughput:**\n- $8\\text{ MB} = 64,000,000\\text{ bits} \\implies \\frac{64,000,000}{12.5\\text{ s}} = \\mathbf{5.12\\text{ Mb/s}}$ (valid only if the receiver's file hash matches)."
     },
     {
       "id": "study-w7-q1",
       "bank": "study",
       "week": 7,
-      "slides": [3, 4, 5, 6],
-      "tag": ["practical"],
-      "meta": ["Midterm Review · Slides 3–6"],
-      "question": "In the Midterm Review Campus Network, how do Requirements, Assumptions, Observations, Acceptance Criteria, and Wireless Coverage differ?",
-      "answer": "**Key takeaway:** One strong Wi-Fi reading near an AP only proves signal at that spot for one client—it never proves 30-student room coverage.\n\n- **3 Planning Categories (`Slide 4`):** *Requirement* = confirmed user task (office staff print); *Assumption* = unverified claim (one AP covers the room -> test under load); *Observation* = recorded fact with exact scope (one client loaded public page).\n- **Acceptance Criteria (`Slide 5`):** Pair task + workload + time target (e.g., *30 clients retrieve 5 MB within 90 s*, confirmed by teacher).\n- **Wireless Coverage Exercise (`Slide 6`):** Near-AP test supports only single-client near-AP signal; additional observations needed across room corners and under 30-client load."
+      "slides": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "What is the Midterm Exam structure and the recurring Campus Network Design brief in Week 7?",
+      "answer": "Lecture 7 consolidates Weeks 1–6 around one end-to-end campus design (`Slides 2–5`):\n\n- **Paper Exam Rules:** 90-minute closed-book written exam requiring **written reasoning and step-by-step calculation working** (covering Lectures 1–6 + Labs 1–6).\n- **Campus Scenario (`Slide 5`):** 30 students on Wi-Fi laptops + 5 staff PCs on Ethernet + 1 office printer on Ethernet, connected to a `100 Mbit/s` local switch -> gateway router -> `20 Mbit/s` ISP uplink -> remote Moodle (`192.0.2.80:443`)."
     },
     {
       "id": "study-w7-q2",
       "bank": "study",
       "week": 7,
-      "slides": [7, 8],
-      "tag": ["theory"],
-      "meta": ["Midterm Review · Slides 7–8"],
-      "question": "List the 5 Network Devices in the campus design and compare the 3 local vs remote communication paths and boundaries.",
-      "answer": "**Key takeaway:** Local office printing stays on the office subnet via the switch, while student-to-Moodle leaves campus and student-to-office-printer crosses a routing and access-policy boundary.\n\n- **5 Devices (`Slide 7`):** *Access point* (Wi-Fi -> LAN), *Switch* (Ethernet inside LAN), *Router/gateway* (forwards between IP networks), *DNS resolver* (name -> IP lookup), *Application server* (runs Moodle/app exchange).\n- **3 Paths (`Slide 8`):** (1) *Office PC -> Printer:* PC, office switch, printer (same subnet). (2) *Student -> Remote site:* Client, AP, switch, router, ISP, server (leaves campus). (3) *Student -> Office printer:* Client, AP, switch, router, office LAN (requires both routing and access-control policy)."
+      "slides": [
+        6,
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How do you write measurable acceptance criteria and classify Requirements, Assumptions, and Open Questions in the Midterm Review?",
+      "answer": "Good designs separate verified facts from provisional estimates and define observable pass/fail criteria (`Slides 6–8`):\n\n- **Measurable Acceptance Criteria (`Slide 6`):** Specify **who**, **where**, **task**, **conditions**, and **observable outcome** (e.g., *\"30 authenticated students download a 5 MB lesson PDF from Moodle inside 60 s with matching file hash\"*).\n- **Classification (`Slides 7–8`):** Requirements state user needs; Assumptions state provisional planning numbers (e.g., 1 AP covers 30 laptops); Open Questions list missing facts (budget, peak concurrent load, wall attenuation)."
     },
     {
       "id": "study-w7-q3",
       "bank": "study",
       "week": 7,
-      "slides": [9, 10, 11],
-      "tag": ["theory"],
-      "meta": ["Midterm Review · Slides 9–11"],
-      "question": "Trace the 5 Internet Protocol Layers, Encapsulation across a switch and router, and the 4 steps of Application Communication.",
-      "answer": "**Key takeaway:** Data is wrapped down the 5 layers (message -> segment -> datagram -> frame -> bits); switches read only link frames while routers unwrap and rebuild the link frame for each hop.\n\n- **5 Layers (`Slide 9`):** *Application* (HTTP, IMAP, SMTP, DNS), *Transport* (TCP, UDP — process-to-process), *Network* (IP — host-to-host routing), *Link* (Ethernet, 802.11 Wi-Fi, PPP — neighbor hop), *Physical* (bits on wire).\n- **Encapsulation (`Slide 10`):** App `M` -> Transport `Ht+M` (segment) -> Network `Hn+Ht+M` (datagram) -> Link `Hl+Hn+Ht+M` (frame). Switch inspects Link+Physical; Router inspects Network+Link+Physical.\n- **4 App Steps (`Slide 11`):** DNS resolves name -> remote traffic uses default gateway -> IP carries packets with per-link framing -> HTTPS protects HTTP.",
-      "components": ["_components/encapsulation-forwarding.md"]
+      "slides": [
+        9,
+        10,
+        11
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Trace Campus local vs remote packet paths and explain what changes at the gateway router.",
+      "answer": "Traffic scope determines whether packets ever leave the local switch (`Slides 9–11`):\n\n- **Local Office Printing (`Slide 9`):** `Staff PC -> Ethernet -> 100 Mbit/s Switch -> Printer`. Uses zero ISP bandwidth.\n- **Remote Moodle (`Slide 10`):** `Student Laptop -> Wi-Fi (AP) -> Switch -> Gateway Router -> 20 Mbit/s ISP -> Remote Moodle`.\n- **Router Forwarding (`Slide 11`):** Strips the incoming link-layer frame ($H_l$), inspects IP ($H_n$), and builds a new frame ($H_{l2}$) for the ISP link while preserving source/destination IP (no NAT/tunnels).",
+      "components": [
+        "_components/encapsulation-forwarding.md"
+      ]
     },
     {
       "id": "study-w7-q4",
       "bank": "study",
       "week": 7,
-      "slides": [12, 13, 14, 15, 16],
-      "tag": ["practical", "formula"],
-      "meta": ["Midterm Review · Slides 12–16"],
-      "question": "Solve the Midterm Review Packet Delay exercise (2,000 bytes at 20 Mbit/s + 2 ms propagation) and state the 4 delay components.",
-      "answer": "**Key takeaway:** Transmission + propagation = 2.8 ms; the calculation excludes nodal processing (d_proc) and queueing delay (d_queue).\n\n- **4 Nodal Delays (`Slide 13`):** `d_nodal = d_proc` (bit check & output lookup, < us) `+ d_queue` (waiting in router buffer, depends on congestion) `+ d_trans` (`L/R`) `+ d_prop` (`d/s`).\n- **Worked Exercise (`Slide 16`):** `2,000 bytes × 8 = 16,000 bits`; `R = 20,000,000 bit/s` -> `d_trans = 16,000 / 20,000,000 = 0.0008 s = 0.8 ms`. Combined with `2 ms` propagation = `0.8 + 2 = 2.8 ms`. Excludes `d_proc` and `d_queue`."
+      "slides": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "question": "Solve the Slide 16 Packet Delay exercise (2,000 bytes at 20 Mbit/s + 2 ms propagation) and state what is excluded.",
+      "answer": "**Slide 16 Worked Solution:**\n1. **Convert bytes to bits:** $L = 2,000\\text{ bytes} \\times 8 = \\mathbf{16,000\\text{ bits}}$.\n2. **Transmission delay:** $d_{\\text{trans}} = \\frac{16,000\\text{ bits}}{20,000,000\\text{ bit/s}} = 0.0008\\text{ s} = \\mathbf{0.8\\text{ ms}}$.\n3. **Add propagation:** $0.8\\text{ ms} + 2.0\\text{ ms} = \\mathbf{2.8\\text{ ms}}$.\n- **Excluded Components (`Slide 13`):** Nodal processing ($d_{\\text{proc}}$) and queueing delay ($d_{\\text{queue}}$, driven by $La/R$)."
     },
     {
       "id": "study-w7-q5",
       "bank": "study",
       "week": 7,
-      "slides": [17, 18, 19, 20],
-      "tag": ["practical", "formula"],
-      "meta": ["Midterm Review · Slides 17–20"],
-      "question": "How do you calculate ideal file transfer time and shared-link capacity, and why won't a 1 Gbit/s switch speed up a 20 Mbit/s Internet link?",
-      "answer": "**Key takeaway:** End-to-end ideal throughput is capped by the slowest (bottleneck) link, so upgrading a 100 Mbit/s local switch to 1 Gbit/s cannot speed up a 20 Mbit/s Internet bottleneck.\n\n- **Single Flow (`Slide 18`):** `10 MB = 80 Mbit` over `100, 20, 50 Mbit/s` -> bottleneck `20 Mbit/s` -> `80 / 20 = 4 s`.\n- **Shared Link (`Slide 19`):** `30 clients × 5 MB = 150 MB = 1,200 Mbit` over `20 Mbit/s` -> `1,200 / 20 = 60 s` ideal (excludes overhead, loss, setup, competing traffic).\n- **Switch Upgrade Exercise (`Slide 20`):** No—the `20 Mbit/s` Internet link remains the active bottleneck, so ideal Internet transfer rate stays `20 Mbit/s`."
+      "slides": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "question": "Solve the Week 7 single-flow (10 MB) and shared-classroom (30 x 5 MB) transfer exercises, and explain the 1 Gbit/s switch upgrade question.",
+      "answer": "**1. Single Flow (`Slide 18`):** `10 MB = 80,000,000 bits` across `100, 20, 50 Mbit/s` -> bottleneck is `20 Mbit/s` -> $\\frac{80\\text{ Mbit}}{20\\text{ Mbit/s}} = \\mathbf{4\\text{ s}}$ ideal.\n\n**2. Shared Classroom (`Slide 19`):** `30 students x 5 MB = 150 MB = 1,200 Mbit` over `20 Mbit/s` -> $\\frac{1,200}{20} = \\mathbf{60\\text{ s}}$ ideal (excludes TCP setup, headers, loss, Wi-Fi contention, competing traffic).\n\n**3. Switch Upgrade Exercise (`Slide 20`):** Upgrading the `100 Mbit/s` local switch to `1 Gbit/s` does **not** speed up Internet Moodle downloads because the **`20 Mbit/s` ISP uplink** remains the active bottleneck."
     },
     {
       "id": "study-w7-q6",
       "bank": "study",
       "week": 7,
-      "slides": [21, 22, 23],
-      "tag": ["theory", "formula"],
-      "meta": ["Midterm Review · Slides 21–23"],
-      "question": "Compare TCP vs UDP priorities, trace the Lost Acknowledgement (block 7) scenario, and calculate Stop-and-Wait utilisation.",
-      "answer": "**Key takeaway:** TCP fits files where missing bytes break the file, UDP fits fresh sensor readings, and repeating ACKs on duplicate retries lets stop-and-wait recover from lost ACKs (at ~4.8% utilisation here).\n\n- **Lost ACK (`Slide 22`):** Block 7 arrives -> receiver delivers once & sends ACK -> ACK disappears -> sender times out & resends block 7 with same label -> receiver spots duplicate, suppresses delivery, and repeats ACK.\n- **Stop-and-Wait (`Slide 23`):** `10,000 bits / 10 Mbit/s = 1 ms` sending; `RTT = 20 ms` -> `Cycle = 21 ms` -> `U = 1 / 21 ≈ 4.8%`. Pipelining keeps several packets in flight to use waiting time."
+      "slides": [
+        21,
+        22,
+        23
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "question": "Review TCP vs UDP priorities, the Lost Acknowledgement (Block 7) trace, and Stop-and-Wait utilisation (Slide 23).",
+      "answer": "**1. Transport Choice (`Slide 21`):** TCP fits Moodle PDFs (completeness mandatory); UDP fits live telemetry (freshness over occasional loss).\n\n**2. Lost ACK for Block 7 (`Slide 22`):** Receiver gets Block 7 -> delivers once & sends ACK -> ACK is lost -> sender times out and resends Block 7 with same label -> receiver detects duplicate, suppresses delivery, and repeats ACK.\n\n**3. Stop-and-Wait Utilisation (`Slide 23`):** `10,000 bits / 10 Mbit/s = 1 ms` sending; `RTT = 20 ms` -> $\\text{Cycle} = 21\\text{ ms} \\implies U = 1/21 \\approx \\mathbf{4.76\\%}$ (`~4.8%`). Pipelining keeps multiple packets in flight to utilize waiting time."
     },
     {
       "id": "study-w7-q7",
       "bank": "study",
       "week": 7,
-      "slides": [24, 25, 26, 27],
-      "tag": ["practical", "formula"],
-      "meta": ["Midterm Review · Slides 24–27"],
-      "question": "Solve the Midterm Review TCP Byte Numbers exercise (start 5,000; A=400 B, B=600 B) and list the 4 TCP Throughput Limits.",
-      "answer": "**Key takeaway:** Segment A carries bytes 5,000–5,399 and B carries 5,400–5,999; if B arrives first, the receiver buffers B and keeps sending ACK 5,000 until A arrives (then jumps to ACK 6,000).\n\n- **Worked Exercise (`Slide 26`):** Start `5,000`. Segment A (`400 B`) = `5,000..5,399`. Segment B (`600 B`) = `5,400..5,999`. Both in order -> `ACK 6,000`. If B arrives first & is buffered -> `ACK 5,000` stays unchanged until A fills the gap.\n- **4 TCP Throughput Limits (`Slide 27`):** *Receive window* (receiver buffer space), *Congestion window* (sender network limit), *Bottleneck link* (path capacity), *Application demand* (data ready to send).",
-      "components": ["_components/tcp-handshake-bytes.md"]
+      "slides": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "question": "Solve the Slide 26 TCP Byte Numbers exercise (start 5,000; A=400 B, B=600 B) and list the 4 TCP Throughput Limits.",
+      "answer": "**Slide 26 Worked Solution:**\n- **Segment A (`400 B` from `5,000`):** Carries bytes **`5,000–5,399`**.\n- **Segment B (`600 B`):** Carries bytes **`5,400–5,999`**.\n- **In-order arrival:** Receiver sends **`ACK 6,000`**.\n- **Out-of-order (B arrives first & buffered, A missing):** Receiver keeps sending **`ACK 5,000`** until A fills the gap, then jumps to **`ACK 6,000`**.\n\n**4 TCP Throughput Limits (`Slide 27`):** (1) **Receive window** (`rwnd`), (2) **Congestion window** (`cwnd`), (3) **Bottleneck link** ($R_{\\min}$), and (4) **Application demand**."
     },
     {
       "id": "study-w7-q8",
       "bank": "study",
       "week": 7,
-      "slides": [28, 29, 30, 31, 32],
-      "tag": ["practical"],
-      "meta": ["Midterm Review · Slides 28–32"],
-      "question": "Given gateway ping OK, DNS A=192.0.2.80, TCP 443 open, and HTTP 503, what succeeded, what failed, and what remains untested?",
-      "answer": "**Key takeaway:** Local ICMP, DNS resolution, and TCP port 443 all succeeded; the failure is at the HTTP service (503 Unavailable), leaving TLS/account/file delivery untested.\n\n- **Layer-by-Layer Diagnostic (`Slides 30–31`):** Gateway ping = local ICMP worked; DNS `A` = name resolved; TCP 443 = TCP connection opened; `HTTP 503` = HTTP responder reported unavailable.\n- **Exercise (`Slide 32`):** Does **not** prove the lesson file is available; next step is checking server/application logs or status and retesting.",
-      "components": ["_components/diagnostic-chain.md"]
+      "slides": [
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "question": "Given Gateway Ping OK, DNS A=192.0.2.80, TCP 443 Open, and HTTP 503, separate what succeeded, what failed, and what remains untested.",
+      "answer": "Reading diagnostics strictly layer-by-layer prevents jumping to wrong conclusions (`Slides 28–32`):\n\n- **Succeeded:** Local NIC/L3 & ICMP to gateway (`ping OK`), DNS name resolution (`A = 192.0.2.80`), and TCP 3-way handshake on port `:443` (`open`).\n- **Failed:** The **HTTP application service** returned **`503 Service Unavailable`**.\n- **Untested / Next Step (`Slide 32`):** Does **not** prove Moodle login or file availability; inspect server/application status & logs, then retest the full file download.",
+      "components": [
+        "_components/diagnostic-chain.md"
+      ]
     },
     {
       "id": "study-w7-q9",
       "bank": "study",
       "week": 7,
-      "slides": [33, 34, 35, 36],
-      "tag": ["practical"],
-      "meta": ["Midterm Review · Slides 33–36"],
-      "question": "Compare the 3 Network Upgrade Options, explain Printer Access Control testing, and state the 4 Design Validation rules.",
-      "answer": "**Key takeaway:** Match upgrades to measured evidence (bottleneck/load/survey), verify access control with both allowed and denied tests, and record unresolved assumptions before approval.\n\n- **3 Upgrade Options (`Slide 33`):** *A: 1 Gbit/s switch* -> local wired capacity (needs bottleneck proof); *B: 40 Mbit/s ISP* -> Internet capacity (needs demand/completion times); *C: 2nd AP* -> wireless coverage/airtime (needs seating survey & load test).\n- **Printer Policy (`Slide 34`):** Office may print, students may not—test both allowed and denied cases.\n- **4 Validation Rules (`Slide 35`):** Representative task tests, measure app completion + network behaviour, test allow & deny separately, record unresolved assumptions."
+      "slides": [
+        33,
+        34
+      ],
+      "tag": [
+        "practical"
+      ],
+      "question": "Evaluate the 3 Campus Network Upgrade Options and explain how to test the Printer Access Control rule.",
+      "answer": "**3 Upgrade Options (`Slide 33`):**\n- **Option A (`1 Gbit/s` local switch):** Increases local wired capacity only; requires proof that the switch is the bottleneck.\n- **Option B (`40 Mbit/s` ISP uplink):** Doubles Internet bottleneck capacity; justified by simultaneous download demand/completion times.\n- **Option C (2nd Wi-Fi AP):** Improves wireless coverage/airtime sharing; requires RF site survey & concurrent client test.\n\n**Printer Access Control (`Slide 34`):** Policy = *staff office PCs may print; student laptops may not*. Validation must test **both** an **allowed** staff print job (succeeds) and a **denied** student print attempt (blocked)."
+    },
+    {
+      "id": "study-w7-q10",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        35,
+        36,
+        37
+      ],
+      "tag": [
+        "theory"
+      ],
+      "question": "State the 4 Design Validation rules and the final Midterm Review checklist.",
+      "answer": "Every SE026 network proposal closes with four validation principles (`Slides 35–37`):\n\n1. Test **representative user tasks** (not just `ping`).\n2. Measure **application completion + network behavior**.\n3. Verify **allowed and denied** access rules separately.\n4. Document **unresolved assumptions** honestly and distinguish modeled/sample numbers from live measurements."
+    },
+    {
+      "id": "study-w7-q11",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        19,
+        26
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice (Exam Simulation): 25 students simultaneously download a 6 MB file over a 30 Mbit/s ISP (local switch 100 Mbit/s). Segment 1 (8,000..8,499) arrives, 8,500..8,999 is lost, 9,000..9,499 is buffered. Compute ideal time and cumulative ACK.",
+      "answer": "**Part A — Ideal Shared Transfer Time:**\n- Total demand = $25 \\times 6\\text{ MB} = 150\\text{ MB} = 150 \\times 10^6 \\times 8 = \\mathbf{1.2 \\times 10^9\\text{ bits}}$.\n- Bottleneck = $\\min(100, 30) = \\mathbf{30\\text{ Mbit/s}} = 3 \\times 10^7\\text{ bit/s}$.\n- $T_{\\text{ideal}} = \\frac{1.2 \\times 10^9}{3 \\times 10^7} = \\mathbf{40\\text{ s}}$ (lower bound excluding overhead/loss/Wi-Fi contention).\n\n**Part B — TCP Cumulative ACK Trace:**\n- Segment 1 carries $8,499 - 8,000 + 1 = 500$ bytes -> `ACK 8,500`.\n- `8,500..8,999` is lost; `9,000..9,499` arrives and is buffered -> receiver keeps sending **`ACK 8,500`**.\n- Once `8,500..8,999` is retransmitted and accepted -> ACK jumps to **`9,500`**."
     },
     {
       "id": "quiz-q1",
       "bank": "quiz",
       "week": 1,
-      "tag": ["practical"],
-      "meta": ["Quiz Q1 · 1 pt"],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Quiz Q1 · 1 pt"
+      ],
       "question": "A classroom video service is tested by two teams: one uses 5 wireless clients and the other uses 20. What must they do before using these results to compare two network designs?",
-      "answer": "**Answer: a.** Repeat a defined workload with the same client count, location and timing rules, and record successful playback as well as elapsed time.\n\n- **Why:** Comparing 5 clients vs 20 clients changes the workload and invalidates the comparison. Both teams must hold client count, location, and timing rules fixed and verify actual playback success (not just elapsed time or a single ping)."
+      "answer": "**Answer: a.** Repeat a defined workload with the same client count, location and timing rules, and record successful playback as well as elapsed time.\n\n- **Why:** Changing client count from 5 to 20 alters workload and wireless contention, invalidating comparison. Both teams must hold workload, client count, location, and timer boundaries fixed and verify actual playback success."
     },
     {
       "id": "quiz-q2",
       "bank": "quiz",
       "week": 6,
-      "tag": ["practical"],
-      "meta": ["Quiz Q2 · 1 pt"],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Quiz Q2 · 1 pt"
+      ],
       "question": "A client sends SYN with sequence number 1200. The server sends SYN ACK with sequence number 4000 and acknowledgement 1201. No data is carried. Which pair gives the first DATA byte sequence number for the client and the server?",
-      "answer": "**Answer: a.** Client `1201`; server `4001`.\n\n- **Working:** Each `SYN` flag consumes **1** sequence number (`1200 -> 1201` for client; `4000 -> 4001` for server), while the client's final pure `ACK` consumes **0** sequence numbers."
+      "answer": "**Answer: a.** Client `1201`; server `4001`.\n\n- **Working:** Each `SYN` flag consumes **1** sequence number ($1200 \\to 1201$ for client; $4000 \\to 4001$ for server), whereas the client's final pure `ACK` consumes **0** sequence numbers."
     },
     {
       "id": "quiz-q3",
       "bank": "quiz",
       "week": 2,
-      "tag": ["theory"],
-      "meta": ["Quiz Q3 · 1 pt"],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Quiz Q3 · 1 pt"
+      ],
       "question": "An IP packet crosses two Ethernet links through a router (ordinary forwarding, no NAT, no tunnel). Which description is correct?",
-      "answer": "**Answer: b.** The router removes the incoming link frame and forwards the IP packet in a new frame for the next link.\n\n- **Why:** Link-layer frames (and MAC addresses) are local to each hop; routers operate at Layer 3 (Network), stripping the incoming Ethernet frame and encapsulating the preserved IP packet in a new frame for the outgoing link."
+      "answer": "**Answer: b.** The router removes the incoming link frame and forwards the IP packet in a new frame for the next link.\n\n- **Why:** Link-layer frames (and MAC addresses) are local to each hop; routers strip the incoming Ethernet frame ($H_l$) and encapsulate the preserved IP datagram ($H_n$) in a new frame for the next link."
     },
     {
       "id": "quiz-q4",
       "bank": "quiz",
       "week": 7,
-      "tag": ["practical"],
-      "meta": ["Quiz Q4 · 1 pt"],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Quiz Q4 · 1 pt"
+      ],
       "question": "A proposed design must let students read a shared course folder but prevent them from changing its files. Which test best checks that requirement?",
-      "answer": "**Answer: a.** Use a representative student account to read a known file, then attempt a harmless change and check it is denied without changing the original file.\n\n- **Why:** Access-control validation must test both the **allowed** action (read) and the **denied** action (write/modify) using a representative account—a topology diagram, ping, or private IP never proves file permissions."
+      "answer": "**Answer: a.** Use a representative student account to read a known file, then attempt a harmless change and check it is denied without changing the original file.\n\n- **Why:** Access-control validation must test both the **allowed** action (read) and the **denied** action (modify) using a representative account—a diagram, `ping`, or private IP never proves file permissions."
     },
     {
       "id": "quiz-q5",
       "bank": "quiz",
       "week": 2,
-      "tag": ["practical", "formula"],
-      "meta": ["Quiz Q5 · 1 pt"],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Quiz Q5 · 1 pt"
+      ],
       "question": "A packet contains 1,500 bytes. The link rate is 80 Mbit/s (80,000,000 bit/s). Calculate transmission delay in milliseconds (ignore all other delays).",
-      "answer": "**Answer:** `0.15` ms.\n\n- **Step 1 (Convert bytes to bits):** `1,500 bytes × 8 = 12,000 bits`.\n- **Step 2 (Divide by rate):** `d_trans = L / R = 12,000 / 80,000,000 = 0.00015 s`.\n- **Step 3 (Convert to ms):** `0.00015 × 1,000 = 0.15 ms`."
+      "answer": "**Answer:** **`0.15` ms**.\n\n1. Convert bytes to bits: $L = 1,500 \\times 8 = 12,000\\text{ bits}$.\n2. Compute transmission delay: $d_{\\text{trans}} = \\frac{L}{R} = \\frac{12,000}{80,000,000} = 0.00015\\text{ s}$.\n3. Convert to milliseconds: $0.00015 \\times 1,000 = \\mathbf{0.15\\text{ ms}}$."
     },
     {
       "id": "quiz-q6",
       "bank": "quiz",
       "week": 2,
-      "tag": ["practical", "formula"],
-      "meta": ["Quiz Q6 · 1 pt"],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Quiz Q6 · 1 pt"
+      ],
       "question": "A link is 400 km long. Signal propagation speed is 200,000,000 metres per second. Calculate one-way propagation delay in milliseconds (ignore all other delays).",
-      "answer": "**Answer:** `2` ms.\n\n- **Step 1 (Convert km to metres):** `400 km = 400,000 m`.\n- **Step 2 (Divide by speed):** `d_prop = d / s = 400,000 / 200,000,000 = 0.002 s`.\n- **Step 3 (Convert to ms):** `0.002 × 1,000 = 2 ms`."
+      "answer": "**Answer:** **`2` ms**.\n\n1. Convert km to metres: $d = 400\\text{ km} = 400,000\\text{ m}$.\n2. Compute propagation delay: $d_{\\text{prop}} = \\frac{d}{s} = \\frac{400,000}{200,000,000} = 0.002\\text{ s}$.\n3. Convert to milliseconds: $0.002 \\times 1,000 = \\mathbf{2\\text{ ms}}$."
     },
     {
       "id": "quiz-q7",
       "bank": "quiz",
       "week": 6,
-      "tag": ["practical"],
-      "meta": ["Quiz Q7 · 1 pt"],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Quiz Q7 · 1 pt"
+      ],
       "question": "In a simplified classic AIMD congestion-avoidance model, a window of 8 MSS grows by 1 MSS per RTT for two RTTs, then a congestion signal makes the sender keep half its window. Which sequence of window sizes follows?",
       "answer": "**Answer: b.** `8, 9, 10, 5 MSS`.\n\n- **Working:** Start at `8 MSS` -> RTT 1 (`+1`) = `9 MSS` -> RTT 2 (`+1`) = `10 MSS` -> congestion signal halves `10 / 2 = 5 MSS`."
     },
@@ -579,181 +1795,471 @@
       "id": "quiz-q8",
       "bank": "quiz",
       "week": 2,
-      "tag": ["practical", "formula"],
-      "meta": ["Quiz Q8 · 1 pt"],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Quiz Q8 · 1 pt"
+      ],
       "question": "One flow transfers a 9 MB file over a path with link rates of 30, 8 and 100 Mbit/s (decimal units: 1 MB = 1,000,000 bytes). Assume the slowest link limits sustained rate and ignore setup, headers, loss and competing traffic. Calculate ideal transfer time in seconds.",
-      "answer": "**Answer:** `9` s.\n\n- **Step 1 (Bottleneck link):** `min(30, 8, 100) = 8 Mbit/s = 8,000,000 bit/s`.\n- **Step 2 (File bits):** `9 MB = 9,000,000 bytes × 8 = 72,000,000 bits`.\n- **Step 3 (Transfer time):** `72,000,000 / 8,000,000 = 9 s`."
+      "answer": "**Answer:** **`9` s**.\n\n1. Bottleneck link: $\\min(30, 8, 100) = 8\\text{ Mbit/s} = 8,000,000\\text{ bit/s}$.\n2. File bits: $9\\text{ MB} = 9,000,000 \\times 8 = 72,000,000\\text{ bits}$.\n3. Transfer time: $\\frac{72,000,000}{8,000,000} = \\mathbf{9\\text{ s}}$."
     },
     {
       "id": "quiz-q9",
       "bank": "quiz",
       "week": 3,
-      "tag": ["theory"],
-      "meta": ["Quiz Q9 · 1 pt"],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Quiz Q9 · 1 pt"
+      ],
       "question": "A DNS command returns an A record for a website hostname. What does this observation directly support?",
-      "answer": "**Answer: b.** That query returned IPv4 address data for the requested name at that time.\n\n- **Why:** DNS resolution is separate from TLS certificate validation, user authorisation, and HTTP file delivery."
+      "answer": "**Answer: b.** That query returned IPv4 address data for the requested name at that time.\n\n- **Why:** DNS name resolution is separate from TLS certificate validation, user authorization, and HTTP file delivery."
     },
     {
       "id": "quiz-q10",
       "bank": "quiz",
       "week": 3,
-      "tag": ["theory"],
-      "meta": ["Quiz Q10 · 1 pt"],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Quiz Q10 · 1 pt"
+      ],
       "question": "A browser records a response status of 200 OK and a Content-Type header of text/html. Which statement correctly interprets these two fields?",
-      "answer": "**Answer: a.** The status reports the HTTP request outcome; `Content-Type` describes the returned representation. Neither field alone identifies the exact body contents.\n\n- **Why:** A `200 OK` `text/html` response could be the intended page or a login redirect/form—you must inspect the actual body."
+      "answer": "**Answer: a.** The status reports the HTTP request outcome; `Content-Type` describes the returned representation. Neither field alone identifies the exact body contents.\n\n- **Why:** An `HTTP 200 OK` `text/html` response could be the intended page or a login form—you must inspect the actual body."
     },
     {
       "id": "quiz-q11",
       "bank": "quiz",
       "week": 4,
-      "tag": ["practical"],
-      "meta": ["Quiz Q11 · 1 pt"],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Quiz Q11 · 1 pt"
+      ],
       "question": "A TCP client sends the bytes HELLO followed by a newline. The receiver first reads HE and later LLO followed by the newline. What should a newline-delimited application do?",
-      "answer": "**Answer: c.** Accumulate the ordered bytes until the delimiter is available, then interpret the complete message.\n\n- **Why:** TCP is an ordered byte stream, not a message-preserving protocol; one `send()` can arrive across multiple `recv()` calls, so applications loop until the framing delimiter (`\\n`)."
+      "answer": "**Answer: c.** Accumulate the ordered bytes until the delimiter is available, then interpret the complete message.\n\n- **Why:** TCP delivers an ordered byte stream rather than message boundaries, so applications loop `recv()` until the framing delimiter (`\\n`)."
     },
     {
       "id": "quiz-q12",
       "bank": "quiz",
       "week": 4,
-      "tag": ["theory"],
-      "meta": ["Quiz Q12 · 1 pt"],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Quiz Q12 · 1 pt"
+      ],
       "question": "A sensor sends frequent recent readings. The application can tolerate an occasional missing reading and has its own freshness and congestion policy. Which choice is reasonable?",
-      "answer": "**Answer: b.** UDP can be appropriate if the application handles the needed loss, freshness and traffic-control behavior.\n\n- **Why:** UDP gives no built-in delivery, ordering, or congestion control, so it fits loss-tolerant fresh telemetry only when the application supplies freshness/congestion policies."
+      "answer": "**Answer: b.** UDP can be appropriate if the application handles the needed loss, freshness and traffic-control behavior.\n\n- **Why:** UDP supplies no built-in delivery, ordering, or congestion control, so it fits loss-tolerant fresh telemetry when the application implements those policies."
     },
     {
       "id": "quiz-q13",
       "bank": "quiz",
       "week": 5,
-      "tag": ["practical"],
-      "meta": ["Quiz Q13 · 1 pt"],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Quiz Q13 · 1 pt"
+      ],
       "question": "In an alternating-bit stop-and-wait model, the receiver accepts DATA1 and sends ACK1. ACK1 is delayed, so the sender times out. A second DATA1 arrives while the receiver expects DATA0. What should happen?",
-      "answer": "**Answer: a.** Recognise the old label, do not deliver it again, and repeat `ACK1`.\n\n- **Why:** Suppressing duplicate delivery preserves once-only application delivery, while repeating `ACK1` lets the sender advance to `DATA0`."
+      "answer": "**Answer: a.** Recognise the old label, do not deliver it again, and repeat `ACK1`.\n\n- **Why:** Suppressing duplicate delivery keeps application data once-only, while repeating `ACK1` lets the sender advance to `DATA0`."
     },
     {
       "id": "quiz-q14",
       "bank": "quiz",
       "week": 5,
-      "tag": ["theory"],
-      "meta": ["Quiz Q14 · 1 pt"],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Quiz Q14 · 1 pt"
+      ],
       "question": "A sender retransmits after a timeout. The trace does not show whether the original data or acknowledgement was lost or delayed. Which conclusion is justified?",
-      "answer": "**Answer: b.** The sender did not receive the expected acknowledgement in time; more evidence is needed to identify the cause.\n\n- **Why:** From the sender's viewpoint, lost DATA, lost ACK, and delayed ACK all look identical—only a timeout."
+      "answer": "**Answer: b.** The sender did not receive the expected acknowledgement in time; more evidence is needed to identify the cause.\n\n- **Why:** From the sender's perspective, lost DATA, lost ACK, and delayed ACK all produce an identical timeout."
     },
     {
       "id": "quiz-q15",
       "bank": "quiz",
       "week": 5,
-      "tag": ["practical", "formula"],
-      "meta": ["Quiz Q15 · 1 pt"],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Quiz Q15 · 1 pt"
+      ],
       "question": "A stop-and-wait sender transmits an 8,000-bit packet on an 8 Mbit/s link. The additional round-trip wait, excluding that packet transmission time, is 9 ms (ignore loss and ACK tx/processing). What percentage of each cycle is spent transmitting?",
-      "answer": "**Answer:** `10` (10%).\n\n- **Step 1 (Sending time):** `T_tx = 8,000 / 8,000,000 = 0.001 s = 1 ms`.\n- **Step 2 (Complete cycle):** `Cycle = T_tx + RTT = 1 + 9 = 10 ms`.\n- **Step 3 (Utilisation):** `U = 1 / 10 = 0.10 = 10%`."
+      "answer": "**Answer:** **`10` (10%)**.\n\n1. Sending time: $T_{\\text{tx}} = \\frac{8,000}{8,000,000} = 0.001\\text{ s} = 1\\text{ ms}$.\n2. Complete cycle: $\\text{Cycle} = T_{\\text{tx}} + \\text{RTT} = 1 + 9 = 10\\text{ ms}$.\n3. Utilisation: $U = \\frac{1}{10} = 0.10 = \\mathbf{10\\%}$."
     },
     {
       "id": "quiz-q16",
       "bank": "quiz",
       "week": 5,
-      "tag": ["theory"],
-      "meta": ["Quiz Q16 · 1 pt"],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Quiz Q16 · 1 pt"
+      ],
       "question": "Why can pipelining improve utilisation compared with stop-and-wait on a path with a long round-trip delay?",
-      "answer": "**Answer: b.** It permits multiple packets to be outstanding, using time that stop-and-wait would spend waiting.\n\n- **Why:** Pipelining does not remove ACKs, prevent congestion, or change propagation speed—it fills the idle RTT waiting window with additional transmissions."
+      "answer": "**Answer: b.** It permits multiple packets to be outstanding, using time that stop-and-wait would spend waiting.\n\n- **Why:** Pipelining does not remove ACKs, eliminate congestion, or change propagation speed—it fills the idle RTT wait with additional packets in flight."
     },
     {
       "id": "quiz-q17",
       "bank": "quiz",
       "week": 6,
-      "tag": ["practical", "formula"],
-      "meta": ["Quiz Q17 · 1 pt"],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Quiz Q17 · 1 pt"
+      ],
       "question": "In an established TCP connection, one segment carries consecutive data bytes numbered 6200 through 6599 inclusive (ignore SYN/FIN and wrap). How many DATA bytes does that segment carry?",
-      "answer": "**Answer:** `400` bytes.\n\n- **Working:** `6599 - 6200 + 1 = 400` bytes (equivalently, next expected byte is `6600`, and `6600 - 6200 = 400`)."
+      "answer": "**Answer:** **`400` bytes**.\n\n- **Working:** $6599 - 6200 + 1 = \\mathbf{400\\text{ bytes}}$ (equivalently, next expected byte is `6600`, and $6600 - 6200 = 400$)."
     },
     {
       "id": "quiz-q18",
       "bank": "quiz",
       "week": 6,
-      "tag": ["practical"],
-      "meta": ["Quiz Q18 · 1 pt"],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Quiz Q18 · 1 pt"
+      ],
       "question": "A TCP receiver already has all bytes before 2000. It buffers bytes 2300 through 2499 while 2000 through 2299 are missing. The missing bytes then arrive correctly. What cumulative ACK can it send now (assuming later bytes remain buffered)?",
-      "answer": "**Answer: d.** `2500`.\n\n- **Working:** Once `2000–2299` arrives, the receiver has contiguous bytes up through `2499` (including the buffered `2300–2499`), so the next expected byte is `2500`."
+      "answer": "**Answer: d.** `2500`.\n\n- **Working:** Once `2000–2299` arrives, the receiver holds contiguous bytes up through `2499` (including buffered `2300–2499`), so the next expected byte is **`2500`**."
     },
     {
       "id": "quiz-q19",
       "bank": "quiz",
       "week": 6,
-      "tag": ["practical", "formula"],
-      "meta": ["Quiz Q19 · 1 pt"],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Quiz Q19 · 1 pt"
+      ],
       "question": "In the simplified TCP window model (in BYTES), receive window = 9000 bytes, congestion window = 15000 bytes, and 6500 bytes are outstanding. How many ADDITIONAL data bytes may the sender send now?",
-      "answer": "**Answer:** `2500` bytes.\n\n- **Working:** Effective window = `min(rwnd, cwnd) = min(9000, 15000) = 9000` bytes. Remaining sendable = `9000 - 6500 = 2500` bytes."
+      "answer": "**Answer:** **`2500` bytes**.\n\n- **Working:** Effective window = $\\min(9000, 15000) = 9000\\text{ bytes}$; remaining sendable = $9000 - 6500 = \\mathbf{2500\\text{ bytes}}$."
     },
     {
       "id": "quiz-q20",
       "bank": "quiz",
       "week": 3,
-      "tag": ["practical"],
-      "meta": ["Quiz Q20 · 1 pt"],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Quiz Q20 · 1 pt"
+      ],
       "question": "A student opens a saved course-file link. The browser receives HTTP 200 OK, Content-Type text/html, and a body containing a login form, while the intended file is a PDF. What is the best next step?",
-      "answer": "**Answer: c.** Inspect the final URL and returned page, then check the expected sign-in and file-access steps using the intended account.\n\n- **Why:** `200 OK` with `text/html` means the server returned an HTML login page instead of the PDF because the user is not authenticated/authorized yet."
+      "answer": "**Answer: c.** Inspect the final URL and returned page, then check the expected sign-in and file-access steps using the intended account.\n\n- **Why:** `200 OK` with `text/html` indicates the server returned an HTML login page instead of the PDF because the user is not yet authenticated/authorized."
     },
     {
       "id": "remember-w1-q1",
       "bank": "remember",
       "week": 1,
-      "tag": ["theory"],
-      "meta": ["Week 1 Exit Ticket"],
-      "question": "State the four Week 1 exit-ticket checks (AP vs router, local vs remote path, requirement vs assumption, and ping's limit).",
-      "answer": "**Key takeaway:** AP connects Wi-Fi to LAN, router forwards between networks, local printing stays on LAN while Moodle crosses the gateway/ISP, and ping tests only ICMP reachability.\n\n- **Requirement vs Assumption:** Requirement = user need (*students need Moodle in both rooms*); Assumption = unconfirmed planning claim (*one AP covers each room*)."
+      "tag": [
+        "theory"
+      ],
+      "question": "How do an Access Point (AP), Switch, and Gateway Router differ in role?",
+      "answer": "An **AP** bridges Wi-Fi devices onto the LAN; a **switch** connects wired Ethernet devices inside one LAN; a **gateway router** forwards IP packets between separate networks (e.g., LAN to ISP)."
+    },
+    {
+      "id": "remember-w1-q2",
+      "bank": "remember",
+      "week": 1,
+      "tag": [
+        "theory"
+      ],
+      "question": "What is the strict difference between a Requirement, Constraint, Assumption, and Open Question?",
+      "answer": "**Requirement** = user need; **Constraint** = fixed limit; **Assumption** = unconfirmed planning claim; **Open question** = missing fact to ask before committing (never invent capacities or budgets)."
+    },
+    {
+      "id": "remember-w1-q3",
+      "bank": "remember",
+      "week": 1,
+      "tag": [
+        "practical"
+      ],
+      "question": "What does ping prove, and what two major things does a ping reply NOT prove?",
+      "answer": "`ping` proves **IP/ICMP reachability** and probe RTT only—it does **not** prove application login/authentication or multi-user download throughput."
+    },
+    {
+      "id": "remember-w1-q4",
+      "bank": "remember",
+      "week": 1,
+      "tag": [
+        "theory"
+      ],
+      "question": "Which campus traffic stays inside the LAN, and which crosses the gateway router?",
+      "answer": "**Local traffic** (student laptop -> AP -> switch -> local printer) stays inside the LAN; **remote traffic** (Moodle, video meetings) crosses the gateway router and ISP."
     },
     {
       "id": "remember-w2-q1",
       "bank": "remember",
       "week": 2,
-      "tag": ["theory"],
-      "meta": ["Week 2 Checkpoint"],
-      "question": "What happens if packet length doubles, and what can an encrypted packet capture still reveal?",
-      "answer": "**Key takeaway:** Doubling packet length doubles transmission delay (L/R) while leaving propagation delay (d/s) unchanged; encrypted captures still expose IPs, ports, sizes, and timing.\n\n- **Router rule:** A router strips and replaces only the link frame (`Hl`), keeping IP headers (`Hn`) intact."
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "question": "Write the total nodal delay equation and explain what happens as traffic intensity La/R approaches 1.",
+      "answer": "$d_{\\text{nodal}} = d_{\\text{proc}} + d_{\\text{queue}} + d_{\\text{trans}} + d_{\\text{prop}}$, with $d_{\\text{trans}} = L/R$ and $d_{\\text{prop}} = d/s$. As $La/R \\to 1$, queueing delay grows sharply; for $La/R > 1$, finite buffers overflow and drop packets."
+    },
+    {
+      "id": "remember-w2-q2",
+      "bank": "remember",
+      "week": 2,
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "question": "What determines ideal end-to-end throughput along a multi-hop path?",
+      "answer": "The **slowest (bottleneck) link** ($R_{\\min}$) caps sustained end-to-end throughput; upgrading faster links cannot accelerate a narrower bottleneck."
+    },
+    {
+      "id": "remember-w2-q3",
+      "bank": "remember",
+      "week": 2,
+      "tag": [
+        "theory"
+      ],
+      "question": "Name the 5 Internet protocol layers, their data units, and the 2 extra OSI layers.",
+      "answer": "Application (**message**) -> Transport (**segment**, $H_t$) -> Network (**datagram**, $H_n$) -> Link (**frame**, $H_l$) -> Physical (bits). OSI adds **Session** and **Presentation**."
+    },
+    {
+      "id": "remember-w2-q4",
+      "bank": "remember",
+      "week": 2,
+      "tag": [
+        "theory"
+      ],
+      "question": "What does a router rewrite during normal forwarding, and what does an encrypted Wireshark capture still expose?",
+      "answer": "A router strips the incoming link frame ($H_l$) and builds a new frame for the outgoing link while keeping IP addresses ($H_n$) intact. Encrypted captures still expose **IPs, ports, packet sizes, timing, and DNS/SNI metadata**."
+    },
+    {
+      "id": "remember-w2-q5",
+      "bank": "remember",
+      "week": 2,
+      "tag": [
+        "theory"
+      ],
+      "question": "List the 3 network attack types and 5 lines of defense covered in Week 2.",
+      "answer": "**Attacks:** Packet sniffing, IP spoofing, DoS/botnets. **Defenses:** Authentication, confidentiality (encryption), integrity (digital signatures), VPNs, and off-by-default firewalls."
     },
     {
       "id": "remember-w3-q1",
       "bank": "remember",
       "week": 3,
-      "tag": ["theory"],
-      "meta": ["Week 3 Checkpoint"],
-      "question": "How does an HTTP error differ from a DNS failure, and why do browser DevTools see headers that Wireshark cannot on HTTPS?",
-      "answer": "**Key takeaway:** An HTTP error means DNS and TCP succeeded and the server replied; DevTools run inside the browser after TLS decryption.\n\n- **DNS vs HTTP:** DNS failure = hostname never resolved to an IP; HTTP 404/503 = connection opened and server returned a status."
+      "tag": [
+        "theory"
+      ],
+      "question": "Why does addressing a receiving process require IP + transport protocol + port number?",
+      "answer": "Many processes share one host IP, and TCP vs UDP maintain separate port spaces—all three are needed to demultiplex traffic to the right socket."
+    },
+    {
+      "id": "remember-w3-q2",
+      "bank": "remember",
+      "week": 3,
+      "tag": [
+        "theory"
+      ],
+      "question": "How do HTTP/1.1 & HTTP/2 differ from HTTP/3 in underlying transport?",
+      "answer": "HTTP/1.1 and HTTP/2 run over **TCP** (single-connection HTTP/2 suffers HoL blocking on packet loss); **HTTP/3** runs over **QUIC (UDP)** with per-stream recovery and built-in TLS 1.3."
+    },
+    {
+      "id": "remember-w3-q3",
+      "bank": "remember",
+      "week": 3,
+      "tag": [
+        "theory"
+      ],
+      "question": "Name the 3 DNS server hierarchy tiers and what TTL controls.",
+      "answer": "**Root -> TLD -> Authoritative** (queried by a host's Local DNS resolver on a cache miss). **TTL** controls how long a cached record remains valid before expiring."
+    },
+    {
+      "id": "remember-w3-q4",
+      "bank": "remember",
+      "week": 3,
+      "tag": [
+        "theory"
+      ],
+      "question": "Distinguish DNS A, AAAA, CNAME, NS, and MX records.",
+      "answer": "`A` = IPv4; `AAAA` = IPv6; `CNAME` = alias -> canonical name; `NS` = authoritative name server; `MX` = SMTP mail server."
+    },
+    {
+      "id": "remember-w3-q5",
+      "bank": "remember",
+      "week": 3,
+      "tag": [
+        "practical"
+      ],
+      "question": "How do a 404 response, a stopped server, and a 200 OK text/html login page differ in Lab 3?",
+      "answer": "`404` proves DNS, TCP, and HTTP server **worked** (path missing); a stopped server yields a browser connection error with **no HTTP status**; `200 OK text/html` can be a login page rather than an intended PDF."
     },
     {
       "id": "remember-w4-q1",
       "bank": "remember",
       "week": 4,
-      "tag": ["theory"],
-      "meta": ["Week 4 Checkpoint"],
-      "question": "Why is an IP address alone insufficient to identify a server process, and does UDP forbid application-level acknowledgements?",
-      "answer": "**Key takeaway:** Multiple processes share one host IP so ports are required; UDP does not forbid app-level ACKs—the application simply has to implement them itself.\n\n- **TCP Framing:** TCP is a byte stream, so apps must add delimiters (like `\\n`) or length prefixes."
+      "tag": [
+        "theory"
+      ],
+      "question": "Compare TCP (SOCK_STREAM) and UDP (SOCK_DGRAM) sockets on delivery, framing, and handshakes.",
+      "answer": "`SOCK_STREAM` (TCP) uses a handshake to provide a reliable, ordered **byte stream** needing app framing (`\\n` + `recv()` loop); `SOCK_DGRAM` (UDP) preserves **datagram boundaries** with no handshake, delivery, or order guarantee."
+    },
+    {
+      "id": "remember-w4-q2",
+      "bank": "remember",
+      "week": 4,
+      "tag": [
+        "theory"
+      ],
+      "question": "Contrast server listening ports with client ephemeral ports, and state what plain TCP/UDP sockets omit.",
+      "answer": "Servers bind a fixed port (`127.0.0.1:12000`) while clients receive dynamic OS **ephemeral ports**. Plain TCP/UDP sockets provide **neither encryption nor minimum speed**."
+    },
+    {
+      "id": "remember-w4-q3",
+      "bank": "remember",
+      "week": 4,
+      "tag": [
+        "practical"
+      ],
+      "question": "What does an absent-server error in Lab 4 prove vs NOT prove?",
+      "answer": "It shows no local process is listening on `127.0.0.1:12000` (TCP refuses; UDP times out or raises `ConnectionResetError` on Windows)—it does **not** demonstrate random network packet loss."
     },
     {
       "id": "remember-w5-q1",
       "bank": "remember",
       "week": 5,
-      "tag": ["theory"],
-      "meta": ["Week 5 Review"],
-      "question": "Why does a timeout fail to prove DATA loss, and why acknowledge a duplicate without delivering it again?",
-      "answer": "**Key takeaway:** A timeout only proves no matching ACK arrived in time (DATA or ACK could be lost/delayed); repeating the ACK lets the sender advance while preventing duplicate app delivery.\n\n- **Utilisation assumptions:** Ideal `U = T_tx / (T_tx + RTT)` assumes no loss, one packet in flight, and negligible ACK transmission/processing."
+      "tag": [
+        "theory"
+      ],
+      "question": "List what each rdt version (1.0, 2.0, 2.1, 2.2, 3.0) adds.",
+      "answer": "`1.0` = ideal channel; `2.0` = checksum + ACK/NAK; `2.1` = `0/1` sequence labels for corrupted feedback; `2.2` = ACK-only (no NAK); `3.0` = countdown timer + timeout for packet/ACK loss."
+    },
+    {
+      "id": "remember-w5-q2",
+      "bank": "remember",
+      "week": 5,
+      "tag": [
+        "theory"
+      ],
+      "question": "In rdt3.0, why does the receiver acknowledge a duplicate packet without delivering it again, and why can't a timeout prove DATA loss?",
+      "answer": "Suppressing redelivery keeps app delivery **once-only** while repeating the ACK unblocks the sender. A timeout only proves no ACK arrived in time (DATA or ACK could be lost or delayed)."
+    },
+    {
+      "id": "remember-w5-q3",
+      "bank": "remember",
+      "week": 5,
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "question": "State the stop-and-wait utilisation formula and why pipelining improves it.",
+      "answer": "$U = \\frac{T_{\\text{tx}}}{T_{\\text{tx}} + \\text{RTT}}$ ($T_{\\text{tx}} = L/R$; ignores loss and ACK tx/processing). **Pipelining** keeps multiple packets in flight to fill the idle RTT wait."
+    },
+    {
+      "id": "remember-w5-q4",
+      "bank": "remember",
+      "week": 5,
+      "tag": [
+        "theory"
+      ],
+      "question": "Why must toy DATA0/ACK0 labels never be confused with TCP numbers?",
+      "answer": "`DATA0`/`ACK0` identify **whole teaching-model messages** in alternating-bit stop-and-wait, whereas TCP numbers **individual bytes** in a stream."
     },
     {
       "id": "remember-w6-q1",
       "bank": "remember",
       "week": 6,
-      "tag": ["theory"],
-      "meta": ["Week 6 Key Rules"],
-      "question": "Summarize the 4 key TCP rules (SYN/ACK seq space, gap ACKs, window limit, and useful throughput).",
-      "answer": "**Key takeaway:** SYN/FIN use 1 seq # (pure ACK uses 0), cumulative ACKs point to the first missing byte, effective window is min(rwnd, cwnd), and useful throughput counts only hash-verified transfers.\n\n- **Bottleneck:** Ideal transfer time = file bits / slowest link rate (`1 MB = 10^6 bytes`)."
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "question": "State TCP byte-numbering rules for payload bytes, SYN/FIN, and pure ACKs.",
+      "answer": "$\\text{Last byte} = \\text{Seq} + \\text{Bytes} - 1$; $\\text{ACK} = \\text{Seq} + \\text{Bytes}$. `SYN` and `FIN` each consume **1** sequence number; a pure `ACK` consumes **0**."
+    },
+    {
+      "id": "remember-w6-q2",
+      "bank": "remember",
+      "week": 6,
+      "tag": [
+        "theory"
+      ],
+      "question": "What does a TCP cumulative ACK report when out-of-order segments arrive across a gap?",
+      "answer": "It always reports the **next contiguous byte expected** (pointing to the **first missing byte**) until the gap is filled, even if later segments are buffered."
+    },
+    {
+      "id": "remember-w6-q3",
+      "bank": "remember",
+      "week": 6,
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "question": "How do rwnd and cwnd bound TCP bytes in flight and window-limited throughput?",
+      "answer": "$\\text{Sendable} = \\min(\\text{rwnd}, \\text{cwnd}) - \\text{Outstanding}$; $\\text{Window rate} \\approx \\frac{\\text{Window (bytes)}}{\\text{RTT (s)}} \\times 8$."
+    },
+    {
+      "id": "remember-w6-q4",
+      "bank": "remember",
+      "week": 6,
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "question": "State the TCP TimeoutInterval formula and contrast Slow Start, AIMD, and CUBIC.",
+      "answer": "$\\text{TimeoutInterval} = \\text{EstimatedRTT} + 4\\,\\text{DevRTT}$. **Slow Start** doubles `cwnd` (`4->8->16 MSS`) to `ssthresh`; **AIMD** adds `+1 MSS/RTT` and halves on loss; **CUBIC** recovers slowly near the old peak and faster past it."
+    },
+    {
+      "id": "remember-w6-q5",
+      "bank": "remember",
+      "week": 6,
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "question": "What units define ideal file transfer time, and what makes a timing trial valid for useful throughput?",
+      "answer": "Use **decimal units** ($1\\text{ MB} = 10^6\\text{ bytes} = 8 \\times 10^6\\text{ bits}$) over $R_{\\text{bottleneck}}$. **Useful throughput** counts only transfers verified with a **matching receiver file hash** under fixed workload, path, and timer boundaries."
     },
     {
       "id": "remember-w7-q1",
       "bank": "remember",
       "week": 7,
-      "tag": ["practical"],
-      "meta": ["Week 7 Midterm Summary"],
-      "question": "What are the four Midterm Review pillars for validating a network design?",
-      "answer": "**Key takeaway:** Define testable user requirements, trace topology/layers, size capacity against the bottleneck, and verify with layer-by-layer diagnostics plus allowed/denied acceptance tests.\n\n- **Never skip:** Record unresolved assumptions and distinguish modeled/sample evidence from live measurements."
+      "tag": [
+        "practical"
+      ],
+      "question": "What are the 4 ordered steps in the Midterm Review diagnostic chain?",
+      "answer": "1. Gateway Ping (local ICMP) -> 2. DNS Lookup (`A` record) -> 3. TCP Port Test (`:443`) -> 4. HTTP status + `Content-Type` + body/hash verification."
+    },
+    {
+      "id": "remember-w7-q2",
+      "bank": "remember",
+      "week": 7,
+      "tag": [
+        "practical"
+      ],
+      "question": "Why won't upgrading a 100 Mbit/s switch to 1 Gbit/s speed up Moodle downloads over a 20 Mbit/s ISP?",
+      "answer": "Because the **`20 Mbit/s` ISP uplink** remains the slowest (bottleneck) link on the path."
+    },
+    {
+      "id": "remember-w7-q3",
+      "bank": "remember",
+      "week": 7,
+      "tag": [
+        "practical"
+      ],
+      "question": "State the 4 Design Validation rules from Lecture 7.",
+      "answer": "1. Run representative user-task tests; 2. Measure app completion + network behavior; 3. Test allowed and denied access rules separately; 4. Record unresolved assumptions and distinguish modeled data from live measurements."
     }
   ]
 }

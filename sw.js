@@ -48,6 +48,13 @@ async function cacheAll(urls) {
           for (const f of fontUrls) await putSafe(cache, f);
         } catch (e) { /* ignore */ }
       }
+      if (url.includes('katex.min.css') && res.type !== 'opaque') {
+        try {
+          const css = await res.clone().text();
+          const fontUrls = Array.from(css.matchAll(/url\((fonts\/[^)"']+\.woff2)\)/g)).map((m) => new URL(m[1], url).href);
+          for (const f of fontUrls) await putSafe(cache, f);
+        } catch (e) { /* ignore */ }
+      }
     } else {
       failed++;
     }

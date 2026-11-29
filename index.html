@@ -21,6 +21,9 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
     :root,
     [data-theme="light"] {
@@ -447,6 +450,8 @@
       background: var(--amber-soft);
     }
 
+    .katex { font-size: 1.04em; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 10px 0; }
     .md-component-slot { margin: 10px 0; }
     .md-component-loading { font-size: 13px; color: var(--muted); }
 
@@ -1062,75 +1067,32 @@
       .md-article { padding: 18px; }
     }
 
-    /* Audiobook Player */
-    .qa-play-btn {
+    /* Card Tag Pills, Review Star & Quick Guide */
+    .qa-review-btn {
       float: right;
       margin-left: 8px;
       padding: 2px 9px;
       font: 600 12px "IBM Plex Sans", sans-serif;
-      color: var(--cyan);
-      background: var(--accent-soft);
+      color: var(--muted);
+      background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 999px;
       cursor: pointer;
     }
-    .qa-play-btn:hover { border-color: var(--cyan); }
-    .md-article details.audio-active-card {
-      border-color: var(--cyan);
-      border-left-color: var(--cyan);
-      box-shadow: 0 0 0 2px var(--accent-soft);
-    }
-    body.audio-open .md-scroll { padding-bottom: 230px; }
-    .audio-dock {
-      position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: 14px;
-      z-index: 60;
-      max-width: 980px;
-      margin: 0 auto;
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 10px 14px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-    }
-    .audio-dock.open { display: flex; flex-direction: column; gap: 8px; }
-    .audio-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .audio-pos, .audio-line-pos { font-size: 12px; color: var(--muted); font-family: "IBM Plex Mono", monospace; }
-    .audio-badge {
-      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
-      padding: 2px 9px; border-radius: 999px; border: 1px solid var(--cyan); color: var(--cyan);
-    }
-    .audio-badge.is-answer { border-color: var(--emerald); color: var(--emerald); }
-    .audio-close { margin-left: auto; }
-    .audio-caption {
-      font-size: 15px; line-height: 1.45; color: var(--text);
-      max-height: 4.4em; overflow: auto;
-      background: var(--surface-raised); border-radius: 6px; padding: 8px 10px;
-    }
-    .audio-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .audio-nav-group, .audio-settings { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .audio-settings { margin-left: auto; }
-    .audio-nav-group .ctrl-btn { min-width: 64px; padding: 9px 12px; font-size: 14px; }
-    .audio-play-main { min-width: 96px !important; background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
-    .audio-settings select { max-width: 170px; }
-    .audio-hints { font-size: 11.5px; color: var(--muted); }
-    .audio-section-title {
-      font-size: 12px; font-weight: 600; color: var(--text);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px;
-    }
-    .audio-badge.is-section { border-color: var(--amber); color: var(--amber); }
+    .qa-review-btn:hover { border-color: var(--amber); color: var(--amber); }
+    .qa-review-btn.is-flagged { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
     .qa-tag-row { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 8px; vertical-align: middle; }
     .qa-tag-pill {
       font: 600 10.5px "IBM Plex Mono", monospace;
       padding: 1px 7px; border-radius: 999px;
       border: 1px solid var(--border-strong); color: var(--muted); background: var(--surface);
     }
+    .qa-tag-pill.tag-core { border-color: var(--cyan); color: var(--cyan); background: var(--accent-soft); }
     .qa-tag-pill.tag-radar { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
     .qa-tag-pill.tag-theory { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .qa-tag-pill.tag-practical { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-soft); }
+    .qa-tag-pill.tag-formula { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
+    .qa-tag-pill.tag-extra { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
     .qa-tag-pill.tag-review { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
     .ctrl-btn.is-offline-saved { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-soft); }
     .ctrl-btn.is-flagged { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
@@ -1138,9 +1100,88 @@
     .section-filter-select { max-width: 230px; width: auto; }
     .md-section.hidden-by-section, .md-section.hidden-by-done { display: none !important; }
 
-    @media (max-width: 820px) {
-      .audio-settings { margin-left: 0; }
-      .audio-nav-group .ctrl-btn { flex: 1 1 28%; }
+    .overview-guide {
+      margin: 0 0 20px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+    .overview-guide-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .overview-guide-head h2 {
+      margin: 0; font: 700 16px "Space Grotesk", sans-serif; color: var(--text);
+    }
+    .overview-guide-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .overview-guide-steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+    }
+    .guide-step {
+      padding: 10px 12px; border-radius: 8px; background: var(--surface-raised); border: 1px solid var(--border);
+      font-size: 13px; line-height: 1.45;
+    }
+    .guide-step strong { display: block; margin-bottom: 3px; color: var(--text); font-size: 13.5px; }
+    .guide-step span { color: var(--muted); }
+    .overview-guide-show-wrap { margin: 0 0 14px; display: none; }
+
+    dialog.tutorial-dialog {
+      margin: auto;
+      padding: 0;
+      width: min(680px, calc(100vw - 28px));
+      max-height: calc(100dvh - 32px);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    dialog.tutorial-dialog:modal { overscroll-behavior: contain; }
+    dialog.tutorial-dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(2px);
+    }
+    dialog.tutorial-dialog[open] { display: flex; flex-direction: column; }
+    .tutorial-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+    }
+    .tutorial-head h1 { margin: 0; font: 700 18px "Space Grotesk", sans-serif; }
+    .tutorial-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.55; }
+    .tutorial-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .tutorial-shortcuts {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px;
+      padding: 10px 12px; border-radius: 8px; background: var(--surface-raised); border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .tutorial-foot {
+      display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+      padding: 12px 18px; border-top: 1px solid var(--border); background: var(--surface-raised);
+    }
+
+    .sync-pptx-stage {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    }
+    .sync-pptx-card {
+      width: min(100%, 820px); max-height: 100%; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 24px 28px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    }
+    .sync-pptx-card h2 {
+      margin: 0 0 14px; font: 700 22px/1.3 "Space Grotesk", sans-serif; color: var(--text);
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .sync-pptx-card ul {
+      margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;
+      font-size: 15px; line-height: 1.55; color: var(--text);
+    }
+    .sync-pptx-meta {
+      margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--border);
+      font: 500 12px "IBM Plex Mono", monospace; color: var(--muted);
     }
 
     #pdfPane { display: none; flex-direction: column; width: 100%; height: 100%; }
@@ -1246,7 +1287,7 @@
         overflow: visible !important;
         display: block !important;
       }
-      .topbar, .sidebar, .md-outline, .md-toolbar, .progress-track, .check-btn, .audio-dock, .qa-play-btn, #mdAudioBtn, #slideSyncBtn, #offlineBtn, .sync-bar, .sync-notes-box {
+      .topbar, .sidebar, .md-outline, .md-toolbar, .progress-track, .check-btn, .qa-review-btn, #tutorialBtn, #slideSyncBtn, #offlineBtn, .sync-bar, .sync-notes-box {
         display: none !important;
       }
       .md-article {
@@ -1284,7 +1325,7 @@
         </button>
         <button class="ctrl-btn" id="offlineBtn" type="button" title="Save all study guides for offline viewing and reload">Save Offline</button>
         <button class="ctrl-btn" id="slideSyncBtn" type="button" disabled title="Study slides side-by-side with matching questions">Slide Sync</button>
-        <button class="ctrl-btn" id="mdAudioBtn" type="button" disabled title="Open Q&A Audiobook Player">Audiobook</button>
+        <button class="ctrl-btn" id="tutorialBtn" type="button" title="How to study with Study Hub">Guide</button>
         <button class="ctrl-btn topbar-secondary" id="focusBtn" type="button" title="Toggle Focus Mode (F)">Focus</button>
         <button class="ctrl-btn topbar-secondary" id="themeToggle" type="button" title="Switch light / dark mode">Dark</button>
         <a class="ctrl-btn topbar-secondary" id="openTabLink" href="#" target="_blank" rel="noopener" style="display:none;">Raw .md</a>
@@ -1314,9 +1355,40 @@
             <div class="overview-head">
               <div>
                 <h1>All subjects and study guides</h1>
-                <p>Drop any <code>.md</code> file (with Mermaid diagrams, <code>&lt;details&gt;</code> recall cards, GitHub alerts, or <code>event-storming</code> blocks) into a subject folder and push — GitHub Pages indexes and renders it automatically.</p>
+                <p>Pick a subject below. Start with <strong>Course Overview</strong>, then use <strong>Slide Sync</strong> to step through lecture slides side-by-side with matching Q&amp;A cards and notes.</p>
               </div>
             </div>
+            <div class="overview-guide-show-wrap" id="overviewGuideShowWrap">
+              <button class="ctrl-btn" id="overviewGuideShowBtn" type="button">Show Quick Study Guide</button>
+            </div>
+            <section class="overview-guide" id="overviewGuide" aria-label="How to Study">
+              <div class="overview-guide-head">
+                <h2>How to Study Here (Quick Start)</h2>
+                <div class="overview-guide-actions">
+                  <button class="ctrl-btn" id="overviewSlideSyncBtn" type="button">Open Slide Sync</button>
+                  <button class="ctrl-btn" id="overviewOpenGuideBtn" type="button">Full Tutorial</button>
+                  <button class="ctrl-btn" id="overviewGuideHideBtn" type="button">Hide</button>
+                </div>
+              </div>
+              <div class="overview-guide-steps">
+                <div class="guide-step">
+                  <strong>1. Read Course Overview</strong>
+                  <span>Open <code>overview.md</code> first for what the subject means, the 6 Core Ideas, formulas, and the <b>Technical Vocabulary Decoder</b>.</span>
+                </div>
+                <div class="guide-step">
+                  <strong>2. Use Slide Sync</strong>
+                  <span>Study <code>.pdf</code> and <code>.pptx</code> slides beside matching Q&amp;A cards, toggle <b>Hide Q&amp;A</b> to self-test, and save per-slide notes.</span>
+                </div>
+                <div class="guide-step">
+                  <strong>3. Filter &amp; Drill</strong>
+                  <span>Filter by <b>Core</b> (mainstream exam topics), <b>Theory</b>, <b>Practical</b>, <b>Formula</b>, <b>Extra</b>, or star cards with <code>☆</code> for <b>Review</b>.</span>
+                </div>
+                <div class="guide-step">
+                  <strong>4. Track Mastery</strong>
+                  <span>Click <b>Mark done</b> per week, use <b>Hide done</b>, press <code>F</code> for Focus Mode, or click <b>Save Offline</b> before exams.</span>
+                </div>
+              </div>
+            </section>
             <div class="subject-grid" id="subjectGrid"></div>
           </div>
         </div>
@@ -1365,6 +1437,7 @@
           <div class="sync-split">
             <div class="sync-slide-pane" id="syncSlidePane">
               <canvas id="syncCanvas"></canvas>
+              <div class="sync-pptx-stage" id="syncPptxStage" style="display:none;"></div>
               <div class="sync-slide-status" id="syncSlideStatus" style="display:none;"></div>
             </div>
             <div class="sync-qa-pane">
@@ -1393,45 +1466,32 @@
     </div>
   </div>
 
-  <div class="audio-dock" id="audioDock" role="region" aria-label="Audiobook Player">
-    <div class="audio-head">
-      <span class="audio-pos" id="audioPos">Q 0 / 0</span>
-      <span class="audio-badge" id="audioBadge">QUESTION</span>
-      <span class="audio-line-pos" id="audioLinePos">Part 1 / 1</span>
-      <span class="audio-section-title" id="audioSectionTitle"></span>
-      <button class="ctrl-btn audio-close" id="audioCloseBtn" type="button" title="Close (Esc)">✕</button>
+  <dialog id="tutorialDialog" class="tutorial-dialog" closedby="any" aria-labelledby="tutorialTitle">
+    <div class="tutorial-head">
+      <h1 id="tutorialTitle">Study Hub — How to Study</h1>
+      <form method="dialog">
+        <button class="ctrl-btn" type="submit" value="close" aria-label="Close tutorial">✕</button>
+      </form>
     </div>
-    <div class="audio-caption" id="audioLineText">Press Play</div>
-    <div class="audio-controls">
-      <div class="audio-nav-group">
-        <button class="ctrl-btn" id="audioPrevQ" type="button" title="Previous question (↑)">▲ Prev Q</button>
-        <button class="ctrl-btn" id="audioPrevLine" type="button" title="Back one bullet/block (←)">◀ Prev</button>
-        <button class="ctrl-btn audio-play-main" id="audioPlayBtn" type="button" title="Play / Pause (Space)">▶ Play</button>
-        <button class="ctrl-btn" id="audioNextLine" type="button" title="Forward one bullet/block (→)">Next ▶</button>
-        <button class="ctrl-btn" id="audioNextQ" type="button" title="Next question (↓)">▼ Next Q</button>
-        <button class="ctrl-btn" id="audioToggleSection" type="button" title="Jump Question ↔ Answer (Enter)">Q ↔ A</button>
-        <button class="ctrl-btn" id="audioPrevSec" type="button" title="Previous section (Shift+↑)">« Sec</button>
-        <button class="ctrl-btn" id="audioNextSec" type="button" title="Next section (Shift+↓)">Sec »</button>
-        <button class="ctrl-btn" id="audioReplayBtn" type="button" title="Replay current question/answer (R)">↺</button>
-        <button class="ctrl-btn" id="audioReviewBtn" type="button" title="Flag for review (M)">☆ Review</button>
-      </div>
-      <div class="audio-settings">
-        <button class="ctrl-btn" id="audioShuffleBtn" type="button" title="Shuffle question order (S)">Shuffle</button>
-        <button class="ctrl-btn" id="audioRecallBtn" type="button" title="Pause before the answer">Recall: 0s</button>
-        <select class="search-input" id="audioRateSelect" title="Speed">
-          <option value="0.8">0.8x</option>
-          <option value="0.9">0.9x</option>
-          <option value="1">1.0x</option>
-          <option value="1.15">1.15x</option>
-          <option value="1.3">1.3x</option>
-          <option value="1.5">1.5x</option>
-          <option value="1.75">1.75x</option>
-        </select>
-        <select class="search-input" id="audioVoiceSelect" title="Voice"></select>
+    <div class="tutorial-body">
+      <ol class="tutorial-list">
+        <li><strong>Start with <code>Course Overview</code> (<code>overview.md</code>):</strong> Read what the subject actually means, the <strong>6 Core Ideas</strong>, the recurring case study, exam formulas, and the <strong>Technical Vocabulary Decoder</strong> before diving into slides.</li>
+        <li><strong>Study slides with <code>Slide Sync</code>:</strong> Click <strong>Slide Sync</strong> in the top bar to view each <code>.pdf</code> or <code>.pptx</code> lecture slide next to the exact Q&amp;A cards mapped to that slide. Use <strong>Hide Q&amp;A</strong> to quiz yourself first, and add per-slide notes (exported anytime with <strong>Copy Notes</strong>).</li>
+        <li><strong>Focus on mainstream pillars &amp; worked practice:</strong> Inside <code>Study Guide</code>, use the tag filters—<strong>Core</strong> highlights the highest-value exam topics, <strong>Extra</strong> surfaces foundation <em>"What is X?"</em> cards and worked calculation problems, and <strong>☆</strong> flags cards into <strong>Review</strong>.</li>
+        <li><strong>Drill with <code>Quiz Guide</code> &amp; <code>What To Remember</code>:</strong> Test yourself on official quiz questions and final-slide takeaways, and mark finished weeks with <strong>Mark done</strong> + <strong>Hide done</strong>.</li>
+      </ol>
+      <div class="tutorial-shortcuts">
+        <div><strong><code>←</code> / <code>→</code></strong> Next / previous slide in Slide Sync</div>
+        <div><strong><code>Ctrl+Enter</code></strong> Save current slide note</div>
+        <div><strong><code>Ctrl+K</code> or <code>/</code></strong> Jump to sidebar search</div>
+        <div><strong><code>F</code></strong> Toggle distraction-free Focus Mode</div>
       </div>
     </div>
-    <div class="audio-hints">↑/↓ Q · Shift+↑/↓ Section · ←/→ Bullet · Space Play/Pause · Enter Q↔A · R Replay · M Review · S Shuffle · Esc Close</div>
-  </div>
+    <form method="dialog" class="tutorial-foot">
+      <button class="ctrl-btn" type="submit" value="slide-sync">Open Slide Sync</button>
+      <button class="ctrl-btn is-active" type="submit" value="close" autofocus>Got it</button>
+    </form>
+  </dialog>
 
   <script>
     const sidebar = document.getElementById('sidebar');
@@ -1739,22 +1799,41 @@
         });
       }
 
+      const natSort = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
       const subjects = Array.from(subjectMap.entries())
-        .sort((a, b) => a[0].localeCompare(b[0]))
+        .sort((a, b) => natSort(a[0], b[0]))
         .map(([name, groupMap]) => ({
           name,
           groups: Array.from(groupMap.entries())
-            .sort((a, b) => (rankGroup(a[0]) - rankGroup(b[0])) || a[0].localeCompare(b[0]))
+            .sort((a, b) => (rankGroup(a[0]) - rankGroup(b[0])) || natSort(a[0], b[0]))
             .map(([gName, files]) => ({
               name: gName,
-              files: files.sort((a, b) => {
-                const r = rankFile(a.name) - rankFile(b.name);
-                return r !== 0 ? r : a.title.localeCompare(b.title);
-              })
+              files: files.sort((a, b) => (rankFile(a.name) - rankFile(b.name)) || natSort(a.title, b.title))
             }))
         }));
-      assets.sort();
+      assets.sort(natSort);
       return { subjects, assets };
+    }
+
+    function normalizeManifest(data) {
+      const assets = new Set(Array.isArray(data.assets) ? data.assets : []);
+      const subjects = (data.subjects || []).map(subj => {
+        const prefix = subj.name + '/';
+        const groups = (subj.groups || []).map(grp => ({
+          ...grp,
+          files: (grp.files || []).map(f => {
+            const rel = String(f.path || '').replace(/^\/+/, '');
+            const fullPath = rel.startsWith(prefix) ? rel : (prefix + rel);
+            return { ...f, relPath: rel.startsWith(prefix) ? rel.slice(prefix.length) : rel, path: fullPath };
+          })
+        }));
+        for (const a of (subj.assets || [])) {
+          const rel = String(a || '').replace(/^\/+/, '');
+          assets.add(rel.startsWith(prefix) ? rel : (prefix + rel));
+        }
+        return { ...subj, groups };
+      });
+      return { ...data, subjects, assets: Array.from(assets).sort() };
     }
 
     async function loadManifest() {
@@ -1764,7 +1843,7 @@
           const data = await res.json();
           if (data && Array.isArray(data.subjects) && data.subjects.length > 0) {
             sourceStatus.textContent = 'manifest.json';
-            return data;
+            return normalizeManifest(data);
           }
         }
       } catch (e) {}
@@ -1773,12 +1852,12 @@
         const gh = await loadFromGitHubApi();
         if (gh && gh.subjects.length > 0) {
           sourceStatus.textContent = 'GitHub API';
-          return gh;
+          return normalizeManifest(gh);
         }
       } catch (e) {}
 
       sourceStatus.textContent = 'No index';
-      return { subjects: [] };
+      return { subjects: [], assets: [] };
     }
 
     function allFilesList() {
@@ -2024,6 +2103,89 @@
       return stack.join('/');
     }
 
+    function maskInlineDollars(str, pushMath) {
+      let out = '';
+      let i = 0;
+      while (i < str.length) {
+        if (str[i] === '\\' && i + 1 < str.length) {
+          out += str.slice(i, i + 2);
+          i += 2;
+          continue;
+        }
+        if (str[i] === '$') {
+          if (i + 1 < str.length && str[i + 1] !== ' ' && str[i + 1] !== '\t' && str[i + 1] !== '$') {
+            let j = i + 1;
+            let closed = -1;
+            while (j < str.length && str[j] !== '\n') {
+              if (str[j] === '\\' && j + 1 < str.length) {
+                j += 2;
+                continue;
+              }
+              if (str[j] === '$') {
+                if (str[j - 1] !== ' ' && str[j - 1] !== '\t') {
+                  closed = j;
+                }
+                break;
+              }
+              j++;
+            }
+            if (closed !== -1) {
+              out += pushMath(str.slice(i, closed + 1));
+              i = closed + 1;
+              continue;
+            }
+          }
+        }
+        out += str[i];
+        i++;
+      }
+      return out;
+    }
+
+    function parseMarkdownWithMath(text, inline = false) {
+      const codeSlots = [];
+      const mathSlots = [];
+      const pushCode = (raw) => {
+        const tok = '@@CODE' + codeSlots.length + '@@';
+        codeSlots.push(raw);
+        return tok;
+      };
+      const pushMath = (raw) => {
+        const tok = '@@MATH' + mathSlots.length + '@@';
+        mathSlots.push(raw);
+        return tok;
+      };
+
+      let s = String(text || '');
+      s = s.replace(/```[\s\S]*?```/g, pushCode);
+      s = s.replace(/`[^`\n]+`/g, pushCode);
+      s = s.replace(/\$\$[\s\S]+?\$\$/g, pushMath);
+      s = s.replace(/\\\[[\s\S]+?\\\]/g, pushMath);
+      s = s.replace(/\\\([\s\S]+?\\\)/g, pushMath);
+      s = maskInlineDollars(s, pushMath);
+      s = s.replace(/@@CODE(\d+)@@/g, (_, idx) => codeSlots[Number(idx)]);
+
+      let htmlOut = inline ? marked.parseInline(s) : marked.parse(s);
+      htmlOut = htmlOut.replace(/@@MATH(\d+)@@/g, (_, idx) => escapeHtml(mathSlots[Number(idx)]));
+      return htmlOut;
+    }
+
+    function renderMathInEl(rootEl) {
+      if (!rootEl || typeof renderMathInElement !== 'function') return;
+      try {
+        renderMathInElement(rootEl, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+          throwOnError: false
+        });
+      } catch (e) {}
+    }
+
     async function loadComponentSlot(slot, idx) {
       if (!slot || slot.getAttribute('data-component-loaded') === '1') return;
       const srcPath = slot.getAttribute('data-component-src');
@@ -2043,7 +2205,7 @@
           slot.appendChild(box);
           slot.setAttribute('data-no-audio', '1');
         } else {
-          slot.innerHTML = marked.parse(raw);
+          slot.innerHTML = parseMarkdownWithMath(raw, false);
           transformGitHubAlerts(slot);
           slot.querySelectorAll('pre > code.language-mermaid').forEach(codeEl => {
             const box = document.createElement('div');
@@ -2058,6 +2220,7 @@
           const hasText = Array.from(slot.children).some(ch => !ch.classList.contains('md-mermaid-box') && !ch.classList.contains('es-board'));
           if (!hasText) slot.setAttribute('data-no-audio', '1');
         }
+        renderMathInEl(slot);
         slot.setAttribute('data-component-loaded', '1');
         if (typeof mermaid !== 'undefined') {
           mermaid.initialize({ startOnLoad: false, theme: getTheme() === 'dark' ? 'dark' : 'neutral', securityLevel: 'loose' });
@@ -2171,7 +2334,7 @@
       const parts = [];
       parts.push('<h1>' + escapeHtml((deck && deck.title) || 'Study Guide') + '</h1>');
       if (deck && deck.blueprint) {
-        parts.push('<blockquote><p>[!IMPORTANT] ' + marked.parseInline(String(deck.blueprint)) + '</p></blockquote>');
+        parts.push('<blockquote><p>[!IMPORTANT] ' + parseMarkdownWithMath(String(deck.blueprint), true) + '</p></blockquote>');
       }
       if (deck && Array.isArray(deck.links) && deck.links.length) {
         const linkStr = deck.links.map(l => {
@@ -2188,11 +2351,11 @@
           if (sec.rememberSlide) {
             parts.push('<p><em>From Week ' + secNum + ' Slides — ' + escapeHtml(sec.rememberSlide) + '</em></p>');
           }
-          parts.push('<ol>' + sec.remember.map(r => '<li>' + marked.parseInline(String(r)) + '</li>').join('') + '</ol>');
+          parts.push('<ol>' + sec.remember.map(r => '<li>' + parseMarkdownWithMath(String(r), true) + '</li>').join('') + '</ol>');
         }
         if (deck.showCallouts !== false && sec.callout && sec.callout.text) {
           const cType = String(sec.callout.type || 'NOTE').toUpperCase();
-          parts.push('<blockquote><p>[!' + escapeHtml(cType) + '] ' + marked.parseInline(String(sec.callout.text)) + '</p></blockquote>');
+          parts.push('<blockquote><p>[!' + escapeHtml(cType) + '] ' + parseMarkdownWithMath(String(sec.callout.text), true) + '</p></blockquote>');
         }
         const cards = Array.isArray(sec.cards) ? sec.cards : [];
         cards.forEach((c, cIdx) => {
@@ -2208,9 +2371,9 @@
 
           let ansHtml = '';
           if (Array.isArray(c.answer)) {
-            ansHtml = '<ul>' + c.answer.map(item => '<li>' + marked.parseInline(String(item)) + '</li>').join('') + '</ul>';
+            ansHtml = '<ul>' + c.answer.map(item => '<li>' + parseMarkdownWithMath(String(item), true) + '</li>').join('') + '</ul>';
           } else if (c.answer) {
-            ansHtml = marked.parse(String(c.answer));
+            ansHtml = parseMarkdownWithMath(String(c.answer), false);
           }
 
           let compHtml = '';
@@ -2348,7 +2511,6 @@
           saveMasteredSet(filePath, mastered);
           setMasteredState(next);
           updateMasteryUI();
-          rebuildAudioDeck();
         });
         h2.appendChild(btn);
       });
@@ -2408,7 +2570,7 @@
 
       /* Build tag filter buttons when <details data-tag="..."> exists */
       const taggedDetails = Array.from(mdContent.querySelectorAll('details[data-tag]'));
-      const canonicalOrder = ['radar', 'theory', 'practical'];
+      const canonicalOrder = ['core', 'radar', 'theory', 'practical', 'formula', 'extra'];
       const allTags = new Set();
       taggedDetails.forEach(d => (d.getAttribute('data-tag') || '').split(/\s+/).filter(Boolean).forEach(t => allTags.add(t)));
       const presentTags = [
@@ -2440,9 +2602,9 @@
       }
 
       mdToolbar.style.display = (sections.length > 0 || hasDetails || presentTags.length > 0) ? 'flex' : 'none';
+      renderMathInEl(mdContent);
       updateMasteryUI();
-      rebuildAudioDeck();
-      restoreAudioBookmark();
+      decorateCards(mdContent);
       updateReviewFilterLabel();
     }
 
@@ -2489,570 +2651,34 @@
       });
     });
 
-    /* --- Audiobook Player --- */
-    const mdAudioBtn = document.getElementById('mdAudioBtn');
-    const audioDock = document.getElementById('audioDock');
-    const audioPos = document.getElementById('audioPos');
-    const audioBadge = document.getElementById('audioBadge');
-    const audioLinePos = document.getElementById('audioLinePos');
-    const audioLineText = document.getElementById('audioLineText');
-    const audioCloseBtn = document.getElementById('audioCloseBtn');
-    const audioPrevQ = document.getElementById('audioPrevQ');
-    const audioPrevLine = document.getElementById('audioPrevLine');
-    const audioPlayBtn = document.getElementById('audioPlayBtn');
-    const audioNextLine = document.getElementById('audioNextLine');
-    const audioNextQ = document.getElementById('audioNextQ');
-    const audioToggleSection = document.getElementById('audioToggleSection');
-    const audioRecallBtn = document.getElementById('audioRecallBtn');
-    const audioRateSelect = document.getElementById('audioRateSelect');
-    const audioVoiceSelect = document.getElementById('audioVoiceSelect');
-    const audioPrevSec = document.getElementById('audioPrevSec');
-    const audioNextSec = document.getElementById('audioNextSec');
-    const audioReplayBtn = document.getElementById('audioReplayBtn');
-    const audioReviewBtn = document.getElementById('audioReviewBtn');
-    const audioShuffleBtn = document.getElementById('audioShuffleBtn');
+    /* --- Card Badges, Filters & Review Stars --- */
     const offlineBtn = document.getElementById('offlineBtn');
-
-    let audioDeck = [];
-    let audioOpen = false;
-    let isPlaying = false;
-    let cardIdx = 0;
-    let section = 'question';
-    let lineIdx = 0;
-    let playSessionId = 0;
-    let stepTimer = null;
-    let activeUtterance = null;
-    let lastSpokenCard = -1;
-    let lastAnnouncedSection = null;
-    let audioCtx = null;
-    const audioSectionTitle = document.getElementById('audioSectionTitle');
-    const hasTTS = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    const tutorialBtn = document.getElementById('tutorialBtn');
+    const tutorialDialog = document.getElementById('tutorialDialog');
+    const overviewGuide = document.getElementById('overviewGuide');
+    const overviewGuideShowWrap = document.getElementById('overviewGuideShowWrap');
+    const overviewGuideShowBtn = document.getElementById('overviewGuideShowBtn');
+    const overviewGuideHideBtn = document.getElementById('overviewGuideHideBtn');
+    const overviewSlideSyncBtn = document.getElementById('overviewSlideSyncBtn');
+    const overviewOpenGuideBtn = document.getElementById('overviewOpenGuideBtn');
 
     function lsGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
     function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-    let audioRate = parseFloat(lsGet('study-audio-rate', '1')) || 1;
-    let recallPauseSec = lsGet('study-audio-recall', '0') === '3' ? 3 : 0;
-
-    function playChime(type) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const seqs = {
-          nextQ: [440, 587], prevQ: [587, 440], stepFwd: [660], stepBack: [392],
-          section: [523], play: [440, 523], pause: [523, 392], tick: [330], done: [523, 659, 784],
-          reviewOn: [587, 784], reviewOff: [440, 349]
-        };
-        const notes = seqs[type] || [440];
-        const t0 = audioCtx.currentTime;
-        notes.forEach((f, i) => {
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = i % 2 ? 'triangle' : 'sine';
-          osc.frequency.value = f;
-          const s = t0 + i * 0.09;
-          g.gain.setValueAtTime(0.0001, s);
-          g.gain.exponentialRampToValueAtTime(0.07, s + 0.01);
-          g.gain.exponentialRampToValueAtTime(0.0001, s + 0.12);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(s); osc.stop(s + 0.14);
-        });
-      } catch (e) {}
-    }
-
-    function normalizeForSpeech(text) {
-      return String(text)
-        .replace(/\[W(\d+)\s*[·.\-]\s*Q(\d+)([a-z]?)\]/gi, (m, w, q, s) => `Week ${w}, Question ${q}${s ? ' ' + s : ''}. `)
-        .replace(/->|→/g, ' to ')
-        .replace(/↔/g, ' and ')
-        .replace(/≈/g, ' approximately ')
-        .replace(/<=|≤/g, ' at most ')
-        .replace(/>=|≥/g, ' at least ')
-        .replace(/×/g, ' times ')
-        .replace(/÷/g, ' divided by ')
-        .replace(/—/g, ', ')
-        .replace(/·/g, ', ')
-        .replace(/[`*_#>|]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    const MAX_BLOCK = 450;
-    function splitBlockOnlyIfHuge(text) {
-      text = text.trim();
-      if (!text) return [];
-      if (text.length <= MAX_BLOCK) return [text];
-      const out = [];
-      let cur = '';
-      for (const s of text.split(/(?<=[.!?])\s+/)) {
-        if ((cur + ' ' + s).trim().length > MAX_BLOCK && cur) { out.push(cur); cur = s; }
-        else cur = (cur + ' ' + s).trim();
-        while (cur.length > MAX_BLOCK) {
-          let cut = cur.lastIndexOf(' ', MAX_BLOCK);
-          if (cut < 1) cut = MAX_BLOCK;
-          out.push(cur.slice(0, cut).trim());
-          cur = cur.slice(cut).trim();
-        }
-      }
-      if (cur) out.push(cur);
-      return out;
-    }
-
-    function collectBlocks(node, out) {
-      for (const child of Array.from(node.childNodes)) {
-        if (child.nodeType === 3) {
-          const t = child.textContent.trim();
-          if (t) out.push(t);
-          continue;
-        }
-        if (child.nodeType !== 1) continue;
-        const tag = child.tagName;
-        if (tag === 'SUMMARY' || child.hasAttribute('data-no-audio') ||
-            child.classList.contains('md-mermaid-box') || child.classList.contains('es-board')) continue;
-        if (tag === 'UL' || tag === 'OL' || tag === 'DIV' || tag === 'TABLE' || tag === 'TBODY' || tag === 'THEAD' || tag === 'SECTION') {
-          collectBlocks(child, out);
-        } else if (tag === 'TR') {
-          const cells = Array.from(child.children).filter(c => !c.hasAttribute('data-no-audio')).map(c => c.textContent.trim()).filter(Boolean);
-          if (cells.length) out.push(cells.length > 1 ? cells[0] + ': ' + cells.slice(1).join(', ') : cells[0]);
-        } else if (tag === 'LI') {
-          const clone = child.cloneNode(true);
-          clone.querySelectorAll('ul, ol, [data-no-audio]').forEach(n => n.remove());
-          const t = clone.textContent.trim();
-          if (t) out.push(t);
-          child.querySelectorAll(':scope > ul, :scope > ol').forEach(n => collectBlocks(n, out));
-        } else {
-          const t = child.textContent.trim();
-          if (t) out.push(t);
-        }
-      }
-    }
-
-    function extractCardAudioData(detailsEl, displayNum) {
-      const summary = detailsEl.querySelector(':scope > summary');
-      let qText = '';
-      if (summary) {
-        const clone = summary.cloneNode(true);
-        clone.querySelectorAll('.qa-play-btn, .qa-tag-row, .qa-tag-pill, [data-no-audio]').forEach(n => n.remove());
-        qText = normalizeForSpeech(clone.textContent.replace(/^\s*\[[^\]]+\]\s*/, ''));
-      }
-      const blocks = [];
-      collectBlocks(detailsEl, blocks);
-      let questionLines = splitBlockOnlyIfHuge(qText);
-      let answerLines = [];
-      blocks.forEach(b => {
-        answerLines = answerLines.concat(splitBlockOnlyIfHuge(normalizeForSpeech(b)));
-      });
-      if (!questionLines.length) questionLines = ['Question ' + displayNum];
-      if (!answerLines.length) answerLines = ['No answer text.'];
-      let sectionTitle = '';
-      const sec = detailsEl.closest('.md-section');
-      const h2 = sec ? sec.querySelector(':scope > h2') : null;
-      if (h2) {
-        const hc = h2.cloneNode(true);
-        hc.querySelectorAll('.check-btn').forEach(n => n.remove());
-        sectionTitle = hc.textContent.trim();
-      } else if (detailsEl.getAttribute('data-sync-section')) {
-        sectionTitle = detailsEl.getAttribute('data-sync-section');
-      }
-      return { el: detailsEl, sectionTitle, questionLines, answerLines };
-    }
+    let reviewSet = new Set();
+    let activeFilter = 'all';
+    let hideDoneSections = lsGet('study-hide-done', '0') === '1';
 
     function formatTagLabel(tag) {
-      const map = { radar: 'Suggested', theory: 'Theory', practical: 'Practical' };
+      const map = { core: 'Core', radar: 'Suggested', theory: 'Theory', practical: 'Practical', formula: 'Formula', extra: 'Extra' };
       if (map[tag]) return map[tag];
       return tag.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     }
-
-    function rebuildAudioDeck() {
-      const prevEl = audioDeck[cardIdx] ? audioDeck[cardIdx].el : null;
-      const cardRoot = syncPane.classList.contains('active') ? syncQaList : mdContent;
-      const all = Array.from(cardRoot.querySelectorAll('details'));
-      all.forEach(d => {
-        const sum = d.querySelector(':scope > summary');
-        if (sum && !sum.querySelector('.qa-play-btn')) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'qa-play-btn';
-          b.textContent = '▶ Listen';
-          b.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openAudioAtElement(d);
-          });
-          sum.insertBefore(b, sum.firstChild);
-        }
-        if (sum) {
-          sum.querySelectorAll('.qa-tag-row').forEach(n => n.remove());
-          const pills = [];
-          (d.getAttribute('data-tag') || '').split(/\s+/).filter(Boolean).forEach(t => pills.push([t, formatTagLabel(t)]));
-          (d.getAttribute('data-meta') || '').split('·').map(s => s.trim()).filter(Boolean).forEach(m => pills.push(['meta', m]));
-          if (d.getAttribute('data-review') === '1') pills.push(['review', '★ Review']);
-          if (pills.length) {
-            const row = document.createElement('span');
-            row.className = 'qa-tag-row';
-            row.setAttribute('aria-hidden', 'true');
-            pills.forEach(([k, label]) => {
-              const p = document.createElement('span');
-              p.className = 'qa-tag-pill tag-' + k;
-              p.textContent = label;
-              row.appendChild(p);
-            });
-            sum.appendChild(row);
-          }
-        }
-      });
-      const visible = all.filter(d => {
-        if (d.classList.contains('hidden-by-filter')) return false;
-        const sec = d.closest('.md-section');
-        if (sec && (sec.classList.contains('hidden-by-section') || sec.classList.contains('hidden-by-done'))) return false;
-        return true;
-      });
-      audioDeck = visible.map((d, i) => {
-        const c = extractCardAudioData(d, i + 1);
-        c.reviewKey = keyForDetails(d);
-        return c;
-      });
-      if (audioShuffle && audioDeck.length > 1) {
-        const keepItem = prevEl ? audioDeck.find(c => c.el === prevEl) : null;
-        const rest = keepItem ? audioDeck.filter(c => c !== keepItem) : audioDeck.slice();
-        for (let i = rest.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [rest[i], rest[j]] = [rest[j], rest[i]];
-        }
-        audioDeck = keepItem ? [keepItem, ...rest] : rest;
-      }
-      mdAudioBtn.disabled = audioDeck.length === 0;
-      const keep = prevEl ? audioDeck.findIndex(c => c.el === prevEl) : -1;
-      cardIdx = keep >= 0 ? keep : 0;
-      if (keep < 0) {
-        if (isPlaying) { isPlaying = false; cancelSpeechOnly(); }
-        section = 'question'; lineIdx = 0;
-        lastSpokenCard = -1; lastAnnouncedSection = null;
-      }
-      if (audioOpen) {
-        if (!audioDeck.length) closeAudioDock(); else renderAudioUI();
-      }
-    }
-
-    function populateVoices() {
-      if (!hasTTS) return;
-      const voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-      const list = voices.length ? voices : speechSynthesis.getVoices();
-      const saved = lsGet('study-audio-voice', '');
-      audioVoiceSelect.innerHTML = '';
-      list.forEach(v => {
-        const o = document.createElement('option');
-        o.value = v.voiceURI;
-        o.textContent = v.name;
-        audioVoiceSelect.appendChild(o);
-      });
-      let pick = list.find(v => v.voiceURI === saved);
-      if (!pick) {
-        for (const re of [/natural/i, /online/i, /aria/i, /jenny/i, /guy/i, /google us english/i, /samantha/i, /zira/i]) {
-          pick = list.find(v => re.test(v.name));
-          if (pick) break;
-        }
-      }
-      if (!pick) pick = list[0];
-      if (pick) audioVoiceSelect.value = pick.voiceURI;
-    }
-
-    function currentVoice() {
-      if (!hasTTS) return null;
-      return speechSynthesis.getVoices().find(v => v.voiceURI === audioVoiceSelect.value) || null;
-    }
-
-    function cancelSpeechOnly() {
-      playSessionId++;
-      clearTimeout(stepTimer);
-      stepTimer = null;
-      activeUtterance = null;
-      if (hasTTS) speechSynthesis.cancel();
-    }
-
-    function currentLines() {
-      const c = audioDeck[cardIdx];
-      if (!c) return [];
-      return section === 'question' ? c.questionLines : c.answerLines;
-    }
-
-    function renderAudioUI(captionOverride, badgeOverride) {
-      const lines = currentLines();
-      const card = audioDeck[cardIdx];
-      audioPos.textContent = `Q ${audioDeck.length ? cardIdx + 1 : 0} / ${audioDeck.length}`;
-      audioBadge.textContent = badgeOverride === 'SECTION' ? 'SECTION' : (section === 'question' ? 'QUESTION' : 'ANSWER');
-      audioBadge.classList.toggle('is-answer', badgeOverride !== 'SECTION' && section === 'answer');
-      audioBadge.classList.toggle('is-section', badgeOverride === 'SECTION');
-      audioSectionTitle.textContent = card ? card.sectionTitle : '';
-      audioLinePos.textContent = `Part ${Math.min(lineIdx + 1, lines.length || 1)} / ${lines.length || 1}`;
-      audioLineText.textContent = captionOverride || lines[lineIdx] || '';
-      audioPlayBtn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
-      const flagged = !!(card && card.el.getAttribute('data-review') === '1');
-      audioReviewBtn.textContent = flagged ? '★ Review' : '☆ Review';
-      audioReviewBtn.classList.toggle('is-flagged', flagged);
-      syncPlaybackState();
-    }
-
-    function highlightCard() {
-      audioDeck.forEach((c, i) => c.el.classList.toggle('audio-active-card', i === cardIdx));
-      const c = audioDeck[cardIdx];
-      if (c && lastSpokenCard !== cardIdx) {
-        c.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        lastSpokenCard = cardIdx;
-      }
-    }
-
-    function speakCurrentLine(options = {}) {
-      const card = audioDeck[cardIdx];
-      if (!card) return;
-      if (!hasTTS) {
-        isPlaying = false;
-        renderAudioUI('Speech is not supported in this browser. Try Edge or Chrome.');
-        return;
-      }
-      cancelSpeechOnly();
-      const sid = playSessionId;
-      highlightCard();
-      saveAudioBookmark();
-      if (section === 'answer') card.el.open = true;
-      else if (recallPauseSec > 0 && lineIdx === 0) card.el.open = false;
-
-      if (section === 'question' && lineIdx === 0 && !options.skipSectionIntro &&
-          card.sectionTitle && card.sectionTitle !== lastAnnouncedSection) {
-        lastAnnouncedSection = card.sectionTitle;
-        const su = new SpeechSynthesisUtterance(normalizeForSpeech(card.sectionTitle));
-        activeUtterance = su;
-        const sv = currentVoice();
-        if (sv) su.voice = sv;
-        su.rate = audioRate;
-        su.lang = (sv && sv.lang) || 'en-US';
-        renderAudioUI(card.sectionTitle, 'SECTION');
-        su.onend = () => {
-          if (sid !== playSessionId || !isPlaying) return;
-          stepTimer = setTimeout(() => {
-            if (sid !== playSessionId || !isPlaying) return;
-            speakCurrentLine({ ...options, skipSectionIntro: true });
-          }, 450);
-        };
-        su.onerror = (ev) => {
-          if (sid !== playSessionId) return;
-          if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
-          isPlaying = false;
-          renderAudioUI();
-        };
-        playChime('section');
-        speechSynthesis.speak(su);
-        return;
-      }
-
-      const lines = currentLines();
-      let text = lines[lineIdx] || '';
-      if (options.announceCard && section === 'question' && lineIdx === 0 && !/^(Week|Question|Section)\b/i.test(text)) {
-        text = 'Question ' + (cardIdx + 1) + '. ' + text;
-      }
-      if (section === 'answer' && lineIdx === 0) text = 'Answer. ' + text;
-
-      const u = new SpeechSynthesisUtterance(text);
-      activeUtterance = u;
-      const v = currentVoice();
-      if (v) u.voice = v;
-      u.rate = audioRate;
-      u.lang = (v && v.lang) || 'en-US';
-      renderAudioUI();
-
-      const later = (ms, fn) => {
-        stepTimer = setTimeout(() => {
-          if (sid !== playSessionId || !isPlaying) return;
-          fn();
-        }, ms);
-      };
-
-      u.onend = () => {
-        if (sid !== playSessionId || !isPlaying) return;
-        if (lineIdx + 1 < lines.length) {
-          later(350, () => { lineIdx++; speakCurrentLine(); });
-        } else if (section === 'question') {
-          if (recallPauseSec > 0) {
-            renderAudioUI('Recall pause (' + recallPauseSec + 's)…');
-            playChime('tick');
-          }
-          later(recallPauseSec > 0 ? recallPauseSec * 1000 : 600, () => {
-            section = 'answer'; lineIdx = 0;
-            playChime('section');
-            speakCurrentLine();
-          });
-        } else if (cardIdx + 1 < audioDeck.length) {
-          later(1100, () => {
-            playChime('nextQ');
-            cardIdx++; section = 'question'; lineIdx = 0;
-            speakCurrentLine({ announceCard: true });
-          });
-        } else {
-          isPlaying = false;
-          playChime('done');
-          renderAudioUI('Finished all questions.');
-        }
-      };
-      u.onerror = (ev) => {
-        if (sid !== playSessionId) return;
-        if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
-        isPlaying = false;
-        renderAudioUI();
-      };
-      speechSynthesis.speak(u);
-    }
-
-    function openAudioDock() {
-      if (!audioDeck.length) return;
-      audioOpen = true;
-      audioDock.classList.add('open');
-      document.body.classList.add('audio-open');
-      mdAudioBtn.classList.add('is-active');
-      highlightCard();
-      renderAudioUI();
-    }
-
-    function openAudioAtElement(el) {
-      const i = audioDeck.findIndex(c => c.el === el);
-      if (i < 0) return;
-      cardIdx = i; section = 'question'; lineIdx = 0;
-      openAudioDock();
-      isPlaying = true;
-      playChime('play');
-      speakCurrentLine({ announceCard: true });
-    }
-
-    function closeAudioDock() {
-      isPlaying = false;
-      cancelSpeechOnly();
-      audioDeck.forEach(c => c.el.classList.remove('audio-active-card'));
-      lastSpokenCard = -1;
-      lastAnnouncedSection = null;
-      audioOpen = false;
-      audioDock.classList.remove('open');
-      document.body.classList.remove('audio-open');
-      mdAudioBtn.classList.remove('is-active');
-      syncPlaybackState();
-    }
-
-    function stopAudio() {
-      if (audioOpen) closeAudioDock(); else { isPlaying = false; cancelSpeechOnly(); }
-      audioDeck = [];
-      cardIdx = 0; section = 'question'; lineIdx = 0;
-    }
-
-    function togglePlayPause() {
-      if (isPlaying) {
-        isPlaying = false;
-        cancelSpeechOnly();
-        playChime('pause');
-        renderAudioUI();
-      } else {
-        isPlaying = true;
-        playChime('play');
-        speakCurrentLine();
-      }
-    }
-
-    function goNextQuestion() {
-      if (cardIdx + 1 >= audioDeck.length) { playChime('done'); return; }
-      cardIdx++; section = 'question'; lineIdx = 0;
-      isPlaying = true;
-      playChime('nextQ');
-      speakCurrentLine({ announceCard: true });
-    }
-
-    function goPrevQuestion() {
-      if (cardIdx > 0) cardIdx--;
-      section = 'question'; lineIdx = 0;
-      isPlaying = true;
-      playChime('prevQ');
-      speakCurrentLine({ announceCard: true });
-    }
-
-    function stepForwardLine() {
-      const c = audioDeck[cardIdx];
-      if (!c) return;
-      isPlaying = true;
-      playChime('stepFwd');
-      if (lineIdx + 1 < currentLines().length) lineIdx++;
-      else if (section === 'question') { section = 'answer'; lineIdx = 0; }
-      else if (cardIdx + 1 < audioDeck.length) { cardIdx++; section = 'question'; lineIdx = 0; }
-      speakCurrentLine();
-    }
-
-    function stepBackLine() {
-      const c = audioDeck[cardIdx];
-      if (!c) return;
-      isPlaying = true;
-      playChime('stepBack');
-      if (lineIdx > 0) lineIdx--;
-      else if (section === 'answer') { section = 'question'; lineIdx = c.questionLines.length - 1; }
-      else if (cardIdx > 0) { cardIdx--; section = 'answer'; lineIdx = audioDeck[cardIdx].answerLines.length - 1; }
-      speakCurrentLine();
-    }
-
-    function toggleSection() {
-      if (!audioDeck[cardIdx]) return;
-      isPlaying = true;
-      playChime('section');
-      section = section === 'question' ? 'answer' : 'question';
-      lineIdx = 0;
-      speakCurrentLine();
-    }
-
-    /* --- Audiobook extras: review flags, bookmark, media keys, section jump, replay --- */
-    let reviewSet = new Set();
-    let activeFilter = 'all';
-    let audioShuffle = false;
-    let hideDoneSections = lsGet('study-hide-done', '0') === '1';
-
-    function toggleShuffle() {
-      audioShuffle = !audioShuffle;
-      audioShuffleBtn.classList.toggle('is-active', audioShuffle);
-      playChime('section');
-      rebuildAudioDeck();
-    }
-
-    mdSectionFilter.addEventListener('change', () => {
-      const target = mdSectionFilter.value;
-      mdContent.querySelectorAll('.md-section').forEach(sec => {
-        const h2 = sec.querySelector(':scope > h2');
-        const id = h2 ? h2.id : '';
-        sec.classList.toggle('hidden-by-section', target !== 'all' && id !== target);
-      });
-      mdScroll.scrollTop = 0;
-      rebuildAudioDeck();
-      mdSectionFilter.blur();
-    });
-
-    mdHideDoneBtn.addEventListener('click', () => {
-      hideDoneSections = !hideDoneSections;
-      lsSet('study-hide-done', hideDoneSections ? '1' : '0');
-      mdHideDoneBtn.classList.toggle('is-active', hideDoneSections);
-      mdContent.querySelectorAll('.md-section').forEach(sec => {
-        sec.classList.toggle('hidden-by-done', hideDoneSections && sec.classList.contains('is-mastered'));
-      });
-      rebuildAudioDeck();
-      mdHideDoneBtn.blur();
-    });
 
     function keyForDetails(d) {
       const s = d.querySelector(':scope > summary');
       const m = s ? s.textContent.match(/Question\s+\d+\.\d+/i) : null;
       if (m) return m[0].toLowerCase().replace(/\s+/g, ' ');
       return 'card-' + Array.from(mdContent.querySelectorAll('details')).indexOf(d);
-    }
-
-    function applyFilter(tag) {
-      activeFilter = tag;
-      mdContent.querySelectorAll('details').forEach(d => {
-        const tags = (d.getAttribute('data-tag') || '').split(/\s+/);
-        let hide = false;
-        if (tag === 'review') hide = d.getAttribute('data-review') !== '1';
-        else if (tag !== 'all') hide = !tags.includes(tag);
-        d.classList.toggle('hidden-by-filter', hide);
-      });
-      rebuildAudioDeck();
     }
 
     function updateReviewFilterLabel() {
@@ -3065,119 +2691,132 @@
       if (activeFile) lsSet('study-review:' + activeFile.path, JSON.stringify(Array.from(reviewSet)));
     }
 
-    function toggleReviewCurrent() {
-      const card = audioDeck[cardIdx];
-      if (!card) return;
-      const on = card.el.getAttribute('data-review') !== '1';
-      if (on) { card.el.setAttribute('data-review', '1'); reviewSet.add(card.reviewKey); }
-      else { card.el.removeAttribute('data-review'); reviewSet.delete(card.reviewKey); }
-      saveReviewSet();
-      playChime(on ? 'reviewOn' : 'reviewOff');
-      updateReviewFilterLabel();
-      if (activeFilter === 'review' && !on) {
-        card.el.classList.add('hidden-by-filter');
-      }
-      rebuildAudioDeck();
-      if (audioOpen) renderAudioUI();
+    function applyFilter(tag) {
+      activeFilter = tag;
+      mdContent.querySelectorAll('details').forEach(d => {
+        const tags = (d.getAttribute('data-tag') || '').split(/\s+/);
+        let hide = false;
+        if (tag === 'review') hide = d.getAttribute('data-review') !== '1';
+        else if (tag !== 'all') hide = !tags.includes(tag);
+        d.classList.toggle('hidden-by-filter', hide);
+      });
     }
 
-    function saveAudioBookmark() {
-      const card = audioDeck[cardIdx];
-      if (!activeFile || !card) return;
-      lsSet('study-audio-pos:' + activeFile.path, JSON.stringify({ key: card.reviewKey, cardIdx, section, lineIdx }));
-    }
-
-    function restoreAudioBookmark() {
-      if (!activeFile || !audioDeck.length) return;
-      let b = null;
-      try { b = JSON.parse(lsGet('study-audio-pos:' + activeFile.path, 'null')); } catch (e) {}
-      if (!b) return;
-      let i = audioDeck.findIndex(c => c.reviewKey === b.key);
-      if (i < 0) i = Math.min(Math.max(b.cardIdx || 0, 0), audioDeck.length - 1);
-      cardIdx = i;
-      section = b.section === 'answer' ? 'answer' : 'question';
-      lineIdx = Math.min(Math.max(b.lineIdx || 0, 0), Math.max(currentLines().length - 1, 0));
-      lastSpokenCard = -1;
-    }
-
-    function makeSilentWavUri() {
-      const sr = 8000, n = sr;
-      const buf = new Uint8Array(44 + n);
-      const dv = new DataView(buf.buffer);
-      const w = (o, s) => { for (let i = 0; i < s.length; i++) buf[o + i] = s.charCodeAt(i); };
-      w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVEfmt ');
-      dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-      dv.setUint32(24, sr, true); dv.setUint32(28, sr, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
-      w(36, 'data'); dv.setUint32(40, n, true); buf.fill(128, 44);
-      let bin = '';
-      for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
-      return 'data:audio/wav;base64,' + btoa(bin);
-    }
-    let silentAudio = null;
-
-    function syncPlaybackState() {
-      try {
-        if (!silentAudio) { silentAudio = new Audio(makeSilentWavUri()); silentAudio.loop = true; }
-        if (isPlaying && audioOpen) silentAudio.play().catch(() => {});
-        else silentAudio.pause();
-      } catch (e) {}
-      try {
-        if (!('mediaSession' in navigator)) return;
-        navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
-        const card = audioDeck[cardIdx];
-        if (card && window.MediaMetadata) {
-          navigator.mediaSession.metadata = new MediaMetadata({
-            title: (card.questionLines[0] || 'Question').slice(0, 110),
-            artist: card.sectionTitle || 'Study Hub',
-            album: activeFile ? activeFile.title : 'Audiobook'
+    function decorateCards(rootEl) {
+      if (!rootEl) return;
+      const isMain = rootEl === mdContent;
+      rootEl.querySelectorAll('details').forEach(d => {
+        const sum = d.querySelector(':scope > summary');
+        if (!sum) return;
+        sum.querySelectorAll('.qa-tag-row').forEach(n => n.remove());
+        const pills = [];
+        (d.getAttribute('data-tag') || '').split(/\s+/).filter(Boolean).forEach(t => pills.push([t, formatTagLabel(t)]));
+        (d.getAttribute('data-meta') || '').split('·').map(s => s.trim()).filter(Boolean).forEach(m => pills.push(['meta', m]));
+        if (d.getAttribute('data-review') === '1') pills.push(['review', '★ Review']);
+        if (pills.length) {
+          const row = document.createElement('span');
+          row.className = 'qa-tag-row';
+          row.setAttribute('aria-hidden', 'true');
+          pills.forEach(([k, label]) => {
+            const p = document.createElement('span');
+            p.className = 'qa-tag-pill tag-' + k;
+            p.textContent = label;
+            row.appendChild(p);
           });
+          sum.appendChild(row);
         }
-      } catch (e) {}
+        if (isMain && !d.classList.contains('sync-user-note') && !sum.querySelector('.qa-review-btn')) {
+          const rk = keyForDetails(d);
+          const flagged = d.getAttribute('data-review') === '1';
+          const starBtn = document.createElement('button');
+          starBtn.type = 'button';
+          starBtn.className = 'qa-review-btn' + (flagged ? ' is-flagged' : '');
+          starBtn.textContent = flagged ? '★' : '☆';
+          starBtn.title = 'Flag card for Review filter';
+          starBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const next = d.getAttribute('data-review') !== '1';
+            if (next) { d.setAttribute('data-review', '1'); reviewSet.add(rk); }
+            else { d.removeAttribute('data-review'); reviewSet.delete(rk); }
+            starBtn.classList.toggle('is-flagged', next);
+            starBtn.textContent = next ? '★' : '☆';
+            saveReviewSet();
+            updateReviewFilterLabel();
+            decorateCards(mdContent);
+            if (activeFilter === 'review') applyFilter('review');
+          });
+          sum.insertBefore(starBtn, sum.firstChild);
+        }
+      });
     }
 
-    function initMediaSession() {
-      if (!('mediaSession' in navigator)) return;
-      const set = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) {} };
-      set('play', () => { if (!audioDeck.length) return; if (!audioOpen) openAudioDock(); if (!isPlaying) togglePlayPause(); });
-      set('pause', () => { if (isPlaying) togglePlayPause(); });
-      set('previoustrack', () => { if (audioOpen) goPrevQuestion(); });
-      set('nexttrack', () => { if (audioOpen) goNextQuestion(); });
-      set('seekbackward', () => { if (audioOpen) stepBackLine(); });
-      set('seekforward', () => { if (audioOpen) stepForwardLine(); });
-      set('stop', () => { if (audioOpen) closeAudioDock(); });
-    }
+    mdSectionFilter.addEventListener('change', () => {
+      const target = mdSectionFilter.value;
+      mdContent.querySelectorAll('.md-section').forEach(sec => {
+        const h2 = sec.querySelector(':scope > h2');
+        const id = h2 ? h2.id : '';
+        sec.classList.toggle('hidden-by-section', target !== 'all' && id !== target);
+      });
+      mdScroll.scrollTop = 0;
+      mdSectionFilter.blur();
+    });
 
-    function jumpSection(dir) {
-      if (!audioDeck.length) return;
-      const cur = audioDeck[cardIdx].sectionTitle;
-      let start = cardIdx;
-      while (start > 0 && audioDeck[start - 1].sectionTitle === cur) start--;
-      let target = -1;
-      if (dir > 0) {
-        for (let i = cardIdx + 1; i < audioDeck.length; i++) {
-          if (audioDeck[i].sectionTitle !== cur) { target = i; break; }
-        }
-        if (target < 0) { playChime('done'); return; }
-      } else if (start === 0) {
-        target = 0;
-      } else {
-        const prevTitle = audioDeck[start - 1].sectionTitle;
-        target = start - 1;
-        while (target > 0 && audioDeck[target - 1].sectionTitle === prevTitle) target--;
+    mdHideDoneBtn.addEventListener('click', () => {
+      hideDoneSections = !hideDoneSections;
+      lsSet('study-hide-done', hideDoneSections ? '1' : '0');
+      mdHideDoneBtn.classList.toggle('is-active', hideDoneSections);
+      mdContent.querySelectorAll('.md-section').forEach(sec => {
+        sec.classList.toggle('hidden-by-done', hideDoneSections && sec.classList.contains('is-mastered'));
+      });
+      mdHideDoneBtn.blur();
+    });
+
+    /* --- Tutorial Modal & Home Quick-Start --- */
+    function applyGuideVisibility() {
+      const hidden = lsGet('study-guide-hidden', '0') === '1';
+      if (overviewGuide) overviewGuide.style.display = hidden ? 'none' : '';
+      if (overviewGuideShowWrap) overviewGuideShowWrap.style.display = hidden ? 'block' : 'none';
+    }
+    applyGuideVisibility();
+
+    if (overviewGuideHideBtn) {
+      overviewGuideHideBtn.addEventListener('click', () => {
+        lsSet('study-guide-hidden', '1');
+        applyGuideVisibility();
+      });
+    }
+    if (overviewGuideShowBtn) {
+      overviewGuideShowBtn.addEventListener('click', () => {
+        lsSet('study-guide-hidden', '0');
+        applyGuideVisibility();
+      });
+    }
+    if (overviewSlideSyncBtn) {
+      overviewSlideSyncBtn.addEventListener('click', () => openSlideSync());
+    }
+    function openTutorialModal() {
+      if (tutorialDialog && typeof tutorialDialog.showModal === 'function') {
+        tutorialDialog.showModal();
       }
-      cardIdx = target; section = 'question'; lineIdx = 0;
-      isPlaying = true;
-      lastAnnouncedSection = null;
-      playChime(dir > 0 ? 'nextQ' : 'prevQ');
-      speakCurrentLine({ announceCard: true });
     }
-
-    function replayCurrent() {
-      if (!audioDeck[cardIdx]) return;
-      lineIdx = 0;
-      isPlaying = true;
-      playChime('section');
-      speakCurrentLine({ skipSectionIntro: true });
+    if (tutorialBtn) tutorialBtn.addEventListener('click', openTutorialModal);
+    if (overviewOpenGuideBtn) overviewOpenGuideBtn.addEventListener('click', openTutorialModal);
+    if (tutorialDialog) {
+      tutorialDialog.addEventListener('close', () => {
+        const rv = tutorialDialog.returnValue;
+        tutorialDialog.returnValue = '';
+        if (rv === 'slide-sync') openSlideSync();
+      });
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        tutorialDialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, tutorialDialog); });
+        tutorialDialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, tutorialDialog)) tutorialDialog.close(); });
+      }
     }
 
     /* --- Offline save (service worker) --- */
@@ -3193,6 +2832,9 @@
         'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
         'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
         'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+        'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
+        'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js',
+        'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js',
         'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap',
         ...allFilesList().map(f => './' + encodePath(f.path)),
         ...(Array.isArray(manifestData.assets) ? manifestData.assets.map(p => './' + encodePath(p)) : [])
@@ -3272,51 +2914,7 @@
     });
     window.addEventListener('offline', () => { sourceStatus.textContent = 'offline cache'; });
 
-    const audioActions = [
-      [audioPrevSec, () => jumpSection(-1)], [audioNextSec, () => jumpSection(1)],
-      [audioReplayBtn, replayCurrent], [audioReviewBtn, toggleReviewCurrent], [audioShuffleBtn, toggleShuffle],
-      [audioPrevQ, goPrevQuestion], [audioPrevLine, stepBackLine], [audioPlayBtn, togglePlayPause],
-      [audioNextLine, stepForwardLine], [audioNextQ, goNextQuestion], [audioToggleSection, toggleSection],
-      [audioCloseBtn, closeAudioDock]
-    ];
-    audioActions.forEach(([btn, fn]) => btn.addEventListener('click', () => { fn(); btn.blur(); }));
-
-    mdAudioBtn.addEventListener('click', () => {
-      if (mdAudioBtn.disabled || !audioDeck.length) return;
-      if (audioOpen) { closeAudioDock(); return; }
-      openAudioDock();
-      mdAudioBtn.blur();
-    });
-
-    audioRateSelect.value = String(audioRate);
-    if (audioRateSelect.value !== String(audioRate)) { audioRate = 1; audioRateSelect.value = '1'; }
-    audioRateSelect.addEventListener('change', () => {
-      audioRate = parseFloat(audioRateSelect.value) || 1;
-      lsSet('study-audio-rate', String(audioRate));
-      if (isPlaying) speakCurrentLine();
-      audioRateSelect.blur();
-    });
-    audioVoiceSelect.addEventListener('change', () => {
-      lsSet('study-audio-voice', audioVoiceSelect.value);
-      if (isPlaying) speakCurrentLine();
-      audioVoiceSelect.blur();
-    });
-    audioRecallBtn.textContent = 'Recall: ' + recallPauseSec + 's';
-    audioRecallBtn.addEventListener('click', () => {
-      recallPauseSec = recallPauseSec === 0 ? 3 : 0;
-      lsSet('study-audio-recall', String(recallPauseSec));
-      audioRecallBtn.textContent = 'Recall: ' + recallPauseSec + 's';
-      audioRecallBtn.blur();
-    });
-
-    if (hasTTS) {
-      populateVoices();
-      speechSynthesis.addEventListener('voiceschanged', populateVoices);
-    }
-    window.addEventListener('beforeunload', () => cancelSpeechOnly());
-    initMediaSession();
-
-    /* --- Slide-Sync Mode + Per-Slide Suggestion Box --- */
+    /* --- Slide-Sync Mode + Per-Slide Notes --- */
     const slideSyncBtn = document.getElementById('slideSyncBtn');
     const syncPane = document.getElementById('syncPane');
     const syncWeekSelect = document.getElementById('syncWeekSelect');
@@ -3330,6 +2928,7 @@
     const syncClearNotesBtn = document.getElementById('syncClearNotesBtn');
     const syncSlidePane = document.getElementById('syncSlidePane');
     const syncCanvas = document.getElementById('syncCanvas');
+    const syncPptxStage = document.getElementById('syncPptxStage');
     const syncSlideStatus = document.getElementById('syncSlideStatus');
     const syncQaScroll = document.getElementById('syncQaScroll');
     const syncQaTitle = document.getElementById('syncQaTitle');
@@ -3381,7 +2980,7 @@
             if ((fname === 'study.json' || fname === 'study.md') && (!studyFile || fname === 'study.json')) {
               studyFile = { ...f, subject: subj.name, group: grp.name };
             }
-            if (grp.name.toLowerCase() === 'slides' && (f.type === 'pdf' || /\.pdf$/i.test(f.path))) {
+            if (grp.name.toLowerCase() === 'slides' && (f.type === 'pdf' || f.type === 'pptx' || /\.(pdf|pptx)$/i.test(f.path))) {
               const m = f.name.match(/(?:week|lecture|w)\s*0*(\d+)/i);
               slideFiles.push({
                 ...f,
@@ -3435,7 +3034,7 @@
         const deck = await resolveJsonDeck(JSON.parse(raw), studyFile.path);
         tmp.innerHTML = buildHtmlFromJsonDeck(deck, studyFile.path);
       } else {
-        tmp.innerHTML = marked.parse(raw);
+        tmp.innerHTML = parseMarkdownWithMath(raw, false);
       }
       transformGitHubAlerts(tmp);
       tmp.querySelectorAll('pre > code.language-mermaid').forEach(codeEl => {
@@ -3472,13 +3071,45 @@
       return byWeekSlide;
     }
 
-    async function getSyncPdfDoc(slideFile) {
+    async function getSyncDeck(slideFile) {
       if (syncState.pdfDocs[slideFile.path]) return syncState.pdfDocs[slideFile.path];
+      const isPptx = slideFile.type === 'pptx' || /\.pptx$/i.test(slideFile.path);
+      if (isPptx) {
+        if (typeof JSZip === 'undefined') throw new Error('JSZip failed to load.');
+        const res = await fetch('./' + encodePath(slideFile.path));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const buf = await res.arrayBuffer();
+        const zip = await JSZip.loadAsync(buf);
+        const slidePaths = Object.keys(zip.files)
+          .filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+          .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
+        const parser = new DOMParser();
+        const slides = [];
+        for (let i = 0; i < slidePaths.length; i++) {
+          const xmlStr = await zip.files[slidePaths[i]].async('string');
+          const doc = parser.parseFromString(xmlStr, 'application/xml');
+          const pNodes = Array.from(doc.getElementsByTagNameNS('*', 'p'));
+          const lines = [];
+          for (const p of pNodes) {
+            const tNodes = Array.from(p.getElementsByTagNameNS('*', 't'));
+            const line = tNodes.map(t => t.textContent || '').join('').replace(/\s+/g, ' ').trim();
+            if (line && lines[lines.length - 1] !== line) lines.push(line);
+          }
+          slides.push({
+            title: lines.length ? lines[0] : ('Slide ' + (i + 1)),
+            bullets: lines.slice(1)
+          });
+        }
+        const deck = { kind: 'pptx', numPages: Math.max(1, slides.length), slides };
+        syncState.pdfDocs[slideFile.path] = deck;
+        return deck;
+      }
       if (!window.pdfjsLib) throw new Error('PDF.js failed to load. Connect online or click Save Offline first.');
       const task = pdfjsLib.getDocument('./' + encodePath(slideFile.path));
       const doc = await task.promise;
-      syncState.pdfDocs[slideFile.path] = doc;
-      return doc;
+      const deck = { kind: 'pdf', numPages: doc.numPages, doc };
+      syncState.pdfDocs[slideFile.path] = deck;
+      return deck;
     }
 
     function getSyncNotesKey(subject) {
@@ -3595,7 +3226,7 @@
       const noteCards = slideNotes.map(n => {
         const rawHeading = n.title || (n.body || '').split(/\r?\n/)[0].slice(0, 90);
         const bodyText = n.body || n.title || '';
-        return '<details class="sync-user-note" data-tag="note" data-meta="Slide ' + sf.pageNum + '" data-sync-section="Week ' + sf.weekNum + ' · My Notes" data-note-id="' + escapeHtml(n.id) + '">' +
+        return '<details class="sync-user-note" data-tag="note" data-meta="Slide ' + syncState.pageNum + '" data-sync-section="Week ' + sf.weekNum + ' · My Notes" data-note-id="' + escapeHtml(n.id) + '">' +
           '<summary><strong>Note:</strong> ' + escapeHtml(rawHeading) + '</summary>' +
           '<div class="sync-note-body">' + escapeHtml(bodyText) + '</div>' +
           '<div class="sync-note-card-actions" data-no-audio>' +
@@ -3636,17 +3267,18 @@
           }
         });
       }
-      rebuildAudioDeck();
+      renderMathInEl(syncQaList);
+      decorateCards(syncQaList);
     }
 
     async function renderSyncCurrent() {
       const sf = syncState.slideFiles[syncState.weekIdx];
       if (!sf) return;
       const seq = ++syncState.renderSeq;
-      stopAudio();
+      const isPptx = sf.type === 'pptx' || /\.pptx$/i.test(sf.path);
       breadcrumb.innerHTML = `${escapeHtml(syncState.subject)} / <strong>Slide Sync</strong> · ${escapeHtml(sf.title)} (Slide ${syncState.pageNum})`;
       openTabLink.href = './' + encodePath(sf.path);
-      openTabLink.textContent = 'Open PDF';
+      openTabLink.textContent = isPptx ? 'Download .pptx' : 'Open PDF';
       openTabLink.style.display = 'inline-flex';
       lsSet('study-sync-pos::' + syncState.subject, JSON.stringify({ weekNum: sf.weekNum, pageNum: syncState.pageNum }));
 
@@ -3664,18 +3296,40 @@
       updateSyncNotesUI();
 
       try {
-        const doc = await getSyncPdfDoc(sf);
+        const deck = await getSyncDeck(sf);
         if (seq !== syncState.renderSeq) return;
-        syncState.pageNum = Math.max(1, Math.min(syncState.pageNum, doc.numPages));
+        syncState.pageNum = Math.max(1, Math.min(syncState.pageNum, deck.numPages));
         syncWeekSelect.value = String(syncState.weekIdx);
-        populateSyncPageSelect(doc.numPages, weekMap);
+        populateSyncPageSelect(deck.numPages, weekMap);
         renderSyncQuestions(weekMap);
         updateSyncNotesUI();
 
         syncPrevBtn.disabled = (syncState.weekIdx === 0 && syncState.pageNum === 1);
-        syncNextBtn.disabled = (syncState.weekIdx === syncState.slideFiles.length - 1 && syncState.pageNum === doc.numPages);
+        syncNextBtn.disabled = (syncState.weekIdx === syncState.slideFiles.length - 1 && syncState.pageNum === deck.numPages);
 
-        const page = await doc.getPage(syncState.pageNum);
+        if (deck.kind === 'pptx') {
+          if (syncState.renderTask) {
+            try { syncState.renderTask.cancel(); } catch (e) {}
+          }
+          syncCanvas.style.display = 'none';
+          syncPptxStage.style.display = 'flex';
+          const slide = deck.slides[syncState.pageNum - 1] || { title: 'Slide ' + syncState.pageNum, bullets: [] };
+          const bulletsHtml = slide.bullets.length
+            ? '<ul>' + slide.bullets.map(b => '<li>' + escapeHtml(b) + '</li>').join('') + '</ul>'
+            : '<p style="color:var(--muted);margin:0;">Title / visual slide</p>';
+          syncPptxStage.innerHTML =
+            '<div class="sync-pptx-card">' +
+              '<h2>' + escapeHtml(slide.title) + '</h2>' +
+              bulletsHtml +
+              '<div class="sync-pptx-meta">Slide ' + syncState.pageNum + ' / ' + deck.numPages + ' · PPTX text view</div>' +
+            '</div>';
+          syncSlideStatus.style.display = 'none';
+          return;
+        }
+
+        syncPptxStage.style.display = 'none';
+        syncCanvas.style.display = 'block';
+        const page = await deck.doc.getPage(syncState.pageNum);
         if (seq !== syncState.renderSeq) return;
         const baseVp = page.getViewport({ scale: 1 });
         const pad = window.innerWidth <= 900 ? 16 : 28;
@@ -3717,17 +3371,17 @@
       for (let steps = 0; steps < 300; steps++) {
         const sf = syncState.slideFiles[wIdx];
         if (!sf) break;
-        const doc = await getSyncPdfDoc(sf);
+        const deck = await getSyncDeck(sf);
         pNum += delta;
-        if (pNum > doc.numPages) {
+        if (pNum > deck.numPages) {
           if (wIdx + 1 >= syncState.slideFiles.length) return;
           wIdx++;
           pNum = 1;
         } else if (pNum < 1) {
           if (wIdx - 1 < 0) return;
           wIdx--;
-          const prevDoc = await getSyncPdfDoc(syncState.slideFiles[wIdx]);
-          pNum = prevDoc.numPages;
+          const prevDeck = await getSyncDeck(syncState.slideFiles[wIdx]);
+          pNum = prevDeck.numPages;
         }
         const targetSf = syncState.slideFiles[wIdx];
         const notes = loadSyncNotes(syncState.subject);
@@ -3745,7 +3399,6 @@
     async function openSlideSync(subjectName) {
       const cfg = getSyncConfigForSubject(subjectName || (activeFile && activeFile.subject));
       if (!cfg) return;
-      stopAudio();
       if (activeFile && activeFile.path) syncState.returnFile = activeFile;
       syncState.subject = cfg.subject;
       syncState.studyFile = cfg.studyFile;
@@ -3979,8 +3632,6 @@
     }
 
     function showOverview() {
-      stopAudio();
-      mdAudioBtn.disabled = true;
       pdfFrame.src = 'about:blank';
       activeFile = null;
       rawMarkdown = '';
@@ -4025,8 +3676,6 @@
     }
 
     async function openFile(file, pushHash = true) {
-      stopAudio();
-      mdAudioBtn.disabled = true;
       const reqId = ++openFileSeq;
       activeFile = file;
       updateSlideSyncButton();
@@ -4072,7 +3721,7 @@
           const buf = await res.arrayBuffer();
           if (reqId !== openFileSeq) return;
           rawMarkdown = await buildMarkdownFromPptx(buf, file);
-          mdContent.innerHTML = marked.parse(rawMarkdown);
+          mdContent.innerHTML = parseMarkdownWithMath(rawMarkdown, false);
         } else {
           const text = await res.text();
           if (reqId !== openFileSeq) return;
@@ -4082,7 +3731,7 @@
             if (reqId !== openFileSeq) return;
             mdContent.innerHTML = buildHtmlFromJsonDeck(deck, file.path);
           } else {
-            mdContent.innerHTML = marked.parse(rawMarkdown);
+            mdContent.innerHTML = parseMarkdownWithMath(rawMarkdown, false);
           }
         }
         enhanceMarkdownStructure(file.path);
@@ -4112,29 +3761,7 @@
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement && document.activeElement.tagName;
       const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-      if (audioOpen && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        let fn = null;
-        if (e.code === 'Space') fn = togglePlayPause;
-        else if (e.shiftKey && e.key === 'ArrowDown') fn = () => jumpSection(1);
-        else if (e.shiftKey && e.key === 'ArrowUp') fn = () => jumpSection(-1);
-        else if (!(e.shiftKey && e.key.startsWith('Arrow'))) {
-          const map = {
-            ArrowDown: goNextQuestion, ArrowUp: goPrevQuestion,
-            ArrowRight: stepForwardLine, ArrowLeft: stepBackLine,
-            Enter: toggleSection, Escape: closeAudioDock,
-            r: replayCurrent, R: replayCurrent, m: toggleReviewCurrent, M: toggleReviewCurrent,
-            s: toggleShuffle, S: toggleShuffle
-          };
-          fn = map[e.key];
-        }
-        if (fn) {
-          e.preventDefault();
-          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-          fn();
-          return;
-        }
-      }
-      if (syncPane.classList.contains('active') && !audioOpen && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (syncPane.classList.contains('active') && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
         if (e.key === 'ArrowRight' || e.key === 'PageDown') {
           e.preventDefault();
           stepSyncSlide(1);

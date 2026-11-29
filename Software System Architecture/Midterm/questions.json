@@ -127,7 +127,8 @@
       "bank": "study",
       "week": 1,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain what software architecture is (Bass, Clements & Kazman, and the shorter version).",
       "answer": "- **Bass, Clements and Kazman (*Software Architecture in Practice*):** “The software architecture of a system is the set of structures needed to reason about the system. These structures comprise software elements, relations among them, and properties of both.”\n- **Shorter version (After Ralph Johnson, as quoted by Martin Fowler):** Architecture is **the important stuff**, the decisions that are hard to change later.\n- **Analogy & FoodHub example:** Think of architecture as the steel beams and elevators of a skyscraper (not wall paint). Choosing PostgreSQL vs microservices is architecture; naming a variable or sorting a list in memory is not.",
@@ -166,7 +167,8 @@
       "bank": "study",
       "week": 1,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain why software architecture matters (features are easy; qualities are hard).",
       "answer": "- **It decides the qualities:** Speed, uptime, security and ease of change come from structure, not from features.\n- **It is expensive to change:** Early decisions lock in later options. Fixing them late costs the most.\n- **It shapes the teams:** Conway's law: systems tend to copy the communication structure of the organisation that builds them.\n- **It is a shared language:** Developers, testers, operations and managers can discuss the same picture.\n- **Example:** Almost any messy script can take one food order, but without the right structure it crashes at 5× lunch peak, leaks KHQR payment data, or stalls 8 developers with constant merge conflicts.",
@@ -179,7 +181,8 @@
       "bank": "study",
       "week": 1,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is Conway's Law?",
       "answer": "- **Plain-English meaning:** Software systems tend to copy the communication structure of the teams that build them (Melvin Conway, 1967).\n- **Example:** Three separate teams (mobile, backend, payments) naturally produce a 3-part system because each team builds its own boundary.\n- **Why it matters:** Design your team boundaries and software architecture together so teams do not accidentally create a tangled system.",
@@ -208,7 +211,8 @@
       "bank": "study",
       "week": 1,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the three inputs (architectural drivers) that shape an architecture.",
       "answer": "- **Functional requirements** (*What the system does*): “A customer can track the rider on a map.”\n- **Quality attributes** (*How well it does it*): “The rider position on the map is at most 10 s old.” *(Usually drive the architecture most, and are also the ones teams forget to write down.)*\n- **Constraints** (*Decisions already made for you*): “Must accept KHQR. Team of 8. Launch in 6 months.”\n- **Exam classification cue:** `\"User can do X\"` = Functional; `\"how fast / reliable / secure / changeable\"` = Quality Attribute; `\"must use X / team size / deadline / law\"` = Constraint.",
@@ -234,7 +238,8 @@
       "bank": "study",
       "week": 1,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain why “fast” is a wish, not a requirement, with measurable examples.",
       "answer": "| Vague | Measurable |\n| :--- | :--- |\n| “The app should be fast” | At lunch peak, 95% of menu pages load within 1 s |\n| “Highly available” | Ordering is available 99.9% of each month (about 43 min of downtime) |\n| “Secure” | After 5 failed logins in 10 min the account is locked and the owner is notified |\n| “Easy to change” | Adding a new payment method takes one developer at most 5 days and touches only the payment module |\n\n- **Key rule:** If you cannot test it, you cannot design for it, and you cannot tell whether you succeeded.\n- **Exam checklist:** Every measurable requirement needs **a number + a unit + the condition** (e.g., `\"95% of menu pages load within 1 s during lunch peak\"`).",
@@ -247,7 +252,8 @@
       "bank": "study",
       "week": 1,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is a Quality Attribute Scenario (QAS), and how do you calculate 99.9% vs 99.99% availability?",
       "answer": "- **Plain-English meaning:** A Quality Attribute Scenario (QAS) is a 6-part template that turns a vague wish (*\"fast\"*, *\"highly available\"*) into a concrete, testable requirement with a real number.\n- **Availability math (30-day month = `30 × 24 × 60 = 43,200` minutes):**\n  - **99.9% (\"three nines\"):** `0.1%` downtime allowed → `0.001 × 43,200 = 43.2 ≈ 43 minutes/month`.\n  - **99.99% (\"four nines\"):** `0.01%` downtime allowed → `0.0001 × 43,200 = 4.32 ≈ 4.3 minutes/month`.",
@@ -264,7 +270,8 @@
       "bank": "study",
       "week": 1,
       "tag": [
-        "practical"
+        "practical",
+        "core"
       ],
       "question": "Explain the six parts of a Quality Attribute Scenario (QAS) with FoodHub examples.",
       "answer": "- **Six parts:** **1. Source** (`5,000 customers`) → **2. Stimulus** (`place orders`) → **3. Artifact** (`order service`) → **4. Environment** (`lunch peak, normal operation`) → **5. Response** (`orders are accepted and confirmed`) → **6. Measure** (`99% within 2 s`).\n- **As one sentence:** During the lunch peak, when 5,000 customers place orders, the order service accepts and confirms them, and 99% are confirmed within 2 seconds.\n\n| Part | Availability | Security | Modifiability |\n| :--- | :--- | :--- | :--- |\n| **Source** | Hardware | Attacker | Product owner |\n| **Stimulus** | One order server crashes | Tries 1,000 passwords on one account | Asks for a new payment method |\n| **Artifact** | Order service | Login endpoint | Payment module |\n| **Environment** | Dinner peak | Normal operation | Design time |\n| **Response** | Traffic moves to healthy servers | Account locked, owner notified | Added without changing other modules |\n| **Measure** | No orders lost; under 30 s of errors | Locked after 5 tries in 10 min | At most 5 developer-days |\n\n- **Exam tip:** Never omit **Environment** (e.g., *during dinner peak*) or a **unit** in the Measure (`seconds`, `%`, `developer-days`) — graders deduct points if either is missing.",
@@ -291,7 +298,8 @@
       "bank": "study",
       "week": 1,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the three classic architectural trade-offs.",
       "answer": "- **Core rule:** You can't maximise everything. Every decision gives something up.\n- **Security vs usability:** Extra checks at checkout stop fraud but slow down honest customers.\n- **Consistency vs availability:** Refuse orders when stock data may be stale, or accept them and fix later?\n- **Performance vs cost:** More servers cut wait times at peak but sit idle at 3 a.m.\n- **Exam tip (how to justify):** Name both sides of the conflict and tie your choice to context (e.g., Rider GPS every `5–10 s` instead of `1 s` saves budget Android battery life while keeping tracking fresh enough).",
@@ -304,7 +312,8 @@
       "bank": "study",
       "week": 1,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the six eras of software architecture and why monoliths are still used today.",
       "answer": "- **1990s — Monolithic web apps:** One server, one database (LAMP).\n- **2000s — Multi-tier and SOA:** Separate tiers, shared services.\n- **2006+ — Cloud:** Rent servers by the hour, scale out.\n- **2013+ — Containers and microservices:** Docker, Kubernetes, small teams.\n- **2014+ — Serverless and edge:** Functions, managed services, CDNs.\n- **2022+ — LLM-powered systems:** Models, retrieval, agents as components.\n- **Bottom line:** New styles did not replace old ones. Most companies today still run monoliths next to cloud services, and that is often the right choice.\n- **Real-world contrast:** Cloud/EC2 let startups rent servers in minutes; Docker/K8s helped huge orgs like Netflix deploy independently; yet Shopify and Stack Overflow still run monoliths cleanly at massive scale.",
@@ -356,7 +365,8 @@
       "bank": "study",
       "week": 2,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is the C4 model, and what is a \"Container\" in C4?",
       "answer": "- **Plain-English meaning:** The **C4 model** (Context, Containers, Components, Code — created by Simon Brown) is a way to draw architecture diagrams at 4 zoom levels, like zooming in on Google Maps.\n- **Important trap:** A C4 **Container** is **NOT** a Docker container. It means anything that runs or stores data separately so the system works (e.g., mobile app, web SPA, backend API, PostgreSQL database, message queue).",
@@ -372,7 +382,8 @@
       "bank": "study",
       "week": 2,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the four levels of zoom in the C4 model.",
       "answer": "- **1 · System context:** The system as one box, with the **people** and **external systems** around it.\n- **2 · Containers:** Apps and data stores that run separately: mobile app, API, database, queue.\n- **3 · Components:** The main parts inside one container, such as the modules of the API.\n- **4 · Code:** Classes and functions. Usually generated by tools, rarely drawn by hand.\n- **Rule:** Most teams only maintain levels 1 and 2. Draw level 3 for the containers that are hard to understand.\n- **FoodHub at each zoom level:** L1 = `Customer → FoodHub → KHQR`; L2 = `Vue App → NestJS API → PostgreSQL`; L3 = `OrdersController → OrdersService → OrderRepository`; L4 = TypeScript `class Order`.",
@@ -385,7 +396,8 @@
       "bank": "study",
       "week": 2,
       "tag": [
-        "practical"
+        "practical",
+        "core"
       ],
       "question": "Explain what goes on a C4 Level 1 System Context diagram (using FoodHub).",
       "answer": "- **People:** Customer, Restaurant staff, Rider, FoodHub admin / support.\n- **FoodHub:** The software system in the centre: one box. Lets customers order food, restaurants manage orders and riders deliver.\n- **External systems:** Payment gateway (KHQR, cards), Maps and routing API, SMS and push notification provider.\n- **Arrow rule:** Every arrow gets a label: **what** flows and **why** (e.g., `\"sends payment requests\"`).\n- **Common exam mistake:** Do **not** draw PostgreSQL, Redis, or NestJS on a Level 1 Context diagram — internal containers stay hidden inside the single FoodHub box until Level 2.",
@@ -398,7 +410,8 @@
       "bank": "study",
       "week": 2,
       "tag": [
-        "practical"
+        "practical",
+        "core"
       ],
       "question": "Explain what goes on a C4 Level 2 Container diagram (using FoodHub).",
       "answer": "- **Main containers:** **Customer app** (Mobile app, Vue web or native), **Backend API** (NestJS, HTTPS / JSON), **Database** (PostgreSQL: orders, menus, users), **Photo storage** (Object storage, menu photos).\n- **Also containers:** Restaurant web app, rider app, and later a **message queue** (week 7) and **cache** (week 12).\n- **Labelling rule:** Label each box with name, technology and purpose; each arrow with protocol, e.g., `\"HTTPS/JSON\"`, `\"SQL over TCP\"`.\n- **Exam checklist:** Every box needs **3 things** (name, technology, purpose), every arrow needs a **protocol**, and both the frontend SPA and PostgreSQL database count as containers.",
@@ -414,7 +427,8 @@
       "bank": "study",
       "week": 2,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is Event Storming?",
       "answer": "- **Plain-English meaning:** A fast, visual sticky-note workshop (invented by Alberto Brandolini) where business people and developers map out every business event in time order to uncover risks (*hot spots*) and natural bounded contexts before writing code.",
@@ -446,7 +460,8 @@
       "bank": "study",
       "week": 2,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is an Architecture Decision Record (ADR), and why do teams write them?",
       "answer": "- **Plain-English meaning:** An **ADR** is a short (one-page) numbered markdown file stored in Git that records one important architectural choice and **why** the team made it.\n- **Why it exists:** Stops teams from repeating the same debate a year later, helps new developers understand past trade-offs, and acts as an immutable history log (accepted ADRs are never edited—write a new ADR that supersedes the old one).",
@@ -462,7 +477,8 @@
       "bank": "study",
       "week": 2,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the four parts of an Architecture Decision Record (ADR) and why accepted ADRs are never edited.",
       "answer": "- **Status:** proposed, accepted, superseded.\n- **Context:** the forces and facts at the time (e.g., orders need transactions, team knows SQL, ~15 GB/year).\n- **Decision:** what we chose, in one or two sentences (e.g., *\"Use one managed PostgreSQL database.\"*).\n- **Consequences:** **good and bad** results (`+` ACID transactions, mature tooling, no DBA needed; `-` one database limits write scaling, revisit at 10×).\n- **Rules:** Short (one page), numbered, stored in Git, never edited after acceptance: write a new ADR that **supersedes** it.\n- **FoodHub example (`ADR-001`):** *Status:* Accepted · *Context:* 8 devs, ~15 GB/year, orders need ACID · *Decision:* Use one managed PostgreSQL DB · *Consequences:* `+` simple transactions & ops; `-` write bottleneck at 10×.",
@@ -501,7 +517,8 @@
       "bank": "study",
       "week": 2,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is QPS and back-of-the-envelope estimation?",
       "answer": "- **Plain-English meaning:** **QPS (Queries Per Second)** measures how many requests a system handles each second. Back-of-the-envelope estimation is quick rough math done *before* designing so you size for real traffic instead of guessing.\n- **Core formulas:** `Average QPS = Daily requests ÷ 86,400` *(mental math: `÷ 100,000`)* · `Peak QPS = Average QPS × Peak factor` *(e.g., `5×`)* · `Yearly storage = Daily records × Record size × 365`.",
@@ -518,7 +535,8 @@
       "bank": "study",
       "week": 2,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the useful numbers for back-of-the-envelope estimates and why each matters.",
       "answer": "| Fact | Approximate value | Why it matters |\n| :--- | :--- | :--- |\n| **Seconds in a day** | 86,400 (≈ 100,000 for quick maths) | Per-day → per-second |\n| **Peak factor** | 2–10× the average (FoodHub: 5×) | Design for the peak, not the average |\n| **Read from memory** | ≈ 100 ns | Caches are very fast (week 12) |\n| **Read 1 MB from SSD** | ≈ 1 ms | Disk is fast, but not memory-fast |\n| **Round trip in a data centre** | ≈ 0.5 ms | Calls between services add up (week 6) |\n| **Round trip Phnom Penh ↔ Singapore** | ≈ 30–50 ms | Where you host matters (week 3) |\n| **Mobile 4G round trip** | ≈ 50–100 ms | Fewer, bigger requests on mobile |\n\n- **Order to memorize:** `RAM (100 ns)` ≪ `Same-DC (0.5 ms)` < `SSD 1 MB (1 ms)` ≪ `PP↔SG WAN (30–50 ms)` < `4G (50–100 ms)` — an overseas call is ~500,000× slower than reading RAM.",
@@ -531,7 +549,8 @@
       "bank": "study",
       "week": 2,
       "tag": [
-        "practical"
+        "practical",
+        "core"
       ],
       "question": "Explain FoodHub's traffic, storage, and Rider GPS estimates, and the \"estimate first\" rule of thumb.",
       "answer": "- **Traffic (Slide 13):** `20,000 ÷ 86,400 = 0.23` orders per second on average; `30 calls per order` → **7 QPS** API requests on average → **35 QPS** at peak (`5 × 7`) → **350 QPS** peak in two years (`10×` growth).\n- **Storage & Rider GPS:** Order data: `20,000 × 2 KB ≈ 40 MB per day ≈ 15 GB per year`. Rider GPS: `400` active riders, one update every 5 s ≈ **80 writes per second**: more than orders!\n- **Key insight:** FoodHub is **not** huge. One good server and one database can handle today's load. Design for growth, not for Google.\n- **Rule of thumb (Slide 14):** Estimate first. The right architecture for 35 requests per second is very different from one for 35,000. Show every step and every unit. A wrong assumption that is written down can be fixed; a hidden one cannot.\n- **Why Rider GPS stands out:** `80 writes/s` from 400 active riders is nearly **70×** FoodHub’s peak order creation rate (`1.16 orders/s`), making Rider Tracking the very first candidate to scale or split later.",
@@ -558,7 +577,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the five steps when opening foodhub.com.kh, and why every arrow in a diagram matters.",
       "answer": "1. **DNS:** Find the IP address of `foodhub.com.kh`.\n2. **TCP / QUIC:** Open a connection to that IP and port `443`.\n3. **TLS:** Agree on keys, check the certificate.\n4. **HTTP:** Send `GET /`, receive HTML.\n5. **More requests:** CSS, JS, images: often from a CDN.\n\n- **Round trips:** Each step costs round trips. On 4G (50–100 ms each) the first page can take 300–500 ms before any HTML arrives.\n- **4G latency math:** DNS cache miss (1 RTT) + TCP handshake (1 RTT) + TLS 1.3 (1 RTT) + HTTP `GET /` (1 RTT) = 3–4 RTTs × 50–100 ms ≈ **300–500 ms** before any HTML renders.\n- **Key Idea (Slide 13):** Every arrow in your diagram is DNS, a connection, TLS and HTTP. Each one can be slow and each one can fail. Good architectures **remove round trips** (keep-alive, HTTP/2–3, CDN) and **plan for failure** of every hop.",
@@ -585,7 +605,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Compare TCP vs UDP, and explain what a port does.",
       "answer": "| Dimension | TCP | UDP |\n| :--- | :--- | :--- |\n| **Connection** | Handshake first (SYN, SYN-ACK, ACK) | No connection: just send |\n| **Delivery** | Reliable, in order; lost packets are re-sent | Best effort: packets may be lost or reordered |\n| **Speed** | Extra round trip; waits for lost packets | Low overhead, no waiting |\n| **Used for** | Web (HTTP/1.1, HTTP/2), databases, email | DNS queries, video calls, games, QUIC (HTTP/3) |\n| **Ports** | e.g. 443 HTTPS, 5432 PostgreSQL, 6379 Redis | e.g. 53 DNS, 443 QUIC |\n\n- **Rule:** A **port** picks the program on a machine: IP = the building, port = the room.\n- **When to pick which:** Use **TCP** when one missing byte corrupts the data (payments, SQL, JSON); use **UDP** when waiting to re-send an old packet is worse than skipping it (live video, voice, gaming, DNS).",
@@ -598,7 +619,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Compare HTTP/1.1, HTTP/2, and HTTP/3.",
       "answer": "- **HTTP/1.1 (1997):** Text protocol over TCP; one request at a time per connection; browsers open ~6 connections to work around it.\n- **HTTP/2 (2015):** Binary, over TCP; **multiplexing** (many requests on one connection); header compression; one lost packet still stalls all streams (TCP).\n- **HTTP/3 (2022):** Over **QUIC** (a fast UDP-based transport built for HTTP/3); lost packet only stalls its own stream; faster setup (transport + TLS in one round trip); connection survives **Wi-Fi → 4G switch**.\n- **Why Wi-Fi → 4G works in HTTP/3:** TCP ties a connection to `(client IP, port)`, so switching networks breaks the socket; QUIC uses a **Connection ID**, letting the rider app keep streaming smoothly on the move.",
@@ -611,7 +633,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is TLS (and how does it turn HTTP into HTTPS)?",
       "answer": "- **Plain-English meaning:** **TLS (Transport Layer Security)** is the security layer wrapped around HTTP to make **HTTPS**.\n- **Two jobs:** (1) **Secrecy / encryption** using a shared session key (agreed via ECDHE) so nobody on public Wi-Fi can read or tamper with data; (2) **Server identity** proved by a signed certificate from a trusted Certificate Authority (CA).",
@@ -627,7 +650,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain how TLS 1.3 secures HTTPS in one round trip (ECDHE vs certificate).",
       "answer": "1. **Client hello:** Supported ciphers and a **key share** for key agreement.\n2. **Server hello:** Its key share, its **certificate**, and a signature proving it owns the certificate.\n3. **Check:** The client checks the certificate chain up to a trusted authority and the domain name.\n4. **Encrypt:** Both sides derive the same session key. All HTTP traffic is now encrypted.\n\n- **Key rule:** Key agreement (ECDHE) creates the session key; the certificate only proves **who** the server is.\n- **Exam trap:** Do **not** say *\"the certificate encrypts all HTTP traffic.\"* The certificate verifies the server’s identity; **ECDHE** derives the fast symmetric session key (and gives forward secrecy).",
@@ -643,7 +667,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is DNS (Domain Name System), and what is TTL?",
       "answer": "- **Plain-English meaning:** **DNS** is the internet's phonebook—it translates a human-readable domain name (like `foodhub.com.kh`) into an IP address (like `203.0.113.10`).\n- **TTL (Time To Live):** How many seconds resolvers and browsers may cache the answer. Before moving a server to a new IP, lower the TTL in advance (e.g., to `300 s`) at least one old TTL ahead so users don't stay stuck on the old IP.",
@@ -659,7 +684,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain how DNS turns a domain name into an IP address and how TTL caching works.",
       "answer": "- **Chain:** **Phone** (*\"foodhub.com.kh?\"*) → **Recursive resolver** (*ISP or `1.1.1.1` / `8.8.8.8`; checks cache first*) → **Root server** (*\"Ask the .kh servers\"*) → **`.kh` TLD server** (*\"Ask foodhub's name servers\"*) → **Authoritative** (*\"`203.0.113.10`, TTL 300\"*).\n- **TTL caching:** The resolver caches the answer for the **TTL** (here 300 s), so the next customer is answered from cache in a few ms. Phones and browsers cache too, so a DNS change can take up to one TTL to reach everyone.\n- **Server migration example:** If `TTL = 86,400 s` (24 hours) and you swap server IPs immediately, users stay stuck hitting the dead IP for up to a day. Lower TTL to `300 s` at least 24 hours *before* moving.",
@@ -672,7 +698,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the five DNS record types an architect uses and DNS-based failover.",
       "answer": "| Record | Maps | Example |\n| :--- | :--- | :--- |\n| **A / AAAA** | Name → IPv4 / IPv6 address | `api.foodhub.com.kh → 203.0.113.10` |\n| **CNAME** | Name → another name | `img.foodhub.com.kh → foodhub.cdn-provider.net` |\n| **MX** | Domain → mail servers | `foodhub.com.kh → mail.provider.com` |\n| **TXT** | Name → text | Domain ownership checks, SPF email rules |\n| **NS** | Domain → its authoritative name servers | `foodhub.com.kh → ns1.dns-host.com` |\n\n- **DNS-based failover and load balancing:** Return several A records, or a different IP when a health check fails. Limited by TTL and caching.\n- **`A` vs `CNAME` rule:** Point an `A` record to a fixed IP address (`203.0.113.10`), and use a `CNAME` when pointing a subdomain (`img.foodhub.com.kh`) to a CDN hostname whose IP changes dynamically.",
@@ -698,7 +725,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is a Proxy, and how does a backend learn the real client IP behind nginx?",
       "answer": "- **Plain-English meaning:** A **proxy** is a middleman server sitting between clients and backend servers that forwards requests on behalf of one side.\n- **Real client IP behind a reverse proxy:** nginx opens its own TCP connection to the backend, so the backend only sees nginx's IP (e.g., `172.18.0.3`). nginx passes the client's real IP in the `X-Forwarded-For` header.\n- **Security warning:** Attackers can forge `X-Forwarded-For`, so the backend must only trust that header when it comes from its own trusted reverse proxy.",
@@ -714,7 +742,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Compare a forward proxy vs a reverse proxy.",
       "answer": "- **Forward proxy:** Sits in front of **clients**; the server sees the proxy, not the user; used for company web filtering, caching, hiding client IPs, VPN-like access; the client is configured to use it.\n- **Reverse proxy:** Sits in front of **servers**; the client sees the proxy, not the servers; used for TLS termination, load balancing, caching, compression, rate limiting, hiding internal servers (e.g., nginx, HAProxy, Envoy, cloud load balancers).\n- **Memory trick & nginx example:** **Forward** = protects/represents *clients*; **Reverse** = protects/represents *servers*. When nginx on `:443` proxies to NestJS `:3000` and NestJS crashes, nginx returns **`502 Bad Gateway`**.",
@@ -727,7 +756,8 @@
       "bank": "study",
       "week": 3,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain what a CDN does, what to put on it, and what not to cache.",
       "answer": "- **How it works:** A **CDN (Content Delivery Network)** keeps copies of content in **edge servers** close to users. On a miss, the edge fetches from your **origin**.\n- **What to put on a CDN:** Menu photos, app JS and CSS, public pages, video and downloads.\n- **How it decides:** `Cache-Control: max-age=86400`, `Age` and `X-Cache: HIT / MISS`, versioned file names (`app.3f9a.js`).\n- **What you gain:** Lower latency for users, less load and bandwidth at the origin, absorbs traffic spikes and DDoS.\n- **Rule:** Never cache personal or changing data (order status, payments) at a shared CDN without care.\n- **Data-leak trap:** Caching `GET /v1/orders/me` on a public CDN would serve Customer A’s order details to Customer B. Use `Cache-Control: private, no-store` for user APIs and hashed filenames (`app.3f9a.js`) on CDNs.",
@@ -753,7 +783,8 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What are Cookies, Sessions, JWTs, XSS, and CSRF?",
       "answer": "- **Cookie:** Small piece of data a server asks the browser to store and automatically send back on future requests.\n- **Server-side session:** Browser holds only a random session ID; server stores who is logged in (in Redis or a database).\n- **JWT (JSON Web Token):** A self-contained, Base64URL-encoded token with 3 parts (`Header.Payload.Signature`)—**signed** for integrity, **not encrypted** (anyone can read the payload).\n- **XSS (Cross-Site Scripting):** Attacker injects malicious JavaScript into a page to steal cookies/tokens (blocked by `HttpOnly`).\n- **CSRF (Cross-Site Request Forgery):** A malicious site tricks your browser into sending an authenticated request with your cookie (mitigated by `SameSite=Lax/Strict`).",
@@ -771,7 +802,8 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Compare a server-side session vs a self-contained token (JWT).",
       "answer": "- **Server-side session:** Server creates a random **session ID**, stores the user in a session store; browser keeps the ID in a **cookie**; logout = delete the session (immediate); needs a shared store (Redis, DB) when there are several servers.\n- **Self-contained token (JWT):** Server signs a token containing the user ID and an **expiry**; client sends it in `Authorization: Bearer …`; any server can verify it with the key (no lookup); **hard to revoke before it expires**.\n- **Ban/logout example:** With a server-side session in Redis, deleting the row logs a stolen account out *immediately*. With a 24-hour JWT, every API server keeps accepting the stolen token until it expires.",
@@ -784,7 +816,8 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the five cookie flags that matter and how session IDs should be created.",
       "answer": "| Flag | What it does | Protects against |\n| :--- | :--- | :--- |\n| **HttpOnly** | JavaScript cannot read the cookie (`document.cookie`) | Token theft through XSS |\n| **Secure** | Only sent over HTTPS | Sniffing on public Wi-Fi |\n| **SameSite=Lax / Strict** | Not sent on most cross-site requests | CSRF (cross-site request forgery) |\n| **Max-Age / Expires** | Cookie lifetime | Old sessions living forever |\n| **Domain / Path** | Which hosts and paths receive it | Leaking to other subdomains |\n\n- **Session ID:** Long and random (≥ 128 bits), new ID after login, server-side expiry. Example: `Set-Cookie: sid=…; HttpOnly; Secure; SameSite=Lax`.\n- **Attack walkthrough:** Without `HttpOnly`, an XSS script runs `document.cookie` and steals the session ID; without `SameSite`, a malicious website’s hidden form submits `POST /orders` using your browser’s cookie (CSRF).",
@@ -797,7 +830,8 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the real JWT trade-off, revocation fix, and safest browser storage.",
       "answer": "- A JWT is **signed, not encrypted**: anyone can read the payload, so no secrets inside.\n- Main weakness: **revocation**. A stolen token works until it expires.\n- Fix: **short access token** (5–15 min) + **refresh token** stored safely, revocable on the server.\n- Always verify the signature, expiry and a **pinned algorithm** (never accept `alg: none`).\n- Where to store in a browser: an **HttpOnly cookie** is safest; `localStorage` is readable by any XSS.\n- **Not \"less secure\":** Both sessions and JWTs are secure if used correctly. They trade **instant revocation** (sessions) against **no lookup per request** (tokens).\n- **Exam trap (`alg: none`):** If a server accepts an unpinned header, an attacker can change `\"alg\": \"none\"`, edit `\"role\": \"admin\"`, strip the signature, and log in as admin. Always pin the expected algorithm on the server.",
@@ -810,7 +844,8 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is an API, REST, and a Webhook (vs Polling)?",
       "answer": "- **API (Application Programming Interface):** The agreed contract of endpoints or messages that lets one program talk to another.\n- **REST (Representational State Transfer):** The default web API style using resource nouns in URLs (`/v1/orders`) and HTTP verbs (`GET`, `POST`, `PATCH`, `DELETE`).\n- **Webhook vs Polling:** **Polling** = client repeatedly asks *\"anything new?\"* every few seconds (wastes CPU and bandwidth); **Webhook** = server immediately sends an HTTP `POST` to your URL the moment an event happens.",
@@ -826,10 +861,11 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Compare the four API styles (REST, gRPC, GraphQL, Webhooks).",
-      "answer": "- **REST:** Resources + HTTP methods; JSON over HTTP, cacheable; default for public and mobile APIs.\n- **gRPC:** Remote procedure calls over HTTP/2; Protobuf (small and fast, typed contracts); service-to-service inside a system.\n- **GraphQL:** Client asks for **exactly the fields it needs**; one endpoint, one schema; many different clients and screens.\n- **Webhooks:** The server calls **you** when something happens; HTTP `POST` to your URL; partner events, e.g., payment confirmed.\n- **FoodHub fit:** **REST** for customer/restaurant mobile apps, **gRPC** for fast internal service calls, **GraphQL** when mobile and admin need different fields, and a **Webhook** from KHQR the instant payment succeeds.",
+      "answer": "- **REST:** Resources + HTTP methods; JSON over HTTP, cacheable; default for public and mobile APIs.\n- **gRPC:** Remote procedure calls over HTTP/2; Protobuf (small and fast, typed contracts); service-to-service inside a system.\n- **GraphQL:** Client asks for **exactly the fields it needs**; one endpoint, one schema; many different clients and screens.\n- **Webhooks:** The server calls **you** when something happens; HTTP `POST` to your URL; partner events, e.g., payment confirmed.\n- **FoodHub fit:** **REST** for customer/restaurant mobile apps, **gRPC** for fast internal service calls, **GraphQL** when mobile and admin need different fields, and a **Webhook** from KHQR the instant payment succeeds.\n- **Real-world proof:** Public developer platforms (Stripe, GitHub) standardize on **REST + JSON** for browser/third-party compatibility, whereas internal high-QPS service meshes use **gRPC + Protobuf** to cut payload size and parsing CPU.",
       "slides": [
         6
       ]
@@ -839,7 +875,8 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "practical"
+        "practical",
+        "core"
       ],
       "question": "Explain REST resources, methods, status codes, and which methods are safe or idempotent.",
       "answer": "| Request | Meaning | Success | Typical errors |\n| :--- | :--- | :--- | :--- |\n| `GET /v1/restaurants?limit=20` | List restaurants | 200 | 400 bad query |\n| `GET /v1/orders/{id}` | Read one order | 200 | 404 not found, 401/403 |\n| `POST /v1/orders` | Create an order | 201 + Location | 400 invalid, 409 conflict |\n| `PATCH /v1/orders/{id}` | Change part of an order | 200 | 409 illegal status change |\n| `DELETE /v1/orders/{id}` | Cancel / remove | 204 | 404, 409 |\n\n- **Rule:** Nouns in URLs, verbs in methods. `GET` is safe; `GET`, `PUT` and `DELETE` are **idempotent**; `POST` is not.\n- **Exam traps:** Never put verbs in URLs (`GET /v1/createOrder` is wrong; use `POST /v1/orders → 201`). Know **`401 Unauthorized`** (not logged in / bad token) vs **`403 Forbidden`** (logged in, not allowed).",
@@ -852,7 +889,8 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is Idempotency, and what is an Idempotency Key?",
       "answer": "- **Idempotent:** Running the same operation multiple times produces the **same final state** as running it once (`GET`, `PUT`, `DELETE` are idempotent; `POST` is not).\n- **Why retries break `POST`:** If a customer taps \"Order\" on a slow network, the order may be created on the server while the response drops—retrying `POST /v1/orders` creates a duplicate order / double charge.\n- **Idempotency Key:** Client sends a unique `Idempotency-Key: <uuid>` header; the server saves the key + response and returns the saved result on retries instead of creating a second order.",
@@ -869,7 +907,8 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain versioning, pagination, idempotency keys, error format, and why an API is a contract.",
       "answer": "- **Versioning:** `/v1/orders`. Add fields freely; breaking changes go to `/v2`. Old mobile apps stay in use for months.\n- **Pagination:** Never return unlimited lists. `limit + offset`, or a **cursor** for large, changing lists.\n- **Idempotency key:** Client sends `Idempotency-Key: <uuid>` with `POST`. A retry returns the first result instead of a second order.\n- **Error format:** One shape everywhere: status, error code, message, details. Standard: **RFC 9457** \"problem details\".\n- **Key Idea (Slide 12):** An API is a contract. Once mobile apps depend on it, every change has a cost. Design it on purpose before coding.\n- **Why cursor pagination & RFC 9457 matter:** `offset=20` skips or duplicates items if new orders arrive while scrolling; a cursor (`?after=ord_99`) stays stable. Consistent errors (`{ status, code, message }`) prevent mobile crashes.",
@@ -909,7 +948,8 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is CORS (Cross-Origin Resource Sharing), and what is an \"Origin\"?",
       "answer": "- **Origin:** The exact combination of `scheme + host + port` (e.g., `http://localhost:5173` and `http://localhost:3000` are **different origins** because their ports differ).\n- **CORS:** A browser-enforced security rule (Same-Origin Policy) that blocks frontend JavaScript from reading responses from another origin unless the server explicitly allows it via `Access-Control-Allow-Origin`. Command-line tools like `curl` ignore CORS.",
@@ -925,7 +965,8 @@
       "bank": "study",
       "week": 4,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the four steps of CORS and why the browser blocks cross-origin API calls.",
       "answer": "1. **Same-origin policy:** Scripts on `localhost:5173` may not read responses from `localhost:3000`: different origin (`scheme + host + port`).\n2. **Preflight:** For non-simple requests the browser first sends `OPTIONS` asking if the real request is allowed.\n3. **Server answers:** An `Access-Control-Allow-Origin` header naming the allowed origin, plus allowed methods, headers and credentials.\n4. **Browser decides:** If the headers match, the response reaches your code. Otherwise: *\"blocked by CORS policy\"*.\n\n- **Rule:** CORS is enforced **by browsers only**. `curl` and servers ignore it. Never use `*` together with credentials.\n- **Dev bug & fix:** Vue (`http://localhost:5173`) calling NestJS (`http://localhost:3000`) fails in Chrome because ports differ (`5173 ≠ 3000`), while `curl` works. Fix on the backend: `app.enableCors({ origin: 'http://localhost:5173', credentials: true })`.",
@@ -951,7 +992,8 @@
       "bank": "study",
       "week": 5,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain what a monolith is, its strengths, and its limits as it grows.",
       "answer": "- **Definition:** All features are built, tested and deployed as **one unit**, usually with one database.\n- **Strengths:** Simple to build, run, test and debug; function calls instead of network calls (fast and reliable); one database (easy transactions and joins); one thing to deploy and monitor.\n- **Limits as it grows:** Code becomes tangled (*\"big ball of mud\"*) without discipline; every change redeploys everything; scales as a whole (cannot scale only the busy part); many teams in one codebase slow each other down.\n- **Big ball of mud example:** When `OrdersService` directly joins `menus` and `payments` SQL tables without boundaries, renaming one column in Menus silently breaks Checkout.",
@@ -964,7 +1006,8 @@
       "bank": "study",
       "week": 5,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain layered architecture, its strength, and its weakness.",
       "answer": "- **Strict vs open layering:** **Strict** = Layer N only calls Layer N-1 directly below; **Open** = a layer can skip down to lower layers.\n- **Rule:** Each layer only calls the one below: **Presentation** (controllers, HTTP, validation) → **Application / business** (use cases and rules) → **Data access** (repositories, SQL, ORM) → **Database** (PostgreSQL).\n- **Strength:** Clear responsibilities; well known; matches NestJS controllers → services → repositories.\n- **Weakness:** Business logic **depends on** the data layer, and each feature cuts across all layers.\n- **Why it hurts:** Adding one field like `deliveryNote` forces edits across 4 technical folders (Controller → Service → Repository → DB), and business rules tied to ORM models are hard to unit-test without a real database.",
@@ -990,10 +1033,11 @@
       "bank": "study",
       "week": 5,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain what a modular monolith is, why it is popular now, and why we structure inside the monolith first.",
-      "answer": "- **Modular monolith:** Modules by business capability (catalog, ordering, payment, delivery, identity); each module **owns its data** and hides its internals; modules talk only through a **public interface** (a service, or events); **no cycles** between modules; boundaries **enforced** by the framework or a test, not just by good intentions.\n- **Why it is popular now:** You get most of the structure of microservices with none of the network, data-consistency and operations costs. If one module later needs to be its own service, its boundary is already clean.\n- **Key Idea (Slide 12):** Structure inside the monolith first. You can always split a well-modularised monolith; you cannot easily untangle a distributed big ball of mud.\n- **FoodHub boundary example:** `OrderingModule` asks `CatalogService.getDishPrice(id)` (public interface) instead of querying `menu_items` directly — so if `Delivery` later splits into its own service, its boundary is already clean.",
+      "answer": "- **Modular monolith:** Modules by business capability (catalog, ordering, payment, delivery, identity); each module **owns its data** and hides its internals; modules talk only through a **public interface** (a service, or events); **no cycles** between modules; boundaries **enforced** by the framework or a test, not just by good intentions.\n- **Why it is popular now:** You get most of the structure of microservices with none of the network, data-consistency and operations costs. If one module later needs to be its own service, its boundary is already clean.\n- **Key Idea (Slide 12):** Structure inside the monolith first. You can always split a well-modularised monolith; you cannot easily untangle a distributed big ball of mud.\n- **FoodHub boundary example:** `OrderingModule` asks `CatalogService.getDishPrice(id)` (public interface) instead of querying `menu_items` directly — so if `Delivery` later splits into its own service, its boundary is already clean.\n- **Real-world proof:** **Shopify** runs one of the largest Ruby on Rails **Modular Monoliths** in production (millions of lines, thousands of deploys) rather than splitting prematurely—keeping single-repo refactoring speed and strict module boundaries without distributed network latency.",
       "slides": [
         6,
         12
@@ -1004,7 +1048,8 @@
       "bank": "study",
       "week": 5,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is an architectural dependency cycle, and how do you break it?",
       "answer": "- **Dependency cycle:** Module A calls Module B, and Module B calls Module A (`Ordering ↔ Payment`), creating circular coupling that breaks modularity and testability.\n- **How to break it:** Replace one direction with an **asynchronous event**, move the shared responsibility to an intermediary module, or merge them if they truly belong together.",
@@ -1020,7 +1065,8 @@
       "bank": "study",
       "week": 5,
       "tag": [
-        "practical"
+        "practical",
+        "core"
       ],
       "question": "Explain how a NestJS module shares its service and hides its repository (exports and imports).",
       "answer": "```typescript\n// src/catalog/catalog.module.ts\n@Module({\n  controllers: [CatalogController],\n  providers:   [CatalogService, CatalogRepository],\n  exports:     [CatalogService],   // public interface\n})\nexport class CatalogModule {}\n\n// src/ordering/ordering.module.ts\n@Module({\n  imports:   [CatalogModule],      // uses its service\n  providers: [OrdersService, ...],\n})\nexport class OrderingModule {}\n```\n\n- **What this gives you:** `exports` is the module's public API; injecting `CatalogRepository` into ordering **fails at startup**; `imports` makes dependencies visible so you can draw them and check there are no cycles.\n- **Why enforcement matters:** Good intentions fade under launch deadlines; NestJS failing at startup when a module touches a private repository makes boundary violations impossible to ship.",
@@ -1033,7 +1079,8 @@
       "bank": "study",
       "week": 5,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is a Port vs an Adapter in Hexagonal Architecture?",
       "answer": "- **Core (domain):** Pure business rules in the centre with zero framework, HTTP, or SQL code.\n- **Port:** An interface defined **by the core** describing how it is triggered (driving/in port, e.g., `placeOrder()`) or what external service it needs (driven/out port, e.g., `OrderRepository`).\n- **Adapter:** The technology-specific code outside the core that plugs into a port (e.g., `OrdersController` driving the core, `PostgresOrderRepository` implementing `OrderRepository`).",
@@ -1049,7 +1096,8 @@
       "bank": "study",
       "week": 5,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain hexagonal architecture (ports and adapters) and which way dependencies point.",
       "answer": "- **Structure (business logic in the centre, technology at the edges):** **Driving adapters** (REST controller, CLI, message consumer, tests) → **Ports (in)** (use cases: `placeOrder()`, `changeStatus()`) → **Core domain** (order rules; no NestJS, no SQL, no HTTP) → **Ports (out)** (interfaces it needs: `OrderRepository`, `PaymentGateway`) → **Driven adapters** (PostgreSQL repo, in-memory repo, KHQR client).\n- **Rule:** **Dependencies point inwards:** adapters depend on the core, never the reverse. Also called **ports and adapters**; clean and onion architecture are the same idea with more rings.\n- **Why it pays off:** You can unit-test FoodHub’s discount and order-status rules in milliseconds using an `InMemoryOrderRepository` (fake adapter) and swap payment gateways without touching core business logic.",
@@ -1114,7 +1162,8 @@
       "bank": "study",
       "week": 6,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is a Microservice, and what is a \"Distributed Monolith\"?",
       "answer": "- **Microservice:** A small, independently deployable service built around one business capability that exclusively owns its own database.\n- **Distributed Monolith (anti-pattern):** Splitting code into multiple services that still share one database or must always be deployed together—the **worst of both worlds** (all the network latency and failure headaches of microservices with none of the independent deployment benefits).",
@@ -1131,7 +1180,8 @@
       "bank": "study",
       "week": 6,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the six characteristics of microservices.",
       "answer": "- **Business capability:** Each service does one business job: ordering, payment, delivery.\n- **Independent deploy:** A team releases its service without coordinating with others.\n- **Own data:** Each service has its own database. Nobody else reads its tables.\n- **Smart endpoints, dumb pipes:** Logic lives in services; communication is plain HTTP or messages.\n- **Owned by one team:** *\"You build it, you run it.\"* Team size ≈ 5–9 people.\n- **Designed for failure:** Any call can fail or be slow; each service must cope.\n- **What \"smart endpoints, dumb pipes\" means:** Business rules live inside each service, while the network/broker simply moves plain HTTP JSON or messages—unlike SOA’s heavy central ESB that holds routing logic.",
@@ -1157,7 +1207,8 @@
       "bank": "study",
       "week": 6,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is Domain-Driven Design (DDD), and what is a Context Map?",
       "answer": "- **DDD (Domain-Driven Design):** Designing software around real business areas (*domains*) and the business's own vocabulary rather than around technical layers.\n- **Context Map:** A diagram showing how different bounded contexts (and the teams owning them) connect, share schemas, or translate data between each other (e.g., Customer–Supplier, Conformist, Anti-Corruption Layer).",
@@ -1174,7 +1225,8 @@
       "bank": "study",
       "week": 6,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain domain, subdomains, ubiquitous language, and bounded context in DDD.",
       "answer": "- **Domain:** The business area the software serves (food delivery).\n- **Subdomains:** **Core** (what makes FoodHub special: matching orders and riders), **supporting** (menus), **generic** (payments, email). Build the core yourself with your best people; buy or reuse generic ones.\n- **Ubiquitous language:** Developers and business use the same words in talk and code.\n- **Bounded context:** A boundary inside which a model and its words have one meaning (a good candidate for a module or a service).\n- **Resource allocation example:** Do not waste senior engineers building custom SMS sending (**generic** → buy Twilio); put your best people on FoodHub’s rider-matching algorithm (**core**).",
@@ -1200,7 +1252,8 @@
       "bank": "study",
       "week": 6,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the five Context Map relationships with FoodHub examples.",
       "answer": "| Relationship | Meaning | FoodHub example |\n| :--- | :--- | :--- |\n| **Customer–supplier** | Downstream needs something; upstream plans for it | Delivery depends on Ordering's `OrderAccepted` event |\n| **Conformist** | Downstream simply accepts upstream's model | FoodHub uses the KHQR provider's API as it is |\n| **Anti-corruption layer** | A translator protects our model from a messy external one | Payment adapter maps bank codes into FoodHub's own payment statuses |\n| **Published language** | A shared, documented format | Event schemas published by Ordering |\n| **Shared kernel** | Two contexts share a small piece of model (use rarely) | A shared `Money` type |\n\n- **Concrete ACL example:** A bank returns cryptic `ERR_09`; FoodHub’s Payment adapter translates it into `PAYMENT_DECLINED` so messy bank quirks never leak into Ordering. *(Shared kernel is used rarely because two teams must coordinate every change.)*",
@@ -1230,7 +1283,8 @@
       "bank": "study",
       "week": 6,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Compare synchronous calls vs asynchronous messages, and explain chain availability (0.999³).",
       "answer": "- **Sync (REST / gRPC):** Caller waits for an answer; simple to write and debug; **temporal coupling** (if the callee is down, the caller fails too); chains multiply latency and failure; use for queries that need an answer now.\n- **Async (messages / events):** Caller sends and continues; receiver can be down and catch up later; adds a broker (harder to trace); data becomes **eventually consistent**; use for *\"something happened\"* notifications and long work.\n- **Availability of a chain:** 3 services at 99.9% called in sequence ≈ **99.7%**.\n- **Real-minute math:** `99.9%` allows ~43 min downtime/month per service, but 3 services in a synchronous chain (`0.999³ = 99.7%`) allows **~130 min/month** — **3×** more downtime! Switching notifications/analytics to async removes them from the chain.",
@@ -1243,7 +1297,8 @@
       "bank": "study",
       "week": 6,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain \"database per service\" and how Ordering gets restaurant names without joining Catalog's table.",
       "answer": "- **Rules:** Each service owns its data (others ask through its API or listen to its events); teams can change schemas without breaking others; **no joins across services** (compose in API or keep a local read model); **no ACID transaction across services** (use a saga). Shared database = hidden coupling: the most common microservice mistake.\n- **Example:** Order history needs restaurant names. Instead of joining Catalog's table, Ordering **copies the name** onto the order when it is placed (denormalisation), or listens to `RestaurantRenamed` events.\n- **3 ways to get foreign data (and trade-off):** (1) **Snapshot copy** at order creation (fast + preserves historical name), (2) **REST API call** `GET /restaurants/{id}` (always fresh, adds latency/coupling), (3) **Event-driven local cache** via `RestaurantRenamed` (fast + eventually consistent).",
@@ -1272,7 +1327,7 @@
         "theory"
       ],
       "question": "Explain the lessons from the five industry case studies (Amazon, Netflix, Uber, Prime Video, Shopify).",
-      "answer": "| Company | What happened | Lesson |\n| :--- | :--- | :--- |\n| **Amazon (early 2000s)** | Split a large monolith into services owned by \"two-pizza teams\" | Driven by hundreds of teams blocking each other |\n| **Netflix (2009–2016)** | Moved to cloud microservices after a database outage | Needed huge scale and resilience; built many tools to cope |\n| **Uber (2014–2020)** | Grew to thousands of services, then grouped them into larger \"domains\" (DOMA) | Too many tiny services become hard to manage |\n| **Amazon Prime Video (2023)** | Merged a monitoring pipeline of serverless steps back into one service: ~90% cheaper | Pick the style per workload; splitting is not always cheaper |\n| **Shopify, Stack Overflow** | Stayed with a (modular) monolith at large scale | Good structure can take a monolith very far |\n\n- **Key takeaway:** Microservices primarily solve **team scaling** (Amazon’s hundreds of teams blocking each other), not raw traffic. Even Amazon Prime Video cut costs by **~90%** when merging serverless steps back into one service.",
+      "answer": "| Company | What happened | Lesson |\n| :--- | :--- | :--- |\n| **Amazon (early 2000s)** | Split a large monolith into services owned by \"two-pizza teams\" | Driven by hundreds of teams blocking each other |\n| **Netflix (2009–2016)** | Moved to cloud microservices after a database outage | Needed huge scale and resilience; built many tools to cope |\n| **Uber (2014–2020)** | Grew to thousands of services, then grouped them into larger \"domains\" (DOMA) | Too many tiny services become hard to manage |\n| **Amazon Prime Video (2023)** | Merged a monitoring pipeline of serverless steps back into one service: ~90% cheaper | Pick the style per workload; splitting is not always cheaper |\n| **Shopify, Stack Overflow** | Stayed with a (modular) monolith at large scale | Good structure can take a monolith very far |\n\n- **Key takeaway:** Microservices primarily solve **team scaling** (Amazon’s hundreds of teams blocking each other), not raw traffic. Even Amazon Prime Video cut costs by **~90%** when merging serverless steps back into one service.\n- **Real-world proof:** **Amazon Prime Video's** audio/video monitoring team famously consolidated a distributed serverless/microservices pipeline back into a **single process**, cutting infrastructure cost by ~90% by eliminating high-volume S3/step-function serialization overhead.",
       "slides": [
         12
       ]
@@ -1282,7 +1337,8 @@
       "bank": "study",
       "week": 6,
       "tag": [
-        "practical"
+        "practical",
+        "core"
       ],
       "question": "Explain the six decision-framework factors for choosing modular monolith vs microservices (and FoodHub's choice).",
       "answer": "| Factor | Points to modular monolith | Points to microservices |\n| :--- | :--- | :--- |\n| **Team size** | 1–3 teams | Many teams that block each other |\n| **Domain** | Still being discovered | Well understood, stable boundaries |\n| **Scale** | Even load, modest QPS | Parts with very different load |\n| **Time to market** | Must launch fast | Platform and tooling already exist |\n| **Operations skill** | Limited DevOps | Strong CI/CD, containers, observability |\n| **Release needs** | One release cadence is fine | Parts must release independently |\n\n- **FoodHub (8 developers, 35 QPS, 6-month deadline):** Start modular; extract **rider tracking** first if needed.\n- **Contrast example:** A bank with **120 developers (~12–15 teams)**, strict slow-changing Transfer audits vs daily-changing Rewards releases, and dedicated DevOps *should* use microservices — the opposite of FoodHub’s context.",
@@ -1308,7 +1364,8 @@
       "bank": "study",
       "week": 7,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is Event-Driven Architecture (EDA), and what is a Message Broker?",
       "answer": "- **Event-Driven Architecture (EDA):** Services communicate asynchronously by publishing facts (*events*, like `OrderPlaced`) instead of waiting on direct synchronous HTTP calls.\n- **Message Broker (e.g., RabbitMQ, Kafka):** The middleman infrastructure that receives messages from producers, holds them safely, and delivers them to consumers—even if a consumer is temporarily slow or offline.",
@@ -1326,7 +1383,8 @@
       "bank": "study",
       "week": 7,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Compare commands vs events, and explain why events give the loosest coupling.",
       "answer": "- **Command:** *\"Do this\"*: `ChargePayment`, `SendSms`; has **one** intended receiver; sender expects it to be done; can be rejected.\n- **Event:** *\"This happened\"*: `OrderPlaced`, `PaymentAuthorised`; past tense, a fact, cannot be rejected; **any number** of listeners, unknown to the sender; sender does not care who reacts.\n- **Rule:** Events give the loosest coupling: Ordering does not even know Notification exists.\n- **Grammar & growth test:** Imperative verb (`ChargePayment`) = command; past tense (`OrderPlaced`) = event. Later, when you add `Analytics` or `Loyalty`, they simply subscribe to `OrderPlaced` with **zero** changes to `Ordering`.",
@@ -1339,7 +1397,8 @@
       "bank": "study",
       "week": 7,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Compare the three messaging models: point-to-point queue, publish/subscribe, and event stream (log).",
       "answer": "- **Point-to-point queue:** Each message goes to **one** consumer; several consumers share the work (**competing consumers**); message removed when acknowledged (e.g., jobs to resize photos).\n- **Publish / subscribe:** Each subscriber gets **its own copy**; in RabbitMQ, a fanout exchange with one queue per subscriber (e.g., `OrderPlaced` to kitchen and notification).\n- **Event stream (log):** Append-only log, **kept** for days or forever; consumers track their own position (offset); new consumers can **replay** history (e.g., Kafka topic of all order events).\n- **FoodHub examples:** **Point-to-point** = 3 workers sharing a `photo-resize` queue; **Pub/sub** = `OrderPlaced` copied to Kitchen + Notification; **Event stream** = a new Fraud service replaying 7 days of Kafka order history from offset `0`.",
@@ -1365,7 +1424,8 @@
       "bank": "study",
       "week": 7,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Compare RabbitMQ vs Kafka.",
       "answer": "| Dimension | RabbitMQ | Kafka |\n| :--- | :--- | :--- |\n| **Model** | Message broker: exchanges route to queues | Distributed append-only log: topics with partitions |\n| **After consumption** | Message deleted when acked | Kept for the retention period; consumers move an offset |\n| **Ordering** | Per queue (with one consumer) | Only **within a partition**; choose the key (e.g., `orderId`) |\n| **Replay** | Not by design | Yes: reset the offset |\n| **Strengths** | Flexible routing, per-message acks, simple to run | Very high throughput, history, stream processing |\n| **Typical use** | Task queues, commands, moderate event volumes | Event streaming, analytics, CDC, logs |\n\n- **FoodHub pick & Kafka key rule:** FoodHub today should pick **RabbitMQ** (simpler for 8 devs and 35 QPS). In Kafka, pick a partition key like `orderId` so `OrderPlaced → OrderAccepted → OrderDelivered` stay in order within one partition.",
@@ -1378,7 +1438,8 @@
       "bank": "study",
       "week": 7,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is a Poison Message, and why is \"exactly-once delivery\" impossible over a network?",
       "answer": "- **Poison message:** A broken or malformed message that crashes the consumer every time it is read. Without a limit, the broker requeues it forever in an infinite crash loop; the fix is routing it to a **Dead-Letter Queue (DLQ)** after N failed retries.\n- **Why \"exactly-once\" is impossible over a network (lost-ACK ambiguity):** If a sender gets no ACK back, it cannot tell whether the message never arrived or the consumer processed it and only the ACK was dropped. So systems use **at-least-once delivery + idempotent consumers = effectively-once**.",
@@ -1395,7 +1456,8 @@
       "bank": "study",
       "week": 7,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the three delivery guarantees and what an idempotent consumer does.",
       "answer": "- **At-most-once:** Ack before processing; a crash loses the message; OK for metrics, GPS pings.\n- **At-least-once:** Ack after processing; a crash causes a **redelivery** (duplicates); the normal choice, **plus an idempotent consumer**.\n- **Effectively-once:** At-least-once delivery + deduplication; same final result as exactly once (*\"Exactly-once delivery\"* over a network is not possible in general).\n- **Idempotent consumer:** Remember processed `eventId`s (unique key in the DB) and skip repeats.\n- **Crash walkthrough:** Kitchen prints a receipt and crashes *before* sending `ACK` → RabbitMQ redelivers `OrderPlaced` → Kitchen checks `processed_events(event_id PRIMARY KEY)`, sees it already exists, and skips printing a duplicate ticket.",
@@ -1421,7 +1483,8 @@
       "bank": "study",
       "week": 7,
       "tag": [
-        "theory"
+        "theory",
+        "extra"
       ],
       "question": "What is Two-Phase Commit (2PC), and what is the Dual-Write Problem?",
       "answer": "- **Two-Phase Commit (2PC):** A distributed transaction protocol where a central coordinator locks multiple databases in Phase 1 (*prepare*) and commits them all together in Phase 2 (*commit*). Avoided across microservices because it is slow, blocks if the coordinator fails, and most cloud services or brokers don't support it.\n- **Dual-Write Problem:** Writing to a database AND publishing an event to a message broker are two separate systems—if the server crashes between them, one succeeds without the other. Solved by the **Transactional Outbox** pattern.",
@@ -1438,7 +1501,8 @@
       "bank": "study",
       "week": 7,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain why two-phase commit (2PC) is avoided across services and what can go wrong.",
       "answer": "- **No cross-service transaction:** Placing an order touches Ordering, Payment and Delivery, each with its own database.\n- **Why avoid 2PC:** Two-phase commit (2PC) can lock several databases together, but it blocks when the coordinator fails, is slow, and most brokers and cloud services do not support it.\n- **What can go wrong:** Payment charged, but the order was never saved; order saved, but the event never published; restaurant rejected the order after payment.\n- **Solution:** Accept **eventual consistency** and use the **saga** and the **transactional outbox**.\n- **Why 2PC locks hurt:** If the coordinator crashes between Phase 1 (*prepare*) and Phase 2 (*commit*), both Ordering and Payment databases hold row locks waiting, stalling other customers’ checkouts.",
@@ -1451,7 +1515,8 @@
       "bank": "study",
       "week": 7,
       "tag": [
-        "practical"
+        "practical",
+        "core"
       ],
       "question": "Explain how a Saga works and compare Choreography vs Orchestration.",
       "answer": "- **Saga:** A chain of local transactions with compensations. Each step commits locally; if a later step fails, earlier steps are **undone by compensating actions** (e.g., restaurant rejects after payment → `RefundIssued`, order marked `Rejected`, customer notified).\n- **Choreography:** Services react to each other's events (`OrderPlaced → Payment charges → PaymentAuthorised → Restaurant accepts…`); no central controller, very loose coupling; hard to see the whole flow when it grows.\n- **Orchestration:** An orchestrator tells each service what to do next (Temporal, AWS Step Functions, or your own state machine); flow is explicit and easy to follow and monitor; extra code to build and run.\n- **When to choose which:** Use **Choreography** for simple 2–3 step flows (`OrderPlaced → Notify`); switch to **Orchestration** once 5+ steps, timeouts, and multi-step refunds make implicit event chains hard to debug.",
@@ -1467,7 +1532,8 @@
       "bank": "study",
       "week": 7,
       "tag": [
-        "theory"
+        "theory",
+        "core"
       ],
       "question": "Explain the four steps of the Transactional Outbox pattern and what CDC is.",
       "answer": "- **Dual-write problem:** *\"Save to DB\"* and *\"publish to broker\"* cannot be one transaction.\n- **4 Steps:** **1 · One local transaction** (`INSERT` order + `INSERT` into outbox table) → **2 · Relay** (background job or CDC reads new outbox rows) → **3 · Publish** (sends event to broker, marks row sent) → **4 · Consumers** (receive at least once: must be idempotent).\n- **Change data capture (CDC):** A tool such as **Debezium** reads the database's log and publishes changes as events.\n- **Crash-safety trace:** Crash *before* DB commit → order and outbox both roll back cleanly. Crash *after* commit → the outbox row is safely on disk so Relay/Debezium still publishes it. If Relay crashes after publishing, the duplicate is caught by idempotent consumers.",
@@ -2992,6 +3058,118 @@
       "slides": [
         13
       ]
+    },
+    {
+      "id": "study-w1-extra1",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: Compute monthly downtime for 99.9% vs 99.95% SLA (30-day month), and calculate end-to-end availability of 3 synchronous services each at 99.9%.",
+      "answer": "**1. Monthly Downtime Budget (30-day month $= 30 \\times 24 \\times 60 = 43,200\\text{ min}$):**\n- **`99.9%` SLA:** $0.001 \\times 43,200 = \\mathbf{43.2\\text{ min/month}}$ ($\\approx 43\\text{ min}$).\n- **`99.95%` SLA:** $0.0005 \\times 43,200 = \\mathbf{21.6\\text{ min/month}}$.\n\n**2. Sequential Synchronous Chain (`Order -> Payment -> Kitchen` at `99.9%` each):**\n- $A_{\\text{chain}} = 0.999 \\times 0.999 \\times 0.999 = 0.999^3 \\approx 0.997003 = \\mathbf{99.7\\%}$.\n- Monthly downtime rises from `43.2 min` to $0.003 \\times 43,200 \\approx \\mathbf{129.6\\text{ min}}$ unless you break temporal coupling with async queues."
+    },
+    {
+      "id": "study-w2-extra1",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: An app handles 120,000 daily checkouts (25 API calls/checkout, 4× lunch peak) and stores a 3 KB audit record per checkout. Estimate Average QPS, Peak QPS, and 1-year storage.",
+      "answer": "**1. Daily API Requests & QPS:**\n- Daily API requests $= 120,000 \\times 25 = 3,000,000\\text{ req/day}$.\n- $\\text{Average QPS} = \\frac{3,000,000}{86,400} \\approx \\mathbf{34.7\\text{ QPS}}$ (mental math $\\div 100,000 \\approx 30\\text{ QPS}$).\n- $\\text{Peak QPS} = 34.7 \\times 4 \\approx \\mathbf{139\\text{ QPS}}$ (or $\\sim 120\\text{ QPS}$ mental math).\n\n**2. Annual Audit Storage (decimal units):**\n- Daily storage $= 120,000 \\times 3\\text{ KB} = 360,000\\text{ KB} = \\mathbf{360\\text{ MB/day}}$.\n- Yearly storage $= 360\\text{ MB/day} \\times 365 = 131,400\\text{ MB} \\approx \\mathbf{131.4\\text{ GB/year}}$."
+    },
+    {
+      "id": "study-w3-extra1",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        3,
+        12
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: A Phnom Penh mobile 4G user (80 ms RTT to Singapore origin, 10 ms RTT to local CDN edge) loads a page with 1 uncached HTML + 10 menu images. Estimate round-trip latency with vs without CDN.",
+      "answer": "**Without CDN (every object goes Phnom Penh <-> Singapore, `80 ms` RTT):**\n- Assuming TLS + HTTP/2 connection takes `2 RTT` ($160\\text{ ms}$) plus base HTML (`1 RTT`) + parallel images (`1 RTT`): $\\approx 4 \\times 80\\text{ ms} = \\mathbf{320\\text{ ms}}$ network wait (plus origin compute).\n\n**With CDN Caching the 10 Menu Images at `10 ms` Edge:**\n- Static images load from the local edge in `~10 ms` per RTT while only the dynamic HTML/API hits Singapore (`80 ms`), slashing image transfer wait by **8×** and shielding the origin database from static bandwidth."
+    },
+    {
+      "id": "study-w4-extra1",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: Design an idempotent REST endpoint for FoodHub checkout payments when a rider's 4G client retries after a 504 timeout.",
+      "answer": "**Endpoint & Contract:** `POST /v1/orders/{orderId}/payments` with header `Idempotency-Key: <client-generated-UUID>`.\n\n**Server Execution Flow:**\n1. Check `idempotency_keys` table in the same DB transaction (`user_id + key`).\n2. **First attempt:** Process payment, store `{status: 201, body: paymentJson}` with the key, return `201 Created` + `Location: /v1/payments/{id}`.\n3. **Retry with identical key & payload:** Skip charging KHQR/card again and replay the stored `201`/`200` response.\n4. **Same key with different amount/payload:** Reject with **`409 Conflict`** or **`422 Unprocessable Entity`**."
+    },
+    {
+      "id": "study-w5-extra1",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        6,
+        8,
+        9
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: OrderingModule and PaymentModule import each other in a Modular Monolith. How do you break the cycle using Hexagonal Ports & Adapters or Domain Events?",
+      "answer": "**Option A — Hexagonal Port (Dependency Inversion):**\n1. `OrderingModule` defines an inward/outward TypeScript interface **`PaymentGatewayPort`** inside `Ordering`.\n2. `PaymentModule` implements `KhqrPaymentAdapter implements PaymentGatewayPort` and depends on `Ordering`, removing `Ordering -> Payment` concrete import.\n\n**Option B — In-Process Domain Event:**\n- `OrderingModule` emits `OrderPlaced` -> `PaymentModule` subscribes and processes payment -> emits `PaymentAuthorized`.\n- **Result:** Acyclic module graph (`Ordering` has zero import of `PaymentModule` internals)."
+    },
+    {
+      "id": "study-w7-extra1",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        10,
+        11
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Practice: Trace a FoodHub order through the Transactional Outbox + Choreography Saga when the NestJS process crashes right after Postgres commit, and later when Restaurant rejects the order.",
+      "answer": "**1. Crash Recovery (Dual-Write Prevention):**\n- `Ordering` executes `BEGIN; INSERT INTO orders ...; INSERT INTO outbox (event_id, type=\"OrderPlaced\", payload); COMMIT;`.\n- Even if NestJS crashes immediately after `COMMIT`, the `outbox` row is durably saved in Postgres. When the Outbox Relay / Debezium CDC restarts, it publishes `OrderPlaced` to RabbitMQ.\n\n**2. Restaurant Rejection (Saga Compensation):**\n- `Kitchen` rejects -> publishes `OrderRejected` -> `Payment` consumes `OrderRejected`, issues **`RefundIssued`**, and `Ordering` transitions the order to `REJECTED` (idempotently keyed by `event_id`)."
     }
   ]
 }

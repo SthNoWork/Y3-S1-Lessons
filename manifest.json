@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-27T12:09:00.000Z",
+  "generatedAt": "2026-11-29T15:54:06.864Z",
   "subjects": [
     {
       "name": "Network System Design",
@@ -10,31 +10,31 @@
             {
               "title": "Course Overview",
               "name": "overview.md",
-              "path": "Network System Design/Midterm/overview.md",
+              "path": "Midterm/overview.md",
               "type": "md"
             },
             {
               "title": "Study Guide",
               "name": "study.json",
-              "path": "Network System Design/Midterm/study.json",
+              "path": "Midterm/study.json",
               "type": "json"
             },
             {
               "title": "Quiz Guide",
               "name": "quiz.json",
-              "path": "Network System Design/Midterm/quiz.json",
+              "path": "Midterm/quiz.json",
               "type": "json"
             },
             {
               "title": "What To Remember",
               "name": "what-to-remember.json",
-              "path": "Network System Design/Midterm/what-to-remember.json",
+              "path": "Midterm/what-to-remember.json",
               "type": "json"
             },
             {
               "title": "All Questions",
               "name": "questions.json",
-              "path": "Network System Design/Midterm/questions.json",
+              "path": "Midterm/questions.json",
               "type": "json"
             }
           ]
@@ -45,51 +45,69 @@
             {
               "title": "Week 01 Slides",
               "name": "Week 01 Slides.pdf",
-              "path": "Network System Design/Slides/Week 01 Slides.pdf",
+              "path": "Slides/Week 01 Slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 02 Slides",
               "name": "Week 02 Slides.pptx",
-              "path": "Network System Design/Slides/Week 02 Slides.pptx",
+              "path": "Slides/Week 02 Slides.pptx",
               "type": "pptx"
             },
             {
               "title": "Week 03 Slides",
               "name": "Week 03 Slides.pptx",
-              "path": "Network System Design/Slides/Week 03 Slides.pptx",
+              "path": "Slides/Week 03 Slides.pptx",
               "type": "pptx"
             },
             {
               "title": "Week 04 Slides",
               "name": "Week 04 Slides.pdf",
-              "path": "Network System Design/Slides/Week 04 Slides.pdf",
+              "path": "Slides/Week 04 Slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 05 Slides",
               "name": "Week 05 Slides.pdf",
-              "path": "Network System Design/Slides/Week 05 Slides.pdf",
+              "path": "Slides/Week 05 Slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 06 Slides",
               "name": "Week 06 Slides.pdf",
-              "path": "Network System Design/Slides/Week 06 Slides.pdf",
+              "path": "Slides/Week 06 Slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 07 Midterm Review",
               "name": "Week 07 Midterm Review.pdf",
-              "path": "Network System Design/Slides/Week 07 Midterm Review.pdf",
+              "path": "Slides/Week 07 Midterm Review.pdf",
+              "type": "pdf"
+            }
+          ]
+        },
+        {
+          "name": "Extra",
+          "files": [
+            {
+              "title": "SE026 Midterm 6 Hour Step By Step Study Guide",
+              "name": "SE026 Midterm 6-Hour Step-by-Step Study Guide.pdf",
+              "path": "Extra/SE026 Midterm 6-Hour Step-by-Step Study Guide.pdf",
               "type": "pdf"
             }
           ]
         }
+      ],
+      "assets": [
+        "Midterm/_components/campus-topology.md",
+        "Midterm/_components/diagnostic-chain.md",
+        "Midterm/_components/encapsulation-forwarding.md",
+        "Midterm/_components/rdt30-ack-loss.md",
+        "Midterm/_components/tcp-handshake-bytes.md"
       ]
     },
     {
-      "name": "Software Architecture",
+      "name": "Software System Architecture",
       "groups": [
         {
           "name": "Midterm",
@@ -97,37 +115,37 @@
             {
               "title": "Course Overview",
               "name": "overview.md",
-              "path": "Software Architecture/Midterm/overview.md",
+              "path": "Midterm/overview.md",
               "type": "md"
             },
             {
               "title": "Study Guide",
               "name": "study.json",
-              "path": "Software Architecture/Midterm/study.json",
+              "path": "Midterm/study.json",
               "type": "json"
             },
             {
               "title": "Quiz Guide",
               "name": "quiz.json",
-              "path": "Software Architecture/Midterm/quiz.json",
+              "path": "Midterm/quiz.json",
               "type": "json"
             },
             {
               "title": "What To Remember",
               "name": "what-to-remember.json",
-              "path": "Software Architecture/Midterm/what-to-remember.json",
+              "path": "Midterm/what-to-remember.json",
               "type": "json"
             },
             {
               "title": "All Questions",
               "name": "questions.json",
-              "path": "Software Architecture/Midterm/questions.json",
+              "path": "Midterm/questions.json",
               "type": "json"
             },
             {
               "title": "Teachers Node",
               "name": "TeachersNode.md",
-              "path": "Software Architecture/Midterm/TeachersNode.md",
+              "path": "Midterm/TeachersNode.md",
               "type": "md"
             }
           ]
@@ -138,43 +156,43 @@
             {
               "title": "Week 01 Slides",
               "name": "Week 01 Slides.pdf",
-              "path": "Software Architecture/Slides/Week 01 Slides.pdf",
+              "path": "Slides/Week 01 Slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 02 Slides",
               "name": "Week 02 Slides.pdf",
-              "path": "Software Architecture/Slides/Week 02 Slides.pdf",
+              "path": "Slides/Week 02 Slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 03 Slides",
               "name": "Week 03 Slides.pdf",
-              "path": "Software Architecture/Slides/Week 03 Slides.pdf",
+              "path": "Slides/Week 03 Slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 04 Slides",
               "name": "Week 04 Slides.pdf",
-              "path": "Software Architecture/Slides/Week 04 Slides.pdf",
+              "path": "Slides/Week 04 Slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 05 Slides",
               "name": "Week 05 Slides.pdf",
-              "path": "Software Architecture/Slides/Week 05 Slides.pdf",
+              "path": "Slides/Week 05 Slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 06 Slides",
               "name": "Week 06 Slides.pdf",
-              "path": "Software Architecture/Slides/Week 06 Slides.pdf",
+              "path": "Slides/Week 06 Slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 07 Slides",
               "name": "Week 07 Slides.pdf",
-              "path": "Software Architecture/Slides/Week 07 Slides.pdf",
+              "path": "Slides/Week 07 Slides.pdf",
               "type": "pdf"
             }
           ]
@@ -185,28 +203,23 @@
             {
               "title": "Software Architecture Exam Study Guide",
               "name": "SOFTWARE_ARCHITECTURE_EXAM_STUDY_GUIDE.pdf",
-              "path": "Software Architecture/Extra/SOFTWARE_ARCHITECTURE_EXAM_STUDY_GUIDE.pdf",
+              "path": "Extra/SOFTWARE_ARCHITECTURE_EXAM_STUDY_GUIDE.pdf",
               "type": "pdf"
             }
           ]
         }
+      ],
+      "assets": [
+        "Midterm/_components/quiz-w2-q12-d1.md",
+        "Midterm/_components/quiz-w7-q11-d1.md",
+        "Midterm/_components/study-w2-q6-d1.md",
+        "Midterm/_components/study-w2-q8-d1.md",
+        "Midterm/_components/study-w3-q6-d1.md",
+        "Midterm/_components/study-w6-q8-d1.md",
+        "Midterm/_components/study-w6-q8-d2.md",
+        "Midterm/_components/study-w7-q11-d1.md",
+        "Midterm/_components/study-w7-q12-d1.md"
       ]
     }
-  ],
-  "assets": [
-    "Network System Design/Midterm/_components/campus-topology.md",
-    "Network System Design/Midterm/_components/diagnostic-chain.md",
-    "Network System Design/Midterm/_components/encapsulation-forwarding.md",
-    "Network System Design/Midterm/_components/rdt30-ack-loss.md",
-    "Network System Design/Midterm/_components/tcp-handshake-bytes.md",
-    "Software Architecture/Midterm/_components/quiz-w2-q12-d1.md",
-    "Software Architecture/Midterm/_components/quiz-w7-q11-d1.md",
-    "Software Architecture/Midterm/_components/study-w2-q6-d1.md",
-    "Software Architecture/Midterm/_components/study-w2-q8-d1.md",
-    "Software Architecture/Midterm/_components/study-w3-q6-d1.md",
-    "Software Architecture/Midterm/_components/study-w6-q8-d1.md",
-    "Software Architecture/Midterm/_components/study-w6-q8-d2.md",
-    "Software Architecture/Midterm/_components/study-w7-q11-d1.md",
-    "Software Architecture/Midterm/_components/study-w7-q12-d1.md"
   ]
 }
