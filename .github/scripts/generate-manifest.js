@@ -4,6 +4,7 @@ const path = require('path');
 const root = process.cwd();
 const skipRootDirs = new Set(['node_modules']);
 const skipInnerDirs = new Set(['node_modules', 'Quiz', 'Quizes', 'Practical', 'Practicals']);
+const hiddenFiles = new Set(['note.md', 'node.md', 'teachersnode.md']);
 
 const natSort = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 
@@ -14,6 +15,10 @@ function humanizeTitle(filename) {
   if (lower === 'quiz.md' || lower === 'quiz.json') return 'Quiz Guide';
   if (lower === 'what-to-remember.md' || lower === 'what-to-remember.json') return 'What To Remember';
   if (lower === 'questions.json') return 'All Questions';
+  if (lower === 'midterm-full.json') return 'Midterm — Full Guide';
+  if (lower === 'midterm-shortcut.json') return 'Midterm — Shortcut';
+  if (lower === 'final-full.json') return 'Final — Full Guide';
+  if (lower === 'final-shortcut.json') return 'Final — Shortcut';
   const base = filename
     .replace(/\.(md|pdf|json|pptx)$/i, '')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -21,13 +26,15 @@ function humanizeTitle(filename) {
     .replace(/\s+/g, ' ')
     .trim();
   const normalized = /^[A-Z0-9\s]+$/.test(base) ? base.toLowerCase() : base;
-  return normalized.replace(/\b\w/g, c => c.toUpperCase());
+  const expanded = normalized.replace(/^w0*(\d+)\b/i, (_, n) => 'Week ' + n.padStart(2, '0'));
+  return expanded.replace(/\b\w/g, c => c.toUpperCase());
 }
 
 function rankFile(name) {
   const lower = name.toLowerCase();
   if (lower === 'overview.md') return 0;
-  if (lower === 'study.md' || lower === 'study.json') return 1;
+  if (lower === 'midterm-full.json' || lower === 'final-full.json') return 0;
+  if (lower === 'study.md' || lower === 'study.json' || lower === 'midterm-shortcut.json' || lower === 'final-shortcut.json') return 1;
   if (lower === 'quiz.md' || lower === 'quiz.json') return 2;
   if (lower === 'what-to-remember.md' || lower === 'what-to-remember.json') return 3;
   if (lower === 'questions.json') return 4;
@@ -36,9 +43,10 @@ function rankFile(name) {
 
 function rankGroup(name) {
   const lower = String(name).toLowerCase();
-  if (lower === 'slides') return 1;
-  if (lower === 'extra') return 2;
-  return 0;
+  if (lower === 'course' || lower === 'general') return 0;
+  if (lower === 'slides') return 2;
+  if (lower === 'extra') return 3;
+  return 1;
 }
 
 function walkAssets(dir, subjectRoot, assets) {
@@ -64,9 +72,10 @@ function walkSubject(dir, subjectRoot, groupMap, assets) {
         walkSubject(full, subjectRoot, groupMap, assets);
       }
     } else if (/\.(md|pdf|json|pptx)$/i.test(entry.name)) {
+      if (hiddenFiles.has(entry.name.toLowerCase())) continue;
       const relFromSubject = path.relative(subjectRoot, full).split(path.sep).join('/');
       const segs = relFromSubject.split('/');
-      const groupName = segs.length > 1 ? segs.slice(0, -1).join(' / ') : 'General';
+      const groupName = segs.length > 1 ? segs.slice(0, -1).join(' / ') : 'Course';
       if (!groupMap.has(groupName)) groupMap.set(groupName, []);
       const type = /\.pdf$/i.test(entry.name)
         ? 'pdf'

@@ -1,5 +1,5 @@
 {
-  "title": "Software System Architecture — Slide Study Guide (Weeks 1–7)",
+  "title": "Software System Architecture — Quiz Guide (Weeks 1–7)",
   "blueprint": "**Exam Blueprint (`TeachersNode.md`):** Friday **27 November 2026** · Paper-based · **~10 open questions** · **NO QCM** · Worth **30%** · **60% Theory & Concept** (*\"Explain…\"* only, no *\"What is…\"*, e.g., Transactional Outbox) · **40% Practical** (e.g., Event Storming) · Lectures **1 to 7**.",
   "links": [
     {
@@ -7,8 +7,16 @@
       "path": "overview.md"
     },
     {
-      "label": "Quiz Guide",
-      "path": "quiz.json"
+      "label": "Midterm — Full",
+      "path": "Midterm/midterm-full.json"
+    },
+    {
+      "label": "Midterm — Shortcut",
+      "path": "Midterm/midterm-shortcut.json"
+    },
+    {
+      "label": "Study Guide",
+      "path": "study.json"
     },
     {
       "label": "What To Remember",
@@ -21,6 +29,6 @@
   ],
   "source": "questions.json",
   "filter": {
-    "bank": "study"
+    "bank": "quiz"
   }
 }

@@ -1,40 +1,57 @@
 {
-  "generatedAt": "2026-11-29T15:54:06.864Z",
+  "generatedAt": "2026-11-29T18:14:07.310Z",
   "subjects": [
     {
       "name": "Network System Design",
       "groups": [
         {
-          "name": "Midterm",
+          "name": "Course",
           "files": [
             {
               "title": "Course Overview",
               "name": "overview.md",
-              "path": "Midterm/overview.md",
+              "path": "overview.md",
               "type": "md"
             },
             {
               "title": "Study Guide",
               "name": "study.json",
-              "path": "Midterm/study.json",
+              "path": "study.json",
               "type": "json"
             },
             {
               "title": "Quiz Guide",
               "name": "quiz.json",
-              "path": "Midterm/quiz.json",
+              "path": "quiz.json",
               "type": "json"
             },
             {
               "title": "What To Remember",
               "name": "what-to-remember.json",
-              "path": "Midterm/what-to-remember.json",
+              "path": "what-to-remember.json",
               "type": "json"
             },
             {
               "title": "All Questions",
               "name": "questions.json",
-              "path": "Midterm/questions.json",
+              "path": "questions.json",
+              "type": "json"
+            }
+          ]
+        },
+        {
+          "name": "Midterm",
+          "files": [
+            {
+              "title": "Midterm — Full Guide",
+              "name": "midterm-full.json",
+              "path": "Midterm/midterm-full.json",
+              "type": "json"
+            },
+            {
+              "title": "Midterm — Shortcut",
+              "name": "midterm-shortcut.json",
+              "path": "Midterm/midterm-shortcut.json",
               "type": "json"
             }
           ]
@@ -44,44 +61,44 @@
           "files": [
             {
               "title": "Week 01 Slides",
-              "name": "Week 01 Slides.pdf",
-              "path": "Slides/Week 01 Slides.pdf",
+              "name": "w01-slides.pdf",
+              "path": "Slides/w01-slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 02 Slides",
-              "name": "Week 02 Slides.pptx",
-              "path": "Slides/Week 02 Slides.pptx",
+              "name": "w02-slides.pptx",
+              "path": "Slides/w02-slides.pptx",
               "type": "pptx"
             },
             {
               "title": "Week 03 Slides",
-              "name": "Week 03 Slides.pptx",
-              "path": "Slides/Week 03 Slides.pptx",
+              "name": "w03-slides.pptx",
+              "path": "Slides/w03-slides.pptx",
               "type": "pptx"
             },
             {
               "title": "Week 04 Slides",
-              "name": "Week 04 Slides.pdf",
-              "path": "Slides/Week 04 Slides.pdf",
+              "name": "w04-slides.pdf",
+              "path": "Slides/w04-slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 05 Slides",
-              "name": "Week 05 Slides.pdf",
-              "path": "Slides/Week 05 Slides.pdf",
+              "name": "w05-slides.pdf",
+              "path": "Slides/w05-slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 06 Slides",
-              "name": "Week 06 Slides.pdf",
-              "path": "Slides/Week 06 Slides.pdf",
+              "name": "w06-slides.pdf",
+              "path": "Slides/w06-slides.pdf",
               "type": "pdf"
             },
             {
-              "title": "Week 07 Midterm Review",
-              "name": "Week 07 Midterm Review.pdf",
-              "path": "Slides/Week 07 Midterm Review.pdf",
+              "title": "Week 07 Review",
+              "name": "w07-review.pdf",
+              "path": "Slides/w07-review.pdf",
               "type": "pdf"
             }
           ]
@@ -90,63 +107,74 @@
           "name": "Extra",
           "files": [
             {
-              "title": "SE026 Midterm 6 Hour Step By Step Study Guide",
-              "name": "SE026 Midterm 6-Hour Step-by-Step Study Guide.pdf",
-              "path": "Extra/SE026 Midterm 6-Hour Step-by-Step Study Guide.pdf",
+              "title": "Midterm Study Guide",
+              "name": "midterm-study-guide.pdf",
+              "path": "Extra/midterm-study-guide.pdf",
               "type": "pdf"
             }
           ]
         }
       ],
       "assets": [
-        "Midterm/_components/campus-topology.md",
-        "Midterm/_components/diagnostic-chain.md",
-        "Midterm/_components/encapsulation-forwarding.md",
-        "Midterm/_components/rdt30-ack-loss.md",
-        "Midterm/_components/tcp-handshake-bytes.md"
+        "_components/campus-topology.md",
+        "_components/diagnostic-chain.md",
+        "_components/encapsulation-forwarding.md",
+        "_components/rdt30-ack-loss.md",
+        "_components/tcp-handshake-bytes.md"
       ]
     },
     {
       "name": "Software System Architecture",
       "groups": [
         {
-          "name": "Midterm",
+          "name": "Course",
           "files": [
             {
               "title": "Course Overview",
               "name": "overview.md",
-              "path": "Midterm/overview.md",
+              "path": "overview.md",
               "type": "md"
             },
             {
               "title": "Study Guide",
               "name": "study.json",
-              "path": "Midterm/study.json",
+              "path": "study.json",
               "type": "json"
             },
             {
               "title": "Quiz Guide",
               "name": "quiz.json",
-              "path": "Midterm/quiz.json",
+              "path": "quiz.json",
               "type": "json"
             },
             {
               "title": "What To Remember",
               "name": "what-to-remember.json",
-              "path": "Midterm/what-to-remember.json",
+              "path": "what-to-remember.json",
               "type": "json"
             },
             {
               "title": "All Questions",
               "name": "questions.json",
-              "path": "Midterm/questions.json",
+              "path": "questions.json",
+              "type": "json"
+            }
+          ]
+        },
+        {
+          "name": "Midterm",
+          "files": [
+            {
+              "title": "Midterm — Full Guide",
+              "name": "midterm-full.json",
+              "path": "Midterm/midterm-full.json",
               "type": "json"
             },
             {
-              "title": "Teachers Node",
-              "name": "TeachersNode.md",
-              "path": "Midterm/TeachersNode.md",
-              "type": "md"
+              "title": "Midterm — Shortcut",
+              "name": "midterm-shortcut.json",
+              "path": "Midterm/midterm-shortcut.json",
+              "type": "json"
             }
           ]
         },
@@ -155,44 +183,44 @@
           "files": [
             {
               "title": "Week 01 Slides",
-              "name": "Week 01 Slides.pdf",
-              "path": "Slides/Week 01 Slides.pdf",
+              "name": "w01-slides.pdf",
+              "path": "Slides/w01-slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 02 Slides",
-              "name": "Week 02 Slides.pdf",
-              "path": "Slides/Week 02 Slides.pdf",
+              "name": "w02-slides.pdf",
+              "path": "Slides/w02-slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 03 Slides",
-              "name": "Week 03 Slides.pdf",
-              "path": "Slides/Week 03 Slides.pdf",
+              "name": "w03-slides.pdf",
+              "path": "Slides/w03-slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 04 Slides",
-              "name": "Week 04 Slides.pdf",
-              "path": "Slides/Week 04 Slides.pdf",
+              "name": "w04-slides.pdf",
+              "path": "Slides/w04-slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 05 Slides",
-              "name": "Week 05 Slides.pdf",
-              "path": "Slides/Week 05 Slides.pdf",
+              "name": "w05-slides.pdf",
+              "path": "Slides/w05-slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 06 Slides",
-              "name": "Week 06 Slides.pdf",
-              "path": "Slides/Week 06 Slides.pdf",
+              "name": "w06-slides.pdf",
+              "path": "Slides/w06-slides.pdf",
               "type": "pdf"
             },
             {
               "title": "Week 07 Slides",
-              "name": "Week 07 Slides.pdf",
-              "path": "Slides/Week 07 Slides.pdf",
+              "name": "w07-slides.pdf",
+              "path": "Slides/w07-slides.pdf",
               "type": "pdf"
             }
           ]
@@ -201,24 +229,24 @@
           "name": "Extra",
           "files": [
             {
-              "title": "Software Architecture Exam Study Guide",
-              "name": "SOFTWARE_ARCHITECTURE_EXAM_STUDY_GUIDE.pdf",
-              "path": "Extra/SOFTWARE_ARCHITECTURE_EXAM_STUDY_GUIDE.pdf",
+              "title": "Midterm Study Guide",
+              "name": "midterm-study-guide.pdf",
+              "path": "Extra/midterm-study-guide.pdf",
               "type": "pdf"
             }
           ]
         }
       ],
       "assets": [
-        "Midterm/_components/quiz-w2-q12-d1.md",
-        "Midterm/_components/quiz-w7-q11-d1.md",
-        "Midterm/_components/study-w2-q6-d1.md",
-        "Midterm/_components/study-w2-q8-d1.md",
-        "Midterm/_components/study-w3-q6-d1.md",
-        "Midterm/_components/study-w6-q8-d1.md",
-        "Midterm/_components/study-w6-q8-d2.md",
-        "Midterm/_components/study-w7-q11-d1.md",
-        "Midterm/_components/study-w7-q12-d1.md"
+        "_components/quiz-w2-q12-d1.md",
+        "_components/quiz-w7-q11-d1.md",
+        "_components/study-w2-q6-d1.md",
+        "_components/study-w2-q8-d1.md",
+        "_components/study-w3-q6-d1.md",
+        "_components/study-w6-q8-d1.md",
+        "_components/study-w6-q8-d2.md",
+        "_components/study-w7-q11-d1.md",
+        "_components/study-w7-q12-d1.md"
       ]
     }
   ]

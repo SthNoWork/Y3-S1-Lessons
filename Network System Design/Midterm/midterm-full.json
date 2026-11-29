@@ -1,0 +1,17 @@
+{
+  "title": "Network System Design (SE026) — Midterm Full Guide (Weeks 1–7)",
+  "blueprint": "**Midterm Exam (`Note.md` & `Lecture 1, Slide 30`):** **30%** · **90-minute paper exam** requiring written answers and calculation working · Covers **Lectures 1–7 & Labs 1–6**.",
+  "links": [
+    { "label": "Course Overview", "path": "../overview.md" },
+    { "label": "Midterm — Shortcut", "path": "midterm-shortcut.json" },
+    { "label": "Full Study Guide", "path": "../study.json" },
+    { "label": "Full Quiz Guide", "path": "../quiz.json" }
+  ],
+  "source": "../questions.json",
+  "filter": {
+    "week": [1, 2, 3, 4, 5, 6, 7],
+    "bank": ["study", "quiz", "remember"]
+  },
+  "showRememberList": true,
+  "showCallouts": true
+}

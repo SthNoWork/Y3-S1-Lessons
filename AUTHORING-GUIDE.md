@@ -3,7 +3,7 @@
 How to convert any subject's source files (`.pdf`/`.pptx` slides, `.docx`/`.pdf` quizzes + answer keys, practical handouts, extra study guides, and teacher notes) into clean, accurate Study Hub files (`overview.md` + `questions.json` + thin `.json` views + `_components/*.md`).
 
 > [!IMPORTANT]
-> **Golden Rule:** Read **every** source file in full first — every slide page, every quiz, every answer key, every practical handout, every file in `Extra/`, and any teacher exam notes. Never skim, guess, or invent off-syllabus exam content.
+> **Golden Rule:** If `<Subject>/Note.md` is missing or empty, run the 6-question onboarding interview in [`AGENTS.md`](./AGENTS.md) **first** to build `Note.md`. Then read **every** source file in full — every slide page, every quiz, every answer key, every practical handout, every file in `Extra/`, and `Note.md`. Never skim, guess, or invent off-syllabus exam content.
 
 ---
 
@@ -12,26 +12,33 @@ How to convert any subject's source files (`.pdf`/`.pptx` slides, `.docx`/`.pdf`
 1. **Organize source files under `<Subject>/`:**
    - **`<Subject>/Slides/`:** Place `.pdf` or `.pptx` slide decks here. Include `Week N` or `Lecture N` in filenames (e.g., `Week 01 Slides.pdf`) so Slide-Sync Mode maps slides to weeks automatically.
    - **`<Subject>/Extra/`:** Place supplementary study guides, cheat sheets, or past exams here (sorted after exam guides and `Slides`, viewable inline). Use them to double-check formulas, edge cases, and common traps—without adding unrequested bloat.
-   - **`<Subject>/Quizes/`, `Practical/`, `<Exam>/`:** Keep quizzes, handouts, and teacher exam notes (`TeachersNode.md` / syllabus) here.
+   - **`<Subject>/Quizes/` (or `Quiz/`), `Practical/`:** Keep raw quizzes and practical handouts here.
+   - **`<Subject>/Note.md` (Required):** Hidden from the website UI (`manifest.json` skips `Note.md`), this file holds the student/AI guidance for that subject: how many lectures/weeks belong to **Midterm** vs **Final**, teacher exam format hints (e.g., *"no QCM, explain only, 60% theory / 40% practical"*), and which quizzes/mocks are teacher-picked. Read `<Subject>/Note.md` **first** before authoring or generating shortcuts.
+   - **Teacher-Picked Quiz / Shortcut Rule:** **ANY quiz or mock test in the subject is assumed to be hand-picked by the teacher until `Note.md` says otherwise.** Always preserve every quiz 1-to-1 in `bank: "quiz"`, and use those teacher-picked questions + `Note.md` hints to build `Midterm/midterm-shortcut.json`.
 2. **Read everything page-by-page:**
    - Read every page of every slide deck, every `Extra/` file, every quiz + instructor key, and every handout.
    - **Windows tip for `.docx` files:** If `python` is unavailable, extract `word/document.xml` text using PowerShell `.NET` `System.IO.Compression.ZipFile` or `node.exe`.
 
 ---
 
-## Step 2 — File Architecture (`<Subject>/<Exam>/`)
+## Step 2 — File Architecture (`<Subject>/` Root + `<Subject>/<Exam>/`)
 
-Place guides under `<Subject>/<Exam>/` (for example, `Software Architecture/Midterm/`). The sidebar sorts files in this exact order:
+Keep the growing whole-course bank at **`<Subject>/`** root so new weeks, quizzes, and Final material can be appended all semester without duplicating data, and keep exam-specific folders (`<Subject>/Midterm/`, `<Subject>/Final/`) strictly to **2 thin JSON views**:
 
+### Subject Root (`<Subject>/`, group `Course`)
 1. `overview.md` → **Course Overview** (subject definition, core ideas, and vocabulary decoder in Markdown)
 2. `study.json` → **Study Guide** (`source: "questions.json"`, `filter: { "bank": "study" }`)
 3. `quiz.json` → **Quiz Guide** (`source: "questions.json"`, `filter: { "bank": "quiz" }`)
 4. `what-to-remember.json` → **What To Remember** (`source: "questions.json"`, `filter: { "bank": "remember" }`)
-5. `questions.json` → **All Questions** (single source of truth holding `study`, `quiz`, and `remember` cards)
-6. Other files (e.g., `TeachersNode.md`, alphabetical)
+5. `questions.json` → **All Questions** (single source of truth holding all weeks' `study`, `quiz`, and `remember` cards)
+6. `Note.md` → Hidden from website; records Midterm/Final lecture range + teacher exam hints.
+7. `_components/*.md` (or `.mmd`) → Reusable Mermaid / Event-Storming diagrams hidden from sidebar and cached offline via `subject.assets[]`.
 
-- **`_components/*.md` (or `.mmd`):** Reusable Mermaid diagrams, Event-Storming boards, or large tables live inside `<Subject>/<Exam>/_components/`. Any folder starting with `_` is hidden from the sidebar and automatically cached offline via `manifest.json` `assets[]`.
-- *(Root `.md` files like `AUTHORING-GUIDE.md` and `workspace-summary.md` stay out of the sidebar. Legacy `.md` `<details>` files also remain supported if ever needed.)*
+### Exam Subfolders (`<Subject>/Midterm/`, or `<Subject>/Final/` later) — 2 `.json` Views Only
+1. `midterm-full.json` → **Midterm — Full Guide** (`source: "../questions.json"`, `filter: { "week": [1..7], "bank": ["study", "quiz", "remember"] }`)
+2. `midterm-shortcut.json` → **Midterm — Shortcut** (`source: "../questions.json"`, filtered by `Note.md` guidance + teacher-picked quizzes/mocks + `"core"` mainstream pillars)
+
+- *(Root `.md` files like `AUTHORING-GUIDE.md`, `workspace-summary.md`, and `<Subject>/Note.md` stay out of the sidebar.)*
 
 ### What Goes in `overview.md`
 Every student should know what the subject means and why it matters before studying individual slides:

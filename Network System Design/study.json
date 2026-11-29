@@ -7,6 +7,14 @@
       "path": "overview.md"
     },
     {
+      "label": "Midterm — Full",
+      "path": "Midterm/midterm-full.json"
+    },
+    {
+      "label": "Midterm — Shortcut",
+      "path": "Midterm/midterm-shortcut.json"
+    },
+    {
       "label": "Quiz Guide",
       "path": "quiz.json"
     },

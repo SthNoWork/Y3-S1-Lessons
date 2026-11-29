@@ -1733,19 +1733,25 @@
       if (lower === 'quiz.md' || lower === 'quiz.json') return 'Quiz Guide';
       if (lower === 'what-to-remember.md' || lower === 'what-to-remember.json') return 'What To Remember';
       if (lower === 'questions.json') return 'All Questions';
+      if (lower === 'midterm-full.json') return 'Midterm — Full Guide';
+      if (lower === 'midterm-shortcut.json') return 'Midterm — Shortcut';
+      if (lower === 'final-full.json') return 'Final — Full Guide';
+      if (lower === 'final-shortcut.json') return 'Final — Shortcut';
       const base = filename.replace(/\.(md|pdf|json|pptx)$/i, '')
         .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
         .replace(/[-_]+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
       const normalized = /^[A-Z0-9\s]+$/.test(base) ? base.toLowerCase() : base;
-      return normalized.replace(/\b\w/g, c => c.toUpperCase());
+      const expanded = normalized.replace(/^w0*(\d+)\b/i, (_, n) => 'Week ' + n.padStart(2, '0'));
+      return expanded.replace(/\b\w/g, c => c.toUpperCase());
     }
 
     function rankFile(name) {
       const lower = name.toLowerCase();
       if (lower === 'overview.md') return 0;
-      if (lower === 'study.md' || lower === 'study.json') return 1;
+      if (lower === 'midterm-full.json' || lower === 'final-full.json') return 0;
+      if (lower === 'study.md' || lower === 'study.json' || lower === 'midterm-shortcut.json' || lower === 'final-shortcut.json') return 1;
       if (lower === 'quiz.md' || lower === 'quiz.json') return 2;
       if (lower === 'what-to-remember.md' || lower === 'what-to-remember.json') return 3;
       if (lower === 'questions.json') return 4;
@@ -1754,9 +1760,10 @@
 
     function rankGroup(name) {
       const lower = String(name).toLowerCase();
-      if (lower === 'slides') return 1;
-      if (lower === 'extra') return 2;
-      return 0;
+      if (lower === 'course' || lower === 'general') return 0;
+      if (lower === 'slides') return 2;
+      if (lower === 'extra') return 3;
+      return 1;
     }
 
     /* --- Auto-Discovery --- */
@@ -1786,7 +1793,8 @@
         if (!/\.(md|pdf|json|pptx)$/i.test(item.path)) continue;
         const subjectName = segs[0];
         const fileName = segs[segs.length - 1];
-        const groupName = segs.length > 2 ? segs.slice(1, -1).join(' / ') : 'General';
+        if (['note.md', 'node.md', 'teachersnode.md'].includes(fileName.toLowerCase())) continue;
+        const groupName = segs.length > 2 ? segs.slice(1, -1).join(' / ') : 'Course';
         if (!subjectMap.has(subjectName)) subjectMap.set(subjectName, new Map());
         const groupMap = subjectMap.get(subjectName);
         if (!groupMap.has(groupName)) groupMap.set(groupName, []);
@@ -1962,8 +1970,19 @@
       }
 
       if (matchedSubjects === 0) {
-        sidebarTree.innerHTML = '<div class="empty-state">No matching files</div>';
-        subjectGrid.innerHTML = '<div class="empty-state">No study files found yet. Add a <code>.md</code> file inside a subject folder.</div>';
+        if (manifestData.subjects.length === 0 && !q) {
+          sidebarTree.innerHTML = '<div class="empty-state">No subjects yet</div>';
+          subjectGrid.innerHTML =
+            '<div class="subject-card" style="grid-column:1/-1">' +
+              '<h3>Welcome to Study Hub — Add Your First Subject</h3>' +
+              '<p style="color:var(--muted);margin:6px 0 12px;line-height:1.55;">Drop a subject folder (with <code>Slides/</code>, <code>Quiz/</code>, <code>Practical/</code>, <code>Extra/</code>) at the repository root, enable <strong>Settings → Pages → Source: GitHub Actions</strong>, and paste this prompt into your AI assistant:</p>' +
+              '<pre style="margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--surface-raised);border:1px solid var(--border);overflow-x:auto;"><code>Read AGENTS.md and AUTHORING-GUIDE.md, then interview me to create Note.md and build the study guide for "&lt;Subject Name&gt;".</code></pre>' +
+              '<p style="color:var(--muted);margin:0;font-size:13px;">Any root folder is automatically indexed as a subject; <code>.pptx</code> slides in <code>Slides/</code> are auto-converted to PDF on GitHub Pages deploy.</p>' +
+            '</div>';
+        } else {
+          sidebarTree.innerHTML = '<div class="empty-state">No matching files</div>';
+          subjectGrid.innerHTML = '<div class="empty-state">No matching study files found.</div>';
+        }
       }
 
       countStatus.textContent = `${manifestData.subjects.length} subject(s) · ${allFilesList().length} file(s)`;
@@ -2245,6 +2264,35 @@
 
     const jsonDeckCache = {};
 
+    function matchesJsonFilter(q, flt) {
+      if (!flt) return true;
+      if (flt.bank) {
+        const b = Array.isArray(flt.bank) ? flt.bank : [flt.bank];
+        if (!b.includes(q.bank)) return false;
+      }
+      if (flt.week) {
+        const w = Array.isArray(flt.week) ? flt.week.map(Number) : [Number(flt.week)];
+        if (!w.includes(Number(q.week))) return false;
+      }
+      const qTags = Array.isArray(q.tag) ? q.tag : String(q.tag || '').split(/\s+/);
+      if (flt.tag) {
+        const req = Array.isArray(flt.tag) ? flt.tag : [flt.tag];
+        if (!req.some(t => qTags.includes(t))) return false;
+      }
+      if (flt.excludeTag) {
+        const ex = Array.isArray(flt.excludeTag) ? flt.excludeTag : [flt.excludeTag];
+        if (ex.some(t => qTags.includes(t))) return false;
+      }
+      if (flt.ids) {
+        const ids = Array.isArray(flt.ids) ? flt.ids : [flt.ids];
+        if (!ids.includes(q.id)) return false;
+      }
+      if (Array.isArray(flt.any) && flt.any.length > 0) {
+        if (!flt.any.some(sub => matchesJsonFilter(q, sub))) return false;
+      }
+      return true;
+    }
+
     async function resolveJsonDeck(deck, filePath) {
       if (!deck) return deck;
       if (deck.source) {
@@ -2256,26 +2304,25 @@
         }
         const base = jsonDeckCache[srcPath];
         const filter = deck.filter || {};
-        const bankFilter = filter.bank ? (Array.isArray(filter.bank) ? filter.bank : [filter.bank]) : null;
         const weekFilter = filter.week ? (Array.isArray(filter.week) ? filter.week.map(Number) : [Number(filter.week)]) : null;
-        const tagFilter = filter.tag ? (Array.isArray(filter.tag) ? filter.tag : [filter.tag]) : null;
 
         const allQ = Array.isArray(base.questions) ? base.questions : [];
-        const matched = allQ.filter(q => {
-          if (bankFilter && !bankFilter.includes(q.bank)) return false;
-          if (weekFilter && !weekFilter.includes(Number(q.week))) return false;
-          if (tagFilter) {
-            const qTags = Array.isArray(q.tag) ? q.tag : String(q.tag || '').split(/\s+/);
-            if (!tagFilter.some(t => qTags.includes(t))) return false;
-          }
-          return true;
-        });
+        const matched = allQ.filter(q => matchesJsonFilter(q, filter));
+        const multiBank = new Set(matched.map(q => q.bank).filter(Boolean)).size > 1;
 
         const byWeek = new Map();
         for (const q of matched) {
           const w = Number(q.week) || 1;
           if (!byWeek.has(w)) byWeek.set(w, []);
-          byWeek.get(w).push(q);
+          let card = q;
+          if (multiBank && q.bank) {
+            const metaArr = Array.isArray(q.meta) ? q.meta.slice() : (q.meta ? [String(q.meta)] : []);
+            if (!metaArr.some(m => m.toLowerCase() === String(q.bank).toLowerCase())) {
+              metaArr.unshift(String(q.bank).replace(/^\w/, c => c.toUpperCase()));
+            }
+            card = { ...q, meta: metaArr };
+          }
+          byWeek.get(w).push(card);
         }
 
         const baseSections = Array.isArray(base.sections) ? base.sections : [];
@@ -2298,6 +2345,7 @@
           title: deck.title || base.title,
           blueprint: deck.blueprint !== undefined ? deck.blueprint : base.blueprint,
           links: deck.links || base.links,
+          componentBasePath: srcPath,
           showRememberList: !!deck.showRememberList,
           showCallouts: !!deck.showCallouts,
           sections
@@ -2377,9 +2425,10 @@
           }
 
           let compHtml = '';
+          const compRoot = (deck && deck.componentBasePath) || filePath;
           if (Array.isArray(c.components)) {
             compHtml = c.components.map(ref => {
-              const resolved = resolveComponentPath(filePath, ref);
+              const resolved = resolveComponentPath(compRoot, ref);
               return '<div class="md-component-slot" data-component-src="' + escapeHtml(resolved) + '"><span class="md-component-loading">Loading diagram…</span></div>';
             }).join('');
           }
@@ -3002,6 +3051,7 @@
     function updateSlideSyncButton() {
       const cfg = getSyncConfigForSubject(activeFile ? activeFile.subject : syncState.subject);
       slideSyncBtn.disabled = !cfg;
+      if (overviewSlideSyncBtn) overviewSlideSyncBtn.disabled = !cfg;
       slideSyncBtn.classList.toggle('is-active', syncPane.classList.contains('active'));
     }
 

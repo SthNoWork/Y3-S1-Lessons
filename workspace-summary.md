@@ -1,7 +1,7 @@
 # Workspace Summary
 
 ## 1. Stack & Purpose
-- GitHub Pages all-in-one study renderer (`index.html` + `manifest.json` + `sw.js` + `.github/workflows/pages.yml` + `.github/scripts/generate-manifest.js`), low-glare Deep Focus Slate (dark default) / Soft Daylight palette. Renders Markdown & JSON study guides (`Software System Architecture/Midterm/*`, `Network System Design/Midterm/*`) with Mermaid, `event-storming` boards, KaTeX math, `<details>` Q&A cards, section/tag filters (`Core`, `Theory`, `Practical`, `Formula`, `Extra`, `Review`), and Slide-Sync Mode.
+- GitHub Pages all-in-one study renderer (`index.html` + `manifest.json` + `sw.js` + `.github/workflows/pages.yml` + `.github/scripts/generate-manifest.js`), low-glare Deep Focus Slate (dark default) / Soft Daylight palette. Renders Markdown & JSON study guides (`<Subject>/overview.md`, `questions.json`, `study.json`, `quiz.json`, `what-to-remember.json`, and `<Subject>/Midterm/midterm-full.json` + `midterm-shortcut.json`) with Mermaid, `event-storming` boards, KaTeX math, `<details>` Q&A cards, section/tag filters (`Core`, `Theory`, `Practical`, `Formula`, `Extra`, `Review`), and Slide-Sync Mode.
 
 ## 2. Map & Flow
 - `index.html`: Study Hub shell (`manifest.json` + GitHub Trees API fallback on `*.github.io`); fonts Space Grotesk / IBM Plex Sans / IBM Plex Mono; 25-min Focus Sprint (`#timerBtn`), Focus Mode (`F`), progress beam, sidebar (`Ctrl+K`/`/`), auto-TOC (`#mdOutline`), `##` mastery checkpoints (`localStorage`), section dropdown (`#mdSectionFilter`), `Hide done` toggle (`#mdHideDoneBtn`, `study-hide-done`), tag filters (`All`, `Core`, `Suggested`=`radar`, `Theory`, `Practical`, `Formula`, `Extra`, `Review (N)`), centered `max-width: 1000px` `.md-toolbar`/`.md-article` reading column with `.qa-grid`, GitHub alerts, `.md-mermaid-box`, `event-storming` sticky boards.
@@ -11,12 +11,9 @@
   - **JSON Master Bank & `_components/`** (`resolveJsonDeck` + `buildHtmlFromJsonDeck` + `loadComponentSlot`): renders `questions.json` (single source of truth) and thin filtered views (`study.json`, `quiz.json`, `what-to-remember.json` via `source` + `filter`), lazily loading `_components/*.md|mmd` Mermaid/Event-Storming snippets on card open.
   - **KaTeX Math Rendering** (`parseMarkdownWithMath` + `renderMathInEl`): masks `$...$`/`$$...$$`/`\(...\)`/`\[...\]` before Marked so underscores aren't turned into `<em>`, renders via KaTeX, and caches KaTeX CSS/JS/`.woff2` fonts in `sw.js`.
 - `sw.js`: service worker (network-first, cache-fallback, active only while cache `study-hub-offline-v1` exists). Handles `CACHE_ALL` / `CLEAR_CACHE` messages from `#offlineBtn`; serves cached `index.html` for offline navigations.
-- `.github/scripts/generate-manifest.js` & `manifest.json`: single shared generator (used locally and by `.github/workflows/pages.yml`); treats every visible non-`_` root directory as a subject and stores `file.path` and `subject.assets[]` relative to that subject folder (`normalizeManifest()` in `index.html` resolves full paths at runtime); groups sorted `Midterm → Slides → Extra` via `rankGroup()`, natural numeric sort.
-- `Software System Architecture/Midterm/overview.md`: Course Overview (Week 1 Slide 6 quotes, 6 Core Ideas, 16-week map, FoodHub numbers/constraints, KaTeX Core Exam Formulas, HTTP status codes, 20-term Technical Vocabulary Decoder).
-- `Software System Architecture/Midterm/questions.json` + `_components/*.md`: master question bank (**235 cards**: `105 study` including `46 core` & `26 extra`, `91 quiz`, `39 remember`) + 9 extracted Mermaid/Event-Storming component snippets.
-- `Software System Architecture/Midterm/study.json`, `quiz.json`, `what-to-remember.json`: thin filtered views referencing `questions.json` (`source` + `filter.bank`).
-- `Software System Architecture/Midterm/TeachersNode.md`: exam specs (Fri 27 Nov 2026, ~10 open questions, no QCM, 30% grade, 60% theory "explain" / 40% practical, Weeks 1–7).
-- `Software System Architecture/Slides|Practical|Quiz|Extra/*`: source slides, handouts, quizzes, and `SOFTWARE_ARCHITECTURE_EXAM_STUDY_GUIDE.pdf`.
+- `.github/scripts/generate-manifest.js` & `manifest.json`: single shared generator (used locally and by `.github/workflows/pages.yml`, which also auto-converts `*/Slides/*.pptx` to `.pdf` via headless LibreOffice before indexing); treats every visible non-`_` root directory as a subject, hides `Note.md`, places root files under `Course`, stores `file.path` and `subject.assets[]` relative to that subject folder (`normalizeManifest()` in `index.html` resolves full paths at runtime), and sorts `Course → Midterm/Final → Slides → Extra`.
+- `Software System Architecture/` (`overview.md`, `questions.json` **235 cards**, `study.json`, `quiz.json`, `what-to-remember.json`, `_components/` 9 diagrams, hidden `Note.md`, `Slides/`, `Quiz/`, `Practical/`, `Extra/`) + `Midterm/` (**2 views:** `midterm-full.json`, `midterm-shortcut.json`).
+- `Network System Design/` (`overview.md`, `questions.json` **145 cards**, `study.json`, `quiz.json`, `what-to-remember.json`, `_components/` 5 diagrams, hidden `Note.md`, `Slides/`, `Quiz/`, `Practical/`, `Extra/`) + `Midterm/` (**2 views:** `midterm-full.json`, `midterm-shortcut.json`).
 
 ## 3. Markdown Authoring Spec (Instructions for Converting Any Future Subject)
 Full playbook: see `AUTHORING-GUIDE.md`.
@@ -45,7 +42,12 @@ Follow this exact structure when converting new lectures, slides, handouts, or q
 ## 4. Data & Conventions
 - Theme in `localStorage['study-theme']` + `document.documentElement.dataset.theme` (`'dark' | 'light'`).
 - Suggested (`radar`) cards use calm Soft Indigo (`--indigo`); `--coral` reserved for `[!CAUTION]` and timer-done pulse.
-- Audiobook deck rebuilds via `rebuildAudioDeck()` after render, filter clicks, section filter, hide-done, or shuffle.
+- **File Naming Convention (Short, Ordered, No Spaces):** Use concise lowercase `kebab-case` with **no spaces** and zero-padded numeric prefixes (`01`..`16`) so files sort consistently across OSes and `manifest.json` (drop redundant course codes/years/version tags like `-Instructions-2026-27-v3`):
+  - **Slides (`Slides/`):** `w01-slides.pdf`, `w02-slides.pptx`, …, `w07-review.pdf` (`index.html` Slide-Sync matches `w01`..`w16` automatically).
+  - **Practical / Labs (`Practical/`):** `lab-01.pdf`..`lab-06.pdf` or `w01-practice.docx`.
+  - **Quizzes (`Quiz/`):** `w01-quiz.docx`..`w07-quiz.docx`, `mock-midterm.md`.
+  - **Extra (`Extra/`):** short descriptive slug, e.g., `midterm-study-guide.pdf`.
+  - **Course & Exam views:** `overview.md`, `study.json`, `quiz.json`, `what-to-remember.json`, `questions.json`, `Note.md`, `Midterm/midterm-full.json`, `Midterm/midterm-shortcut.json`.
 
 ## 5. Decisions
 - Pure `.md` rendering only; browser TTS + optional SW offline cache (`sw.js`).

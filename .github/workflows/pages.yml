@@ -29,11 +29,34 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Convert PPTX slides to PDF
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' pptx_files < <(find . -type f -ipath '*/Slides/*.pptx' -not -path './.git/*' -print0)
+          if [ ${#pptx_files[@]} -gt 0 ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends libreoffice-impress fonts-dejavu-core fonts-liberation
+            for f in "${pptx_files[@]}"; do
+              dir="$(dirname "$f")"
+              echo "Converting $f -> PDF"
+              soffice --headless --convert-to pdf --outdir "$dir" "$f"
+              pdf="${f%.*}.pdf"
+              if [ -f "$pdf" ]; then
+                rm -f "$f"
+              fi
+            done
+          else
+            echo "No PPTX slides found; skipping conversion."
+          fi
+
       - name: Generate study manifest.json
         run: node .github/scripts/generate-manifest.js
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

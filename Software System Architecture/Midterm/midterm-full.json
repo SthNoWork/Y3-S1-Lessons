@@ -1,0 +1,17 @@
+{
+  "title": "Software System Architecture — Midterm Full Guide (Weeks 1–7)",
+  "blueprint": "**Midterm Exam (`Note.md`):** **Friday 27 Nov 2026** · Paper-based · **~10 open questions (No QCM)** · **30% of grade** · **60% theory** (*Explain…*, e.g. transactional outbox) / **40% practical** (e.g. Event Storming) · **Weeks 1–7**.",
+  "links": [
+    { "label": "Course Overview", "path": "../overview.md" },
+    { "label": "Midterm — Shortcut", "path": "midterm-shortcut.json" },
+    { "label": "Full Study Guide", "path": "../study.json" },
+    { "label": "Full Quiz Guide", "path": "../quiz.json" }
+  ],
+  "source": "../questions.json",
+  "filter": {
+    "week": [1, 2, 3, 4, 5, 6, 7],
+    "bank": ["study", "quiz", "remember"]
+  },
+  "showRememberList": true,
+  "showCallouts": true
+}
