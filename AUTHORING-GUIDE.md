@@ -1,0 +1,139 @@
+# Study Hub Authoring Guide
+
+How to convert any subject's source files (`.pdf`/`.pptx` slides, `.docx`/`.pdf` quizzes + answer keys, practical handouts, extra study guides, and teacher notes) into clean, accurate Study Hub files (`overview.md` + `questions.json` + thin `.json` views + `_components/*.md`).
+
+> [!IMPORTANT]
+> **Golden Rule:** If `<Subject>/Note.md` is missing or empty, run the 6-question onboarding interview in [`AGENTS.md`](./AGENTS.md) **first** to build `Note.md`. Then read **every** source file in full — every slide page, every quiz, every answer key, every practical handout, every file in `Extra/`, and `Note.md`. Never skim, guess, or invent off-syllabus exam content.
+
+---
+
+## Step 1 — Gather & Read Every Source File
+
+1. **Organize source files under `<Subject>/`:**
+   - **`<Subject>/Slides/`:** Place `.pdf` or `.pptx` slide decks here. Include `Week N` or `Lecture N` in filenames (e.g., `Week 01 Slides.pdf`) so Slide-Sync Mode maps slides to weeks automatically.
+   - **`<Subject>/Extra/`:** Place supplementary study guides, cheat sheets, or past exams here (sorted after exam guides and `Slides`, viewable inline). Use them to double-check formulas, edge cases, and common traps—without adding unrequested bloat.
+   - **`<Subject>/Quizes/` (or `Quiz/`), `Practical/`:** Keep raw quizzes and practical handouts here.
+   - **`<Subject>/Note.md` (Required):** Hidden from the website UI (`manifest.json` skips `Note.md`), this file holds the student/AI guidance for that subject: how many lectures/weeks belong to **Midterm** vs **Final**, teacher exam format hints (e.g., *"no QCM, explain only, 60% theory / 40% practical"*), and which quizzes/mocks are teacher-picked. Read `<Subject>/Note.md` **first** before authoring or generating shortcuts.
+   - **Teacher-Picked Quiz / Shortcut Rule:** **ANY quiz or mock test in the subject is assumed to be hand-picked by the teacher until `Note.md` says otherwise.** Always preserve every quiz 1-to-1 in `bank: "quiz"`, and use those teacher-picked questions + `Note.md` hints to build `Midterm/midterm-shortcut.json`.
+2. **Read everything page-by-page:**
+   - Read every page of every slide deck, every `Extra/` file, every quiz + instructor key, and every handout.
+   - **Windows tip for `.docx` files:** If `python` is unavailable, extract `word/document.xml` text using PowerShell `.NET` `System.IO.Compression.ZipFile` or `node.exe`.
+
+---
+
+## Step 2 — File Architecture (`<Subject>/` Root + `<Subject>/<Exam>/`)
+
+Keep the growing whole-course bank at **`<Subject>/`** root so new weeks, quizzes, and Final material can be appended all semester without duplicating data, and keep exam-specific folders (`<Subject>/Midterm/`, `<Subject>/Final/`) strictly to **2 thin JSON views**:
+
+### Subject Root (`<Subject>/`, group `Course`)
+1. `overview.md` → **Course Overview** (subject definition, core ideas, and vocabulary decoder in Markdown)
+2. `study.json` → **Study Guide** (`source: "questions.json"`, `filter: { "bank": "study" }`)
+3. `quiz.json` → **Quiz Guide** (`source: "questions.json"`, `filter: { "bank": "quiz" }`)
+4. `what-to-remember.json` → **What To Remember** (`source: "questions.json"`, `filter: { "bank": "remember" }`)
+5. `questions.json` → **All Questions** (single source of truth holding all weeks' `study`, `quiz`, and `remember` cards)
+6. `Note.md` → Hidden from website; records Midterm/Final lecture range + teacher exam hints.
+7. `_components/*.md` (or `.mmd`) → Reusable Mermaid / Event-Storming diagrams hidden from sidebar and cached offline via `subject.assets[]`.
+
+### Exam Subfolders (`<Subject>/Midterm/`, or `<Subject>/Final/` later) — 2 `.json` Views Only
+1. `midterm-full.json` → **Midterm — Full Guide** (`source: "../questions.json"`, `filter: { "week": [1..7], "bank": ["study", "quiz", "remember"] }`)
+2. `midterm-shortcut.json` → **Midterm — Shortcut** (`source: "../questions.json"`, filtered by `Note.md` guidance + teacher-picked quizzes/mocks + `"core"` mainstream pillars)
+
+- *(Root `.md` files like `AUTHORING-GUIDE.md`, `workspace-summary.md`, and `<Subject>/Note.md` stay out of the sidebar.)*
+
+### What Goes in `overview.md`
+Every student should know what the subject means and why it matters before studying individual slides:
+- **What the Subject Means (Required):** Always open `overview.md` by defining what the subject itself is. Use the verbatim Week 1 slide definition when available; **if the slides do not provide one, look up and include a standard textbook/authoritative definition** (clearly attributed).
+- **Core Ideas Behind the Subject (Required):** Summarize the foundational principles that tie the whole course together, using **just enough technical terminology** (no dumbing down and no unnecessary jargon walls).
+- **Full course week map:** Table of weeks/topics and key focus.
+- **Recurring case study:** Exact numbers, scale targets, and constraints used across weeks.
+- **Quick-reference cheat sheets:** Key formulas, status codes, thresholds.
+- **Technical Vocabulary Decoder:** Whenever a technical term in the slides or Q&A might be difficult or unfamiliar to a student, add it here with a concise definition.
+
+---
+
+## Step 3 — Writing Accurate, Exam-Focused Questions & Answers
+
+### 1. Study Bank (`bank: "study"`)
+`study` has two jobs: **explain the slides clearly** where a slide is brief or dense, and **turn every testable slide concept into a focused Q&A card** for active recall and Slide-Sync Mode.
+
+- **Zero missed slide info & full Slide-Sync coverage:** Cover **every** content slide across all weeks — including Review / Midterm Review decks, tables, formulas, diagrams, callouts, and in-class exercises — mapping each card to its exact 1-based PDF page numbers via `slides: [...]`.
+- **1 focused slide topic = 1 card:** Never cram 3–4 unrelated topics into one mega-card.
+- **Spot hidden questions:** Scan lists, named frameworks (e.g., *"4 levels of zoom"*), embedded quotes/laws, comparison tables, formulas/math, diagram flows/legends, and callout boxes.
+- **Name implicit umbrella groupings:** When a slide lists related items without naming the overarching category, state the umbrella term explicitly so the student sees how the items fit together.
+- **"What is X?" foundation cards (`tag: ["theory", "extra"]`, `meta: ["Concept"]`):** Whenever a slide jumps straight into parts, steps, or comparisons of an acronym or concept without first defining what it is, add a short foundational **"What is X?"** card (using just enough technical terms, and adding difficult terms to `overview.md`'s Vocabulary Decoder) right before the detail card.
+- **Prioritize popular / mainstream topics (how teachers pick exam questions):** Cover every slide for completeness, **but** put your deepest explanations, worked examples, and exam tips on the **popular, industry-standard, mainstream topics** teachers actually pick for open-ended exam questions (for example, in Software Architecture: REST, Monolith vs Modular Monolith vs Microservices, Transactional Outbox — rather than over-expanding niche footnotes like SOA). You may optionally tag those mainstream pillars with `"core"` in `tag` (Study Hub auto-discovers it into a `Core` filter button); still **never** use fake `CRITICAL` / `HIGH` / `Predicted` badges.
+- **Exact facts first, clearly labeled examples below (no accuracy drift):** Lead directly with the exact slide wording, verbatim quote, formula, or table (never force a repetitive `**Key takeaway:**` opener that paraphrases away exact wording). Whenever a slide is brief or vague, add 1–2 concise, **clearly labeled** bullets underneath (`**Clarification:**`, `**Example:**`, `**Exam tip:**`) grounded in the course's own case studies, quizzes, or handouts first — never invent unverified numbers or blur added examples with official definitions.
+- **Add memorable proof, quotes, or real-world stories where they make a trade-off click:** On key design or trade-off questions, include a brief, clearly labeled `**Real-world proof:**` or quote (e.g., why startups ship faster with a modular monolith, Shopify/Stack Overflow scaling a monolith, or Amazon Prime Video cutting ~90% cost by consolidating serverless steps) that concretely proves *why* engineers choose one approach over another. Use verified facts/quotes selectively where they deepen understanding—never fabricate statistics or pad trivial cards.
+- **Add a few worked practical / calculation problems (`tag: ["practical", "extra"]`):** Whenever a subject involves calculations, formulas, tracing, or applied design (e.g., QPS/availability math, network delay/TCP window math, diagrams), add a few realistic worked practice problems with step-by-step calculations and units so the student can verify they know how to apply the formulas. Always include `"extra"` in `tag` on any AI-created questions or practice problems (e.g., `["practical", "extra"]`, `["theory", "extra"]`) so they are clearly separated from the professor's original slide/quiz questions and filterable via the auto-discovered `Extra` button.
+- **Use just enough technical terminology:** Keep the real technical terms expected on the exam instead of dumbing everything down into plain English. Whenever a technical term might be unfamiliar or hard, define it briefly inline and add it to `overview.md`'s Vocabulary Decoder.
+
+### 2. Quiz Bank (`bank: "quiz"`)
+- Strict **1-to-1 mapping** of every original quiz question using exact question wording, exact instructor answer keys, and grading rubrics (`meta: ["3 pts"]` or `["Teacher Highlight"]`).
+
+### 3. Remember Bank (`bank: "remember"`)
+- Put each week's verbatim final-slide takeaways in `sections[].remember` (with optional `rememberSlide` and `callout`), plus crisp Q&A recall cards in `bank: "remember"`.
+
+---
+
+## Step 4 — JSON Schema, Math (KaTeX), Diagrams & Audiobook Contract
+
+### Master `questions.json` & Thin Views
+```json
+{
+  "title": "<Subject> — All Questions",
+  "blueprint": "**Exam Blueprint:** ...",
+  "links": [{ "label": "Course Overview", "path": "overview.md" }],
+  "sections": [
+    {
+      "week": 1,
+      "title": "Week 1: ...",
+      "rememberSlide": "Slide 19",
+      "remember": ["Takeaway 1...", "Takeaway 2..."],
+      "callout": { "type": "IMPORTANT", "text": "**Key Idea:** ..." }
+    }
+  ],
+  "questions": [
+    {
+      "id": "study-w1-q1",
+      "bank": "study",
+      "week": 1,
+      "slides": [5],
+      "tag": ["theory", "core"],
+      "meta": ["Concept"],
+      "question": "What is an Architecture Decision Record (ADR)?",
+      "answer": "- **Plain-English meaning:** ...\n- **Example:** ...",
+      "components": ["_components/adr-example.md"]
+    }
+  ]
+}
+```
+Thin view file (`study.json`, `quiz.json`, `what-to-remember.json`):
+```json
+{
+  "title": "<Subject> — Slide Study Guide",
+  "source": "questions.json",
+  "filter": { "bank": "study" },
+  "showRememberList": false,
+  "showCallouts": false
+}
+```
+
+### Formatting Rules
+- **Question prompts:** Keep `"question"` concise (≤ ~150 chars). **Never** include `Question S.N:`, `[W1]`, `[CRITICAL]`, points, or `★` in `"question"` (the renderer prepends `Question S.N:` automatically), and don't duplicate `"Slide N"` in `meta` when `slides: [N]` is set.
+- **Tags:** Use `"theory"`, `"practical"`, `"core"`, `"extra"` (for any AI-created practice/calculation/foundation questions), or custom tags (`"formula"`, `"lab"` — auto-discovered and Title-Cased; `"radar"` displays as `Suggested`).
+- **Math (KaTeX):** Study Hub renders LaTeX via KaTeX (`parseMarkdownWithMath` protects math from Markdown `_` italics). Use `$...$` inline and `$$...$$` display for multi-term equations; escape literal currency dollars as `\$` (`\$100`) and wrap code/shell variables in backticks (`` `$HOME` ``).
+- **Audiobook TTS:** Keep each bullet, paragraph, or table row ≤ ~450 chars (1 block = 1 TTS chunk). Wrap any non-spoken hint with `<p data-no-audio>...</p>`.
+- **Diagrams (`_components/*.md`):** Place fenced `mermaid` (`flowchart TD`/`LR`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`) or `event-storming` blocks inside `_components/*.md`. Double-quote Mermaid labels containing `()`, `/`, `:`, or special chars; **never** use HTML tags (`<br>`, `<b>`) inside Mermaid labels; aim for ≤ ~2.5:1 width:height (prefer `flowchart TD` for 3+ subgraphs).
+
+---
+
+## Step 5 — Verification Checklist
+
+Before finishing any subject:
+- [ ] `overview.md` clearly defines what the subject means (from slides or standard authoritative definition if absent), states the core ideas behind the subject, and includes any difficult/unfamiliar technical terms in its Vocabulary Decoder.
+- [ ] Every content slide across all weeks (including Review decks, hidden questions, and `"What is X?"` cards) is covered with accurate 1-based `slides: [...]`.
+- [ ] Every verbatim quote, formula, and table matches the original slides; added examples are clearly labeled; popular/mainstream exam topics have thorough examples and walkthroughs.
+- [ ] Every original quiz question is mapped 1-to-1 in `bank: "quiz"` with instructor keys/rubrics.
+- [ ] Any AI-created practice/calculation or foundation questions are tagged `"extra"`, and calculation-heavy subjects include a few worked `["practical", "extra"]` problems with full step-by-step units.
+- [ ] `questions.json` is valid JSON, zero `Question S.N:` prefixes in `"question"`, zero banned labels, every `_components/*.md` file exists on disk, and LaTeX math uses valid `$...$` / `$$...$$`.
+- [ ] `manifest.json` is regenerated (confirming root docs and `_components/` are excluded from the sidebar while `_components/*` appear in `assets[]`).
