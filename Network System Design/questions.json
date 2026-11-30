@@ -1717,7 +1717,13 @@
         "Quiz Q1 · 1 pt"
       ],
       "question": "A classroom video service is tested by two teams: one uses 5 wireless clients and the other uses 20. What must they do before using these results to compare two network designs?",
-      "answer": "**Answer: a.** Repeat a defined workload with the same client count, location and timing rules, and record successful playback as well as elapsed time.\n\n- **Why:** Changing client count from 5 to 20 alters workload and wireless contention, invalidating comparison. Both teams must hold workload, client count, location, and timer boundaries fixed and verify actual playback success."
+      "choices": [
+        "a. Repeat a defined workload with the same client count, location and timing rules, and record successful playback as well as elapsed time.",
+        "b. Compare only the fastest result from each team.",
+        "c. Use one successful ping instead of checking playback.",
+        "d. Buy identical new routers before recording any conditions."
+      ],
+      "answer": "**Answer:** **a.** Repeat a defined workload with the same client count, location and timing rules, and record successful playback as well as elapsed time.\n\n**Explanation:** Changing client count from 5 to 20 alters workload and wireless contention, invalidating comparison. Both teams must hold workload, client count, location, and timer boundaries fixed and verify actual playback success."
     },
     {
       "id": "quiz-q2",
@@ -1730,7 +1736,13 @@
         "Quiz Q2 · 1 pt"
       ],
       "question": "A client sends SYN with sequence number 1200. The server sends SYN ACK with sequence number 4000 and acknowledgement 1201. No data is carried. Which pair gives the first DATA byte sequence number for the client and the server?",
-      "answer": "**Answer: a.** Client `1201`; server `4001`.\n\n- **Working:** Each `SYN` flag consumes **1** sequence number ($1200 \\to 1201$ for client; $4000 \\to 4001$ for server), whereas the client's final pure `ACK` consumes **0** sequence numbers."
+      "choices": [
+        "a. Client 1201; server 4001.",
+        "b. Client 1202; server 4002.",
+        "c. Client 1200; server 4000.",
+        "d. Client 1201; server 4000."
+      ],
+      "answer": "**Answer:** **a.** Client 1201; server 4001.\n\n**Explanation:** Each `SYN` flag consumes **1** sequence number ($1200 \\to 1201$ for client; $4000 \\to 4001$ for server), whereas the client's final pure `ACK` consumes **0** sequence numbers."
     },
     {
       "id": "quiz-q3",
@@ -1743,7 +1755,13 @@
         "Quiz Q3 · 1 pt"
       ],
       "question": "An IP packet crosses two Ethernet links through a router (ordinary forwarding, no NAT, no tunnel). Which description is correct?",
-      "answer": "**Answer: b.** The router removes the incoming link frame and forwards the IP packet in a new frame for the next link.\n\n- **Why:** Link-layer frames (and MAC addresses) are local to each hop; routers strip the incoming Ethernet frame ($H_l$) and encapsulate the preserved IP datagram ($H_n$) in a new frame for the next link."
+      "choices": [
+        "a. Every router creates a new TCP connection for the user application.",
+        "b. The router removes the incoming link frame and forwards the IP packet in a new frame for the next link.",
+        "c. The DNS resolver replaces the packet payload at each link.",
+        "d. The same Ethernet frame must be forwarded unchanged across both links."
+      ],
+      "answer": "**Answer:** **b.** The router removes the incoming link frame and forwards the IP packet in a new frame for the next link.\n\n**Explanation:** Link-layer frames (and MAC addresses) are local to each hop; routers strip the incoming Ethernet frame ($H_l$) and encapsulate the preserved IP datagram ($H_n$) in a new frame for the next link."
     },
     {
       "id": "quiz-q4",
@@ -1756,7 +1774,13 @@
         "Quiz Q4 · 1 pt"
       ],
       "question": "A proposed design must let students read a shared course folder but prevent them from changing its files. Which test best checks that requirement?",
-      "answer": "**Answer: a.** Use a representative student account to read a known file, then attempt a harmless change and check it is denied without changing the original file.\n\n- **Why:** Access-control validation must test both the **allowed** action (read) and the **denied** action (modify) using a representative account—a diagram, `ping`, or private IP never proves file permissions."
+      "choices": [
+        "a. Use a representative student account to read a known file, then attempt a harmless change and check it is denied without changing the original file.",
+        "b. Show a topology diagram without testing an account.",
+        "c. Only check that the file server responds to ping.",
+        "d. Confirm the server has a private IP address."
+      ],
+      "answer": "**Answer:** **a.** Use a representative student account to read a known file, then attempt a harmless change and check it is denied without changing the original file.\n\n**Explanation:** Access-control validation must test both the **allowed** action (read) and the **denied** action (modify) using a representative account—a diagram, `ping`, or private IP never proves file permissions."
     },
     {
       "id": "quiz-q5",
@@ -1797,7 +1821,13 @@
         "Quiz Q7 · 1 pt"
       ],
       "question": "In a simplified classic AIMD congestion-avoidance model, a window of 8 MSS grows by 1 MSS per RTT for two RTTs, then a congestion signal makes the sender keep half its window. Which sequence of window sizes follows?",
-      "answer": "**Answer: b.** `8, 9, 10, 5 MSS`.\n\n- **Working:** Start at `8 MSS` -> RTT 1 (`+1`) = `9 MSS` -> RTT 2 (`+1`) = `10 MSS` -> congestion signal halves `10 / 2 = 5 MSS`."
+      "choices": [
+        "a. 8, 9, 10, 9 MSS.",
+        "b. 8, 9, 10, 5 MSS.",
+        "c. 8, 16, 32, 16 MSS.",
+        "d. 8, 4, 2, 1 MSS."
+      ],
+      "answer": "**Answer:** **b.** 8, 9, 10, 5 MSS.\n\n**Explanation:** Start at `8 MSS` -> RTT 1 (`+1`) = `9 MSS` -> RTT 2 (`+1`) = `10 MSS` -> congestion signal halves `10 / 2 = 5 MSS`."
     },
     {
       "id": "quiz-q8",
@@ -1824,7 +1854,13 @@
         "Quiz Q9 · 1 pt"
       ],
       "question": "A DNS command returns an A record for a website hostname. What does this observation directly support?",
-      "answer": "**Answer: b.** That query returned IPv4 address data for the requested name at that time.\n\n- **Why:** DNS name resolution is separate from TLS certificate validation, user authorization, and HTTP file delivery."
+      "choices": [
+        "a. The browser has validated the HTTPS certificate.",
+        "b. That query returned IPv4 address data for the requested name at that time.",
+        "c. The user is authorised to enter every course.",
+        "d. The website will return the requested teaching file."
+      ],
+      "answer": "**Answer:** **b.** That query returned IPv4 address data for the requested name at that time.\n\n**Explanation:** DNS name resolution is separate from TLS certificate validation, user authorization, and HTTP file delivery."
     },
     {
       "id": "quiz-q10",
@@ -1837,7 +1873,13 @@
         "Quiz Q10 · 1 pt"
       ],
       "question": "A browser records a response status of 200 OK and a Content-Type header of text/html. Which statement correctly interprets these two fields?",
-      "answer": "**Answer: a.** The status reports the HTTP request outcome; `Content-Type` describes the returned representation. Neither field alone identifies the exact body contents.\n\n- **Why:** An `HTTP 200 OK` `text/html` response could be the intended page or a login form—you must inspect the actual body."
+      "choices": [
+        "a. The status reports the HTTP request outcome; Content-Type describes the returned representation. Neither field alone identifies the exact body contents.",
+        "b. Content-Type is a DNS address record.",
+        "c. These fields prove the page contains every expected teaching resource.",
+        "d. 200 OK is the destination port and text/html identifies the router."
+      ],
+      "answer": "**Answer:** **a.** The status reports the HTTP request outcome; Content-Type describes the returned representation. Neither field alone identifies the exact body contents.\n\n**Explanation:** An `HTTP 200 OK` `text/html` response could be the intended page or a login form—you must inspect the actual body."
     },
     {
       "id": "quiz-q11",
@@ -1850,7 +1892,13 @@
         "Quiz Q11 · 1 pt"
       ],
       "question": "A TCP client sends the bytes HELLO followed by a newline. The receiver first reads HE and later LLO followed by the newline. What should a newline-delimited application do?",
-      "answer": "**Answer: c.** Accumulate the ordered bytes until the delimiter is available, then interpret the complete message.\n\n- **Why:** TCP delivers an ordered byte stream rather than message boundaries, so applications loop `recv()` until the framing delimiter (`\\n`)."
+      "choices": [
+        "a. Switch the server IP address after the first short read.",
+        "b. Assume TCP corrupted the message because one send required two reads.",
+        "c. Accumulate the ordered bytes until the delimiter is available, then interpret the complete message.",
+        "d. Treat each recv result as a separate complete application message."
+      ],
+      "answer": "**Answer:** **c.** Accumulate the ordered bytes until the delimiter is available, then interpret the complete message.\n\n**Explanation:** TCP delivers an ordered byte stream rather than message boundaries, so applications loop `recv()` until the framing delimiter (`\\n`)."
     },
     {
       "id": "quiz-q12",
@@ -1863,7 +1911,13 @@
         "Quiz Q12 · 1 pt"
       ],
       "question": "A sensor sends frequent recent readings. The application can tolerate an occasional missing reading and has its own freshness and congestion policy. Which choice is reasonable?",
-      "answer": "**Answer: b.** UDP can be appropriate if the application handles the needed loss, freshness and traffic-control behavior.\n\n- **Why:** UDP supplies no built-in delivery, ordering, or congestion control, so it fits loss-tolerant fresh telemetry when the application implements those policies."
+      "choices": [
+        "a. UDP guarantees every reading arrives in order without application support.",
+        "b. UDP can be appropriate if the application handles the needed loss, freshness and traffic-control behavior.",
+        "c. TCP guarantees every reading arrives before any application deadline.",
+        "d. Neither TCP nor UDP can carry sensor readings."
+      ],
+      "answer": "**Answer:** **b.** UDP can be appropriate if the application handles the needed loss, freshness and traffic-control behavior.\n\n**Explanation:** UDP supplies no built-in delivery, ordering, or congestion control, so it fits loss-tolerant fresh telemetry when the application implements those policies."
     },
     {
       "id": "quiz-q13",
@@ -1876,7 +1930,13 @@
         "Quiz Q13 · 1 pt"
       ],
       "question": "In an alternating-bit stop-and-wait model, the receiver accepts DATA1 and sends ACK1. ACK1 is delayed, so the sender times out. A second DATA1 arrives while the receiver expects DATA0. What should happen?",
-      "answer": "**Answer: a.** Recognise the old label, do not deliver it again, and repeat `ACK1`.\n\n- **Why:** Suppressing duplicate delivery keeps application data once-only, while repeating `ACK1` lets the sender advance to `DATA0`."
+      "choices": [
+        "a. Recognise the old label, do not deliver it again, and repeat ACK1.",
+        "b. Ignore the duplicate and never send any acknowledgement.",
+        "c. Change the received label to DATA0 and deliver it.",
+        "d. Deliver the second DATA1 as a new application message."
+      ],
+      "answer": "**Answer:** **a.** Recognise the old label, do not deliver it again, and repeat ACK1.\n\n**Explanation:** Suppressing duplicate delivery keeps application data once-only, while repeating `ACK1` lets the sender advance to `DATA0`."
     },
     {
       "id": "quiz-q14",
@@ -1889,7 +1949,13 @@
         "Quiz Q14 · 1 pt"
       ],
       "question": "A sender retransmits after a timeout. The trace does not show whether the original data or acknowledgement was lost or delayed. Which conclusion is justified?",
-      "answer": "**Answer: b.** The sender did not receive the expected acknowledgement in time; more evidence is needed to identify the cause.\n\n- **Why:** From the sender's perspective, lost DATA, lost ACK, and delayed ACK all produce an identical timeout."
+      "choices": [
+        "a. The physical link rate must have increased.",
+        "b. The sender did not receive the expected acknowledgement in time; more evidence is needed to identify the cause.",
+        "c. The original data was definitely lost.",
+        "d. The receiver definitely delivered the application message twice."
+      ],
+      "answer": "**Answer:** **b.** The sender did not receive the expected acknowledgement in time; more evidence is needed to identify the cause.\n\n**Explanation:** From the sender's perspective, lost DATA, lost ACK, and delayed ACK all produce an identical timeout."
     },
     {
       "id": "quiz-q15",
@@ -1916,7 +1982,13 @@
         "Quiz Q16 · 1 pt"
       ],
       "question": "Why can pipelining improve utilisation compared with stop-and-wait on a path with a long round-trip delay?",
-      "answer": "**Answer: b.** It permits multiple packets to be outstanding, using time that stop-and-wait would spend waiting.\n\n- **Why:** Pipelining does not remove ACKs, eliminate congestion, or change propagation speed—it fills the idle RTT wait with additional packets in flight."
+      "choices": [
+        "a. It removes the need for acknowledgements and duplicate detection.",
+        "b. It permits multiple packets to be outstanding, using time that stop-and-wait would spend waiting.",
+        "c. It guarantees there will never be congestion.",
+        "d. It changes the signal propagation speed."
+      ],
+      "answer": "**Answer:** **b.** It permits multiple packets to be outstanding, using time that stop-and-wait would spend waiting.\n\n**Explanation:** Pipelining does not remove ACKs, eliminate congestion, or change propagation speed—it fills the idle RTT wait with additional packets in flight."
     },
     {
       "id": "quiz-q17",
@@ -1943,7 +2015,13 @@
         "Quiz Q18 · 1 pt"
       ],
       "question": "A TCP receiver already has all bytes before 2000. It buffers bytes 2300 through 2499 while 2000 through 2299 are missing. The missing bytes then arrive correctly. What cumulative ACK can it send now (assuming later bytes remain buffered)?",
-      "answer": "**Answer: d.** `2500`.\n\n- **Working:** Once `2000–2299` arrives, the receiver holds contiguous bytes up through `2499` (including buffered `2300–2499`), so the next expected byte is **`2500`**."
+      "choices": [
+        "a. 2300",
+        "b. 2000",
+        "c. 2499",
+        "d. 2500"
+      ],
+      "answer": "**Answer:** **d.** 2500\n\n**Explanation:** Once `2000–2299` arrives, the receiver holds contiguous bytes up through `2499` (including buffered `2300–2499`), so the next expected byte is **`2500`**."
     },
     {
       "id": "quiz-q19",
@@ -1970,7 +2048,13 @@
         "Quiz Q20 · 1 pt"
       ],
       "question": "A student opens a saved course-file link. The browser receives HTTP 200 OK, Content-Type text/html, and a body containing a login form, while the intended file is a PDF. What is the best next step?",
-      "answer": "**Answer: c.** Inspect the final URL and returned page, then check the expected sign-in and file-access steps using the intended account.\n\n- **Why:** `200 OK` with `text/html` indicates the server returned an HTML login page instead of the PDF because the user is not yet authenticated/authorized."
+      "choices": [
+        "a. Conclude that TCP reordered the PDF into HTML.",
+        "b. Declare the intended PDF successfully delivered because the status is 200.",
+        "c. Inspect the final URL and returned page, then check the expected sign-in and file-access steps using the intended account.",
+        "d. Replace the DNS resolver immediately without further checks."
+      ],
+      "answer": "**Answer:** **c.** Inspect the final URL and returned page, then check the expected sign-in and file-access steps using the intended account.\n\n**Explanation:** `200 OK` with `text/html` indicates the server returned an HTML login page instead of the PDF because the user is not yet authenticated/authorized."
     },
     {
       "id": "remember-w1-q1",

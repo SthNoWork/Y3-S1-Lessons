@@ -69,6 +69,7 @@ Every student should know what the subject means and why it matters before study
 
 ### 2. Quiz Bank (`bank: "quiz"`)
 - Strict **1-to-1 mapping** of every original quiz question using exact question wording, exact instructor answer keys, and grading rubrics (`meta: ["3 pts"]` or `["Teacher Highlight"]`).
+- **Multiple-Choice (QCM) Format:** Never show only `**Answer: b.** ...` without the options. Always include all original choices verbatim in `"choices": ["a. ...", "b. ...", "c. ...", "d. ..."]` (rendered visibly inside `<summary>` before revealing the answer). Inside `"answer"`, pick the right option at the top (`**Answer:** **b.** <exact option text>`) and put `**Explanation:** <concise rationale or working>` at the bottom. *(Only omit QCM choices when `<Subject>/Note.md` explicitly instructs converting QCMs into another format, e.g., `"No qcm, only explain questions"`.)*
 
 ### 3. Remember Bank (`bank: "remember"`)
 - Put each week's verbatim final-slide takeaways in `sections[].remember` (with optional `rememberSlide` and `callout`), plus crisp Q&A recall cards in `bank: "remember"`.
@@ -120,6 +121,7 @@ Thin view file (`study.json`, `quiz.json`, `what-to-remember.json`):
 
 ### Formatting Rules
 - **Question prompts:** Keep `"question"` concise (≤ ~150 chars). **Never** include `Question S.N:`, `[W1]`, `[CRITICAL]`, points, or `★` in `"question"` (the renderer prepends `Question S.N:` automatically), and don't duplicate `"Slide N"` in `meta` when `slides: [N]` is set.
+- **QCM choices:** For multiple-choice questions, add `"choices": ["a. ...", "b. ...", "c. ...", "d. ..."]` on the card object and structure `"answer"` as `**Answer:** **<letter>.** <exact option text>\n\n**Explanation:** <rationale or working>`.
 - **Tags:** Use `"theory"`, `"practical"`, `"core"`, `"extra"` (for any AI-created practice/calculation/foundation questions), or custom tags (`"formula"`, `"lab"` — auto-discovered and Title-Cased; `"radar"` displays as `Suggested`).
 - **Math (KaTeX):** Study Hub renders LaTeX via KaTeX (`parseMarkdownWithMath` protects math from Markdown `_` italics). Use `$...$` inline and `$$...$$` display for multi-term equations; escape literal currency dollars as `\$` (`\$100`) and wrap code/shell variables in backticks (`` `$HOME` ``).
 - **Audiobook TTS:** Keep each bullet, paragraph, or table row ≤ ~450 chars (1 block = 1 TTS chunk). Wrap any non-spoken hint with `<p data-no-audio>...</p>`.
@@ -133,7 +135,7 @@ Before finishing any subject:
 - [ ] `overview.md` clearly defines what the subject means (from slides or standard authoritative definition if absent), states the core ideas behind the subject, and includes any difficult/unfamiliar technical terms in its Vocabulary Decoder.
 - [ ] Every content slide across all weeks (including Review decks, hidden questions, and `"What is X?"` cards) is covered with accurate 1-based `slides: [...]`.
 - [ ] Every verbatim quote, formula, and table matches the original slides; added examples are clearly labeled; popular/mainstream exam topics have thorough examples and walkthroughs.
-- [ ] Every original quiz question is mapped 1-to-1 in `bank: "quiz"` with instructor keys/rubrics.
+- [ ] Every original quiz question is mapped 1-to-1 in `bank: "quiz"` with instructor keys/rubrics, and QCM quiz cards include all original `"choices"`, the picked answer, and `**Explanation:**` at the bottom.
 - [ ] Any AI-created practice/calculation or foundation questions are tagged `"extra"`, and calculation-heavy subjects include a few worked `["practical", "extra"]` problems with full step-by-step units.
 - [ ] `questions.json` is valid JSON, zero `Question S.N:` prefixes in `"question"`, zero banned labels, every `_components/*.md` file exists on disk, and LaTeX math uses valid `$...$` / `$$...$$`.
 - [ ] `manifest.json` is regenerated (confirming root docs and `_components/` are excluded from the sidebar while `_components/*` appear in `assets[]`).

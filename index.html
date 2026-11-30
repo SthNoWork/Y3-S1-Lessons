@@ -1094,6 +1094,19 @@
     .qa-tag-pill.tag-formula { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
     .qa-tag-pill.tag-extra { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
     .qa-tag-pill.tag-review { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
+    .qa-choices {
+      display: block;
+      margin-top: 8px;
+      padding-left: 14px;
+      font-weight: 400;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .qa-choice {
+      display: block;
+      margin: 3px 0;
+    }
     .ctrl-btn.is-offline-saved { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-soft); }
     .ctrl-btn.is-flagged { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
     .filter-btn.is-active[data-filter="review"] { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
@@ -2433,9 +2446,16 @@
             }).join('');
           }
 
+          let choicesHtml = '';
+          if (Array.isArray(c.choices) && c.choices.length) {
+            choicesHtml = '<span class="qa-choices">' +
+              c.choices.map(ch => '<span class="qa-choice">' + parseMarkdownWithMath(String(ch), true) + '</span>').join('') +
+              '</span>';
+          }
+
           parts.push(
             '<details data-tag="' + escapeHtml(tags) + '"' + metaAttr + slidesAttr + '>' +
-            '<summary><strong>Question ' + secNum + '.' + qNum + ':</strong> ' + escapeHtml(c.question || '') + '</summary>' +
+            '<summary><strong>Question ' + secNum + '.' + qNum + ':</strong> ' + escapeHtml(c.question || '') + choicesHtml + '</summary>' +
             ansHtml + compHtml +
             '</details>'
           );
@@ -2772,7 +2792,9 @@
             p.textContent = label;
             row.appendChild(p);
           });
-          sum.appendChild(row);
+          const choicesEl = sum.querySelector('.qa-choices');
+          if (choicesEl) sum.insertBefore(row, choicesEl);
+          else sum.appendChild(row);
         }
         if (isMain && !d.classList.contains('sync-user-note') && !sum.querySelector('.qa-review-btn')) {
           const rk = keyForDetails(d);
