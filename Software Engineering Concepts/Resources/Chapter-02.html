@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 02 · Model View Controller (MVC) design pattern</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 02 · Model View Controller (MVC) design pattern  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../01-IntroductionToSoftwareEngineeringConcepts/Chapter-01.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 01</a>
+  <a href="Lab-02.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-02</a>
+  <span>Chapter 02 · Model View Controller (MVC) design pattern</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE (keep) -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Software Engineering Concepts · Chapter 02</p>
+    <h1 class="display-3 fw-bold mb-3">Model View Controller</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">MVC separates data, presentation and input handling. This chapter covers the classic pattern and its Observer link, its desktop (Swing, JavaFX) and web (Spring MVC) forms, and its variants, and builds the Angkor Mart monthly sales viewer.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">JavaFX 25</span>
+      <span class="badge text-bg-success fs-6">Spring Boot 4.1 · Thymeleaf</span>
+      <span class="badge text-bg-secondary fs-6">JDK 25 LTS</span>
+      <span class="badge text-bg-secondary fs-6">JUnit 6.1 · Maven 3.9</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA (keep verbatim: filled from data-topic attributes by JS) -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+
+<!-- ===================================================== 3. INTRO -->
+<section class="slide" data-title="Why separate presentation?">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">One report, three screens, one model</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Angkor Mart</strong> head office wants the monthly sales of <code>PNH</code>, <code>REP</code> and <code>BTB</code> in a desktop viewer now, in a web page later, and in a batch report after that.</li>
+          <li>The quick version puts everything into one button handler: open the CSV files, split lines, filter, sum, format, set labels. Evans (<em>Domain-Driven Design</em>, 2003) calls this the <strong>Smart UI</strong> anti-pattern.</li>
+          <li>It works for a demo, then every change ripples: a new chart touches parsing, a new rule touches widgets, and nothing can be tested without a screen.</li>
+          <li><strong>Presentation patterns</strong> (MVC, MVP, MVVM) split the screen into parts with one reason to change each. This chapter builds the Lab-02 viewer in MVC; Chapter 03 refactors it to MVVM.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Wireframe of the report viewer: filter bar marked as controller input, table and chart marked as views, CSV files marked as the model behind them">
+          <rect x="10" y="10" width="620" height="280" rx="12" class="f-box2"/>
+          <text x="24" y="30" class="f-mut">Angkor Mart · Monthly sales (MVC)</text>
+          <rect x="24" y="40" width="592" height="38" rx="8" class="f-warn"/>
+          <text x="40" y="64" class="f-txt">Month</text><rect x="86" y="48" width="90" height="22" rx="4" class="f-box"/><text x="96" y="64" class="f-txt-s">2026-09</text>
+          <text x="196" y="64" class="f-txt">Branch</text><rect x="246" y="48" width="70" height="22" rx="4" class="f-box"/><text x="256" y="64" class="f-txt-s">PNH ▾</text>
+          <text x="600" y="64" text-anchor="end" class="f-txt-b">C · gestures</text>
+          <rect x="24" y="88" width="300" height="148" rx="8" class="f-info"/>
+          <text x="36" y="106" class="f-txt-s">Date · Receipt · Product · Revenue</text>
+          <line x1="36" y1="116" x2="312" y2="116" class="f-line"/>
+          <text x="36" y="134" class="f-mut">2026-09-01  PNH-000001  Shampoo 400ml  11.40</text>
+          <text x="36" y="152" class="f-mut">2026-09-01  PNH-000002  Jasmine Rice 5kg  13.00</text>
+          <text x="36" y="170" class="f-mut">2026-09-01  PNH-000003  Palm Sugar 1kg  7.20</text>
+          <text x="36" y="188" class="f-mut">…</text>
+          <text x="312" y="228" text-anchor="end" class="f-txt-b">V · TableView</text>
+          <rect x="334" y="88" width="282" height="148" rx="8" class="f-info"/>
+          <rect x="352" y="186" width="26" height="30" class="f-pri"/><rect x="390" y="110" width="26" height="106" class="f-pri"/><rect x="428" y="168" width="26" height="48" class="f-pri"/><rect x="466" y="172" width="26" height="44" class="f-pri"/><rect x="504" y="152" width="26" height="64" class="f-pri"/><rect x="542" y="190" width="26" height="26" class="f-pri"/>
+          <text x="604" y="106" text-anchor="end" class="f-txt-b">V · BarChart</text>
+          <rect x="24" y="244" width="592" height="36" rx="8" class="f-suc"/>
+          <text x="40" y="267" class="f-txt">M · SalesModel over data/2026-09/*.csv: 3,600 rows · PNH revenue USD 8,455.90</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 1: ORIGINS + TRIAD -->
+<section class="slide" data-title="The MVC triad" data-topic="Origins of MVC and the responsibilities of model, view and controller">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Origins and responsibilities</p>
+    <h2 class="mb-3">Model, view, controller: who knows whom</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 320" role="img" aria-label="MVC triad: controller updates model, model notifies view, view queries model, user gestures go to the controller">
+          <rect x="230" y="20" width="180" height="72" rx="12" class="f-suc"/><text x="320" y="48" text-anchor="middle" class="f-txt-b">Model</text><text x="320" y="68" text-anchor="middle" class="f-mut">SalesModel: state, rules, notify</text>
+          <rect x="30" y="200" width="190" height="72" rx="12" class="f-pri"/><text x="125" y="228" text-anchor="middle" class="f-txt-b">View</text><text x="125" y="248" text-anchor="middle" class="f-mut">ReportView: renders state</text>
+          <rect x="420" y="200" width="190" height="72" rx="12" class="f-warn"/><text x="515" y="228" text-anchor="middle" class="f-txt-b">Controller</text><text x="515" y="248" text-anchor="middle" class="f-mut">ReportController: input</text>
+          <ellipse cx="320" cy="292" rx="52" ry="20" class="f-box2"/><text x="320" y="297" text-anchor="middle" class="f-txt-b">User</text>
+          <line x1="500" y1="198" x2="392" y2="96" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="470" y="136" class="f-txt-s">update (command)</text>
+          <path d="M252 94 L118 196" class="f-line-s f-dash" marker-end="url(#arr-s)"/>
+          <text x="60" y="140" class="f-txt-s">notify (Observer)</text>
+          <line x1="170" y1="198" x2="290" y2="96" class="f-line" marker-end="url(#arr)"/>
+          <text x="232" y="160" class="f-txt-s">query state</text>
+          <line x1="418" y1="236" x2="224" y2="236" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="320" y="228" text-anchor="middle" class="f-mut">show error / select view</text>
+          <line x1="370" y1="286" x2="436" y2="274" class="f-line" marker-end="url(#arr)"/>
+          <text x="410" y="300" class="f-mut">gesture</text>
+          <line x1="206" y1="274" x2="268" y2="286" class="f-line" marker-end="url(#arr)"/>
+          <text x="196" y="300" class="f-mut">sees</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Part</th><th>Owns</th><th>Must not know</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Model</strong></td><td>Data, business rules, change notification</td><td>Any view, controller or toolkit class</td></tr>
+            <tr><td><strong>View</strong></td><td>Rendering the model's state; forwarding raw gestures</td><td>How data is loaded or computed</td></tr>
+            <tr><td><strong>Controller</strong></td><td>Interpreting input: validate, turn into model operations</td><td>How the result is drawn</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-2">Trygve Reenskaug described the pattern at Xerox PARC in 1979 for Smalltalk-76/80; Krasner and Pope's "cookbook" (JOOP, 1988) made it widely known. The goal was to let users see and manipulate the same information through several views.</p>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The one arrow that matters most points <em>away</em> from the model: the model depends on nothing in the UI, so views can be added or replaced freely.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="A short history of MVC">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Origins and responsibilities</p>
+    <h2 class="mb-3">From Smalltalk-80 to JavaFX 25</h2>
+    <svg class="fig" viewBox="0 0 980 300" role="img" aria-label="Timeline of MVC from Reenskaug 1979 and Smalltalk-80 to JavaFX 25 in 2025">
+    <line x1="10" y1="150" x2="966" y2="150" class="f-line" marker-end="url(#arr)"/>
+    <line x1="80" y1="112" x2="80" y2="150" class="f-line f-dash"/>
+    <circle cx="80" cy="150" r="5" class="f-pri"/>
+    <rect x="10" y="36" width="140" height="76" rx="8" class="f-pri"/>
+    <text x="80" y="56" text-anchor="middle" class="f-txt-b">1979</text>
+    <text x="80" y="74" text-anchor="middle" class="f-txt-s">Reenskaug, Xerox PARC:</text>
+    <text x="80" y="89" text-anchor="middle" class="f-txt-s">Thing-Model-View-Editor</text>
+    <text x="80" y="104" text-anchor="middle" class="f-txt-s">becomes MVC</text>
+    <line x1="154" y1="150" x2="154" y2="188" class="f-line f-dash"/>
+    <circle cx="154" cy="150" r="5" class="f-pri"/>
+    <rect x="84" y="188" width="140" height="76" rx="8" class="f-pri"/>
+    <text x="154" y="208" text-anchor="middle" class="f-txt-b">1980</text>
+    <text x="154" y="226" text-anchor="middle" class="f-txt-s">Smalltalk-80 class</text>
+    <text x="154" y="241" text-anchor="middle" class="f-txt-s">library ships MVC</text>
+    <line x1="228" y1="112" x2="228" y2="150" class="f-line f-dash"/>
+    <circle cx="228" cy="150" r="5" class="f-suc"/>
+    <rect x="158" y="36" width="140" height="76" rx="8" class="f-suc"/>
+    <text x="228" y="56" text-anchor="middle" class="f-txt-b">1988</text>
+    <text x="228" y="74" text-anchor="middle" class="f-txt-s">Krasner and Pope:</text>
+    <text x="228" y="89" text-anchor="middle" class="f-txt-s">MVC cookbook (JOOP)</text>
+    <line x1="302" y1="150" x2="302" y2="188" class="f-line f-dash"/>
+    <circle cx="302" cy="150" r="5" class="f-suc"/>
+    <rect x="232" y="188" width="140" height="76" rx="8" class="f-suc"/>
+    <text x="302" y="208" text-anchor="middle" class="f-txt-b">1994</text>
+    <text x="302" y="226" text-anchor="middle" class="f-txt-s">Gamma et al.: Observer,</text>
+    <text x="302" y="241" text-anchor="middle" class="f-txt-s">Composite, Strategy</text>
+    <text x="302" y="256" text-anchor="middle" class="f-txt-s">explain MVC</text>
+    <line x1="376" y1="112" x2="376" y2="150" class="f-line f-dash"/>
+    <circle cx="376" cy="150" r="5" class="f-info"/>
+    <rect x="306" y="36" width="140" height="76" rx="8" class="f-info"/>
+    <text x="376" y="56" text-anchor="middle" class="f-txt-b">1996</text>
+    <text x="376" y="74" text-anchor="middle" class="f-txt-s">Potel, Taligent:</text>
+    <text x="376" y="89" text-anchor="middle" class="f-txt-s">Model View Presenter</text>
+    <line x1="450" y1="150" x2="450" y2="188" class="f-line f-dash"/>
+    <circle cx="450" cy="150" r="5" class="f-pri"/>
+    <rect x="380" y="188" width="140" height="76" rx="8" class="f-pri"/>
+    <text x="450" y="208" text-anchor="middle" class="f-txt-b">1998</text>
+    <text x="450" y="226" text-anchor="middle" class="f-txt-s">Swing in JDK 1.2:</text>
+    <text x="450" y="241" text-anchor="middle" class="f-txt-s">model-delegate</text>
+    <line x1="524" y1="112" x2="524" y2="150" class="f-line f-dash"/>
+    <circle cx="524" cy="150" r="5" class="f-warn"/>
+    <rect x="454" y="36" width="140" height="76" rx="8" class="f-warn"/>
+    <text x="524" y="56" text-anchor="middle" class="f-txt-b">1999</text>
+    <text x="524" y="74" text-anchor="middle" class="f-txt-s">JSP Model 2:</text>
+    <text x="524" y="89" text-anchor="middle" class="f-txt-s">MVC for the web</text>
+    <line x1="598" y1="150" x2="598" y2="188" class="f-line f-dash"/>
+    <circle cx="598" cy="150" r="5" class="f-warn"/>
+    <rect x="528" y="188" width="140" height="76" rx="8" class="f-warn"/>
+    <text x="598" y="208" text-anchor="middle" class="f-txt-b">2004</text>
+    <text x="598" y="226" text-anchor="middle" class="f-txt-s">Spring MVC 1.0,</text>
+    <text x="598" y="241" text-anchor="middle" class="f-txt-s">Ruby on Rails</text>
+    <line x1="672" y1="112" x2="672" y2="150" class="f-line f-dash"/>
+    <circle cx="672" cy="150" r="5" class="f-info"/>
+    <rect x="602" y="36" width="140" height="76" rx="8" class="f-info"/>
+    <text x="672" y="56" text-anchor="middle" class="f-txt-b">2005</text>
+    <text x="672" y="74" text-anchor="middle" class="f-txt-s">Gossman names</text>
+    <text x="672" y="89" text-anchor="middle" class="f-txt-s">MVVM for WPF</text>
+    <line x1="746" y1="150" x2="746" y2="188" class="f-line f-dash"/>
+    <circle cx="746" cy="150" r="5" class="f-info"/>
+    <rect x="676" y="188" width="140" height="76" rx="8" class="f-info"/>
+    <text x="746" y="208" text-anchor="middle" class="f-txt-b">2006</text>
+    <text x="746" y="226" text-anchor="middle" class="f-txt-s">Fowler: Passive View,</text>
+    <text x="746" y="241" text-anchor="middle" class="f-txt-s">Supervising Controller</text>
+    <line x1="820" y1="112" x2="820" y2="150" class="f-line f-dash"/>
+    <circle cx="820" cy="150" r="5" class="f-pri"/>
+    <rect x="750" y="36" width="140" height="76" rx="8" class="f-pri"/>
+    <text x="820" y="56" text-anchor="middle" class="f-txt-b">2018</text>
+    <text x="820" y="74" text-anchor="middle" class="f-txt-s">JavaFX leaves the</text>
+    <text x="820" y="89" text-anchor="middle" class="f-txt-s">JDK: OpenJFX</text>
+    <line x1="894" y1="150" x2="894" y2="188" class="f-line f-dash"/>
+    <circle cx="894" cy="150" r="5" class="f-pri"/>
+    <rect x="824" y="188" width="140" height="76" rx="8" class="f-pri"/>
+    <text x="894" y="208" text-anchor="middle" class="f-txt-b">2025</text>
+    <text x="894" y="226" text-anchor="middle" class="f-txt-s">JavaFX 25:</text>
+    <text x="894" y="241" text-anchor="middle" class="f-txt-s">the Lab-02 viewer</text>
+    <text x="10" y="292" class="f-mut">blue: desktop toolkits · green: pattern literature · yellow: web MVC · cyan: MVC variants</text>
+    </svg>
+    <div class="row g-3 mt-1">
+      <div class="col-md-4"><div class="alert alert-secondary small mb-0"><strong>Smalltalk MVC:</strong> one controller per view, even per widget; the controller read the mouse and keyboard directly.</div></div>
+      <div class="col-md-4"><div class="alert alert-secondary small mb-0"><strong>Widget toolkits</strong> (Swing, JavaFX) fold input handling into the widgets; "controller" now means the code that reacts to widget events.</div></div>
+      <div class="col-md-4"><div class="alert alert-secondary small mb-0"><strong>Web MVC</strong> reused the name for a different structure: one controller per request, no model-to-view notification.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 2: OBSERVER -->
+<section class="slide dense" data-title="Observer: model to view" data-topic="The Observer pattern as the link between model and view">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Observer</p>
+    <h2 class="mb-3">The model notifies, views pull what they need</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Observer</strong> (Gamma et al., <em>Design Patterns</em>, 1994): a subject keeps a list of observers behind an interface and notifies them of changes. Here <code>SalesModel</code> is the subject, <code>SalesModelListener</code> the observer interface, and <code>ReportView</code>, <code>ConsoleReportView</code> and the Swing frame are concrete observers.</li>
+          <li><strong>Push or pull.</strong> The event pushes <em>what</em> changed (a sealed <code>SalesEvent</code>); the view pulls the state it renders (<code>summary()</code>). Pushing all data couples every view to one payload; pulling everything loses the reason.</li>
+          <li><strong>No change, no event.</strong> <code>selectBranch</code> ignores the current branch. That guard stops echo loops when a view writes the model's value back into its combo box.</li>
+          <li><code>CopyOnWriteArrayList</code> lets a listener unsubscribe while being notified. The model is still <strong>confined to the UI thread</strong>; background loading comes in Chapter 03.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-java">// what changed: a closed set of events
+public sealed interface SalesEvent {
+    record MonthLoaded(YearMonth month, int rows, int rejected)
+            implements SalesEvent {}
+    record BranchSelected(String branch) implements SalesEvent {}
+}
+
+@FunctionalInterface
+public interface SalesModelListener {
+    void modelChanged(SalesEvent event);
+}
+
+public final class SalesModel {
+    private final List&lt;SalesModelListener&gt; listeners =
+            new CopyOnWriteArrayList&lt;&gt;();
+    private MonthData data;
+    private String branch = ALL;
+
+    public void addListener(SalesModelListener l) { listeners.add(l); }
+    public void removeListener(SalesModelListener l) { listeners.remove(l); }
+
+    /** Replaces the data; on failure the old state is kept. */
+    public void load(Path dataDir, YearMonth month) throws IOException {
+        data = reader.read(dataDir, month);
+        fire(new SalesEvent.MonthLoaded(month, data.rows().size(),
+                data.rejected().size()));
+    }
+
+    public void selectBranch(String newBranch) {
+        if (newBranch.equals(branch)) return;   // no change, no event
+        branch = newBranch;
+        fire(new SalesEvent.BranchSelected(newBranch));
+    }
+
+    private void fire(SalesEvent event) {
+        for (var l : listeners) l.modelChanged(event);
+    }
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Update sequence">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Observer</p>
+    <h2 class="mb-3">One gesture, end to end</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant V as ReportView
+  participant C as ReportController
+  participant M as SalesModel
+  participant R as CsvMonthReader
+  participant T as ConsoleReportView
+  U->>V: types 2026-09, presses Enter
+  V->>C: monthEntered("2026-09")
+  C->>C: InputRules.month(text, clock)
+  C->>M: load(dataDir, 2026-09)
+  M->>R: read(dataDir, month)
+  R-->>M: MonthData(3600 rows, 0 rejected)
+  M-)V: modelChanged(MonthLoaded)
+  M-)T: modelChanged(MonthLoaded)
+  V->>M: visibleTransactions(), summary()
+  C->>V: clearError()
+</pre>
+      </div>
+      <div class="col-lg-4">
+        <div class="alert alert-info small"><i class="bi bi-diagram-3"></i> The controller never tells the table or the chart to refresh. Every registered view refreshes itself, including views the controller has never heard of (step 8).</div>
+        <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle"></i> <strong>Lapsed listener:</strong> a closed window that stays registered is reachable from the model, is never collected and keeps repainting. Call <code>removeListener</code> when a view is disposed.</div>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-arrow-repeat"></i> <strong>Notification loop:</strong> view sets combo box → combo fires <code>onAction</code> → controller selects branch → model fires → view sets combo box… The "no change, no event" guard ends it after one round.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 3: DESKTOP -->
+<section class="slide dense" data-title="Swing: model-delegate" data-topic="Desktop MVC in Java: Swing and JavaFX">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Desktop MVC</p>
+    <h2 class="mb-3">Swing: the same model, another toolkit</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 400 330" role="img" aria-label="Swing model-delegate: JTable uses a UI delegate for view and controller and a TableModel; SwingReportFrame copies rows from SalesModel into the TableModel">
+          <rect x="120" y="8" width="160" height="50" rx="10" class="f-box2"/><text x="200" y="30" text-anchor="middle" class="f-txt-b">JTable</text><text x="200" y="48" text-anchor="middle" class="f-mut">component facade</text>
+          <rect x="4" y="100" width="186" height="64" rx="10" class="f-pri"/><text x="97" y="122" text-anchor="middle" class="f-txt-b">BasicTableUI</text><text x="97" y="139" text-anchor="middle" class="f-txt-s">UI delegate: paints and</text><text x="97" y="154" text-anchor="middle" class="f-txt-s">handles keys = V + C</text>
+          <rect x="210" y="100" width="186" height="64" rx="10" class="f-suc"/><text x="303" y="122" text-anchor="middle" class="f-txt-b">TransactionTable-</text><text x="303" y="139" text-anchor="middle" class="f-txt-b">Model</text><text x="303" y="155" text-anchor="middle" class="f-txt-s">getValueAt(row, col)</text>
+          <rect x="210" y="250" width="186" height="64" rx="10" class="f-suc"/><text x="303" y="274" text-anchor="middle" class="f-txt-b">SalesModel</text><text x="303" y="293" text-anchor="middle" class="f-txt-s">shared with JavaFX, web</text>
+          <line x1="160" y1="58" x2="110" y2="96" class="f-line" marker-end="url(#arr)"/>
+          <line x1="240" y1="58" x2="290" y2="96" class="f-line" marker-end="url(#arr)"/>
+          <path d="M370 98 C 380 60, 330 36, 284 34" class="f-line-s f-dash" marker-end="url(#arr-s)"/>
+          <text x="396" y="80" text-anchor="end" class="f-txt-s">fireTableDataChanged</text>
+          <line x1="303" y1="248" x2="303" y2="168" class="f-line-s f-dash" marker-end="url(#arr-s)"/>
+          <text x="296" y="204" text-anchor="end" class="f-txt-s">modelChanged</text><text x="296" y="220" text-anchor="end" class="f-txt-s">→ frame calls setRows</text>
+          <text x="4" y="276" class="f-mut">Swing folds V and C into</text><text x="4" y="292" class="f-mut">one delegate per component</text><text x="4" y="308" class="f-mut">(JDK 1.2, 1998).</text>
+        </svg>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Two models meet here: Swing's <em>widget</em> model (<code>TableModel</code>, cell access) and our <em>application</em> model (<code>SalesModel</code>, rules and state). Keep them separate; the frame adapts one to the other.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-java">public final class SwingReportFrame extends JFrame
+        implements SalesModelListener, ErrorDisplay {
+    private final SalesModel model;
+    private final TransactionTableModel rows = new TransactionTableModel();
+    private final JLabel status = new JLabel(" ");
+
+    public SwingReportFrame(SalesModel model) {
+        super("Angkor Mart (Swing)");
+        this.model = model;
+        model.addListener(this);
+        add(new JScrollPane(new JTable(rows)), BorderLayout.CENTER);
+        add(status, BorderLayout.SOUTH);
+    }
+
+    @Override public void modelChanged(SalesEvent event) {
+        rows.setRows(model.visibleTransactions());
+        status.setText("Revenue USD " + model.summary().revenue());
+    }
+    // bind(ReportController), showError(...) as in the JavaFX view
+}
+
+final class TransactionTableModel extends AbstractTableModel {
+    private List&lt;SaleTransaction&gt; rows = List.of();
+
+    void setRows(List&lt;SaleTransaction&gt; rows) {
+        this.rows = rows;
+        fireTableDataChanged();          // JTable repaints itself
+    }
+
+    @Override public Object getValueAt(int row, int col) {
+        var t = rows.get(row);
+        return switch (col) {
+            case 0 -&gt; t.date();
+            case 1 -&gt; t.productName();
+            case 2 -&gt; t.quantity();
+            default -&gt; t.revenue();
+        };
+    }
+    // getRowCount, getColumnCount, getColumnName omitted
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="JavaFX MVC structure">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Desktop MVC</p>
+    <h2 class="mb-3">JavaFX: the structure of the Lab-02 viewer</h2>
+<pre class="mermaid">
+classDiagram
+  direction LR
+  class ReportApp {
+    +start(Stage)
+  }
+  class ReportView {
+    -TableView table
+    -BarChart chart
+    +bind(ReportController)
+    +modelChanged(SalesEvent)
+  }
+  class ReportController {
+    +monthEntered(String)
+    +branchChosen(String)
+  }
+  class SalesModel {
+    +load(Path, YearMonth)
+    +selectBranch(String)
+    +summary() BranchSummary
+    -CsvMonthReader reader
+    -SalesAggregator aggregator
+  }
+  class SalesModelListener {
+    &lt;&lt;interface&gt;&gt;
+    +modelChanged(SalesEvent)
+  }
+  class ErrorDisplay {
+    &lt;&lt;interface&gt;&gt;
+    +showError(String)
+  }
+  ReportApp ..> ReportView : creates
+  ReportApp ..> ReportController : creates
+  ReportView ..|> SalesModelListener
+  ReportView ..|> ErrorDisplay
+  ReportView --> ReportController : gestures
+  ReportController --> SalesModel : commands
+  ReportController --> ErrorDisplay : errors
+  SalesModel --> SalesModelListener : notifies
+</pre>
+    <div class="row g-3 mt-1">
+      <div class="col-lg-6"><ul class="step-list small mb-0">
+          <li><code>Application.start</code> is the <strong>composition root</strong>: the only place that knows all concrete classes.</li>
+          <li>The controller sees its view only through <code>ErrorDisplay</code>, a one-method port, so it compiles and runs without JavaFX.</li>
+      </ul></div>
+      <div class="col-lg-6"><ul class="step-list small mb-0">
+          <li>With <strong>FXML</strong>, the <code>fx:controller</code> class holds <code>@FXML</code> widgets: in MVC terms it is part of the <em>view</em>. Let it forward to <code>ReportController</code> instead of growing logic.</li>
+          <li>All UI code runs on the <strong>JavaFX Application Thread</strong>; JavaFX properties and bindings are the subject of Chapter 03 (MVVM).</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="JavaFX view: table and chart">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Desktop MVC</p>
+    <h2 class="mb-3"><code>ReportView</code>: <code>TableView</code> + <code>BarChart</code>, no business logic</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">public final class ReportView
+        implements SalesModelListener, ErrorDisplay {
+    private final SalesModel model;
+    private final TextField monthField = new TextField("2026-09");
+    private final ComboBox&lt;String&gt; branchBox = new ComboBox&lt;&gt;();
+    private final TableView&lt;SaleTransaction&gt; table = new TableView&lt;&gt;();
+    private final BarChart&lt;String, Number&gt; chart =
+            new BarChart&lt;&gt;(new CategoryAxis(), new NumberAxis());
+    private final Label status = new Label("No month loaded");
+    private final Label error = new Label();
+
+    public ReportView(SalesModel model) {
+        this.model = model;
+        table.getColumns().setAll(List.of(
+                column("Date", t -&gt; t.date().toString()),
+                column("Product", SaleTransaction::productName),
+                column("Revenue", t -&gt; t.revenue().toPlainString())));
+        // layout: filters in an HBox, SplitPane(table, chart), footer
+        model.addListener(this);
+    }
+
+    /** Wires user gestures to the controller (no logic here). */
+    public void bind(ReportController controller) {
+        monthField.setOnAction(
+                e -&gt; controller.monthEntered(monthField.getText()));
+        branchBox.setOnAction(
+                e -&gt; controller.branchChosen(branchBox.getValue()));
+    }</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">    @Override
+    public void modelChanged(SalesEvent event) {
+        branchBox.setValue(model.branch());
+        table.getItems().setAll(model.visibleTransactions());
+        BranchSummary s = model.summary();
+        var series = new XYChart.Series&lt;String, Number&gt;();
+        s.revenueByCategory().forEach((category, revenue) -&gt;
+            series.getData().add(new XYChart.Data&lt;&gt;(category, revenue)));
+        chart.getData().setAll(List.of(series));
+        String what = switch (event) {
+            case MonthLoaded m -&gt; m.month() + ": " + m.rows()
+                    + " rows, " + m.rejected() + " rejected";
+            case BranchSelected b -&gt; "Branch " + b.branch();
+        };
+        status.setText(what + " · revenue USD " + s.revenue()
+                + " · receipts " + s.receipts());
+    }
+
+    @Override public void showError(String msg) { error.setText(msg); }
+    @Override public void clearError() { error.setText(""); }
+
+    // records have no JavaFX properties: adapt with a lambda
+    private static TableColumn&lt;SaleTransaction, String&gt; column(
+            String title, Function&lt;SaleTransaction, String&gt; value) {
+        var col = new TableColumn&lt;SaleTransaction, String&gt;(title);
+        col.setCellValueFactory(c -&gt;
+                new ReadOnlyStringWrapper(value.apply(c.getValue())));
+        return col;
+    }
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Wiring and running JavaFX">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Desktop MVC</p>
+    <h2 class="mb-3">Composition root, Maven coordinates, <code>mvn javafx:run</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">public final class ReportApp extends Application {
+    @Override
+    public void start(Stage stage) {
+        Path dataDir = Path.of(
+                getParameters().getNamed().getOrDefault("data", "data"));
+        var model = new SalesModel(
+                new CsvMonthReader(new CsvTransactionParser()),
+                new DefaultSalesAggregator());
+        var view = new ReportView(model);
+        var controller = new ReportController(model, dataDir,
+                Clock.systemDefaultZone(), view);
+        view.bind(controller);
+        stage.setScene(new Scene(view.root(), 1100, 640));
+        stage.setTitle("Angkor Mart · Monthly sales (MVC)");
+        stage.show();
+        controller.monthEntered("2026-09");
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}</code></pre>
+<pre class="mt-3"><code class="language-bash"># needs a desktop session (the tests do not)
+mvn javafx:run
+mvn javafx:run -Djavafx.mainClass=edu.itc.salesreport.ui.fx.ReportMvpApp</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-xml">&lt;properties&gt;
+  &lt;maven.compiler.release&gt;25&lt;/maven.compiler.release&gt;
+  &lt;javafx.version&gt;25.0.4&lt;/javafx.version&gt;
+  &lt;javafx.mainClass&gt;edu.itc.salesreport.ui.fx.ReportApp&lt;/javafx.mainClass&gt;
+&lt;/properties&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;org.openjfx&lt;/groupId&gt;
+  &lt;artifactId&gt;javafx-controls&lt;/artifactId&gt;
+  &lt;version&gt;${javafx.version}&lt;/version&gt;
+  &lt;optional&gt;true&lt;/optional&gt;
+&lt;/dependency&gt;
+&lt;!-- javafx-fxml: same groupId, version and scope --&gt;
+&lt;plugin&gt;
+  &lt;groupId&gt;org.openjfx&lt;/groupId&gt;
+  &lt;artifactId&gt;javafx-maven-plugin&lt;/artifactId&gt;
+  &lt;version&gt;0.0.8&lt;/version&gt;
+  &lt;configuration&gt;
+    &lt;mainClass&gt;${javafx.mainClass}&lt;/mainClass&gt;
+    &lt;options&gt;
+      &lt;option&gt;--enable-native-access=javafx.graphics&lt;/option&gt;
+    &lt;/options&gt;
+  &lt;/configuration&gt;
+&lt;/plugin&gt;</code></pre>
+        <div class="alert alert-info small mt-3 mb-0"><i class="bi bi-box-seam"></i> The OpenJFX jars carry a platform classifier (<code>win</code>, <code>linux</code>, <code>mac</code>) that Maven picks automatically. <code>optional</code> keeps JavaFX out of projects that reuse the domain, such as the Spring web view.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 4: WEB MVC -->
+<section class="slide" data-title="Web MVC: front controller" data-topic="Web MVC: front controller, request handling, templates (Spring MVC recap)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Web MVC</p>
+    <h2 class="mb-3">Front controller: one entry point, one controller per request</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+sequenceDiagram
+  participant B as Browser
+  participant D as DispatcherServlet
+  participant H as HandlerMapping
+  participant C as ReportWebController
+  participant M as SalesModel
+  participant T as Thymeleaf view
+  B->>D: GET /report?month=2026-09&amp;branch=PNH
+  D->>H: which handler?
+  H-->>D: ReportWebController.report
+  D->>C: report("2026-09", "PNH", page)
+  C->>M: new, load, selectBranch
+  M-->>C: summary()
+  C-->>D: view name "report" + attributes
+  D->>T: render templates/report.html
+  T-->>B: 200 text/html
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th></th><th>Desktop MVC</th><th>Web MVC</th></tr></thead>
+          <tbody>
+            <tr><td>Lifetime</td><td>Model lives as long as the window</td><td>Per request; state in DB or session</td></tr>
+            <tr><td>Model → view</td><td>Observer notification</td><td>None: the next request renders again</td></tr>
+            <tr><td>Controller</td><td>Reacts to widget events</td><td>Handler method chosen by URL and HTTP method</td></tr>
+            <tr><td>View</td><td>Live widget tree</td><td>Template rendered to HTML (Template View)</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-0">Front Controller and Template View: Fowler, <em>Patterns of Enterprise Application Architecture</em> (2002). Sun's "JSP Model 2" (1999) brought the MVC name to the web; Spring's <code>DispatcherServlet</code> is the front controller you used in Spring Boot.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Spring MVC recap">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Web MVC</p>
+    <h2 class="mb-3">Spring MVC recap: a web view of the same <code>SalesModel</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">@Controller
+public class ReportWebController {
+    private record Inputs(Validation&lt;YearMonth&gt; month,
+            Validation&lt;String&gt; branch) {}
+    // constructor injects CsvMonthReader, SalesAggregator, Clock, dataDir
+
+    @GetMapping("/report")
+    public String report(@RequestParam(defaultValue = "2026-09") String month,
+            @RequestParam(defaultValue = "ALL") String branch, Model page) {
+        page.addAttribute("month", month);
+        page.addAttribute("branch", branch);
+        var inputs = new Inputs(InputRules.month(month, clock),
+                InputRules.branch(branch));
+        switch (inputs) {
+            case Inputs(Valid&lt;YearMonth&gt;(var m), Valid&lt;String&gt;(var b)) -&gt;
+                    show(m, b, page);
+            case Inputs(Invalid&lt;YearMonth&gt;(var msg), var ignored) -&gt;
+                    page.addAttribute("error", msg);
+            case Inputs(var ignored, Invalid&lt;String&gt;(var msg)) -&gt;
+                    page.addAttribute("error", msg);
+        }
+        return "report";
+    }
+
+    private void show(YearMonth month, String branch, Model page) {
+        // the desktop model: one instance per request, no listeners
+        var sales = new SalesModel(reader, aggregator);
+        try {
+            sales.load(dataDir, month);
+            sales.selectBranch(branch);
+            page.addAttribute("summary", sales.summary());
+        } catch (IOException e) {
+            page.addAttribute("error", "No sales data for " + month);
+        }
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-xml">&lt;form method="get" action="/report"&gt;
+  &lt;input name="month" th:value="${month}"&gt;
+  &lt;select name="branch"&gt;
+    &lt;option th:each="b : ${branches}"
+            th:value="${b}" th:text="${b}"
+            th:selected="${b == branch}"&gt;ALL&lt;/option&gt;
+  &lt;/select&gt;
+&lt;/form&gt;
+&lt;p th:if="${error}" th:text="${error}"&gt;error&lt;/p&gt;
+&lt;table th:if="${summary}"&gt;
+  &lt;tr th:each="e : ${summary.revenueByCategory()}"&gt;
+    &lt;td th:text="${e.key}"&gt;Grocery&lt;/td&gt;
+    &lt;td th:text="${e.value}"&gt;0.00&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+        <ul class="step-list small mt-3 mb-2">
+          <li>The record pattern in <code>switch</code> checks both inputs at once; the compiler proves the three cases exhaustive.</li>
+          <li><code>SalesModel</code>, <code>InputRules</code> and the domain are reused <strong>unchanged</strong>: the web controller is just another client.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Inject the data directory as a <code>String</code> and call <code>Path.of</code>: Spring converts a relative <code>@Value Path</code> against the servlet context, not the working directory.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 5: VARIANTS -->
+<section class="slide" data-title="MVP, supervising controller, passive view" data-topic="Passive view versus supervising controller; Model View Presenter">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Variants</p>
+    <h2 class="mb-3">How much does the view know? Three answers</h2>
+    <svg class="fig" viewBox="0 0 660 320" role="img" aria-label="Three columns: MVP with view observing model; supervising controller with simple data binding; passive view where only the presenter talks to the model">
+      <text x="110" y="22" text-anchor="middle" class="f-txt-b">MVP (Potel, 1996)</text>
+      <text x="330" y="22" text-anchor="middle" class="f-txt-b">Supervising Controller</text>
+      <text x="550" y="22" text-anchor="middle" class="f-txt-b">Passive View</text>
+      <g>
+        <rect x="50" y="40" width="120" height="44" rx="10" class="f-pri"/><text x="110" y="67" text-anchor="middle" class="f-txt-b">View</text>
+        <rect x="50" y="130" width="120" height="44" rx="10" class="f-warn"/><text x="110" y="157" text-anchor="middle" class="f-txt-b">Presenter</text>
+        <rect x="50" y="220" width="120" height="44" rx="10" class="f-suc"/><text x="110" y="247" text-anchor="middle" class="f-txt-b">Model</text>
+        <line x1="110" y1="84" x2="110" y2="126" class="f-line" marker-end="url(#arr)"/><text x="116" y="110" class="f-txt-s">gestures</text>
+        <line x1="110" y1="174" x2="110" y2="216" class="f-line-p" marker-end="url(#arr-p)"/><text x="116" y="200" class="f-txt-s">commands</text>
+        <path d="M50 242 C 14 242, 14 62, 46 62" class="f-line-s f-dash" marker-end="url(#arr-s)"/><text x="4" y="156" class="f-mut">observe</text>
+      </g>
+      <g>
+        <rect x="270" y="40" width="120" height="44" rx="10" class="f-pri"/><text x="330" y="67" text-anchor="middle" class="f-txt-b">View</text>
+        <rect x="270" y="130" width="120" height="44" rx="10" class="f-warn"/><text x="330" y="157" text-anchor="middle" class="f-txt-b">Controller</text>
+        <rect x="270" y="220" width="120" height="44" rx="10" class="f-suc"/><text x="330" y="247" text-anchor="middle" class="f-txt-b">Model</text>
+        <line x1="310" y1="84" x2="310" y2="126" class="f-line" marker-end="url(#arr)"/><text x="304" y="110" text-anchor="end" class="f-txt-s">gestures</text>
+        <line x1="350" y1="130" x2="350" y2="88" class="f-line" marker-end="url(#arr)"/><text x="356" y="104" class="f-txt-s">complex</text><text x="356" y="117" class="f-txt-s">view logic</text>
+        <line x1="330" y1="174" x2="330" y2="216" class="f-line-p" marker-end="url(#arr-p)"/>
+        <path d="M270 242 C 226 242, 226 62, 266 62" class="f-line-s f-dash" marker-start="url(#arr-s)" marker-end="url(#arr-s)"/><text x="228" y="150" text-anchor="end" class="f-mut">simple</text><text x="228" y="163" text-anchor="end" class="f-mut">binding</text>
+      </g>
+      <g>
+        <rect x="490" y="40" width="120" height="44" rx="10" class="f-pri"/><text x="550" y="67" text-anchor="middle" class="f-txt-b">View</text>
+        <rect x="490" y="130" width="120" height="44" rx="10" class="f-warn"/><text x="550" y="157" text-anchor="middle" class="f-txt-b">Presenter</text>
+        <rect x="490" y="220" width="120" height="44" rx="10" class="f-suc"/><text x="550" y="247" text-anchor="middle" class="f-txt-b">Model</text>
+        <line x1="530" y1="84" x2="530" y2="126" class="f-line" marker-end="url(#arr)"/><text x="496" y="110" text-anchor="end" class="f-txt-s">gestures</text>
+        <line x1="570" y1="130" x2="570" y2="88" class="f-line" marker-end="url(#arr)"/><text x="576" y="104" class="f-txt-s">setters:</text><text x="576" y="117" class="f-txt-s">showRows()</text>
+        <line x1="530" y1="174" x2="530" y2="216" class="f-line-p" marker-end="url(#arr-p)"/>
+        <path d="M610 242 C 646 242, 646 152, 614 152" class="f-line-s f-dash" marker-end="url(#arr-s)"/><text x="616" y="206" class="f-mut">notify</text>
+      </g>
+      <text x="110" y="290" text-anchor="middle" class="f-txt-s">view observes the model,</text><text x="110" y="306" text-anchor="middle" class="f-txt-s">presenter handles input</text>
+      <text x="330" y="290" text-anchor="middle" class="f-txt-s">view binds simple fields,</text><text x="330" y="306" text-anchor="middle" class="f-txt-s">controller does the hard parts</text>
+      <text x="550" y="290" text-anchor="middle" class="f-txt-s">no View–Model link: all logic</text><text x="550" y="306" text-anchor="middle" class="f-txt-s">testable without a toolkit</text>
+    </svg>
+    <p class="small text-secondary mb-0 mt-2">Potel, <em>MVP: Model-View-Presenter, the Taligent programming model</em> (1996); Fowler, <em>GUI Architectures</em>, Passive View and Supervising Controller (2006). The Lab-02 MVC controller already leans towards Supervising Controller: it talks to its view only to show errors.</p>
+  </div>
+</section>
+
+<section class="slide dense" data-title="MVP in code">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Variants</p>
+    <h2 class="mb-3">Passive view: the presenter formats, the screen only displays</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">/** Passive view: no model access, no formatting, no decisions. */
+public interface ReportScreen {
+    void showRows(List&lt;RowItem&gt; rows);
+    void showCategoryRevenue(Map&lt;String, BigDecimal&gt; revenue);
+    void showStatus(String text);
+    void showError(String message);
+}
+
+public final class ReportPresenter implements SalesModelListener {
+    // model, screen, dataDir, clock; the constructor subscribes
+    public void branchChosen(String text) {
+        switch (InputRules.branch(text)) {
+            case Valid(var branch) -&gt; model.selectBranch(branch);
+            case Invalid(var message) -&gt; screen.showError(message);
+        }
+    }
+
+    @Override
+    public void modelChanged(SalesEvent event) {
+        var s = model.summary();
+        screen.showRows(model.visibleTransactions().stream()
+                .map(ReportPresenter::toRow).toList());
+        screen.showCategoryRevenue(s.revenueByCategory());
+        screen.showStatus("%s · %d receipts · revenue USD %s · basket USD %s"
+                .formatted(model.branch(), s.receipts(), money(s.revenue()),
+                        money(s.averageBasket())));
+        screen.showError("");
+    }
+
+    static String money(BigDecimal amount) {
+        return String.format(Locale.US, "%,.2f", amount);
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-java">// test: a fake screen records what it is told
+presenter.monthEntered("2026-09");
+presenter.branchChosen("PNH");
+assertEquals("PNH · 1 receipts · revenue USD"
+        + " 31.00 · basket USD 31.00", screen.status);</code></pre>
+        <table class="table table-sm table-bordered small mt-3 mb-2">
+          <thead class="table-active"><tr><th></th><th>MVC (Lab-02)</th><th>MVP passive view</th></tr></thead>
+          <tbody>
+            <tr><td>View knows model</td><td>Yes, observes it</td><td>No</td></tr>
+            <tr><td>Formatting</td><td>In the view</td><td>In the presenter</td></tr>
+            <tr><td>View code</td><td>Rendering + refresh logic</td><td>Setters only</td></tr>
+            <tr><td>Unit-testable</td><td>Model, controller</td><td>Model, presenter, all display text</td></tr>
+            <tr><td>Cost</td><td>Less code</td><td>A screen interface per view</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> <code>FxReportScreen</code> implements <code>ReportScreen</code> with the same <code>TableView</code> and <code>BarChart</code>; <code>ReportMvpApp</code> wires it.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 6: DOMAIN INDEPENDENT -->
+<section class="slide" data-title="UI-independent domain" data-topic="Designing a domain model independent of the user interface">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · UI-independent domain</p>
+    <h2 class="mb-3">Dependencies point inwards, toolkits stay at the edge</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart TB
+  subgraph edge["Toolkit adapters (replaceable)"]
+    fx["ui.fx&lt;br/&gt;JavaFX views"]
+    swing["ui.swing&lt;br/&gt;Swing frame"]
+    web["web&lt;br/&gt;Spring MVC"]
+    console["ui.console&lt;br/&gt;text view"]
+  end
+  subgraph core["Toolkit-free"]
+    ui["ui&lt;br/&gt;SalesModel, ReportController, InputRules"]
+    mvp["ui.mvp&lt;br/&gt;ReportPresenter, ReportScreen"]
+    ingest["ingest&lt;br/&gt;CsvTransactionParser, CsvMonthReader"]
+    engine["engine&lt;br/&gt;SalesAggregator"]
+    model["model&lt;br/&gt;SaleTransaction, BranchSummary"]
+  end
+  fx --> ui
+  fx --> mvp
+  swing --> ui
+  web --> ui
+  console --> ui
+  mvp --> ui
+  ui --> ingest
+  ui --> engine
+  ingest --> model
+  engine --> model
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-2">
+          <li>Packages <code>model</code>, <code>ingest</code>, <code>engine</code>, <code>ui</code>, <code>ui.mvp</code> import no <code>javafx.*</code>, <code>java.awt.*</code> or <code>javax.swing.*</code>. Only the adapters do.</li>
+          <li>No JavaFX property in a record, no <code>Color</code> in a summary, no <code>Alert</code> in a rule: the moment one appears, the web view needs JavaFX on its classpath.</li>
+          <li>Make the rule executable, so it cannot erode (ArchUnit does the same with a richer API):</li>
+        </ul>
+<pre><code class="language-java">@Test
+void toolkitFreePackagesImportNoToolkit()
+        throws IOException {
+    List&lt;Path&gt; dirs = List.of(SRC.resolve("model"),
+            SRC.resolve("ingest"), SRC.resolve("engine"),
+            SRC.resolve("ui"), SRC.resolve("ui/mvp"));
+    List&lt;String&gt; offenders = dirs.stream()
+            .flatMap(UiIndependenceTest::javaFiles)
+            .filter(UiIndependenceTest::importsToolkit)
+            .map(Path::toString)
+            .toList();
+    assertEquals(List.of(), offenders);
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Domain types carry the rules">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · UI-independent domain</p>
+    <h2 class="mb-3">Domain types carry the rules, not the screens</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">/** One CSV line of a branch's daily export. */
+public record SaleTransaction(String branch, LocalDate date,
+        String receiptNo, String sku, String productName,
+        String category, int quantity, BigDecimal unitPrice,
+        BigDecimal discount, PaymentMethod paymentMethod) {
+
+    /** quantity x unit price - discount, scale 2, HALF_UP. */
+    public BigDecimal revenue() {
+        return unitPrice.multiply(BigDecimal.valueOf(quantity))
+                .subtract(discount)
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+}
+
+public record BranchSummary(String branch, BigDecimal revenue,
+        BigDecimal discounts, long receipts,
+        Map&lt;String, BigDecimal&gt; revenueByCategory,
+        List&lt;ProductTotal&gt; topProducts,
+        Map&lt;PaymentMethod, BigDecimal&gt; revenueByPayment) {
+
+    /** Revenue per receipt, 0.00 when there are no receipts. */
+    public BigDecimal averageBasket() {
+        return receipts == 0
+                ? BigDecimal.ZERO.setScale(2)
+                : revenue.divide(BigDecimal.valueOf(receipts), 2,
+                        RoundingMode.HALF_UP);
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">// DefaultSalesAggregator.summarize(branch, rows), the loop
+for (var t : rows) {
+    var r = t.revenue();
+    revenue = revenue.add(r);
+    discounts = discounts.add(t.discount());
+    receipts.add(t.receiptNo());
+    byCategory.merge(t.category(), r, BigDecimal::add);
+    byPayment.merge(t.paymentMethod(), r, BigDecimal::add);
+    bySku.merge(t.sku(),
+            new ProductTotal(t.sku(), t.productName(), r, t.quantity()),
+            (a, b) -&gt; new ProductTotal(a.sku(), a.productName(),
+                    a.revenue().add(b.revenue()),
+                    a.quantity() + b.quantity()));
+}</code></pre>
+        <table class="table table-sm table-bordered small mt-3 mb-2">
+          <thead class="table-active"><tr><th>Rule</th><th>Lives in</th><th>Why there</th></tr></thead>
+          <tbody>
+            <tr><td>Line revenue, rounding</td><td><code>SaleTransaction.revenue()</code></td><td>Same number on every screen</td></tr>
+            <tr><td>Average basket</td><td><code>BranchSummary</code></td><td>Derived from its own fields</td></tr>
+            <tr><td>Row validity</td><td><code>CsvTransactionParser</code></td><td>Bad rows never reach the model</td></tr>
+            <tr><td>Totals, top 10</td><td><code>DefaultSalesAggregator</code></td><td>Replaced by a parallel engine in Chapter 04</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> Result for <code>data/2026-09</code> (3,600 generated rows): chain revenue USD 26,721.90, 1,493 receipts; <code>PNH</code> USD 8,455.90, 489 receipts, basket USD 17.29. JavaFX, Swing, console and web show the same figures.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 7: INPUT -->
+<section class="slide dense" data-title="Input and validation" data-topic="Handling user input, validation and commands">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Input, validation, commands</p>
+    <h2 class="mb-3">Raw text in, validated command out</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-4">
+<pre class="mermaid">
+flowchart TD
+  A["TextField text&lt;br/&gt;' 2026-09 '"] --> B{"InputRules.month&lt;br/&gt;(text, clock)"}
+  B -- Invalid --> E["ErrorDisplay.showError"]
+  B -- Valid --> C["LoadMonth(2026-09)&lt;br/&gt;command record"]
+  C --> D["SalesModel.load"]
+  D -- IOException --> E
+  D --> F["MonthLoaded event"]
+  F --> V["all views refresh"]
+</pre>
+
+      </div>
+      <div class="col-lg-8">
+<pre><code class="language-java">public sealed interface Validation&lt;T&gt; {
+    record Valid&lt;T&gt;(T value) implements Validation&lt;T&gt; {}
+    record Invalid&lt;T&gt;(String message) implements Validation&lt;T&gt; {}
+}
+
+/** Pure input rules: no UI toolkit, no I/O, clock injected. */
+public final class InputRules {
+    public static Validation&lt;YearMonth&gt; month(String text,
+            Clock clock) {
+        if (text == null || text.isBlank()) {
+            return new Invalid&lt;&gt;("Enter a month as yyyy-MM, e.g. 2026-09");
+        }
+        YearMonth month;
+        try {
+            month = YearMonth.parse(text.strip());
+        } catch (DateTimeParseException e) {
+            return new Invalid&lt;&gt;("'" + text.strip()
+                    + "' is not a month in the form yyyy-MM");
+        }
+        if (month.isAfter(YearMonth.now(clock))) {
+            return new Invalid&lt;&gt;(month + " is in the future");
+        }
+        return new Valid&lt;&gt;(month);
+    }
+    // branch(String): trims, upper-cases, accepts ALL/PNH/REP/BTB
+}</code></pre>
+        <table class="table table-sm table-bordered small mt-3 mb-0">
+          <thead class="table-active"><tr><th>Level</th><th>Example</th><th>Where</th></tr></thead>
+          <tbody>
+            <tr><td>Syntax</td><td><code>2026/09</code> is not <code>yyyy-MM</code></td><td><code>InputRules</code></td></tr>
+            <tr><td>Semantics</td><td>month in the future, unknown branch</td><td><code>InputRules</code> (clock injected)</td></tr>
+            <tr><td>Domain invariant</td><td>quantity &gt; 0, discount ≤ line amount</td><td>Parser / model: never trust the UI</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Commands in the controller">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Input, validation, commands</p>
+    <h2 class="mb-3">The controller: validate, build a command, execute it</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">public sealed interface ReportCommand {
+    record LoadMonth(YearMonth month) implements ReportCommand {}
+    record SelectBranch(String branch) implements ReportCommand {}
+}
+
+public final class ReportController {
+    // model, dataDir, clock, errors (ErrorDisplay): constructor-injected
+    public void monthEntered(String text) {
+        switch (InputRules.month(text, clock)) {
+            case Valid(var month) -&gt; execute(new LoadMonth(month));
+            case Invalid(var message) -&gt; errors.showError(message);
+        }
+    }
+
+    public void branchChosen(String text) {
+        switch (InputRules.branch(text)) {
+            case Valid(var branch) -&gt; execute(new SelectBranch(branch));
+            case Invalid(var message) -&gt; errors.showError(message);
+        }
+    }
+
+    void execute(ReportCommand command) {
+        try {
+            switch (command) {
+                case LoadMonth(var month) -&gt; model.load(dataDir, month);
+                case SelectBranch(var branch) -&gt; model.selectBranch(branch);
+            }
+            errors.clearError();
+        } catch (NoSuchFileException e) {
+            errors.showError("No sales data found in " + e.getMessage());
+        } catch (IOException e) {
+            errors.showError("Could not read the sales files: " + e);
+        }
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Gesture</th><th>Command</th><th>Model call</th></tr></thead>
+          <tbody>
+            <tr><td>Enter in month field</td><td><code>LoadMonth(2026-09)</code></td><td><code>load(dataDir, month)</code></td></tr>
+            <tr><td>Pick branch in combo</td><td><code>SelectBranch("PNH")</code></td><td><code>selectBranch("PNH")</code></td></tr>
+            <tr><td><code>2026/09</code> + Enter</td><td>none</td><td>none: message only</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small">
+          <li><strong>Command</strong> (Gamma et al., 1994) turns a request into an object. As records they can be logged, queued, replayed in a test, or pushed on an undo stack.</li>
+          <li>Pattern matching over a <strong>sealed</strong> interface: add a command and every <code>switch</code> without it stops compiling.</li>
+          <li>Record deconstruction infers <code>Valid&lt;YearMonth&gt;</code> from the switch selector, so <code>case Valid(var month)</code> is enough.</li>
+          <li>One <code>execute</code> method owns error handling: no try/catch scattered across handlers.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 8: TESTING -->
+<section class="slide" data-title="Testing pyramid for MVC" data-topic="Testing controllers and models without the user interface">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Testing</p>
+    <h2 class="mb-3">Most tests never start JavaFX</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Testing pyramid: many fast unit tests at the base, model and controller tests in the middle, few UI tests at the top">
+          <polygon points="210,20 254,80 166,80" class="f-dan"/>
+          <polygon points="166,80 254,80 298,140 122,140" class="f-warn"/>
+          <polygon points="122,140 298,140 349,210 71,210" class="f-info"/>
+          <polygon points="71,210 349,210 400,280 20,280" class="f-suc"/>
+          <text x="210" y="72" text-anchor="middle" class="f-txt-s">UI</text>
+          <text x="210" y="116" text-anchor="middle" class="f-txt-s">controller · presenter</text>
+          <text x="210" y="180" text-anchor="middle" class="f-txt-s">model + reader (@TempDir files)</text>
+          <text x="210" y="250" text-anchor="middle" class="f-txt-s">parser · InputRules · aggregator</text>
+          <text x="420" y="46" class="f-txt-b">Manual smoke, TestFX</text><text x="420" y="62" class="f-mut">seconds, needs a display: few</text>
+          <text x="420" y="104" class="f-txt-b">Fakes for the view</text><text x="420" y="120" class="f-mut">FakeErrors, FakeScreen: 6 tests</text>
+          <text x="420" y="168" class="f-txt-b">Real files, no UI</text><text x="420" y="184" class="f-mut">events, filters, failed loads: 4 tests</text>
+          <text x="420" y="238" class="f-txt-b">Pure functions</text><text x="420" y="254" class="f-mut">parameterised: 17 tests</text>
+          <text x="420" y="286" class="f-mut">+1 architecture test · 28 tests ≈ 0.3 s</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>Everything below the tip runs on any CI machine: no display, no <code>Platform.startup</code>, no robot.</li>
+          <li><strong>Fake, not mock, the view:</strong> <code>ErrorDisplay</code> and <code>ReportScreen</code> are tiny interfaces; a recording class is clearer than a Mockito stub and checks the exact messages.</li>
+          <li><strong>Fix time:</strong> pass <code>Clock.fixed(...)</code>, otherwise "future month" tests break on the first of every month.</li>
+          <li><strong>Real files:</strong> JUnit's <code>@TempDir</code> gives each test a fresh <code>data/</code> folder with two branch files and one bad row.</li>
+          <li>Keep one manual smoke check (<code>mvn javafx:run</code>) per release: the pyramid's tip is small, not absent.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Model and controller tests">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Testing</p>
+    <h2 class="mb-3">JUnit 6: model and controller, no toolkit</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">class SalesModelTest {
+    @TempDir Path dataDir;
+    private final List&lt;SalesEvent&gt; events = new ArrayList&lt;&gt;();
+    private SalesModel model;
+
+    @BeforeEach
+    void setUp() throws IOException {
+        // PNH: 2 valid rows + 1 bad row, REP: 1 valid row
+        TestData.writeSample(dataDir);
+        model = new SalesModel(
+                new CsvMonthReader(new CsvTransactionParser()),
+                new DefaultSalesAggregator());
+        model.addListener(events::add);
+    }
+
+    @Test
+    void loadNotifiesListenersWithCounts() throws IOException {
+        model.load(dataDir, YearMonth.of(2026, 9));
+        assertEquals(List.of(
+                new MonthLoaded(YearMonth.of(2026, 9), 3, 1)), events);
+        assertEquals(new BigDecimal("52.00"),
+                model.summary().revenue());
+    }
+
+    @Test
+    void failedLoadKeepsStateAndStaysSilent() throws IOException {
+        model.load(dataDir, YearMonth.of(2026, 9));
+        assertThrows(NoSuchFileException.class,
+                () -&gt; model.load(dataDir, YearMonth.of(2026, 7)));
+        assertEquals(1, events.size());
+        assertEquals(3, model.visibleTransactions().size());
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">class ReportControllerTest {
+    static final class FakeErrors implements ErrorDisplay {
+        final List&lt;String&gt; shown = new ArrayList&lt;&gt;();
+        public void showError(String m) { shown.add(m); }
+        public void clearError() { shown.add("&lt;cleared&gt;"); }
+    }
+    // setUp: sample data, model, events list, controller with
+    // Clock.fixed(2026-09-27) and a FakeErrors instance
+
+    @Test
+    void invalidMonthNeverReachesModel() {
+        controller.monthEntered("09/2026");
+        assertTrue(events.isEmpty());
+        assertEquals(List.of(
+            "'09/2026' is not a month in the form yyyy-MM"),
+            errors.shown);
+    }
+
+    @Test
+    void branchFilterNarrowsRows() {
+        controller.monthEntered("2026-09");
+        controller.branchChosen("rep");
+        assertEquals("REP", model.branch());
+        assertEquals(1, model.visibleTransactions().size());
+    }
+}</code></pre>
+<pre class="mt-3"><code class="language-plaintext">$ mvn test
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 9: PITFALLS -->
+<section class="slide" data-title="Pitfalls gallery" data-topic="Common MVC pitfalls: fat controllers, anaemic models, view logic leaks">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Pitfalls</p>
+    <h2 class="mb-3">Three ways MVC decays</h2>
+    <svg class="fig" viewBox="0 0 660 310" role="img" aria-label="Pitfalls gallery: fat controller doing I/O and totals, anaemic model with logic in services, view containing business rules">
+      <rect x="6" y="6" width="208" height="298" rx="12" class="f-box2"/>
+      <text x="110" y="30" text-anchor="middle" class="f-txt-b">Fat controller</text>
+      <rect x="20" y="44" width="60" height="30" rx="6" class="f-pri"/><text x="50" y="64" text-anchor="middle" class="f-txt-s">V</text>
+      <rect x="140" y="44" width="60" height="30" rx="6" class="f-suc"/><text x="170" y="64" text-anchor="middle" class="f-txt-s">M (empty)</text>
+      <rect x="30" y="86" width="160" height="124" rx="8" class="f-dan"/>
+      <text x="110" y="106" text-anchor="middle" class="f-txt-b">C</text>
+      <text x="44" y="126" class="f-txt-s">Files.list + readAllLines</text>
+      <text x="44" y="144" class="f-txt-s">line.split(",")</text>
+      <text x="44" y="162" class="f-txt-s">if (branch …) continue</text>
+      <text x="44" y="180" class="f-txt-s">revenue = revenue.add(…)</text>
+      <text x="44" y="198" class="f-txt-s">catch (Exception e)</text>
+      <text x="20" y="236" class="f-mut">Symptom: handler of 40+ lines,</text>
+      <text x="20" y="252" class="f-mut">tests need a running UI.</text>
+      <text x="20" y="276" class="f-txt-s">Fix: controller translates and</text>
+      <text x="20" y="292" class="f-txt-s">delegates; rules move to the model.</text>
+
+      <rect x="226" y="6" width="208" height="298" rx="12" class="f-box2"/>
+      <text x="330" y="30" text-anchor="middle" class="f-txt-b">Anaemic model</text>
+      <rect x="250" y="44" width="160" height="70" rx="8" class="f-warn"/>
+      <text x="330" y="64" text-anchor="middle" class="f-txt-b">M</text>
+      <text x="264" y="84" class="f-txt-s">getQuantity() / setQuantity()</text>
+      <text x="264" y="102" class="f-txt-s">no revenue(), no invariants</text>
+      <rect x="240" y="128" width="84" height="80" rx="8" class="f-dan"/><text x="282" y="148" text-anchor="middle" class="f-txt-s">Controller</text><text x="282" y="168" text-anchor="middle" class="f-mut">qty*price</text><text x="282" y="186" text-anchor="middle" class="f-mut">-discount</text>
+      <rect x="336" y="128" width="84" height="80" rx="8" class="f-dan"/><text x="378" y="148" text-anchor="middle" class="f-txt-s">Service</text><text x="378" y="168" text-anchor="middle" class="f-mut">qty*price</text><text x="378" y="186" text-anchor="middle" class="f-mut">(no rounding)</text>
+      <text x="240" y="236" class="f-mut">Symptom: the same rule copied,</text>
+      <text x="240" y="252" class="f-mut">totals differ by a few cents.</text>
+      <text x="240" y="276" class="f-txt-s">Fix: behaviour on the data:</text>
+      <text x="240" y="292" class="f-txt-s">revenue(), averageBasket().</text>
+
+      <rect x="446" y="6" width="208" height="298" rx="12" class="f-box2"/>
+      <text x="550" y="30" text-anchor="middle" class="f-txt-b">View logic leak</text>
+      <rect x="460" y="44" width="180" height="124" rx="8" class="f-dan"/>
+      <text x="550" y="64" text-anchor="middle" class="f-txt-b">V</text>
+      <text x="472" y="86" class="f-txt-s">sum revenue of table rows</text>
+      <text x="472" y="104" class="f-txt-s">if (month.isAfter(now()))</text>
+      <text x="472" y="122" class="f-txt-s">discount &gt; 10% → red cell</text>
+      <text x="472" y="140" class="f-txt-s">new CsvTransactionParser()</text>
+      <rect x="500" y="180" width="100" height="30" rx="6" class="f-suc"/><text x="550" y="200" text-anchor="middle" class="f-txt-s">M</text>
+      <text x="460" y="236" class="f-mut">Symptom: the web page shows</text>
+      <text x="460" y="252" class="f-mut">different totals than the desktop.</text>
+      <text x="460" y="276" class="f-txt-s">Fix: view renders; decisions go to</text>
+      <text x="460" y="292" class="f-txt-s">presenter, rules or model.</text>
+    </svg>
+    <p class="small text-secondary mt-2 mb-0">"Anaemic domain model": Fowler (2003). A useful smell test: could a second view (web, console) show the same numbers without copying any code from the first? If not, logic has leaked.</p>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Refactoring a fat controller">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Pitfalls</p>
+    <h2 class="mb-3">Before and after: the Lab-02 Task 4 refactoring</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">// BEFORE: I/O, parsing, filtering, totals in a handler
+public void onLoad() {
+    try {
+        var dir = Path.of("data", monthField.getText());
+        BigDecimal revenue = BigDecimal.ZERO;
+        for (Path f : Files.list(dir).toList()) {
+            var lines = Files.readAllLines(f);
+            for (String line : lines.subList(1, lines.size())) {
+                String[] c = line.split(",");
+                if (!branchBox.getValue().equals("ALL")
+                        &amp;&amp; !c[0].equals(branchBox.getValue())) continue;
+                revenue = revenue.add(new BigDecimal(c[7])
+                        .multiply(new BigDecimal(c[6]))
+                        .subtract(new BigDecimal(c[8])));
+            }
+        }
+        status.setText("Revenue: " + revenue);
+    } catch (Exception e) {
+        status.setText("Error");
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">// AFTER: the view forwards, the controller delegates
+monthField.setOnAction(
+        e -&gt; controller.monthEntered(monthField.getText()));
+
+public void monthEntered(String text) {
+    switch (InputRules.month(text, clock)) {
+        case Valid(var month) -&gt; execute(new LoadMonth(month));
+        case Invalid(var message) -&gt; errors.showError(message);
+    }
+}
+// I/O and parsing: CsvMonthReader + CsvTransactionParser
+// filtering: SalesModel.visibleTransactions()
+// totals: DefaultSalesAggregator, rounding in revenue()</code></pre>
+        <table class="table table-sm table-bordered small mt-3 mb-0">
+          <thead class="table-active"><tr><th>Smell in <code>onLoad</code></th><th>Consequence</th></tr></thead>
+          <tbody>
+            <tr><td><code>Files.list</code> never closed</td><td>Directory handle leak on Windows</td></tr>
+            <tr><td>No row validation</td><td>A negative quantity silently lowers revenue</td></tr>
+            <tr><td>No <code>setScale(2, HALF_UP)</code></td><td>Totals print as <code>13.000</code> or drift</td></tr>
+            <tr><td><code>catch (Exception)</code> → "Error"</td><td>User and log learn nothing</td></tr>
+            <tr><td>Widgets read inside the loop</td><td>Untestable without JavaFX</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 10: WHEN -->
+<section class="slide" data-title="When MVC fits" data-topic="When MVC is the right choice">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Choosing</p>
+    <h2 class="mb-3">When is MVC the right choice?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+quadrantChart
+  title Presentation logic vs binding support
+  x-axis Little presentation logic --> Much presentation logic
+  y-axis Weak data binding --> Strong data binding
+  quadrant-1 MVVM
+  quadrant-2 MVC with bound widgets
+  quadrant-3 Classic MVC
+  quadrant-4 MVP passive view
+  Lab-02 viewer: [0.3, 0.3]
+  Web report page: [0.2, 0.1]
+  Lab-03 viewer: [0.75, 0.82]
+  Legacy Swing form: [0.72, 0.22]
+  Admin CRUD screen: [0.15, 0.7]
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Situation</th><th>Choose</th></tr></thead>
+          <tbody>
+            <tr><td>Server-rendered pages, request/response</td><td>Web MVC (Spring MVC)</td></tr>
+            <tr><td>Desktop screen with modest logic, several views of one model</td><td>Classic MVC with Observer</td></tr>
+            <tr><td>Much display logic that must be unit-tested; toolkit without binding</td><td>MVP, passive view</td></tr>
+            <tr><td>Toolkit with properties and bindings (JavaFX, WPF, Android)</td><td>MVVM (Chapter 03)</td></tr>
+            <tr><td>One-off tool, one screen, one developer</td><td>A simple form can be fine; keep rules out of it</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-signpost-split"></i> Treat the choice like an architecture decision: name the quality attributes (testability, modifiability, time to first screen) and record it in an ADR, as in Lab-01. The domain packages stay the same whichever you pick.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Best practices</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Model first, toolkit last</h6>
+        <p class="card-text small mb-0">Write and test <code>SalesModel</code> with a console view before drawing a single widget. If a rule needs JavaFX to be tested, it is in the wrong class.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Events say what changed</h6>
+        <p class="card-text small mb-0">A sealed event type documents every change the model can report; views switch over it. Fire only on real change, and remove listeners with the view.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Thin controllers</h6>
+        <p class="card-text small mb-0">Translate, validate, delegate. A controller method longer than a screen, or one that opens files, is a refactoring target.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-danger"></i> Mistake: logic in FXML controllers</h6>
+        <p class="card-text small mb-0">The <code>fx:controller</code> class is view code. Aggregation or file access there couples rules to widgets exactly as a fat controller does.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-danger"></i> Mistake: model knows the view</h6>
+        <p class="card-text small mb-0"><code>model.setView(reportView)</code> or a <code>Label</code> field in the model breaks the web view and every test. Depend on a listener interface instead.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-danger"></i> Mistake: hidden time and I/O</h6>
+        <p class="card-text small mb-0"><code>YearMonth.now()</code> or <code>Path.of("data")</code> buried in a rule makes tests flaky. Inject a <code>Clock</code> and the data directory.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-02" data-topic="Lab-02">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">MVC splits state and rules (model), rendering (view) and input interpretation (controller); the model depends on neither.</li>
+        <li class="list-group-item">Observer links model to views: the model knows a listener interface, views pull the state they render.</li>
+        <li class="list-group-item">Fire only on real change and remove listeners with their view, or you get echo loops and lapsed-listener leaks.</li>
+      </ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">Swing folds view and controller into UI delegates; in JavaFX the structure is yours, and an FXML controller is view code.</li>
+        <li class="list-group-item">Web MVC routes every request through a front controller; there is no push, and state lives per request.</li>
+        <li class="list-group-item">MVP with a passive view moves all display logic into a presenter that is unit-testable without a toolkit.</li>
+      </ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">Keep domain, model and controller toolkit-free, and enforce it with a test; the same model then serves JavaFX, Swing, console and web.</li>
+        <li class="list-group-item">Validate raw input into sealed results, then act through command records in one <code>execute</code> method.</li>
+        <li class="list-group-item">Test model, controller and presenter with fakes, <code>@TempDir</code> and a fixed <code>Clock</code>; watch for fat controllers, anaemic models, view logic leaks.</li>
+      </ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-02.html"><i class="bi bi-flask"></i> Open Lab-02: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../03-ModelViewViewModel/Chapter-03.html">03 · Model View ViewModel (MVVM) design pattern</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/kotlin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/protobuf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/scala.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 02';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'In classic MVC, how does a view learn that the model changed?',
+      a: ['The controller copies the new data into every view', 'The view registers as an observer and the model notifies it', 'The view polls the model on a timer', 'The model calls methods of the concrete view class'], c: 1,
+      why: 'The model only knows a listener interface (Observer), so any number of views can follow it without the model depending on them.' },
+    { q: 'A JavaFX button handler lists the CSV files, splits each line, skips other branches and sums revenue before setting a label. Which smell is this?',
+      a: ['Anaemic model', 'Fat controller', 'Lapsed listener', 'Passive view'], c: 1,
+      why: 'I/O, parsing, filtering and totals belong in the model and domain classes; the controller should only translate input and delegate.' },
+    { q: 'With the SalesModel from the slides: <code>model.addListener(e -&gt; count++); model.load(dir, YearMonth.of(2026, 9)); model.selectBranch("PNH"); model.selectBranch("PNH");</code> What is <code>count</code>?',
+      a: ['1', '2', '3', '0'], c: 1,
+      why: 'load fires MonthLoaded, the first selectBranch fires BranchSelected, and the second is ignored because the branch did not change.' },
+    { q: 'A team must unit-test every piece of display text (money format, status line) without starting any UI toolkit. Which structure fits best?',
+      a: ['Classic MVC where the view observes the model and formats itself', 'Supervising controller with data binding for simple fields', 'Passive view (MVP): the presenter pushes preformatted values into a screen interface', 'Smart UI with everything in the handlers'], c: 2,
+      why: 'In a passive view all formatting and decisions sit in the presenter, which a fake screen can test completely.' },
+    { q: 'Which component is the front controller in Spring MVC?',
+      a: ['DispatcherServlet', 'The @Controller class', 'The ViewResolver', 'The Thymeleaf template engine'], c: 0,
+      why: 'Every request enters the DispatcherServlet, which asks the HandlerMapping for a handler and later resolves and renders the view.' },
+    { q: 'In the Lab-02 package design, which package is allowed to import <code>javafx.*</code>?',
+      a: ['model', 'ui (SalesModel, ReportController)', 'ui.fx', 'ingest'], c: 2,
+      why: 'Only the toolkit adapters (ui.fx, ui.swing) may use a toolkit; the architecture test fails if model, ingest, engine, ui or ui.mvp import one.' },
+    { q: 'Why does <code>InputRules.month(text, clock)</code> take a <code>Clock</code> parameter?',
+      a: ['JavaFX needs a clock to validate text fields', 'So tests can fix "now" and stay deterministic', 'To convert the time zone of the CSV dates', 'YearMonth cannot be parsed without a clock'], c: 1,
+      why: 'The "future month" rule depends on the current date; a fixed Clock makes the test give the same result on every day.' },
+    { q: 'What is an anaemic domain model?',
+      a: ['Classes with data and accessors only, while the rules live in controllers or services', 'A model too large to fit in memory', 'A model without any listeners', 'A model that uses BigDecimal instead of double'], c: 0,
+      why: 'Fowler (2003): behaviour separated from data gets copied into several callers, which then disagree.' },
+    { q: 'Each report tab creates a view that calls <code>model.addListener(this)</code> in its constructor and never removes it. What happens after 200 tabs are opened and closed?',
+      a: ['The garbage collector frees the closed views automatically', 'The closed views stay reachable from the model and keep receiving events', 'The model throws ConcurrentModificationException', 'Only the most recent view receives events'], c: 1,
+      why: 'The listener list holds strong references: a lapsed listener leaks memory and keeps doing work for windows nobody sees.' },
+    { q: 'In Swing\'s model-delegate architecture, what does the UI delegate (for example <code>BasicTableUI</code>) combine?',
+      a: ['Model and view', 'View and controller', 'Model and controller', 'Controller and persistence'], c: 1,
+      why: 'The delegate paints the component and handles its input events, while the TableModel stays a separate model.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Software Engineering Concepts course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/software-engineering-concepts/", "folders": ["01-IntroductionToSoftwareEngineeringConcepts","02-ModelViewController","03-ModelViewViewModel","04-MultithreadedDesignStructures","05-ThreadCommunicationAndSynchronization","06-Multitasking","07-InterprocessCommunication","08-CaseStudyMonthlySalesReport","09-MicroservicesDesignPattern","10-ScalingMicroservices","11-BuildEngineering","12-MultiLanguageIntegration","13-DomainSpecificLanguages"], "open": ["/courses/software-engineering-concepts/01-IntroductionToSoftwareEngineeringConcepts/Lab-01.html","/courses/software-engineering-concepts/02-ModelViewController/Lab-02.html","/courses/software-engineering-concepts/03-ModelViewViewModel/Lab-03.html","/courses/software-engineering-concepts/04-MultithreadedDesignStructures/Lab-04.html"], "hidden": ["/courses/software-engineering-concepts/05-ThreadCommunicationAndSynchronization/Lab-05.html","/courses/software-engineering-concepts/06-Multitasking/Lab-06.html","/courses/software-engineering-concepts/07-InterprocessCommunication/Lab-07.html","/courses/software-engineering-concepts/08-CaseStudyMonthlySalesReport/Lab-08.html","/courses/software-engineering-concepts/09-MicroservicesDesignPattern/Lab-09.html","/courses/software-engineering-concepts/10-ScalingMicroservices/Lab-10.html","/courses/software-engineering-concepts/11-BuildEngineering/Lab-11.html","/courses/software-engineering-concepts/12-MultiLanguageIntegration/Lab-12.html","/courses/software-engineering-concepts/13-DomainSpecificLanguages/Lab-13.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

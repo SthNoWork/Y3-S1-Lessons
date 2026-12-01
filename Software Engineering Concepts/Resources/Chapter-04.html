@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 04 · Multithreaded design structures</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 04 · Multithreaded design structures  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+
+  /* Mermaid xychart series colours from the theme (Chapter 04) */
+  pre.mermaid g.line-plot-0 path { stroke: var(--bs-primary) !important; stroke-width: 3px; }
+  pre.mermaid g.line-plot-1 path { stroke: var(--bs-danger) !important; stroke-width: 3px; }
+  pre.mermaid g.line-plot-2 path { stroke: var(--bs-success) !important; stroke-width: 3px; }
+  pre.mermaid g.bar-plot-0 rect { fill: rgba(13,110,253,.35) !important; stroke: var(--bs-primary) !important; }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../03-ModelViewViewModel/Chapter-03.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 03</a>
+  <a href="Lab-04.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-04</a>
+  <span>Chapter 04 · Multithreaded design structures</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Software Engineering Concepts · Chapter 04</p>
+    <h1 class="display-3 fw-bold mb-3">Multithreaded design structures</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:50rem">Your first threads in Java. What a thread is, how to start one and wait for it, why the output order changes, and four simple structures that make the Angkor Mart monthly report faster without making it wrong.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">JDK 25 LTS</span>
+      <span class="badge text-bg-secondary fs-6">First steps with threads</span>
+      <span class="badge text-bg-secondary fs-6">java.util.concurrent</span>
+      <span class="badge text-bg-success fs-6">Virtual threads</span>
+      <span class="badge text-bg-info fs-6">Case study: Angkor Mart</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="What you will learn">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">What you will learn, and what you need already</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <p class="small mb-2">Head office wants the September report from <strong>90 CSV files</strong> (3 branches × 30 days, 450,000 rows). Until now our programs did one thing after another on <strong>one</strong> CPU core. The computer used for this chapter has 24 logical CPUs.</p>
+        <p class="small fw-semibold mb-1">You will learn to:</p>
+        <ul class="step-list small mb-2">
+          <li>start threads, wait for them, and read their output;</li>
+          <li>see why threads can give <strong>wrong results</strong>, and how to avoid that by design;</li>
+          <li>use a thread pool, virtual threads and <code>CompletableFuture</code>;</li>
+          <li>build four structures: split and combine, producer-consumer, pipeline, divide and conquer;</li>
+          <li>measure the speed-up honestly and choose a structure.</li>
+        </ul>
+        <p class="small fw-semibold mb-1">You need already:</p>
+        <p class="small mb-2">Java classes, interfaces, lambdas, exceptions, <code>List</code> and <code>Map</code>, <code>BigDecimal</code>, records; Maven and JUnit from Chapters 01 to 03. <strong>No</strong> earlier experience with threads.</p>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> One rule for the whole chapter: the simple one-thread <code>SequentialReportEngine</code> is the <strong>reference</strong>. A faster engine that gives a different report is wrong.</div>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Ninety branch files flow into a report engine that can use one thread or many threads and produces one monthly report">
+          <rect x="15" y="40" width="125" height="50" rx="8" class="f-box"/><text x="77" y="62" text-anchor="middle" class="f-txt-b">PNH × 30</text><text x="77" y="79" text-anchor="middle" class="f-mut">PNH-2026-09-dd.csv</text>
+          <rect x="15" y="110" width="125" height="50" rx="8" class="f-box"/><text x="77" y="132" text-anchor="middle" class="f-txt-b">REP × 30</text><text x="77" y="149" text-anchor="middle" class="f-mut">REP-2026-09-dd.csv</text>
+          <rect x="15" y="180" width="125" height="50" rx="8" class="f-box"/><text x="77" y="202" text-anchor="middle" class="f-txt-b">BTB × 30</text><text x="77" y="219" text-anchor="middle" class="f-mut">BTB-2026-09-dd.csv</text>
+          <text x="77" y="252" text-anchor="middle" class="f-mut">90 files · 450,000 rows</text>
+          <line x1="140" y1="65" x2="196" y2="100" class="f-line" marker-end="url(#arr)"/>
+          <line x1="140" y1="135" x2="196" y2="135" class="f-line" marker-end="url(#arr)"/>
+          <line x1="140" y1="205" x2="196" y2="170" class="f-line" marker-end="url(#arr)"/>
+          <rect x="200" y="25" width="255" height="220" rx="12" class="f-pri"/>
+          <text x="327" y="47" text-anchor="middle" class="f-txt-b">ReportEngine.generate(month, dir)</text>
+          <rect x="215" y="62" width="225" height="62" rx="8" class="f-box2"/>
+          <text x="327" y="82" text-anchor="middle" class="f-txt">Chapters 01 to 03: one thread</text>
+          <rect x="235" y="94" width="185" height="18" rx="4" class="f-warn"/><text x="327" y="107" text-anchor="middle" class="f-txt-s">file 1, file 2, ..., file 90</text>
+          <rect x="215" y="136" width="225" height="96" rx="8" class="f-box2"/>
+          <text x="327" y="155" text-anchor="middle" class="f-txt">This chapter: many threads</text>
+          <rect x="235" y="165" width="88" height="16" rx="4" class="f-suc"/><rect x="332" y="165" width="88" height="16" rx="4" class="f-suc"/>
+          <rect x="235" y="187" width="88" height="16" rx="4" class="f-suc"/><rect x="332" y="187" width="88" height="16" rx="4" class="f-suc"/>
+          <rect x="235" y="209" width="88" height="16" rx="4" class="f-suc"/><rect x="332" y="209" width="88" height="16" rx="4" class="f-suc"/>
+          <line x1="455" y1="135" x2="496" y2="135" class="f-line-s" marker-end="url(#arr-s)"/>
+          <rect x="500" y="90" width="125" height="90" rx="10" class="f-suc"/>
+          <text x="562" y="118" text-anchor="middle" class="f-txt-b">MonthlyReport</text>
+          <text x="562" y="137" text-anchor="middle" class="f-txt-s">revenue, receipts,</text>
+          <text x="562" y="153" text-anchor="middle" class="f-txt-s">categories, top 10</text>
+          <text x="562" y="169" text-anchor="middle" class="f-txt-s">per branch + chain</text>
+          <text x="320" y="285" text-anchor="middle" class="f-txt-s">same files ⇒ the same report, however many threads computed it</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. KEY TERMS -->
+<section class="slide" data-title="Key terms">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Key terms of this chapter</h2>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Term</th><th>Meaning in plain words</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Process</strong></td><td>A running program, with its own memory. <code>java ReportMain</code> starts one process.</td></tr>
+            <tr><td><strong>Thread</strong></td><td>One path of execution inside a process. It runs one statement after another. A process can have many threads.</td></tr>
+            <tr><td><strong>Main thread</strong></td><td>The thread that the JVM starts to run <code>main(String[])</code>.</td></tr>
+            <tr><td><strong>Task</strong></td><td>A piece of work, for example "compute the revenue of one file". A thread runs tasks.</td></tr>
+            <tr><td><strong>Core</strong></td><td>A part of the CPU that runs one thread at a time. 24 logical cores = up to 24 threads really at the same moment.</td></tr>
+            <tr><td><strong>Scheduler</strong></td><td>The part of the operating system that decides which thread runs on which core, and for how long.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Term</th><th>Meaning in plain words</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Sequential</strong></td><td>One step after the other, on one thread.</td></tr>
+            <tr><td><strong>Concurrent</strong></td><td>Several tasks are in progress during the same period; their steps can mix.</td></tr>
+            <tr><td><strong>Parallel</strong></td><td>Several tasks run at exactly the same moment, on different cores. Parallel needs concurrency and more than one core.</td></tr>
+            <tr><td><strong>CPU-bound</strong> / <strong>I/O-bound</strong></td><td>A task that mostly computes (parsing rows) / mostly waits for a disk, the network or a user.</td></tr>
+            <tr><td><strong>Race condition</strong></td><td>A bug where the result depends on the timing of the threads.</td></tr>
+            <tr><td><strong>Thread-safe</strong></td><td>Correct even when many threads use it at the same time.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="small text-secondary mt-3 mb-0">More about processes, cores and the scheduler in Chapter 06; more about race conditions and their fixes in Chapter 05.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 5. SEQUENTIAL VS CONCURRENT -->
+<section class="slide dense" data-title="Sequential versus concurrent" data-topic="Sequential versus concurrent programs: why use threads">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Why use threads</p>
+    <h2 class="mb-3">A sequential program, and why we want more than one thread</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">static final Path DATA = Path.of("data", "2026-09");
+
+// revenue of one branch: read its 30 daily files, add up every row
+static BigDecimal branchRevenue(String branch) throws IOException {
+    BigDecimal total = BigDecimal.ZERO;
+    for (int day = 1; day &lt;= 30; day++) {
+        String name = "%s-2026-09-%02d.csv".formatted(branch, day);
+        List&lt;String&gt; lines = Files.readAllLines(DATA.resolve(name));
+        for (String line : lines.subList(1, lines.size())) {
+            String[] f = line.split(",");
+            BigDecimal qty = new BigDecimal(f[6]);
+            BigDecimal price = new BigDecimal(f[7]);
+            BigDecimal discount = new BigDecimal(f[8]);
+            total = total.add(qty.multiply(price).subtract(discount));
+        }
+    }
+    return total;
+}
+
+public static void main(String[] args) throws IOException {
+    long start = System.currentTimeMillis();
+    for (String branch : List.of("PNH", "REP", "BTB")) {
+        System.out.println(branch + " " + branchRevenue(branch));
+    }
+    long ms = System.currentTimeMillis() - start;
+    System.out.println("time: " + ms + " ms");
+}</code></pre>
+        <p class="small text-secondary mt-1 mb-0">Full program: <code>examples/…/slides/Slide05Sequential.java</code> (the line revenue is <code>quantity × unit_price − discount</code>). The time is from one run after a warm-up run.</p>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">PNH 1242101.79
+REP 1242681.40
+BTB 1247472.78
+time: 163 ms</code></pre>
+        <svg class="fig mt-2" viewBox="0 0 640 250" role="img" aria-label="Timeline: the sequential program handles PNH, REP and BTB one after another on the main thread; the concurrent version runs the three branches at the same time on three threads and ends earlier">
+          <text x="10" y="22" class="f-txt-b">Sequential: one thread</text>
+          <text x="10" y="58" class="f-txt-s">main</text>
+          <rect x="80" y="40" width="180" height="28" rx="5" class="f-warn"/><text x="170" y="59" text-anchor="middle" class="f-txt-s">PNH</text>
+          <rect x="260" y="40" width="180" height="28" rx="5" class="f-warn"/><text x="350" y="59" text-anchor="middle" class="f-txt-s">REP</text>
+          <rect x="440" y="40" width="180" height="28" rx="5" class="f-warn"/><text x="530" y="59" text-anchor="middle" class="f-txt-s">BTB</text>
+          <text x="10" y="108" class="f-txt-b">Concurrent: three threads</text>
+          <text x="10" y="142" class="f-txt-s">worker 1</text><rect x="80" y="124" width="266" height="26" rx="5" class="f-suc"/><text x="213" y="142" text-anchor="middle" class="f-txt-s">PNH</text>
+          <text x="10" y="176" class="f-txt-s">worker 2</text><rect x="80" y="158" width="250" height="26" rx="5" class="f-suc"/><text x="205" y="176" text-anchor="middle" class="f-txt-s">REP</text>
+          <text x="10" y="210" class="f-txt-s">worker 3</text><rect x="80" y="192" width="258" height="26" rx="5" class="f-suc"/><text x="209" y="210" text-anchor="middle" class="f-txt-s">BTB</text>
+          <line x1="346" y1="118" x2="346" y2="222" class="f-line-p f-dash"/>
+          <text x="352" y="215" class="f-txt-s">78 ms</text>
+          <line x1="620" y1="34" x2="620" y2="74" class="f-line-d f-dash"/>
+          <text x="614" y="90" text-anchor="end" class="f-txt-s">163 ms</text>
+          <line x1="80" y1="238" x2="626" y2="238" class="f-line" marker-end="url(#arr)"/><text x="80" y="232" class="f-mut">time →</text>
+        </svg>
+        <p class="small mb-1"><strong>Two reasons to use threads:</strong></p>
+        <ol class="step-list small mb-2">
+          <li><strong>Use more cores</strong> for computing: parse three branches at the same moment.</li>
+          <li><strong>Do not waste time waiting</strong>: while one task waits for a disk or the network, another task can run.</li>
+        </ol>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> "more threads is always faster". Threads cost memory and start-up time, and work that must happen in order cannot be split.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. WHAT A THREAD IS -->
+<section class="slide" data-title="What a thread is" data-topic="What a thread is: the main thread, Thread and Runnable">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · What a thread is</p>
+    <h2 class="mb-3">The main thread, <code>Thread</code> and <code>Runnable</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <p class="small mb-2">A <strong>thread</strong> runs statements one after the other. Every thread has its <strong>own stack</strong> (method calls and local variables) but all threads of a process <strong>share the heap</strong> (the objects).</p>
+        <ul class="step-list small mb-2">
+          <li><strong><code>Runnable</code></strong>: an interface with one method, <code>void run()</code>. It describes the <em>job</em>.</li>
+          <li><strong><code>Thread</code></strong>: a worker that runs a <code>Runnable</code>. <code>new Thread(job, "name")</code> only creates it; <code>start()</code> makes it run.</li>
+          <li><code>Thread.currentThread()</code> returns the thread that is running this line.</li>
+        </ul>
+        <svg class="fig" viewBox="0 0 640 230" style="max-height:34vh" role="img" aria-label="One Java process: a shared heap with objects, and three threads main, worker-1 and worker-2, each with its own stack">
+          <rect x="10" y="10" width="620" height="210" rx="12" class="f-box"/>
+          <text x="22" y="32" class="f-txt-b">Java process (one JVM)</text>
+          <rect x="30" y="45" width="580" height="55" rx="8" class="f-info"/>
+          <text x="320" y="66" text-anchor="middle" class="f-txt-b">Heap: shared by all threads</text>
+          <text x="320" y="86" text-anchor="middle" class="f-txt-s">objects: the results array, lists, MonthAggregator, ...</text>
+          <rect x="40" y="115" width="170" height="92" rx="8" class="f-warn"/><text x="125" y="135" text-anchor="middle" class="f-txt-b">main</text>
+          <rect x="235" y="115" width="170" height="92" rx="8" class="f-suc"/><text x="320" y="135" text-anchor="middle" class="f-txt-b">worker-1</text>
+          <rect x="430" y="115" width="170" height="92" rx="8" class="f-suc"/><text x="515" y="135" text-anchor="middle" class="f-txt-b">worker-2</text>
+          <text x="125" y="157" text-anchor="middle" class="f-txt-s">own stack: main(),</text><text x="125" y="173" text-anchor="middle" class="f-txt-s">local variables</text>
+          <text x="320" y="157" text-anchor="middle" class="f-txt-s">own stack: run(),</text><text x="320" y="173" text-anchor="middle" class="f-txt-s">local variables</text>
+          <text x="515" y="157" text-anchor="middle" class="f-txt-s">own stack: run(),</text><text x="515" y="173" text-anchor="middle" class="f-txt-s">local variables</text>
+          <text x="125" y="196" text-anchor="middle" class="f-mut">next statement</text><text x="320" y="196" text-anchor="middle" class="f-mut">next statement</text><text x="515" y="196" text-anchor="middle" class="f-mut">next statement</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">Thread me = Thread.currentThread();
+System.out.println("1. main runs on: " + me.getName());
+
+// a Runnable written as a lambda: the job, not yet a thread
+Runnable job = () -&gt; {
+    String name = Thread.currentThread().getName();
+    System.out.println("2. job runs on: " + name);
+};
+
+Thread worker = new Thread(job, "worker-1");   // created
+worker.start();                                // now it runs
+worker.join();                                 // wait for it
+System.out.println("3. main continues");
+
+Thread second = new Thread(new PrintJob(), "worker-2");
+second.start();
+second.join();
+
+// a Runnable written as a class
+static class PrintJob implements Runnable {
+    @Override
+    public void run() {
+        String name = Thread.currentThread().getName();
+        System.out.println("4. PrintJob runs on: " + name);
+    }
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">1. main runs on: main
+2. job runs on: worker-1
+3. main continues
+4. PrintJob runs on: worker-2</code></pre>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> creating a <code>Thread</code> and forgetting <code>start()</code>. A new <code>Thread</code> object runs nothing until <code>start()</code> is called.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. START AND JOIN -->
+<section class="slide dense" data-title="start() and join()" data-topic="Starting and waiting: start(), join(), sleep() and thread names">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Starting and waiting</p>
+    <h2 class="mb-3">One thread per branch: <code>start()</code> them all, then <code>join()</code> them all</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">List&lt;String&gt; branches = List.of("PNH", "REP", "BTB");
+BigDecimal[] results = new BigDecimal[3];   // one slot per thread
+List&lt;Thread&gt; threads = new ArrayList&lt;&gt;();
+long start = System.currentTimeMillis();
+
+for (int i = 0; i &lt; 3; i++) {
+    int slot = i;                  // the lambda needs a final copy
+    String branch = branches.get(i);
+    Thread t = new Thread(() -&gt; {
+        try {
+            results[slot] = branchRevenue(branch);
+        } catch (IOException e) { // run() cannot throw it
+            throw new UncheckedIOException(e);
+        }
+    }, "worker-" + branch);
+    threads.add(t);
+    t.start();                     // the three threads run together
+}
+for (Thread t : threads) {
+    t.join();                      // main waits for each thread
+}
+for (int i = 0; i &lt; 3; i++) {
+    System.out.println(branches.get(i) + " " + results[i]);
+}
+long ms = System.currentTimeMillis() - start;
+System.out.println("time: " + ms + " ms");</code></pre>
+        <p class="small text-secondary mt-1 mb-0"><code>branchRevenue</code> is the method of slide 5. Full program: <code>Slide07OneThreadPerBranch.java</code>.</p>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">PNH 1242101.79
+REP 1242681.40
+BTB 1247472.78
+time: 78 ms</code></pre>
+        <p class="small text-secondary mt-1">Same totals as slide 5, about twice as fast (one run each, after a warm-up run, on a PC with 24 logical CPUs; your times will differ).</p>
+        <svg class="fig" viewBox="0 0 640 220" style="max-height:30vh" role="img" aria-label="Timeline of main starting three worker threads, then waiting in join until each worker has finished, then printing">
+          <text x="10" y="40" class="f-txt-s">main</text>
+          <line x1="90" y1="36" x2="160" y2="36" class="f-line-p"/>
+          <line x1="160" y1="36" x2="470" y2="36" class="f-line f-dash"/>
+          <line x1="470" y1="36" x2="620" y2="36" class="f-line-p"/>
+          <text x="315" y="28" text-anchor="middle" class="f-mut">join(): main waits</text>
+          <text x="545" y="28" text-anchor="middle" class="f-mut">print results</text>
+          <text x="10" y="90" class="f-txt-s">worker-PNH</text><rect x="110" y="76" width="360" height="24" rx="5" class="f-suc"/>
+          <text x="10" y="135" class="f-txt-s">worker-REP</text><rect x="130" y="121" width="320" height="24" rx="5" class="f-suc"/>
+          <text x="10" y="180" class="f-txt-s">worker-BTB</text><rect x="150" y="166" width="300" height="24" rx="5" class="f-suc"/>
+          <line x1="110" y1="38" x2="110" y2="74" class="f-line" marker-end="url(#arr)"/><line x1="130" y1="38" x2="130" y2="119" class="f-line" marker-end="url(#arr)"/><line x1="150" y1="38" x2="150" y2="164" class="f-line" marker-end="url(#arr)"/>
+          <text x="96" y="60" text-anchor="end" class="f-mut">start()</text>
+          <path d="M470 76 V40" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="476" y="64" class="f-mut">last one ends</text>
+          <line x1="90" y1="210" x2="626" y2="210" class="f-line" marker-end="url(#arr)"/><text x="90" y="204" class="f-mut">time →</text>
+        </svg>
+        <ul class="step-list small mt-2 mb-2">
+          <li><strong><code>start()</code></strong> returns at once: main continues while the new thread runs.</li>
+          <li><strong><code>join()</code></strong> makes the calling thread wait until that thread has ended. After <code>join()</code>, main can safely read <code>results</code>.</li>
+          <li><code>run()</code> of a <code>Runnable</code> cannot throw <code>IOException</code>, so the lambda wraps it in <code>UncheckedIOException</code>.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> no <code>join()</code>. Main prints while the workers still work, and <code>results[i]</code> is still <code>null</code>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. SLEEP, NAMES, STATES -->
+<section class="slide" data-title="sleep(), names and thread states">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Starting and waiting</p>
+    <h2 class="mb-3"><code>sleep()</code>, thread names, the life of a thread, and <code>run()</code> by mistake</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">Runnable nap = () -&gt; {
+    try {
+        Thread.sleep(500);              // pause this thread 0.5 s
+    } catch (InterruptedException e) {
+        System.out.println("woken up early");
+    }
+};
+Thread t = new Thread(nap, "sleeper");
+System.out.println(t.getName() + " is " + t.getState());
+t.start();
+Thread.sleep(100);                      // main sleeps 0.1 s
+System.out.println(t.getName() + " is " + t.getState());
+t.join();
+System.out.println(t.getName() + " is " + t.getState());
+
+// MISTAKE: run() is a normal method call, no new thread starts
+Thread wrong = new Thread(() -&gt; System.out.println("run() on "
+        + Thread.currentThread().getName()), "worker");
+wrong.run();</code></pre>
+<pre class="mt-2"><code class="language-plaintext">sleeper is NEW
+sleeper is TIMED_WAITING
+sleeper is TERMINATED
+run() on main</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> NEW: new Thread(job)
+  NEW --> RUNNABLE: start()
+  RUNNABLE --> TIMED_WAITING: sleep(ms)
+  TIMED_WAITING --> RUNNABLE: time is over
+  RUNNABLE --> WAITING: join()
+  WAITING --> RUNNABLE: other thread ended
+  RUNNABLE --> TERMINATED: run() returns
+  TERMINATED --> [*]
+</pre>
+        <table class="table table-sm table-bordered small mt-2 mb-2">
+          <thead class="table-active"><tr><th>Method</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>Thread.sleep(ms)</code></td><td>The <em>current</em> thread pauses; other threads keep running. Throws <code>InterruptedException</code> if someone wakes it early.</td></tr>
+            <tr><td><code>new Thread(job, "name")</code>, <code>getName()</code></td><td>Names make output and error messages readable. Unnamed threads are called <code>Thread-0</code>, <code>Thread-1</code>, …</td></tr>
+            <tr><td><code>getState()</code></td><td><code>NEW</code>, <code>RUNNABLE</code>, <code>TIMED_WAITING</code>, <code>WAITING</code>, <code>BLOCKED</code> (Chapter 05), <code>TERMINATED</code>.</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-bug"></i> <strong>Typical mistake:</strong> <code>t.run()</code> instead of <code>t.start()</code>. It compiles and "works", but the job runs on <code>main</code>: there is no second thread and no speed-up. A thread can be started only once.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. INTERLEAVING -->
+<section class="slide" data-title="Interleaving" data-topic="Interleaving: why output order changes, and a first race condition">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Interleaving</p>
+    <h2 class="mb-3">Why the order of the output changes from run to run</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+<pre><code class="language-java">Runnable printer = () -&gt; {
+    String me = Thread.currentThread().getName();
+    for (int i = 1; i &lt;= 3; i++) {
+        System.out.println(me + " file " + i);
+    }
+};
+Thread a = new Thread(printer, "PNH");
+Thread b = new Thread(printer, "REP");
+a.start();
+b.start();
+a.join();
+b.join();
+System.out.println("done");</code></pre>
+        <p class="small mt-2 mb-0">The scheduler of the operating system decides when each thread runs, and it may pause a thread after any statement. So the steps of two threads mix in an order that nobody chose: this is called <strong>interleaving</strong>.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-2 mb-2">
+          <div class="col-4"><p class="small fw-semibold mb-1">Run 1</p>
+<pre><code class="language-plaintext">PNH file 1
+PNH file 2
+PNH file 3
+REP file 1
+REP file 2
+REP file 3
+done</code></pre></div>
+          <div class="col-4"><p class="small fw-semibold mb-1">Run 2</p>
+<pre><code class="language-plaintext">PNH file 1
+REP file 1
+PNH file 2
+REP file 2
+PNH file 3
+REP file 3
+done</code></pre></div>
+          <div class="col-4"><p class="small fw-semibold mb-1">Run 3</p>
+<pre><code class="language-plaintext">REP file 1
+REP file 2
+REP file 3
+PNH file 1
+PNH file 2
+PNH file 3
+done</code></pre></div>
+        </div>
+        <p class="small text-secondary mb-2">Real runs of the program: 30 runs gave 9 different orders. <code>done</code> is always last because of the two <code>join()</code> calls.</p>
+        <svg class="fig" viewBox="0 0 640 140" style="max-height:20vh" role="img" aria-label="One core switching between thread PNH and thread REP in time slices chosen by the scheduler">
+          <text x="10" y="40" class="f-txt-s">thread PNH</text>
+          <text x="10" y="90" class="f-txt-s">thread REP</text>
+          <rect x="100" y="26" width="90" height="22" rx="4" class="f-warn"/><rect x="290" y="26" width="60" height="22" rx="4" class="f-warn"/><rect x="450" y="26" width="80" height="22" rx="4" class="f-warn"/>
+          <rect x="190" y="76" width="100" height="22" rx="4" class="f-info"/><rect x="350" y="76" width="100" height="22" rx="4" class="f-info"/><rect x="530" y="76" width="70" height="22" rx="4" class="f-info"/>
+          <text x="370" y="125" text-anchor="middle" class="f-mut">the scheduler switches threads at moments the program does not control</text>
+        </svg>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> a program (or a test) that expects a fixed order of lines from several threads. If the order matters, collect the results first and print them from one thread after <code>join()</code>, as on slide 7.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. FIRST RACE CONDITION -->
+<section class="slide dense" data-title="A first race condition">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Interleaving</p>
+    <h2 class="mb-3">A first race condition: two cashiers, one counter</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">static int receipts = 0;                 // shared by both threads
+
+static void countTwice() throws InterruptedException {
+    Runnable cashier = () -&gt; {
+        for (int i = 0; i &lt; 100_000; i++) {
+            receipts++;                  // read, add 1, write back
+        }
+    };
+    Thread a = new Thread(cashier, "cashier-A");
+    Thread b = new Thread(cashier, "cashier-B");
+    a.start();
+    b.start();
+    a.join();
+    b.join();
+    System.out.println("receipts = " + receipts + " (expected 200000)");
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">run 1: receipts = 119882 (expected 200000)
+run 2: receipts = 189111 (expected 200000)
+run 3: receipts = 200000 (expected 200000)</code></pre>
+        <p class="small text-secondary mt-1 mb-0">Three real runs. The result changes, and sometimes it is right, which makes the bug hard to find.</p>
+      </div>
+      <div class="col-lg-6">
+        <p class="small mb-2"><code>receipts++</code> looks like one step, but the CPU does three: <strong>read</strong> the value, <strong>add 1</strong>, <strong>write</strong> it back. If both threads read before either writes, one update is lost: a <strong>race condition</strong> called a <strong>lost update</strong>.</p>
+        <svg class="fig" viewBox="0 0 640 200" style="max-height:30vh" role="img" aria-label="Thread A and thread B both read 41, both add one, both write 42: one of the two increments is lost">
+          <text x="120" y="20" text-anchor="middle" class="f-txt-b">cashier-A</text>
+          <text x="320" y="20" text-anchor="middle" class="f-txt-b">receipts</text>
+          <text x="520" y="20" text-anchor="middle" class="f-txt-b">cashier-B</text>
+          <rect x="285" y="30" width="70" height="150" rx="8" class="f-box2"/>
+          <text x="320" y="55" text-anchor="middle" class="f-txt">41</text>
+          <text x="320" y="165" text-anchor="middle" class="f-txt">42</text>
+          <rect x="60" y="40" width="120" height="26" rx="5" class="f-warn"/><text x="120" y="58" text-anchor="middle" class="f-txt-s">1. read 41</text>
+          <rect x="460" y="76" width="120" height="26" rx="5" class="f-info"/><text x="520" y="94" text-anchor="middle" class="f-txt-s">2. read 41</text>
+          <rect x="60" y="112" width="120" height="26" rx="5" class="f-warn"/><text x="120" y="130" text-anchor="middle" class="f-txt-s">3. write 42</text>
+          <rect x="460" y="148" width="120" height="26" rx="5" class="f-dan"/><text x="520" y="166" text-anchor="middle" class="f-txt-s">4. write 42</text>
+          <line x1="283" y1="52" x2="182" y2="52" class="f-line" marker-end="url(#arr)"/>
+          <line x1="357" y1="88" x2="458" y2="88" class="f-line" marker-end="url(#arr)"/>
+          <line x1="182" y1="125" x2="283" y2="150" class="f-line" marker-end="url(#arr)"/>
+          <line x1="458" y1="161" x2="357" y2="161" class="f-line-d" marker-end="url(#arr-d)"/>
+          <text x="320" y="196" text-anchor="middle" class="f-txt-s">two sales counted, the counter grew by one</text>
+        </svg>
+        <p class="small fw-semibold mt-2 mb-1">The fix of this chapter: do not share. Each thread counts in its own slot.</p>
+<pre><code class="language-java">int[] perThread = new int[2];        // slot 0 for A, slot 1 for B
+Thread a = new Thread(() -&gt; {
+    for (int i = 0; i &lt; 100_000; i++) perThread[0]++;
+});
+Thread b = new Thread(() -&gt; {
+    for (int i = 0; i &lt; 100_000; i++) perThread[1]++;
+});
+a.start();
+b.start();
+a.join();
+b.join();
+int total = perThread[0] + perThread[1];   // after join: 200000</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Other fixes (<code>synchronized</code>, <code>AtomicInteger</code>) are the subject of Chapter 05. Here we choose structures where threads do not share changing data.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. THREAD POOLS -->
+<section class="slide dense" data-title="ExecutorService, Callable and Future" data-topic="Thread pools: ExecutorService, Callable and Future">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Thread pools</p>
+    <h2 class="mb-3">A thread pool: <code>ExecutorService</code>, <code>Callable</code> and <code>Future</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">List&lt;String&gt; branches = List.of("PNH", "REP", "BTB");
+try (ExecutorService pool = Executors.newFixedThreadPool(3)) {
+    List&lt;Future&lt;BigDecimal&gt;&gt; futures = new ArrayList&lt;&gt;();
+    for (String branch : branches) {
+        // a Callable returns a value and may throw an exception
+        Callable&lt;BigDecimal&gt; task = () -&gt; {
+            String me = Thread.currentThread().getName();
+            System.out.println(me + " computes " + branch);
+            return branchRevenue(branch);
+        };
+        futures.add(pool.submit(task));      // returns at once
+    }
+    for (int i = 0; i &lt; branches.size(); i++) {
+        BigDecimal revenue = futures.get(i).get();   // waits
+        System.out.println(branches.get(i) + " " + revenue);
+    }
+}   // close(): wait for the tasks, then stop the threads</code></pre>
+<pre class="mt-2"><code class="language-plaintext">pool-1-thread-3 computes BTB
+pool-1-thread-1 computes PNH
+pool-1-thread-2 computes REP
+PNH 1242101.79
+REP 1242681.40
+BTB 1247472.78</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-2">
+          <li>A <strong>thread pool</strong> is a group of threads that are created once and reused for many tasks. In Java it is an <strong><code>ExecutorService</code></strong>.</li>
+          <li>A <strong><code>Callable&lt;V&gt;</code></strong> is a task that <em>returns</em> a <code>V</code> and <em>may throw</em> a checked exception (a <code>Runnable</code> can do neither).</li>
+          <li><code>submit(task)</code> returns a <strong><code>Future&lt;V&gt;</code></strong> at once: a receipt for a result that comes later. <code>get()</code> waits for it.</li>
+        </ul>
+        <svg class="fig" viewBox="0 0 640 230" style="max-height:30vh" role="img" aria-label="main submits three tasks into the task queue of a pool with three worker threads; each submit returns a Future that later holds the result">
+          <rect x="10" y="80" width="90" height="60" rx="8" class="f-box"/><text x="55" y="108" text-anchor="middle" class="f-txt-b">main</text><text x="55" y="125" text-anchor="middle" class="f-mut">submit(task)</text>
+          <line x1="100" y1="110" x2="146" y2="110" class="f-line" marker-end="url(#arr)"/>
+          <rect x="150" y="20" width="300" height="180" rx="12" class="f-pri"/>
+          <text x="300" y="42" text-anchor="middle" class="f-txt-b">ExecutorService (pool of 3)</text>
+          <rect x="165" y="95" width="26" height="30" class="f-warn"/><rect x="191" y="95" width="26" height="30" class="f-warn"/><rect x="217" y="95" width="26" height="30" class="f-box2"/>
+          <text x="204" y="145" text-anchor="middle" class="f-mut">task queue</text>
+          <line x1="245" y1="110" x2="306" y2="70" class="f-line" marker-end="url(#arr)"/>
+          <line x1="245" y1="110" x2="306" y2="110" class="f-line" marker-end="url(#arr)"/>
+          <line x1="245" y1="110" x2="306" y2="150" class="f-line" marker-end="url(#arr)"/>
+          <rect x="310" y="55" width="125" height="30" rx="6" class="f-suc"/><text x="372" y="75" text-anchor="middle" class="f-txt-s">pool-1-thread-1</text>
+          <rect x="310" y="95" width="125" height="30" rx="6" class="f-suc"/><text x="372" y="115" text-anchor="middle" class="f-txt-s">pool-1-thread-2</text>
+          <rect x="310" y="135" width="125" height="30" rx="6" class="f-suc"/><text x="372" y="155" text-anchor="middle" class="f-txt-s">pool-1-thread-3</text>
+          <text x="300" y="188" text-anchor="middle" class="f-mut">threads are reused for the next task</text>
+          <line x1="450" y1="110" x2="496" y2="110" class="f-line-s" marker-end="url(#arr-s)"/>
+          <rect x="500" y="65" width="130" height="90" rx="8" class="f-box"/>
+          <text x="565" y="88" text-anchor="middle" class="f-txt-b">Future</text>
+          <text x="565" y="108" text-anchor="middle" class="f-txt-s">get() waits,</text>
+          <text x="565" y="124" text-anchor="middle" class="f-txt-s">then gives the</text>
+          <text x="565" y="140" text-anchor="middle" class="f-txt-s">result</text>
+        </svg>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> forgetting to close the pool. Its threads keep the program alive after <code>main</code> ends. <code>try (ExecutorService pool = …)</code> calls <code>close()</code> for you (Java 19 and later).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. FUTURE AND FAILURES -->
+<section class="slide" data-title="Future.get(), failures and pool size">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Thread pools</p>
+    <h2 class="mb-3"><code>Future.get()</code>, a failing task, and how many threads</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">int cores = Runtime.getRuntime().availableProcessors();
+System.out.println("cores: " + cores);
+try (ExecutorService pool = Executors.newFixedThreadPool(cores)) {
+    Future&lt;BigDecimal&gt; ok = pool.submit(() -&gt; branchRevenue("PNH"));
+    // there is no branch XYZ: this task throws NoSuchFileException
+    Future&lt;BigDecimal&gt; bad = pool.submit(() -&gt; branchRevenue("XYZ"));
+
+    System.out.println("PNH done? " + ok.isDone());
+    System.out.println("PNH " + ok.get());
+    try {
+        bad.get();
+    } catch (ExecutionException e) {
+        // the task's own exception is inside: getCause()
+        Throwable cause = e.getCause();
+        System.out.println("XYZ failed: "
+                + cause.getClass().getSimpleName());
+    }
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">cores: 24
+PNH done? false
+PNH 1242101.79
+XYZ failed: NoSuchFileException</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre class="mermaid">
+sequenceDiagram
+  participant M as main
+  participant P as pool thread
+  M->>P: submit(task)
+  P-->>M: Future (at once)
+  Note over M: continues working
+  M->>M: get()
+  Note over M: waits ...
+  P-->>M: the result, or ExecutionException
+</pre>
+        <ul class="step-list small mt-2 mb-2">
+          <li>An exception inside a task does <strong>not</strong> stop the program. It is kept in the <code>Future</code> and comes out of <code>get()</code> wrapped in an <code>ExecutionException</code>; <code>getCause()</code> gives the real one.</li>
+          <li>Other <code>Future</code> methods: <code>isDone()</code>, <code>get(5, TimeUnit.SECONDS)</code>, <code>cancel(true)</code>.</li>
+          <li><strong>How many threads?</strong> For computing (CPU-bound): about the number of cores, <code>availableProcessors()</code>. For waiting (I/O-bound): many more, which is why virtual threads exist (next slide).</li>
+        </ul>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-bug"></i> <strong>Typical mistake:</strong> never calling <code>get()</code>. The exception of a failed task is then lost silently, and the report is incomplete.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. VIRTUAL THREADS -->
+<section class="slide dense" data-title="Virtual threads" data-topic="Virtual threads: many cheap threads for waiting tasks">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Virtual threads</p>
+    <h2 class="mb-3">Virtual threads: many cheap threads for tasks that wait</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">// stands for a slow call, for example to a branch server
+static void waitForBranchServer() {
+    try {
+        Thread.sleep(100);                     // 0.1 s of waiting
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    }
+}
+
+static long runTasks(ExecutorService executor, int tasks) {
+    long start = System.currentTimeMillis();
+    for (int i = 0; i &lt; tasks; i++) {
+        executor.submit(() -&gt; waitForBranchServer());
+    }
+    executor.close();                          // waits for all tasks
+    return System.currentTimeMillis() - start;
+}
+
+public static void main(String[] args) throws InterruptedException {
+    long platform = runTasks(Executors.newFixedThreadPool(100), 10_000);
+    System.out.println("100 platform threads: " + platform + " ms");
+
+    long virtual = runTasks(Executors.newVirtualThreadPerTaskExecutor(),
+            10_000);
+    System.out.println("virtual threads:      " + virtual + " ms");
+
+    Thread v = Thread.ofVirtual().name("one-virtual").start(
+            () -&gt; System.out.println(Thread.currentThread()));
+    v.join();
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">100 platform threads: 10183 ms
+virtual threads:      178 ms
+VirtualThread[#10178,one-virtual]/runnable@ForkJoinPool-1-worker-12</code></pre>
+        <p class="small mt-2 mb-2">A normal Java thread is a <strong>platform thread</strong>: one operating-system thread, about 1 MB of stack, so a few thousand at most. A <strong>virtual thread</strong> (JEP 444, Java 21) is managed by the JVM. When it waits, the JVM parks it and runs another virtual thread on the same <strong>carrier</strong> (a platform thread).</p>
+        <svg class="fig" viewBox="0 0 640 200" style="max-height:28vh" role="img" aria-label="Many virtual threads above three carrier platform threads; running virtual threads are mounted on a carrier, waiting ones are parked">
+          <text x="10" y="22" class="f-txt-b">10,000 virtual threads</text>
+          <circle cx="40" cy="55" r="11" class="f-suc"/><circle cx="75" cy="55" r="11" class="f-box2"/><circle cx="110" cy="55" r="11" class="f-box2"/><circle cx="145" cy="55" r="11" class="f-suc"/><circle cx="180" cy="55" r="11" class="f-box2"/><circle cx="215" cy="55" r="11" class="f-box2"/><circle cx="250" cy="55" r="11" class="f-box2"/><circle cx="285" cy="55" r="11" class="f-suc"/><circle cx="320" cy="55" r="11" class="f-box2"/><circle cx="355" cy="55" r="11" class="f-box2"/><circle cx="390" cy="55" r="11" class="f-box2"/><circle cx="425" cy="55" r="11" class="f-box2"/>
+          <text x="470" y="59" class="f-txt-s">… parked while they sleep</text>
+          <line x1="40" y1="67" x2="100" y2="128" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="145" y1="67" x2="300" y2="128" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="285" y1="67" x2="500" y2="128" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="560" y="100" text-anchor="middle" class="f-mut">mounted when ready</text>
+          <rect x="40" y="132" width="150" height="32" rx="6" class="f-warn"/><text x="115" y="153" text-anchor="middle" class="f-txt-s">carrier 1</text>
+          <rect x="240" y="132" width="150" height="32" rx="6" class="f-warn"/><text x="315" y="153" text-anchor="middle" class="f-txt-s">carrier 2</text>
+          <rect x="440" y="132" width="150" height="32" rx="6" class="f-warn"/><text x="515" y="153" text-anchor="middle" class="f-txt-s">carrier 3</text>
+          <text x="320" y="190" text-anchor="middle" class="f-mut">carriers: platform threads, about one per core</text>
+        </svg>
+        <p class="small mt-2 mb-2"><strong>The arithmetic:</strong> 10,000 tasks × 0.1 s on 100 threads = 100 rounds × 0.1 s ≈ <strong>10 s</strong>. With one virtual thread per task, all wait at the same time: ≈ 0.1 s plus overhead.</p>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> expecting virtual threads to make <em>computing</em> faster. They help tasks that <em>wait</em>; for CPU work the number of cores is still the limit. Create a new one per task; do not put virtual threads in a pool.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. SPLIT AND COMBINE -->
+<section class="slide dense" data-title="Structure 1: split and combine" data-topic="Structure 1: split the work, combine the results">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Structure 1</p>
+    <h2 class="mb-3">Split the work, combine the results: <code>PoolReportEngine</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">@Override
+public MonthlyReport generate(YearMonth month, Path dataDir) {
+    try (ExecutorService pool = Executors.newFixedThreadPool(threads)) {
+        // 1. split: one task per file; each task returns its own result
+        List&lt;Future&lt;MonthAggregator&gt;&gt; futures = new ArrayList&lt;&gt;();
+        for (Path file : DataFiles.list(month, dataDir)) {
+            futures.add(pool.submit(() -&gt; DataFiles.aggregateFile(file)));
+        }
+        // 2. combine: wait for each result and merge it into the total
+        MonthAggregator total = new MonthAggregator();
+        for (Future&lt;MonthAggregator&gt; future : futures) {
+            total.merge(future.get());
+        }
+        return total.toReport(month);
+    } catch (IOException e) {
+        throw new UncheckedIOException(e);
+    } catch (ExecutionException e) {           // a task threw an exception
+        throw new IllegalStateException("a file task failed", e.getCause());
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw new IllegalStateException("interrupted", e);
+    }
+}</code></pre>
+<pre class="mt-2"><code class="language-java">ReportEngine sequential = new SequentialReportEngine();
+ReportEngine pool = new PoolReportEngine(4);
+MonthlyReport expected = sequential.generate(MONTH, DATA_DIR);
+MonthlyReport actual = pool.generate(MONTH, DATA_DIR);
+System.out.println("chain revenue " + actual.chain().revenue());
+System.out.println("same report: " + actual.equals(expected));</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 300" style="max-height:38vh" role="img" aria-label="Ninety files become ninety tasks; each task returns its own partial MonthAggregator; main merges the partial results into one report">
+          <text x="80" y="20" text-anchor="middle" class="f-txt-b">1. split</text>
+          <text x="320" y="20" text-anchor="middle" class="f-txt-b">tasks in the pool</text>
+          <text x="555" y="20" text-anchor="middle" class="f-txt-b">2. combine</text>
+          <rect x="20" y="40" width="120" height="28" rx="5" class="f-box"/><text x="80" y="59" text-anchor="middle" class="f-txt-s">BTB-…-01.csv</text>
+          <rect x="20" y="80" width="120" height="28" rx="5" class="f-box"/><text x="80" y="99" text-anchor="middle" class="f-txt-s">BTB-…-02.csv</text>
+          <text x="80" y="135" text-anchor="middle" class="f-txt">⋮</text>
+          <rect x="20" y="160" width="120" height="28" rx="5" class="f-box"/><text x="80" y="179" text-anchor="middle" class="f-txt-s">REP-…-30.csv</text>
+          <text x="80" y="210" text-anchor="middle" class="f-mut">90 files</text>
+          <line x1="140" y1="54" x2="206" y2="54" class="f-line" marker-end="url(#arr)"/>
+          <line x1="140" y1="94" x2="206" y2="94" class="f-line" marker-end="url(#arr)"/>
+          <line x1="140" y1="174" x2="206" y2="174" class="f-line" marker-end="url(#arr)"/>
+          <rect x="210" y="40" width="110" height="28" rx="5" class="f-warn"/><text x="265" y="59" text-anchor="middle" class="f-txt-s">task: read, parse</text>
+          <rect x="210" y="80" width="110" height="28" rx="5" class="f-warn"/><text x="265" y="99" text-anchor="middle" class="f-txt-s">task: read, parse</text>
+          <rect x="210" y="160" width="110" height="28" rx="5" class="f-warn"/><text x="265" y="179" text-anchor="middle" class="f-txt-s">task: read, parse</text>
+          <rect x="335" y="40" width="95" height="28" rx="5" class="f-suc"/><text x="382" y="59" text-anchor="middle" class="f-txt-s">own result</text>
+          <rect x="335" y="80" width="95" height="28" rx="5" class="f-suc"/><text x="382" y="99" text-anchor="middle" class="f-txt-s">own result</text>
+          <rect x="335" y="160" width="95" height="28" rx="5" class="f-suc"/><text x="382" y="179" text-anchor="middle" class="f-txt-s">own result</text>
+          <line x1="320" y1="54" x2="333" y2="54" class="f-line"/><line x1="320" y1="94" x2="333" y2="94" class="f-line"/><line x1="320" y1="174" x2="333" y2="174" class="f-line"/>
+          <line x1="430" y1="54" x2="496" y2="100" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="430" y1="94" x2="496" y2="108" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="430" y1="174" x2="496" y2="122" class="f-line-s" marker-end="url(#arr-s)"/>
+          <rect x="500" y="85" width="125" height="50" rx="8" class="f-pri"/><text x="562" y="106" text-anchor="middle" class="f-txt-s">main: get() and</text><text x="562" y="123" text-anchor="middle" class="f-txt-s">merge, in order</text>
+          <line x1="562" y1="135" x2="562" y2="176" class="f-line" marker-end="url(#arr)"/>
+          <rect x="500" y="180" width="125" height="40" rx="8" class="f-box"/><text x="562" y="205" text-anchor="middle" class="f-txt-s">MonthlyReport</text>
+          <text x="320" y="255" text-anchor="middle" class="f-txt-s">no task touches another task's data:</text>
+          <text x="320" y="273" text-anchor="middle" class="f-txt-s">no shared changing state, so no race condition</text>
+        </svg>
+<pre class="mt-2"><code class="language-plaintext">chain revenue 3732255.97
+same report: true</code></pre>
+        <ul class="step-list small mt-2 mb-2">
+          <li><strong>Split</strong>: one task per file. <code>DataFiles.aggregateFile</code> (starter kit) reads and parses one file into a <em>new</em> <code>MonthAggregator</code>.</li>
+          <li><strong>Combine</strong>: only main merges, after <code>get()</code>, so the merge needs no protection.</li>
+          <li>This is Lab-04 Task 2. Its test compares the report with the sequential engine for 1, 2, 4 and 8 threads.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> calling <code>get()</code> right after each <code>submit()</code>. Main then waits for task 1 before it submits task 2: the program is sequential again.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. PRODUCER-CONSUMER -->
+<section class="slide dense" data-title="Structure 2: producer-consumer" data-topic="Structure 2: producer-consumer with a BlockingQueue">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Structure 2</p>
+    <h2 class="mb-3">Producer-consumer with a <code>BlockingQueue</code> and a poison pill</h2>
+    <div class="row g-3 align-items-center mb-2">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 170" style="max-height:24vh" role="img" aria-label="A producer puts items into a bounded queue of capacity two; a consumer takes them; when the queue is full the producer waits; a STOP pill ends the consumer">
+          <rect x="10" y="55" width="130" height="60" rx="10" class="f-info"/><text x="75" y="81" text-anchor="middle" class="f-txt-b">producer</text><text x="75" y="99" text-anchor="middle" class="f-mut">reads files (I/O)</text>
+          <line x1="140" y1="85" x2="216" y2="85" class="f-line" marker-end="url(#arr)"/><text x="178" y="77" text-anchor="middle" class="f-txt-s">put()</text>
+          <rect x="220" y="65" width="50" height="40" class="f-pri"/><rect x="270" y="65" width="50" height="40" class="f-pri"/>
+          <text x="270" y="125" text-anchor="middle" class="f-txt-s">ArrayBlockingQueue, capacity 2</text>
+          <line x1="320" y1="85" x2="396" y2="85" class="f-line" marker-end="url(#arr)"/><text x="358" y="77" text-anchor="middle" class="f-txt-s">take()</text>
+          <rect x="400" y="55" width="130" height="60" rx="10" class="f-warn"/><text x="465" y="81" text-anchor="middle" class="f-txt-b">consumer</text><text x="465" y="99" text-anchor="middle" class="f-mut">parses (CPU)</text>
+          <path d="M270 63 V25 H75 V51" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="172" y="18" text-anchor="middle" class="f-txt-s">full: put() waits</text>
+          <path d="M270 107 V150 H465 V119" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="400" y="164" text-anchor="middle" class="f-txt-s">empty: take() waits</text>
+          <rect x="550" y="65" width="80" height="40" rx="6" class="f-dan"/><text x="590" y="83" text-anchor="middle" class="f-txt-s">"STOP"</text><text x="590" y="98" text-anchor="middle" class="f-mut">poison pill</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-0">The <strong>producer</strong> makes work items, the <strong>consumer</strong> uses them, and a <strong><code>BlockingQueue</code></strong> sits between them. Each side runs at its own speed. A <strong>bounded</strong> queue (fixed capacity) stops a fast producer from filling the memory: <code>put()</code> waits while it is full. A <strong>poison pill</strong> is a special item that means "no more work".</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-6">
+<pre><code class="language-java">BlockingQueue&lt;String&gt; queue = new ArrayBlockingQueue&lt;&gt;(2);  // max 2
+String POISON = "STOP";               // "no more work" message
+
+Thread producer = new Thread(() -&gt; {
+    try {
+        for (int i = 1; i &lt;= 5; i++) {
+            String file = "PNH-2026-09-0" + i + ".csv";
+            queue.put(file);          // waits while queue is full
+            System.out.println("put  " + file);
+        }
+        queue.put(POISON);            // one pill per consumer
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    }
+}, "producer");</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">Thread consumer = new Thread(() -&gt; {
+    try {
+        while (true) {
+            String file = queue.take();   // waits while empty
+            if (file.equals(POISON)) break;
+            System.out.println("take " + file);
+            Thread.sleep(50);             // slow work: parsing
+        }
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    }
+}, "consumer");
+
+producer.start();
+consumer.start();
+producer.join();
+consumer.join();</code></pre>
+        <div class="row g-2 mt-1">
+          <div class="col-6">
+<pre><code class="language-plaintext">put  PNH-2026-09-01.csv
+take PNH-2026-09-01.csv
+put  PNH-2026-09-02.csv
+put  PNH-2026-09-03.csv
+take PNH-2026-09-02.csv
+put  PNH-2026-09-04.csv
+take PNH-2026-09-03.csv
+put  PNH-2026-09-05.csv
+take PNH-2026-09-04.csv
+take PNH-2026-09-05.csv</code></pre>
+          </div>
+          <div class="col-6 small">
+            <p class="mb-1">File 4 can go in only after file 2 is taken (50 ms later): the full queue made the producer wait. The two threads print at the same time, so lines can swap from run to run.</p>
+            <div class="alert alert-danger small mb-0 p-2"><i class="bi bi-bug"></i> <strong>Mistake:</strong> two consumers but one pill. One consumer stops; the other waits in <code>take()</code> forever and the program never ends. Pills = consumers.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. PIPELINE -->
+<section class="slide dense" data-title="Structure 3: pipeline" data-topic="Structure 3: pipeline of stages">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Structure 3</p>
+    <h2 class="mb-3">A pipeline: read → parse → merge, one thread per stage</h2>
+    <svg class="fig mb-2" viewBox="0 0 640 120" style="max-height:17vh" role="img" aria-label="Three stages read, parse and merge connected by two bounded queues; a poison pill travels through all stages">
+      <rect x="10" y="30" width="130" height="54" rx="10" class="f-info"/><text x="75" y="53" text-anchor="middle" class="f-txt-b">1. read</text><text x="75" y="71" text-anchor="middle" class="f-mut">I/O · DataFiles.read</text>
+      <rect x="150" y="42" width="22" height="30" class="f-pri"/><rect x="172" y="42" width="22" height="30" class="f-pri"/><rect x="194" y="42" width="22" height="30" class="f-box2"/>
+      <text x="183" y="96" text-anchor="middle" class="f-mut">files queue</text>
+      <rect x="225" y="30" width="150" height="54" rx="10" class="f-warn"/><text x="300" y="53" text-anchor="middle" class="f-txt-b">2. parse</text><text x="300" y="71" text-anchor="middle" class="f-mut">CPU · DataFiles.parse</text>
+      <rect x="385" y="42" width="22" height="30" class="f-pri"/><rect x="407" y="42" width="22" height="30" class="f-box2"/><rect x="429" y="42" width="22" height="30" class="f-box2"/>
+      <text x="418" y="96" text-anchor="middle" class="f-mut">parts queue</text>
+      <rect x="460" y="30" width="170" height="54" rx="10" class="f-suc"/><text x="545" y="53" text-anchor="middle" class="f-txt-b">3. merge</text><text x="545" y="71" text-anchor="middle" class="f-mut">one total, then the report</text>
+      <line x1="140" y1="57" x2="148" y2="57" class="f-line"/><line x1="216" y1="57" x2="223" y2="57" class="f-line" marker-end="url(#arr)"/>
+      <line x1="375" y1="57" x2="383" y2="57" class="f-line"/><line x1="451" y1="57" x2="458" y2="57" class="f-line" marker-end="url(#arr)"/>
+      <text x="320" y="16" text-anchor="middle" class="f-txt-s">each stage is a producer for the next and a consumer of the previous one</text>
+      <text x="320" y="116" text-anchor="middle" class="f-txt-s">the poison pill travels down the pipe: POISON → END → stop</text>
+    </svg>
+    <div class="row g-3">
+      <div class="col-lg-6">
+<pre><code class="language-java">BlockingQueue&lt;FileContent&gt; files = new ArrayBlockingQueue&lt;&gt;(8);
+BlockingQueue&lt;MonthAggregator&gt; parts = new ArrayBlockingQueue&lt;&gt;(8);
+MonthAggregator END = new MonthAggregator();   // pill of queue 2
+
+try (ExecutorService stages = Executors.newFixedThreadPool(3)) {
+    Future&lt;?&gt; reading = stages.submit(() -&gt; {  // stage 1: read
+        try {
+            for (Path file : DataFiles.list(month, dataDir)) {
+                files.put(DataFiles.read(file));
+            }
+        } finally {
+            files.put(FileContent.POISON); // even after an error
+        }
+        return null;   // "return": a Callable, so it may throw
+    });
+    stages.submit(() -&gt; {                  // stage 2: parse
+        while (true) {
+            FileContent content = files.take();
+            if (content == FileContent.POISON) break;
+            MonthAggregator part = new MonthAggregator();
+            DataFiles.parse(content, part);
+            parts.put(part);
+        }
+        parts.put(END);
+        return null;
+    });</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">    Future&lt;MonthAggregator&gt; merged = stages.submit(() -&gt; {
+        MonthAggregator total = new MonthAggregator(); // stage 3
+        while (true) {
+            MonthAggregator part = parts.take();
+            if (part == END) break;
+            total.merge(part);
+        }
+        return total;
+    });
+    MonthAggregator result = merged.get(); // wait for stage 3
+    reading.get();             // throws if stage 1 failed
+    return result.toReport(month);
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">pipeline chain revenue 3732255.97 in 271 ms
+same report: true</code></pre>
+        <ul class="step-list small mt-2 mb-2">
+          <li>A pipeline is as fast as its <strong>slowest stage</strong>: here parsing. Pipe-and-filter style: Shaw and Garlan, <em>Software Architecture</em> (1996).</li>
+          <li><code>return null</code> makes the lambda a <code>Callable</code>, so it may throw checked exceptions; the stage's <code>Future</code> keeps them.</li>
+          <li>The pill is sent in <code>finally</code>, so a read error cannot leave stage 2 waiting forever; <code>reading.get()</code> then reports the error.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> changing an object after <code>put()</code>. Once a part is in the queue it belongs to the next stage.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. FORK/JOIN -->
+<section class="slide dense" data-title="Structure 4: fork/join" data-topic="Structure 4: divide and conquer with fork/join and parallel streams">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Structure 4</p>
+    <h2 class="mb-3">Divide and conquer: split in halves until the work is small</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">public class RevenueTask extends RecursiveTask&lt;BigDecimal&gt; {
+    static final int SMALL = 10_000;         // at most this many: just loop
+    private final List&lt;SaleTransaction&gt; txs;
+    private final int from;                  // first index (included)
+    private final int to;                    // last index (excluded)
+
+    public RevenueTask(List&lt;SaleTransaction&gt; txs, int from, int to) {
+        this.txs = txs;
+        this.from = from;
+        this.to = to;
+    }
+
+    @Override
+    protected BigDecimal compute() {
+        if (to - from &lt;= SMALL) {            // 1. small: solve it directly
+            BigDecimal sum = BigDecimal.ZERO;
+            for (int i = from; i &lt; to; i++) {
+                sum = sum.add(txs.get(i).revenue());
+            }
+            return sum;
+        }
+        int middle = (from + to) / 2;        // 2. big: divide in two halves
+        RevenueTask left = new RevenueTask(txs, from, middle);
+        RevenueTask right = new RevenueTask(txs, middle, to);
+        left.fork();                         // left half: another thread
+        BigDecimal rightSum = right.compute(); // right half: this thread
+        return rightSum.add(left.join());    // 3. combine the two results
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 230" style="max-height:30vh" role="img" aria-label="A recursion tree: 450 thousand rows are split in halves, the halves are split again, until a part has at most ten thousand rows; partial sums are added on the way back up">
+          <rect x="235" y="10" width="170" height="30" rx="6" class="f-pri"/><text x="320" y="30" text-anchor="middle" class="f-txt-s">rows [0, 450,000)</text>
+          <rect x="80" y="75" width="170" height="30" rx="6" class="f-pri"/><text x="165" y="95" text-anchor="middle" class="f-txt-s">[0, 225,000)</text>
+          <rect x="390" y="75" width="170" height="30" rx="6" class="f-pri"/><text x="475" y="95" text-anchor="middle" class="f-txt-s">[225,000, 450,000)</text>
+          <line x1="300" y1="40" x2="185" y2="73" class="f-line" marker-end="url(#arr)"/><line x1="340" y1="40" x2="455" y2="73" class="f-line" marker-end="url(#arr)"/>
+          <text x="215" y="58" text-anchor="end" class="f-mut">fork(): another thread</text><text x="425" y="58" class="f-mut">compute(): this thread</text>
+          <rect x="20" y="140" width="120" height="28" rx="6" class="f-suc"/><rect x="170" y="140" width="120" height="28" rx="6" class="f-suc"/>
+          <rect x="350" y="140" width="120" height="28" rx="6" class="f-suc"/><rect x="500" y="140" width="120" height="28" rx="6" class="f-suc"/>
+          <text x="80" y="159" text-anchor="middle" class="f-txt-s">…</text><text x="230" y="159" text-anchor="middle" class="f-txt-s">…</text><text x="410" y="159" text-anchor="middle" class="f-txt-s">…</text><text x="560" y="159" text-anchor="middle" class="f-txt-s">…</text>
+          <line x1="140" y1="105" x2="85" y2="138" class="f-line" marker-end="url(#arr)"/><line x1="190" y1="105" x2="225" y2="138" class="f-line" marker-end="url(#arr)"/>
+          <line x1="450" y1="105" x2="415" y2="138" class="f-line" marker-end="url(#arr)"/><line x1="500" y1="105" x2="555" y2="138" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="195" text-anchor="middle" class="f-txt-s">… until a part has at most 10,000 rows: then a simple loop</text>
+          <text x="320" y="215" text-anchor="middle" class="f-mut">join(): the two half sums are added on the way back up</text>
+        </svg>
+<pre class="mt-2"><code class="language-java">List&lt;SaleTransaction&gt; txs = DataFiles.loadTransactions(MONTH, DATA_DIR);
+ForkJoinPool pool = ForkJoinPool.commonPool();
+BigDecimal total = pool.invoke(new RevenueTask(txs, 0, txs.size()));
+System.out.println(txs.size() + " rows, revenue " + total);
+System.out.println("pool threads: " + pool.getParallelism());</code></pre>
+<pre class="mt-2"><code class="language-plaintext">450000 rows, revenue 3732255.97
+pool threads: 23
+plain loop 11.3 ms, fork/join 4.1 ms (best of 10)</code></pre>
+        <p class="small mt-2 mb-1">A <code>RecursiveTask&lt;V&gt;</code> runs in a <code>ForkJoinPool</code>. An idle pool thread <strong>steals</strong> forked tasks from busy ones, so all cores stay busy (Lea, <em>A Java Fork/Join Framework</em>, 2000).</p>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> a threshold that is too small (for example 10 rows): millions of tiny tasks cost more than the work. Another: <code>left.join()</code> before <code>right.compute()</code>, which waits instead of working.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. PARALLEL STREAMS -->
+<section class="slide dense" data-title="Parallel streams">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Structure 4</p>
+    <h2 class="mb-3">Parallel streams: fork/join without writing the task</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">List&lt;SaleTransaction&gt; txs = DataFiles.loadTransactions(MONTH, DATA_DIR);
+
+BigDecimal oneThread = txs.stream()            // one thread
+        .map(SaleTransaction::revenue)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+BigDecimal manyThreads = txs.parallelStream()  // the common pool
+        .map(SaleTransaction::revenue)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+System.out.println(oneThread + " = " + manyThreads);
+
+// RIGHT: the stream builds the result list itself
+List&lt;SaleTransaction&gt; big = txs.parallelStream()
+        .filter(tx -&gt; tx.quantity() == 4)
+        .toList();
+System.out.println("right: " + big.size());</code></pre>
+<pre class="mt-2"><code class="language-java">// WRONG: many threads add to one ArrayList at the same time
+List&lt;SaleTransaction&gt; big = new ArrayList&lt;&gt;();
+txs.parallelStream()
+        .filter(tx -&gt; tx.quantity() == 4)
+        .forEach(tx -&gt; big.add(tx));</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">3732255.97 = 3732255.97
+right: 112364
+wrong, run 1: ArrayIndexOutOfBoundsException
+wrong, run 2: 15622
+wrong, run 3: ArrayIndexOutOfBoundsException
+wrong, run 4: 18516
+wrong, run 5: ArrayIndexOutOfBoundsException</code></pre>
+        <svg class="fig mt-2" viewBox="0 0 640 170" style="max-height:24vh" role="img" aria-label="A list is split into four parts; four threads each map and reduce their part; the four partial sums are combined into one total">
+          <rect x="20" y="15" width="600" height="28" rx="5" class="f-box"/><text x="320" y="34" text-anchor="middle" class="f-txt-s">txs: 450,000 transactions</text>
+          <rect x="20" y="70" width="140" height="28" rx="5" class="f-warn"/><rect x="173" y="70" width="140" height="28" rx="5" class="f-warn"/><rect x="327" y="70" width="140" height="28" rx="5" class="f-warn"/><rect x="480" y="70" width="140" height="28" rx="5" class="f-warn"/>
+          <text x="90" y="89" text-anchor="middle" class="f-txt-s">thread 1: map, add</text><text x="243" y="89" text-anchor="middle" class="f-txt-s">thread 2: map, add</text><text x="397" y="89" text-anchor="middle" class="f-txt-s">thread 3: map, add</text><text x="550" y="89" text-anchor="middle" class="f-txt-s">thread 4: map, add</text>
+          <line x1="90" y1="43" x2="90" y2="68" class="f-line" marker-end="url(#arr)"/><line x1="243" y1="43" x2="243" y2="68" class="f-line" marker-end="url(#arr)"/><line x1="397" y1="43" x2="397" y2="68" class="f-line" marker-end="url(#arr)"/><line x1="550" y1="43" x2="550" y2="68" class="f-line" marker-end="url(#arr)"/>
+          <line x1="90" y1="98" x2="300" y2="128" class="f-line-s" marker-end="url(#arr-s)"/><line x1="243" y1="98" x2="310" y2="128" class="f-line-s" marker-end="url(#arr-s)"/><line x1="397" y1="98" x2="330" y2="128" class="f-line-s" marker-end="url(#arr-s)"/><line x1="550" y1="98" x2="340" y2="128" class="f-line-s" marker-end="url(#arr-s)"/>
+          <rect x="250" y="130" width="140" height="30" rx="6" class="f-pri"/><text x="320" y="150" text-anchor="middle" class="f-txt-s">combine: one total</text>
+        </svg>
+        <ul class="step-list small mt-2 mb-2">
+          <li><code>parallelStream()</code> splits the list and uses the common fork/join pool. <code>reduce(ZERO, add)</code> adds the partial sums together.</li>
+          <li>Good for large lists and simple, independent steps (<code>map</code>, <code>filter</code>).</li>
+        </ul>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-bug"></i> <strong>Typical mistake:</strong> <code>forEach</code> into a shared <code>ArrayList</code> or <code>HashMap</code>. Many threads change it at the same time: wrong sizes or exceptions. Let the stream collect (<code>toList()</code>, <code>reduce</code>, <code>collect</code>).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. COMPLETABLEFUTURE -->
+<section class="slide dense" data-title="CompletableFuture" data-topic="Chaining asynchronous work with CompletableFuture">
+  <div class="slide-inner">
+    <p class="kicker">Topic 11 · CompletableFuture</p>
+    <h2 class="mb-3">Chaining asynchronous work with <code>CompletableFuture</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">// a Supplier may not throw IOException: wrap it in an unchecked one
+static BigDecimal revenueOf(String branch) {
+    try {
+        return branchRevenue(branch);
+    } catch (IOException e) {
+        throw new UncheckedIOException(e);
+    }
+}
+
+static String chainReport(String b1, String b2, String b3) {
+    try (ExecutorService pool = Executors.newFixedThreadPool(3)) {
+        CompletableFuture&lt;BigDecimal&gt; f1 =
+                CompletableFuture.supplyAsync(() -&gt; revenueOf(b1), pool);
+        CompletableFuture&lt;BigDecimal&gt; f2 =
+                CompletableFuture.supplyAsync(() -&gt; revenueOf(b2), pool);
+        CompletableFuture&lt;BigDecimal&gt; f3 =
+                CompletableFuture.supplyAsync(() -&gt; revenueOf(b3), pool);
+
+        CompletableFuture&lt;String&gt; line = f1
+                .thenCombine(f2, (x, y) -&gt; x.add(y))  // when both done
+                .thenCombine(f3, (x, y) -&gt; x.add(y))
+                .thenApply(total -&gt; "chain revenue " + total)
+                .exceptionally(ex -&gt; "report failed: "
+                        + ex.getCause().getClass().getSimpleName());
+        return line.join();                     // wait for the end
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-2">With a plain <code>Future</code>, main must call <code>get()</code> and wait. A <strong><code>CompletableFuture</code></strong> lets you say <em>what to do next</em> when a result arrives: the steps form a <strong>chain</strong>. Work that runs without the caller waiting for it is called <strong>asynchronous</strong>.</p>
+        <svg class="fig" viewBox="0 0 640 230" style="max-height:30vh" role="img" aria-label="Three supplyAsync tasks for PNH, REP and BTB; thenCombine adds PNH and REP, a second thenCombine adds BTB, thenApply builds the text, exceptionally replaces a failure by a message">
+          <rect x="10" y="20" width="140" height="32" rx="6" class="f-info"/><text x="80" y="41" text-anchor="middle" class="f-txt-s">supplyAsync(PNH)</text>
+          <rect x="10" y="80" width="140" height="32" rx="6" class="f-info"/><text x="80" y="101" text-anchor="middle" class="f-txt-s">supplyAsync(REP)</text>
+          <rect x="10" y="150" width="140" height="32" rx="6" class="f-info"/><text x="80" y="171" text-anchor="middle" class="f-txt-s">supplyAsync(BTB)</text>
+          <rect x="190" y="50" width="120" height="32" rx="16" class="f-warn"/><text x="250" y="71" text-anchor="middle" class="f-txt-s">thenCombine: +</text>
+          <line x1="150" y1="36" x2="190" y2="58" class="f-line" marker-end="url(#arr)"/><line x1="150" y1="96" x2="190" y2="76" class="f-line" marker-end="url(#arr)"/>
+          <rect x="330" y="110" width="120" height="32" rx="16" class="f-warn"/><text x="390" y="131" text-anchor="middle" class="f-txt-s">thenCombine: +</text>
+          <line x1="310" y1="66" x2="345" y2="108" class="f-line" marker-end="url(#arr)"/><line x1="150" y1="166" x2="328" y2="134" class="f-line" marker-end="url(#arr)"/>
+          <rect x="470" y="110" width="160" height="32" rx="6" class="f-suc"/><text x="550" y="131" text-anchor="middle" class="f-txt-s">thenApply: text</text>
+          <line x1="450" y1="126" x2="468" y2="126" class="f-line" marker-end="url(#arr)"/>
+          <rect x="470" y="170" width="160" height="32" rx="6" class="f-dan"/><text x="550" y="191" text-anchor="middle" class="f-txt-s">exceptionally: message</text>
+          <line x1="550" y1="142" x2="550" y2="168" class="f-line" marker-end="url(#arr)"/>
+          <path d="M80 182 V215 H545" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="300" y="210" text-anchor="middle" class="f-mut">a failure skips the normal steps</text>
+          <text x="320" y="14" text-anchor="middle" class="f-mut">each step runs when its inputs are ready; no thread waits in the middle</text>
+        </svg>
+<pre class="mt-2"><code class="language-plaintext">PNH, REP, BTB: chain revenue 3732255.97
+PNH, REP, XYZ: report failed: UncheckedIOException</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-2">
+          <tbody>
+            <tr><td><code>supplyAsync(supplier, pool)</code></td><td>start a task that returns a value</td></tr>
+            <tr><td><code>thenApply(f)</code> / <code>thenCombine(other, f)</code></td><td>change one result / join two results</td></tr>
+            <tr><td><code>exceptionally(f)</code></td><td>replace a failure by a value</td></tr>
+            <tr><td><code>join()</code></td><td>wait for the end (like <code>get()</code>, unchecked)</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> a <code>Supplier</code> cannot throw <code>IOException</code>. Wrap it, as <code>revenueOf</code> does, or the code does not compile.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. SAFE BY DESIGN -->
+<section class="slide dense" data-title="Safe by design" data-topic="Safe by design: immutability, confinement and message passing">
+  <div class="slide-inner">
+    <p class="kicker">Topic 12 · Safe by design</p>
+    <h2 class="mb-3">Safe by design: immutability, confinement and message passing</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 280" style="max-height:34vh" role="img" aria-label="Left: four threads change one shared map, which causes races. Right: four threads each fill a private aggregator, which are merged once into an immutable report">
+          <text x="150" y="22" text-anchor="middle" class="f-txt-b">Sharing (avoid)</text>
+          <rect x="15" y="45" width="60" height="30" rx="6" class="f-warn"/><text x="45" y="65" text-anchor="middle" class="f-txt-s">T1</text>
+          <rect x="15" y="95" width="60" height="30" rx="6" class="f-warn"/><text x="45" y="115" text-anchor="middle" class="f-txt-s">T2</text>
+          <rect x="15" y="145" width="60" height="30" rx="6" class="f-warn"/><text x="45" y="165" text-anchor="middle" class="f-txt-s">T3</text>
+          <rect x="15" y="195" width="60" height="30" rx="6" class="f-warn"/><text x="45" y="215" text-anchor="middle" class="f-txt-s">T4</text>
+          <line x1="75" y1="60" x2="176" y2="120" class="f-line-d" marker-end="url(#arr-d)"/>
+          <line x1="75" y1="110" x2="176" y2="130" class="f-line-d" marker-end="url(#arr-d)"/>
+          <line x1="75" y1="160" x2="176" y2="140" class="f-line-d" marker-end="url(#arr-d)"/>
+          <line x1="75" y1="210" x2="176" y2="150" class="f-line-d" marker-end="url(#arr-d)"/>
+          <rect x="180" y="100" width="110" height="70" rx="10" class="f-dan"/><text x="235" y="128" text-anchor="middle" class="f-txt-b">one shared</text><text x="235" y="147" text-anchor="middle" class="f-txt-b">HashMap</text>
+          <text x="150" y="250" text-anchor="middle" class="f-mut">lost updates, wrong totals</text>
+          <text x="150" y="266" text-anchor="middle" class="f-mut">(fixing it with locks: Chapter 05)</text>
+          <line x1="320" y1="10" x2="320" y2="270" class="f-line f-dash"/>
+          <text x="480" y="22" text-anchor="middle" class="f-txt-b">Confinement + merge (prefer)</text>
+          <rect x="340" y="45" width="50" height="30" rx="6" class="f-warn"/><text x="365" y="65" text-anchor="middle" class="f-txt-s">T1</text>
+          <rect x="340" y="95" width="50" height="30" rx="6" class="f-warn"/><text x="365" y="115" text-anchor="middle" class="f-txt-s">T2</text>
+          <rect x="340" y="145" width="50" height="30" rx="6" class="f-warn"/><text x="365" y="165" text-anchor="middle" class="f-txt-s">T3</text>
+          <rect x="340" y="195" width="50" height="30" rx="6" class="f-warn"/><text x="365" y="215" text-anchor="middle" class="f-txt-s">T4</text>
+          <rect x="405" y="45" width="60" height="30" rx="6" class="f-suc"/><text x="435" y="65" text-anchor="middle" class="f-txt-s">own 1</text>
+          <rect x="405" y="95" width="60" height="30" rx="6" class="f-suc"/><text x="435" y="115" text-anchor="middle" class="f-txt-s">own 2</text>
+          <rect x="405" y="145" width="60" height="30" rx="6" class="f-suc"/><text x="435" y="165" text-anchor="middle" class="f-txt-s">own 3</text>
+          <rect x="405" y="195" width="60" height="30" rx="6" class="f-suc"/><text x="435" y="215" text-anchor="middle" class="f-txt-s">own 4</text>
+          <line x1="390" y1="60" x2="403" y2="60" class="f-line"/><line x1="390" y1="110" x2="403" y2="110" class="f-line"/><line x1="390" y1="160" x2="403" y2="160" class="f-line"/><line x1="390" y1="210" x2="403" y2="210" class="f-line"/>
+          <line x1="465" y1="60" x2="511" y2="125" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="465" y1="110" x2="511" y2="132" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="465" y1="160" x2="511" y2="140" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="465" y1="210" x2="511" y2="147" class="f-line-s" marker-end="url(#arr-s)"/>
+          <rect x="515" y="105" width="115" height="60" rx="10" class="f-pri"/><text x="572" y="130" text-anchor="middle" class="f-txt-b">merge once</text><text x="572" y="148" text-anchor="middle" class="f-txt-s">→ immutable report</text>
+          <text x="480" y="250" text-anchor="middle" class="f-mut">nothing is shared while the threads work</text>
+        </svg>
+        <table class="table table-sm table-bordered small mt-2 mb-0">
+          <thead class="table-active"><tr><th>Technique</th><th>Meaning</th><th>In this chapter</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Immutability</strong></td><td>The object cannot change after it is built, so any thread may read it.</td><td>records <code>SaleTransaction</code>, <code>BranchSummary</code>, <code>MonthlyReport</code></td></tr>
+            <tr><td><strong>Confinement</strong></td><td>Only one thread can reach the object.</td><td>one <code>MonthAggregator</code> per task (slides 14, 16)</td></tr>
+            <tr><td><strong>Message passing</strong></td><td>Threads hand objects over through a queue or a <code>Future</code> instead of sharing them.</td><td>queues of slides 15 and 16</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">// 1. IMMUTABLE: a record has final fields and no setters
+record BranchTotal(String branch, BigDecimal revenue) {}
+
+List&lt;BranchTotal&gt; totals = List.of(           // unmodifiable list
+        new BranchTotal("PNH", revenueOf("PNH")),
+        new BranchTotal("REP", revenueOf("REP")));
+try {
+    totals.add(new BranchTotal("BTB", BigDecimal.ZERO));
+} catch (UnsupportedOperationException e) {
+    System.out.println("1. nobody can change totals: share it");
+}
+
+// 2. CONFINED: the aggregator lives only inside its task
+Callable&lt;MonthAggregator&gt; task = () -&gt; {
+    MonthAggregator mine = new MonthAggregator();  // local
+    DataFiles.parse(DataFiles.read(file), mine);
+    return mine;                    // handed over once, at the end
+};
+
+// 3. MESSAGE PASSING: send an immutable message to another thread
+queue.put(new BranchTotal("BTB", revenueOf("BTB")));</code></pre>
+<p class="small text-secondary mt-1 mb-0"><code>file</code> (a <code>Path</code>) and <code>queue</code> (a <code>BlockingQueue&lt;BranchTotal&gt;</code>) are declared in <code>Slide20SafeByDesign.java</code>; <code>revenueOf</code> is the method of slide 19.</p>
+<pre class="mt-2"><code class="language-plaintext">1. nobody can change totals: share it
+2. task result: PNH revenue on 1 September 41669.97
+3. received BranchTotal[branch=BTB, revenue=1247472.78]</code></pre>
+        <p class="small text-secondary mt-1 mb-2">Goetz et al., <em>Java Concurrency in Practice</em> (2006), chapter 3: the safest shared data is data that is not shared, or that cannot change.</p>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> a record is only as immutable as its fields. A record holding an <code>ArrayList</code> can still be changed through that list: store <code>List.copyOf(list)</code> instead.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. AMDAHL -->
+<section class="slide" data-title="Speed-up and Amdahl's law" data-topic="Measuring speed-up and choosing a structure (Amdahl's law)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 13 · Measuring and choosing</p>
+    <h2 class="mb-3">Speed-up, and the limit set by Amdahl's law</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <p class="small mb-2"><strong>Speed-up</strong> with <code>N</code> threads: <code>S(N) = T(1) / T(N)</code>, the time of the sequential program divided by the time of the concurrent one. 800 ms → 200 ms is a speed-up of 4.</p>
+        <p class="small mb-2"><strong>Amdahl's law</strong> (Amdahl, 1967): if a fraction <code>s</code> of the work must stay <strong>serial</strong> (cannot be split), then <code>N</code> cores give at most</p>
+        <p class="text-center mb-2"><code>S(N) = 1 / (s + (1 − s) / N)</code></p>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Worked example: s = 10 %, N = 8 cores</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>parallel part, shared by 8 cores: 0.90 / 8</td><td>0.1125</td></tr>
+            <tr><td>add the serial part: 0.10 + 0.1125</td><td>0.2125</td></tr>
+            <tr><td>S(8) = 1 / 0.2125</td><td><strong>≈ 4.7</strong> (not 8)</td></tr>
+            <tr><td>with infinitely many cores: 1 / s = 1 / 0.10</td><td><strong>10</strong> at most</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-0">In the report engine, the serial part is listing the files, merging the partial results in main, building the report, and the work of the garbage collector.</p>
+      </div>
+      <div class="col-lg-6">
+<pre class="mermaid">
+xychart-beta
+  title "Best possible speed-up S(N)"
+  x-axis "cores N" [1, 2, 4, 8, 16, 32, 64]
+  y-axis "speed-up" 0 --> 16
+  line [1, 1.90, 3.48, 5.93, 9.14, 12.55, 15.42]
+  line [1, 1.82, 3.08, 4.71, 6.40, 7.80, 8.77]
+  line [1, 1.60, 2.29, 2.91, 3.37, 3.66, 3.82]
+</pre>
+        <p class="small text-center mb-2"><span class="text-primary fw-semibold">s = 5 %</span> · <span class="text-danger fw-semibold">s = 10 %</span> · <span class="text-success fw-semibold">s = 25 %</span> serial part</p>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Even a small serial part limits the speed-up a lot. To go faster, first make the serial part smaller (for example, merge in the tasks, not all in main), then add cores.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. MEASURING -->
+<section class="slide dense" data-title="Measuring speed-up honestly">
+  <div class="slide-inner">
+    <p class="kicker">Topic 13 · Measuring and choosing</p>
+    <h2 class="mb-3">Measuring honestly: warm up, repeat, take the median, check the result</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">static long medianMillis(ReportEngine engine) {
+    engine.generate(MONTH, DATA_DIR);                // 1 warm-up run
+    long[] times = new long[5];
+    for (int i = 0; i &lt; 5; i++) {
+        long start = System.nanoTime();
+        MonthlyReport r = engine.generate(MONTH, DATA_DIR);
+        times[i] = (System.nanoTime() - start) / 1_000_000;
+        if (!r.equals(expected)) {                   // fast but wrong?
+            throw new IllegalStateException("wrong report");
+        }
+    }
+    Arrays.sort(times);
+    return times[2];                                 // the middle one
+}</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li><strong>Warm up</strong>: the first runs are slow because the JVM is still compiling the code (JIT). The program also runs the sequential engine 3 times before the first measurement.</li>
+          <li><strong>Repeat</strong> and take the <strong>median</strong> (the middle value): one slow run caused by another program does not change it.</li>
+          <li><strong>Check</strong> every result against the sequential report: fast but wrong is worthless.</li>
+          <li><strong>Write down</strong> the CPU, the number of cores and what else was running.</li>
+        </ul>
+        <div class="mx-auto mt-2" style="max-width:560px">
+<pre class="mermaid">
+%%{init: {"xyChart": {"width": 700, "height": 330}}}%%
+xychart-beta
+  title "Pool engine: measured (bars), Amdahl with s = 0.06 (line)"
+  x-axis "threads" [1, 2, 4, 8, 16]
+  y-axis "speed-up" 0 --> 9
+  bar [1.0, 1.9, 3.4, 3.9, 4.1]
+  line [1.0, 1.89, 3.39, 5.63, 8.42]
+</pre>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2" id="speedupTable">
+          <thead class="table-active"><tr><th>Engine (450,000 rows)</th><th>Median of 5</th><th>Speed-up</th></tr></thead>
+          <tbody>
+            <tr><td>sequential (the reference)</td><td>262 ms</td><td>1.0</td></tr>
+            <tr><td>pool, 1 thread</td><td>259 ms</td><td>1.0</td></tr>
+            <tr><td>pool, 2 threads</td><td>137 ms</td><td>1.9</td></tr>
+            <tr><td>pool, 4 threads</td><td>78 ms</td><td>3.4</td></tr>
+            <tr><td>pool, 8 threads</td><td>67 ms</td><td>3.9</td></tr>
+            <tr><td>pool, 16 threads</td><td>64 ms</td><td>4.1</td></tr>
+            <tr><td>virtual thread per file</td><td>67 ms</td><td>3.9</td></tr>
+            <tr><td>pipeline, 3 stages</td><td>213 ms</td><td>1.2</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-1">One real run of <code>Slide22MeasureSpeedup</code> on an Intel i7-13700F (8 performance + 8 efficiency cores, 24 logical CPUs), Windows 11, JDK 25.0.3. A second run gave the same picture (±10 %). Every engine returned the same report as the sequential one.</p>
+        <p class="small mb-0"><strong>Reading the table.</strong> Speed-up = 262 ms / time. Up to 4 threads the time drops almost as fast as Amdahl's law allows. From the 4-thread point, <code>s = (4 / 3.4 − 1) / 3 ≈ 0.06</code>, which predicts <code>S(8) ≈ 5.6</code>, but we measured 3.9: beyond 4 to 8 threads other limits appear (the garbage collector, the shared memory, the slower efficiency cores). Amdahl gives the best case, not a promise. The pipeline gains little: its single parse stage is the slowest step.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. CHOOSING -->
+<section class="slide" data-title="Choosing a structure">
+  <div class="slide-inner">
+    <p class="kicker">Topic 13 · Measuring and choosing</p>
+    <h2 class="mb-3">Choosing a structure</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart TD
+  A{"Where does one task<br/>spend its time?"} -->|"computing"| B{"Many independent<br/>pieces, like files?"}
+  A -->|"waiting: disk, network"| V["Virtual thread per task<br/>(slide 13)"]
+  B -->|"yes"| S["Structure 1: split and combine<br/>pool size = cores (slide 14)"]
+  B -->|"no, one big list"| F["Structure 4: fork/join or<br/>parallel stream (slides 17, 18)"]
+  A -->|"reading and computing<br/>at different speeds"| P{"Several steps<br/>in order?"}
+  P -->|"no"| Q["Structure 2: producer-consumer<br/>(slide 15)"]
+  P -->|"yes"| R["Structure 3: pipeline<br/>(slide 16)"]
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Structure</th><th>Good when</th><th>Watch out for</th></tr></thead>
+          <tbody>
+            <tr><td>Split and combine</td><td>many files of similar size</td><td>calling <code>get()</code> too early</td></tr>
+            <tr><td>Producer-consumer</td><td>reading and parsing at different speeds</td><td>pills = consumers; bounded queue</td></tr>
+            <tr><td>Pipeline</td><td>clear steps, each with its own speed</td><td>the slowest stage sets the pace</td></tr>
+            <tr><td>Fork/join, parallel stream</td><td>one big list in memory</td><td>shared collections in <code>forEach</code></td></tr>
+            <tr><td><code>CompletableFuture</code></td><td>a few results that are combined</td><td>checked exceptions, forgotten <code>join()</code></td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Start with the simplest structure that could work (usually split and combine), measure it, and change only if the measurement says so.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. GOING FURTHER -->
+<section class="slide dense" data-title="Going further (optional)" data-topic="Going further: actors, structured concurrency and scoped values">
+  <div class="slide-inner">
+    <p class="kicker">Topic 14 · Going further <span class="badge text-bg-secondary">optional, not in the quiz</span></p>
+    <h2 class="mb-3">Going further: actors, structured concurrency and scoped values</h2>
+    <div class="row g-3">
+      <div class="col-lg-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-envelope text-primary"></i> Actors</h6>
+        <p class="mb-2">An <strong>actor</strong> owns its data and a <strong>mailbox</strong> (a queue). Other threads only send it messages; the actor handles them one at a time, so its data needs no lock. Hewitt (1973); used in Erlang and Akka.</p>
+        <svg class="fig" viewBox="0 0 400 200" style="max-height:22vh" role="img" aria-label="Senders put messages into the mailbox queue of an actor, which processes them one by one and owns its state">
+          <rect x="5" y="25" width="95" height="34" rx="8" class="f-warn"/><text x="52" y="47" text-anchor="middle" class="f-txt">sender 1</text>
+          <rect x="5" y="135" width="95" height="34" rx="8" class="f-warn"/><text x="52" y="157" text-anchor="middle" class="f-txt">sender 2</text>
+          <line x1="100" y1="42" x2="146" y2="92" class="f-line" marker-end="url(#arr)"/><line x1="100" y1="152" x2="146" y2="108" class="f-line" marker-end="url(#arr)"/>
+          <rect x="150" y="85" width="26" height="30" class="f-pri"/><rect x="176" y="85" width="26" height="30" class="f-pri"/><rect x="202" y="85" width="26" height="30" class="f-box2"/>
+          <text x="189" y="135" text-anchor="middle" class="f-txt">mailbox</text>
+          <line x1="228" y1="100" x2="262" y2="100" class="f-line" marker-end="url(#arr)"/>
+          <circle cx="328" cy="100" r="62" class="f-suc"/><text x="328" y="96" text-anchor="middle" class="f-txt-b">actor</text><text x="328" y="116" text-anchor="middle" class="f-txt">own state</text>
+        </svg>
+      </div></div></div>
+      <div class="col-lg-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-diagram-2 text-warning"></i> Structured concurrency <span class="badge text-bg-warning">preview in JDK 25</span></h6>
+        <p class="mb-2">The subtasks of a block live <strong>inside</strong> the block. If one fails, the others are cancelled, and no thread outlives the block (JEP 505).</p>
+<pre><code class="language-java">// javac and java: --enable-preview
+try (var scope =
+        StructuredTaskScope.open()) {
+    Subtask&lt;BigDecimal&gt; pnh = scope.fork(
+            () -&gt; branchRevenue("PNH"));
+    Subtask&lt;BigDecimal&gt; rep = scope.fork(
+            () -&gt; branchRevenue("REP"));
+    scope.join();    // one fails: all stop
+    System.out.println(
+            pnh.get().add(rep.get()));
+}</code></pre>
+      </div></div></div>
+      <div class="col-lg-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-tag text-success"></i> Scoped values <span class="badge text-bg-success">final in JDK 25</span></h6>
+        <p class="mb-2">A <strong>scoped value</strong> passes read-only data, such as a report id, to every method and subtask of one call without adding a parameter everywhere (JEP 506). It replaces many uses of <code>ThreadLocal</code>.</p>
+<pre><code class="language-java">static final ScopedValue&lt;String&gt; ID =
+        ScopedValue.newInstance();
+
+ScopedValue.where(ID, "RPT-2026-09")
+        .run(() -&gt; report());
+
+// inside report() and its subtasks:
+String id = ID.get();</code></pre>
+      </div></div></div>
+    </div>
+    <p class="small text-secondary mt-3 mb-0">This slide is for curious students only. The code was compiled and run with <code>--enable-preview</code> on JDK 25.0.3; preview APIs may still change in later JDKs. Chapter 06 comes back to virtual threads and carriers in more depth.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 25. BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Keep a sequential reference</h6>
+        <p class="card-text small mb-0">Write the one-thread version first and test it. Then every concurrent version must pass <code>assertEquals(sequential, concurrent)</code> for 1, 2, 4 and 8 threads.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Give each task its own data</h6>
+        <p class="card-text small mb-0">Each task returns its own result; one thread merges at the end. Share only immutable objects. Then most race conditions cannot happen.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Use pools, close them</h6>
+        <p class="card-text small mb-0">Prefer an <code>ExecutorService</code> in <code>try (…)</code> to many <code>new Thread</code>. Size it by the cores for computing; use virtual threads for waiting.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> <code>run()</code>, no <code>join()</code>, no <code>get()</code></h6>
+        <p class="card-text small mb-0"><code>run()</code> instead of <code>start()</code> gives no thread; no <code>join()</code> reads unfinished results; no <code>get()</code> hides the exception of a failed task.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Shared counters and collections</h6>
+        <p class="card-text small mb-0"><code>count++</code>, <code>list.add</code> or <code>map.merge</code> from several threads on a normal field, <code>ArrayList</code> or <code>HashMap</code> lose updates or throw. Confine, or wait for Chapter 05.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Lost pills and single timings</h6>
+        <p class="card-text small mb-0">One poison pill per consumer, sent in <code>finally</code>. And one timing is not a measurement: warm up, repeat, report the median and the hardware.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. QUIZ -->
+<section class="slide dense" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. SUMMARY -->
+<section class="slide center" data-title="Summary &amp; Lab-04" data-topic="Lab-04">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A thread runs statements one after another; threads of a process share the heap. <code>start()</code> runs a thread, <code>join()</code> waits for it.</li><li class="list-group-item">The scheduler interleaves threads, so output order changes; shared changing data gives race conditions such as lost updates.</li><li class="list-group-item">Threads help in two ways: more cores for computing, and no idle time while waiting.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">An <code>ExecutorService</code> reuses threads; a <code>Callable</code> returns a value; a <code>Future</code> delivers it, or the task's exception, through <code>get()</code>.</li><li class="list-group-item">Virtual threads make thousands of waiting tasks cheap; they do not speed up computing.</li><li class="list-group-item">Four structures: split and combine, producer-consumer with a bounded queue and pills, pipeline, divide and conquer.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item"><code>CompletableFuture</code> chains steps that run when their inputs are ready.</li><li class="list-group-item">Safe by design: immutable objects, one result per task, hand-over through queues and futures.</li><li class="list-group-item">Speed-up = T(1) / T(N), limited by the serial part (Amdahl). Measure with warm-up, repetitions and the median, and compare with the sequential report.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-04.html"><i class="bi bi-flask"></i> Open Lab-04: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../05-ThreadCommunicationAndSynchronization/Chapter-05.html">05 · Threads communication and synchronization</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/kotlin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/protobuf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/scala.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 04';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'What is the difference between <code>t.start()</code> and <code>t.run()</code> on a <code>Thread t</code>?',
+      a: ['start() runs the job on a new thread; run() runs it on the thread that calls it', 'There is no difference', 'run() starts a new thread; start() only creates it', 'start() waits until the job has finished'], c: 0,
+      why: 'start() asks the JVM to create a new thread that then calls run(); calling run() yourself is a normal method call on the current thread.' },
+    { q: 'What can this code print? <code>Thread t = new Thread(() -&gt; System.out.println("B")); t.start(); System.out.println("A"); t.join(); System.out.println("C");</code>',
+      a: ['Always A B C', 'Always B A C', 'A B C or B A C, but C is always last', 'A, B and C in any order'], c: 2,
+      why: 'A and B are printed by two different threads, so the scheduler decides their order; C comes after join(), which waits until B has been printed.' },
+    { q: 'Two threads each run <code>for (int i = 0; i &lt; 1000; i++) count++;</code> on the same <code>static int count</code>. After both <code>join()</code> calls, what can main print?',
+      a: ['Always 2000', 'A value up to 2000, often less', 'Always 1000', 'Nothing: the code does not compile'], c: 1,
+      why: 'count++ is read, add 1, write back; when both threads read the same value, one update is lost: a race condition.' },
+    { q: 'A task submitted to an <code>ExecutorService</code> throws an exception. What does <code>future.get()</code> do?',
+      a: ['It returns null', 'It throws an ExecutionException whose getCause() is the exception of the task', 'It stops the whole program', 'It runs the task again'], c: 1,
+      why: 'The pool keeps the exception in the Future; get() rethrows it wrapped in an ExecutionException.' },
+    { q: 'Which work gains the most from virtual threads?',
+      a: ['Parsing 450,000 rows that are already in memory', '10,000 tasks that each wait 100 ms for an answer from a branch server', 'Sorting one big list', 'One loop that adds up numbers'], c: 1,
+      why: 'Virtual threads make waiting cheap, so thousands can wait at the same time; computing is still limited by the number of cores.' },
+    { q: 'A producer-consumer program starts 3 consumers, but the producer puts only 1 poison pill in the queue. What happens?',
+      a: ['All three consumers stop', 'One consumer stops; the other two wait in take() forever and the program never ends', 'The queue throws an exception', 'The JVM stops the other consumers'], c: 1,
+      why: 'Each consumer stops only when it takes a pill itself, so the number of pills must equal the number of consumers.' },
+    { q: 'A report program has a serial part of 20 % that cannot be split. By Amdahl\'s law, what is the best possible speed-up on 4 cores?',
+      a: ['4', '2.5', '3.2', '5'], c: 1,
+      why: 'S(4) = 1 / (0.20 + 0.80 / 4) = 1 / 0.40 = 2.5.' },
+    { q: 'In <code>PoolReportEngine</code>, each task creates its own <code>MonthAggregator</code> and returns it, and main merges the results after <code>get()</code>. Why is no lock needed?',
+      a: ['MonthAggregator is thread-safe', 'Each aggregator is used by one thread only (confinement), and main merges after the tasks have finished', 'An ExecutorService adds locks automatically', 'Because BigDecimal is immutable'], c: 1,
+      why: 'Nothing changing is shared while the tasks run; the Future hands each result over to main once.' },
+    { q: 'A pipeline has three stages, one thread each: read (10 files/s), parse (4 files/s) and merge (20 files/s). About how many files per second does it handle?',
+      a: ['About 4: the speed of the slowest stage', '34: the sum', 'About 11: the average', '20: the fastest stage'], c: 0,
+      why: 'Every file passes through every stage, so the slowest stage sets the pace of the whole pipeline.' },
+    { q: 'What is wrong here? <code>List&lt;SaleTransaction&gt; big = new ArrayList&lt;&gt;(); txs.parallelStream().filter(tx -&gt; tx.quantity() == 4).forEach(tx -&gt; big.add(tx));</code>',
+      a: ['Nothing, it is correct', 'Many threads add to one ArrayList at the same time, so the size can be wrong or an exception is thrown; use toList()', 'filter cannot be used on a parallel stream', 'It is correct but slower than a loop'], c: 1,
+      why: 'ArrayList is not thread-safe; let the stream build the result with toList() or collect.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Software Engineering Concepts course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/software-engineering-concepts/", "folders": ["01-IntroductionToSoftwareEngineeringConcepts","02-ModelViewController","03-ModelViewViewModel","04-MultithreadedDesignStructures","05-ThreadCommunicationAndSynchronization","06-Multitasking","07-InterprocessCommunication","08-CaseStudyMonthlySalesReport","09-MicroservicesDesignPattern","10-ScalingMicroservices","11-BuildEngineering","12-MultiLanguageIntegration","13-DomainSpecificLanguages"], "open": ["/courses/software-engineering-concepts/01-IntroductionToSoftwareEngineeringConcepts/Lab-01.html","/courses/software-engineering-concepts/02-ModelViewController/Lab-02.html","/courses/software-engineering-concepts/03-ModelViewViewModel/Lab-03.html","/courses/software-engineering-concepts/04-MultithreadedDesignStructures/Lab-04.html"], "hidden": ["/courses/software-engineering-concepts/05-ThreadCommunicationAndSynchronization/Lab-05.html","/courses/software-engineering-concepts/06-Multitasking/Lab-06.html","/courses/software-engineering-concepts/07-InterprocessCommunication/Lab-07.html","/courses/software-engineering-concepts/08-CaseStudyMonthlySalesReport/Lab-08.html","/courses/software-engineering-concepts/09-MicroservicesDesignPattern/Lab-09.html","/courses/software-engineering-concepts/10-ScalingMicroservices/Lab-10.html","/courses/software-engineering-concepts/11-BuildEngineering/Lab-11.html","/courses/software-engineering-concepts/12-MultiLanguageIntegration/Lab-12.html","/courses/software-engineering-concepts/13-DomainSpecificLanguages/Lab-13.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

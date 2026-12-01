@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 03 · Model View ViewModel (MVVM) design pattern</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 03 · Model View ViewModel (MVVM) design pattern  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../02-ModelViewController/Chapter-02.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 02</a>
+  <a href="Lab-03.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-03</a>
+  <span>Chapter 03 · Model View ViewModel (MVVM) design pattern</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE (keep) -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Software Engineering Concepts · Chapter 03</p>
+    <h1 class="display-3 fw-bold mb-3">Model View ViewModel (MVVM) design pattern</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">MVVM moves presentation state and logic into a ViewModel that the view binds to. We compare it with MVC and build the Angkor Mart report viewer with JavaFX properties, bindings, commands and background tasks, then unit-test the ViewModel without starting JavaFX.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">JavaFX 25</span>
+      <span class="badge text-bg-secondary fs-6">JDK 25 LTS</span>
+      <span class="badge text-bg-secondary fs-6">JUnit 6</span>
+      <span class="badge text-bg-success fs-6">Angkor Mart report viewer</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA (keep verbatim: filled from data-topic attributes by JS) -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="From MVC to MVVM">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Why another presentation pattern after MVC?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>In the Lab-02 viewer the <strong>controller</strong> reads controls (<code>month.getValue()</code>, <code>box.isSelected()</code>), validates, calls the engine and writes results back (<code>status.setText(…)</code>, <code>table.getItems().setAll(…)</code>).</li>
+          <li>That logic is <strong>welded to JavaFX controls</strong>: testing it needs a started toolkit, a window and a robot (TestFX).</li>
+          <li>The engine call runs on the <strong>FX Application Thread</strong>, so the window freezes while a month loads.</li>
+          <li><strong>MVVM</strong> moves the presentation <em>state</em> and <em>logic</em> into a ViewModel made of observable properties. The view only <strong>binds</strong> to it.</li>
+          <li>Result: presentation logic becomes plain Java you can unit-test in milliseconds, and several views can share it.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-bookmark"></i> The idea predates the name: Fowler's <em>Presentation Model</em> (2004). John Gossman named MVVM for WPF at Microsoft (2005).</div>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="MVC controller wired to many controls versus MVVM view bound to a ViewModel">
+          <text x="160" y="18" text-anchor="middle" class="f-txt-b">MVC (Lab-02): controller drives controls</text>
+          <rect x="20" y="36" width="110" height="34" rx="8" class="f-pri"/><text x="75" y="58" text-anchor="middle" class="f-txt-s">ComboBox month</text>
+          <rect x="190" y="36" width="110" height="34" rx="8" class="f-pri"/><text x="245" y="58" text-anchor="middle" class="f-txt-s">CheckBox ×3</text>
+          <rect x="20" y="226" width="110" height="34" rx="8" class="f-pri"/><text x="75" y="248" text-anchor="middle" class="f-txt-s">Label status</text>
+          <rect x="190" y="226" width="110" height="34" rx="8" class="f-pri"/><text x="245" y="248" text-anchor="middle" class="f-txt-s">TableView</text>
+          <rect x="85" y="122" width="150" height="56" rx="10" class="f-dan"/><text x="160" y="146" text-anchor="middle" class="f-txt-b">ReportController</text><text x="160" y="164" text-anchor="middle" class="f-mut">onGenerate()</text>
+          <line x1="120" y1="122" x2="85" y2="74" class="f-line-d" marker-end="url(#arr-d)"/><text x="60" y="104" class="f-mut">getValue()</text>
+          <line x1="200" y1="122" x2="235" y2="74" class="f-line-d" marker-end="url(#arr-d)"/><text x="222" y="104" class="f-mut">isSelected()</text>
+          <line x1="120" y1="178" x2="85" y2="222" class="f-line-d" marker-end="url(#arr-d)"/><text x="40" y="204" class="f-mut">setText()</text>
+          <line x1="200" y1="178" x2="235" y2="222" class="f-line-d" marker-end="url(#arr-d)"/><text x="222" y="204" class="f-mut">setAll()</text>
+          <text x="160" y="284" text-anchor="middle" class="f-txt-s" style="fill:var(--bs-danger)">logic + controls + FX thread: needs a window to test</text>
+
+          <line x1="320" y1="30" x2="320" y2="290" class="f-line f-dash"/>
+
+          <text x="480" y="18" text-anchor="middle" class="f-txt-b">MVVM (Lab-03): view binds, ViewModel decides</text>
+          <rect x="350" y="36" width="260" height="50" rx="10" class="f-pri"/><text x="480" y="58" text-anchor="middle" class="f-txt-b">ReportView</text><text x="480" y="76" text-anchor="middle" class="f-mut">controls + bindings, no decisions</text>
+          <rect x="350" y="126" width="260" height="56" rx="10" class="f-suc"/><text x="480" y="150" text-anchor="middle" class="f-txt-b">ReportViewModel</text><text x="480" y="168" text-anchor="middle" class="f-mut">properties · commands · validation</text>
+          <rect x="350" y="222" width="260" height="42" rx="10" class="f-box2"/><text x="480" y="248" text-anchor="middle" class="f-txt-s">SimpleReportEngine (model)</text>
+          <line x1="480" y1="88" x2="480" y2="122" class="f-line-p f-dash" marker-start="url(#arr-p)" marker-end="url(#arr-p)"/><text x="490" y="110" class="f-mut">bind</text>
+          <line x1="480" y1="184" x2="480" y2="218" class="f-line" marker-end="url(#arr)"/><text x="490" y="206" class="f-mut">load (worker thread)</text>
+          <text x="480" y="284" text-anchor="middle" class="f-txt-s" style="fill:var(--bs-success)">plain Java state: unit-test without JavaFX</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 1: RESPONSIBILITIES -->
+<section class="slide" data-title="Model, View, ViewModel" data-topic="Responsibilities of model, view and ViewModel">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Responsibilities</p>
+    <h2 class="mb-3">Three roles, one dependency direction</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 320" role="img" aria-label="MVVM triad: view bound to ViewModel with two-way, one-way and command links; ViewModel calls the model">
+          <rect x="20" y="40" width="170" height="220" rx="12" class="f-pri"/>
+          <text x="105" y="64" text-anchor="middle" class="f-txt-b">View</text>
+          <text x="105" y="88" text-anchor="middle" class="f-txt-s">ReportView</text>
+          <text x="105" y="108" text-anchor="middle" class="f-mut">ComboBox · CheckBox</text>
+          <text x="105" y="124" text-anchor="middle" class="f-mut">TableView · ProgressBar</text>
+          <text x="105" y="140" text-anchor="middle" class="f-mut">layout, styling, focus</text>
+          <text x="105" y="240" text-anchor="middle" class="f-mut">knows the ViewModel</text>
+
+          <rect x="250" y="40" width="170" height="220" rx="12" class="f-suc"/>
+          <text x="335" y="64" text-anchor="middle" class="f-txt-b">ViewModel</text>
+          <text x="335" y="88" text-anchor="middle" class="f-txt-s">ReportViewModel</text>
+          <text x="335" y="108" text-anchor="middle" class="f-mut">month, branchSelected</text>
+          <text x="335" y="124" text-anchor="middle" class="f-mut">summaries, progress, status</text>
+          <text x="335" y="140" text-anchor="middle" class="f-mut">monthError, canGenerate</text>
+          <text x="335" y="156" text-anchor="middle" class="f-mut">generate, cancel</text>
+          <text x="335" y="240" text-anchor="middle" class="f-mut">never references the View</text>
+
+          <rect x="480" y="40" width="140" height="220" rx="12" class="f-box2"/>
+          <text x="550" y="64" text-anchor="middle" class="f-txt-b">Model</text>
+          <text x="550" y="88" text-anchor="middle" class="f-txt-s">SimpleReportEngine</text>
+          <text x="550" y="108" text-anchor="middle" class="f-mut">BranchSummary</text>
+          <text x="550" y="124" text-anchor="middle" class="f-mut">CSV parsing</text>
+          <text x="550" y="140" text-anchor="middle" class="f-mut">revenue rules</text>
+          <text x="550" y="240" text-anchor="middle" class="f-mut">knows neither</text>
+
+          <line x1="194" y1="182" x2="246" y2="182" class="f-line-p" marker-start="url(#arr-p)" marker-end="url(#arr-p)"/>
+          <text x="220" y="176" text-anchor="middle" class="f-mut">two-way</text>
+          <line x1="246" y1="206" x2="194" y2="206" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="220" y="200" text-anchor="middle" class="f-mut">one-way</text>
+          <line x1="194" y1="230" x2="246" y2="230" class="f-line" marker-end="url(#arr)"/>
+          <text x="220" y="224" text-anchor="middle" class="f-mut">execute()</text>
+
+          <line x1="422" y1="182" x2="476" y2="182" class="f-line" marker-end="url(#arr)"/>
+          <text x="450" y="176" text-anchor="middle" class="f-mut">load()</text>
+          <line x1="476" y1="210" x2="422" y2="210" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="450" y="204" text-anchor="middle" class="f-mut">result</text>
+
+          <text x="320" y="292" text-anchor="middle" class="f-txt-s">Dependencies point one way: View → ViewModel → Model</text>
+          <text x="320" y="310" text-anchor="middle" class="f-mut">bindings carry data both ways, references do not</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Model</strong>: domain data and rules (<code>SaleTransaction.revenue()</code>, CSV parsing, aggregation). Knows nothing about screens.</li>
+          <li><strong>View</strong>: creates controls, lays them out, binds each one to a ViewModel property or command. No <code>if</code> about business or presentation rules.</li>
+          <li><strong>ViewModel</strong>: an <em>abstraction of the view</em>: what the screen shows and what the user may do next, as observable state (<code>canGenerate</code>, <code>monthError</code>, <code>progress</code>) and commands (<code>generate</code>, <code>cancel</code>).</li>
+          <li>The ViewModel is written <strong>as if there were no screen</strong>: a test can drive it exactly like a user would.</li>
+        </ul>
+        <div class="alert alert-secondary small mb-0">Sources: Fowler, <em>Presentation Model</em> (2004) and <em>GUI Architectures</em> (2006); Gossman, <em>Introduction to Model/View/ViewModel</em> (2005).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="What goes where">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Responsibilities</p>
+    <h2 class="mb-3">Angkor Mart viewer: what goes where</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Concern</th><th>Owner</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Line revenue = quantity × unit price − discount</td><td>Model</td><td>Domain rule, used by every report</td></tr>
+            <tr><td>Read <code>data/2026-08/PNH-2026-08-01.csv</code></td><td>Model</td><td>I/O, independent of any UI</td></tr>
+            <tr><td>Month must not be in the future</td><td>ViewModel</td><td>Input rule of this screen</td></tr>
+            <tr><td>Generate disabled while loading or invalid</td><td>ViewModel</td><td>Presentation logic, testable</td></tr>
+            <tr><td>"USD 12,345.60" chain total text</td><td>ViewModel</td><td>Formatting you want to assert on</td></tr>
+            <tr><td>Which branches are ticked</td><td>ViewModel</td><td>Screen state survives view changes</td></tr>
+            <tr><td>Red border on an invalid month</td><td>View</td><td>Styling; bound to <code>monthError</code></td></tr>
+            <tr><td>Column order, fonts, layout, FXML</td><td>View</td><td>Pure look, no rule</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Test for misplaced logic: if you need <code>Platform</code>, a <code>Node</code> or a <code>Scene</code> to check a rule, the rule sits in the wrong layer.</div>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">public final class ReportViewModel {
+    // input state: two-way bound by the view
+    private final ObjectProperty&lt;YearMonth&gt; month =
+            new SimpleObjectProperty&lt;&gt;(this, "month");
+    private final Map&lt;String, BooleanProperty&gt; branchSelected =
+            new LinkedHashMap&lt;&gt;();
+    private final StringProperty productFilter =
+            new SimpleStringProperty(this, "productFilter", "");
+
+    // output state: one-way bound by the view
+    private final ObservableList&lt;BranchSummary&gt; summaries =
+            FXCollections.observableArrayList();
+    private final ReadOnlyBooleanWrapper loading =
+            new ReadOnlyBooleanWrapper(this, "loading", false);
+    private final ReadOnlyDoubleWrapper progress =
+            new ReadOnlyDoubleWrapper(this, "progress", 0);
+
+    // computed state and commands
+    private final StringBinding monthError;
+    private final BooleanBinding canGenerate;
+    private final Command generateCommand;
+
+    // collaborators: all interfaces, all injectable
+    public ReportViewModel(SummarySource source,
+                           BackgroundJobs jobs, Clock clock) {
+        …
+    }
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 2: DATA BINDING -->
+<section class="slide" data-title="Binding modes" data-topic="Data binding: one-way, two-way, and computed bindings">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Data binding</p>
+    <h2 class="mb-3">One-way, two-way and computed bindings</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Three binding modes between ViewModel properties and view properties">
+          <text x="120" y="18" text-anchor="middle" class="f-txt-b">ViewModel</text>
+          <text x="520" y="18" text-anchor="middle" class="f-txt-b">View</text>
+
+          <text x="10" y="58" class="f-txt-b">1</text>
+          <rect x="40" y="36" width="160" height="36" rx="8" class="f-suc"/><text x="120" y="59" text-anchor="middle" class="f-txt-s">vm.status</text>
+          <rect x="420" y="36" width="200" height="36" rx="8" class="f-pri"/><text x="520" y="59" text-anchor="middle" class="f-txt-s">statusLabel.text</text>
+          <line x1="202" y1="54" x2="416" y2="54" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="310" y="46" text-anchor="middle" class="f-mut">one-way: target.bind(source)</text>
+
+          <text x="10" y="128" class="f-txt-b">2</text>
+          <rect x="40" y="106" width="160" height="36" rx="8" class="f-suc"/><text x="120" y="129" text-anchor="middle" class="f-txt-s">vm.month</text>
+          <rect x="420" y="106" width="200" height="36" rx="8" class="f-pri"/><text x="520" y="129" text-anchor="middle" class="f-txt-s">monthCombo.value</text>
+          <line x1="204" y1="124" x2="416" y2="124" class="f-line-p" marker-start="url(#arr-p)" marker-end="url(#arr-p)"/>
+          <text x="310" y="116" text-anchor="middle" class="f-mut">two-way: bindBidirectional</text>
+
+          <text x="10" y="232" class="f-txt-b">3</text>
+          <rect x="40" y="176" width="120" height="26" rx="6" class="f-suc"/><text x="100" y="193" text-anchor="middle" class="f-txt-s">month</text>
+          <rect x="40" y="212" width="120" height="26" rx="6" class="f-suc"/><text x="100" y="229" text-anchor="middle" class="f-txt-s">branchSelected ×3</text>
+          <rect x="40" y="248" width="120" height="26" rx="6" class="f-suc"/><text x="100" y="265" text-anchor="middle" class="f-txt-s">loading</text>
+          <rect x="220" y="204" width="150" height="42" rx="8" class="f-warn"/><text x="295" y="222" text-anchor="middle" class="f-txt-s">canGenerate =</text><text x="295" y="238" text-anchor="middle" class="f-mut">valid &amp;&amp; !loading</text>
+          <line x1="162" y1="189" x2="216" y2="216" class="f-line" marker-end="url(#arr)"/>
+          <line x1="162" y1="225" x2="216" y2="225" class="f-line" marker-end="url(#arr)"/>
+          <line x1="162" y1="261" x2="216" y2="236" class="f-line" marker-end="url(#arr)"/>
+          <rect x="420" y="206" width="200" height="38" rx="8" class="f-pri"/><text x="520" y="230" text-anchor="middle" class="f-txt-s">generate.disable</text>
+          <line x1="372" y1="225" x2="416" y2="225" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="394" y="216" text-anchor="middle" class="f-mut">not()</text>
+          <text x="295" y="290" text-anchor="middle" class="f-mut">computed: derived from other observables, read-only, lazy</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Mode</th><th>Use for</th><th>JavaFX API</th></tr></thead>
+          <tbody>
+            <tr><td>One-way</td><td>Output: status, progress, table rows, errors</td><td><code>bind</code>; the target becomes read-only (<code>set</code> throws)</td></tr>
+            <tr><td>Two-way</td><td>Input: month, branch check boxes, product filter</td><td><code>bindBidirectional</code>, optional <code>StringConverter</code></td></tr>
+            <tr><td>Computed</td><td>Rules: validity, enabled state, totals, formatted text</td><td>Fluent API (<code>and</code>, <code>not</code>, <code>isEmpty</code>), <code>Bindings.createXxxBinding</code>, <code>map</code></td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Rule of thumb: the view <em>writes</em> only through two-way bindings and commands; everything else flows ViewModel → View.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Bindings in code">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Data binding</p>
+    <h2 class="mb-3">Bindings in code, and what they really do</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">// ReportView: one binding per control, no logic
+status.textProperty().bind(vm.statusProperty());
+bar.progressProperty().bind(vm.progressProperty());
+month.valueProperty().bindBidirectional(vm.monthProperty());
+search.textProperty().bindBidirectional(vm.productFilterProperty());
+
+// ReportViewModel: computed bindings
+valid = monthError.isEmpty().and(branchError.isEmpty());
+canGenerate = valid.and(loading.not());
+totalRevenueText = Bindings.createStringBinding(
+        () -&gt; formatUsd(totalRevenue.get()), totalRevenue);
+
+// BindingDemo.java, runs without a JavaFX toolkit
+combo.bindBidirectional(vmMonth);   // combo 2026-08, vmMonth 2026-09
+IntegerProperty branches = new SimpleIntegerProperty(0);
+BooleanBinding canGenerate = Bindings.createBooleanBinding(() -&gt; {
+    runs.incrementAndGet();
+    return vmMonth.get() != null &amp;&amp; branches.get() &gt; 0;
+}, vmMonth, branches);
+branches.set(1);
+branches.set(2);
+branches.set(3);
+System.out.println("computed  canGenerate=" + canGenerate.get()
+        + " after " + runs.get() + " evaluation(s)");</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <p class="small fw-semibold mb-1">Output of <code>BindingDemo</code> (JDK 25, JavaFX 25.0.4):</p>
+<pre><code class="language-plaintext">one-way   label=REP
+two-way   combo=2026-09
+two-way   vmMonth=2026-07
+computed  canGenerate=true after 1 evaluation(s)
+computed  canGenerate=false after 2 evaluation(s)</code></pre>
+        <ul class="step-list small mt-3">
+          <li><strong>Two-way initial value</strong>: <code>a.bindBidirectional(b)</code> copies <code>b</code> into <code>a</code>. Bind the control <em>to</em> the ViewModel, so the ViewModel's value wins.</li>
+          <li><strong>Lazy</strong>: three <code>set</code> calls, one evaluation. A binding only marks itself invalid and recomputes on the next <code>get()</code>.</li>
+          <li><strong>Bound means read-only</strong>: after <code>label.textProperty().bind(…)</code>, <code>label.setText(…)</code> throws <code>RuntimeException: Label.text : A bound value cannot be set.</code></li>
+          <li>Two-way text fields need a converter: <code>field.textProperty().bindBidirectional(vm.monthProperty(), new YearMonthConverter())</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 3: PROPERTIES, COLLECTIONS, LISTENERS -->
+<section class="slide" data-title="Properties and the listener graph" data-topic="JavaFX properties, observable collections and listeners">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Properties and listeners</p>
+    <h2 class="mb-3">A ViewModel is a graph of observables</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Dependency graph from input properties through bindings to control properties">
+          <text x="80" y="18" text-anchor="middle" class="f-mut">properties (inputs)</text>
+          <text x="250" y="18" text-anchor="middle" class="f-mut">bindings</text>
+          <text x="410" y="18" text-anchor="middle" class="f-mut">bindings</text>
+          <text x="565" y="18" text-anchor="middle" class="f-mut">control properties</text>
+
+          <rect x="20" y="34" width="120" height="28" rx="6" class="f-suc"/><text x="80" y="53" text-anchor="middle" class="f-txt-s">month</text>
+          <rect x="20" y="104" width="120" height="28" rx="6" class="f-suc"/><text x="80" y="123" text-anchor="middle" class="f-txt-s">PNH selected</text>
+          <rect x="20" y="140" width="120" height="28" rx="6" class="f-suc"/><text x="80" y="159" text-anchor="middle" class="f-txt-s">REP selected</text>
+          <rect x="20" y="176" width="120" height="28" rx="6" class="f-suc"/><text x="80" y="195" text-anchor="middle" class="f-txt-s">BTB selected</text>
+          <rect x="20" y="238" width="120" height="28" rx="6" class="f-suc"/><text x="80" y="257" text-anchor="middle" class="f-txt-s">loading</text>
+
+          <rect x="190" y="34" width="120" height="28" rx="6" class="f-warn"/><text x="250" y="53" text-anchor="middle" class="f-txt-s">monthError</text>
+          <rect x="190" y="140" width="120" height="28" rx="6" class="f-warn"/><text x="250" y="159" text-anchor="middle" class="f-txt-s">branchError</text>
+          <rect x="360" y="88" width="100" height="28" rx="6" class="f-warn"/><text x="410" y="107" text-anchor="middle" class="f-txt-s">valid</text>
+          <rect x="360" y="190" width="100" height="28" rx="6" class="f-warn"/><text x="410" y="209" text-anchor="middle" class="f-txt-s">canGenerate</text>
+
+          <rect x="500" y="34" width="130" height="28" rx="6" class="f-pri"/><text x="565" y="53" text-anchor="middle" class="f-txt-s">combo.style</text>
+          <rect x="500" y="190" width="130" height="28" rx="6" class="f-pri"/><text x="565" y="209" text-anchor="middle" class="f-txt-s">generate.disable</text>
+
+          <line x1="142" y1="48" x2="186" y2="48" class="f-line" marker-end="url(#arr)"/>
+          <line x1="142" y1="118" x2="186" y2="150" class="f-line" marker-end="url(#arr)"/>
+          <line x1="142" y1="154" x2="186" y2="154" class="f-line" marker-end="url(#arr)"/>
+          <line x1="142" y1="190" x2="186" y2="160" class="f-line" marker-end="url(#arr)"/>
+          <line x1="312" y1="52" x2="356" y2="96" class="f-line" marker-end="url(#arr)"/>
+          <line x1="312" y1="152" x2="356" y2="110" class="f-line" marker-end="url(#arr)"/>
+          <line x1="410" y1="118" x2="410" y2="186" class="f-line" marker-end="url(#arr)"/>
+          <line x1="142" y1="252" x2="356" y2="210" class="f-line" marker-end="url(#arr)"/>
+          <line x1="312" y1="44" x2="496" y2="44" class="f-line" marker-end="url(#arr)"/>
+          <line x1="462" y1="204" x2="496" y2="204" class="f-line" marker-end="url(#arr)"/>
+          <path d="M565 220 C 545 262, 430 262, 414 222" class="f-line-p f-dash" marker-end="url(#arr-p)"/><text x="490" y="262" text-anchor="middle" class="f-mut">get()</text>
+
+          <line x1="30" y1="286" x2="70" y2="286" class="f-line" marker-end="url(#arr)"/><text x="78" y="290" class="f-mut">invalidation pushes forward (no values computed)</text>
+          <line x1="350" y1="286" x2="390" y2="286" class="f-line-p f-dash" marker-end="url(#arr-p)"/><text x="398" y="290" class="f-mut">get() pulls values back, only when read</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>property</strong> = a value + observability: <code>SimpleObjectProperty&lt;YearMonth&gt;</code>, <code>SimpleBooleanProperty</code>, <code>ReadOnlyStringWrapper</code>.</li>
+          <li>A <strong>binding</strong> is an observable computed from others; it registers <em>invalidation listeners</em> on its dependencies.</li>
+          <li>Changing <code>month</code> only marks <code>monthError</code>, <code>valid</code>, <code>canGenerate</code> as <em>invalid</em>. The button's <code>disable</code> property reads the chain again on the next pulse.</li>
+          <li>JavaFX's <code>bind</code> holds its dependencies through <strong>weak</strong> listeners, so a closed view does not leak. Plain <code>addListener</code> lambdas are strong references: remove them, or use <code>subscribe</code> (JavaFX 21+) and keep the <code>Subscription</code>.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-diagram-3"></i> The same graph is an instance of the Observer pattern (Gamma et al., <em>Design Patterns</em>, 1994), with lazy evaluation added.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Property pattern, collections, listeners">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Properties and listeners</p>
+    <h2 class="mb-3">Property pattern, observable collections, listener kinds</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">// the JavaFX property pattern: field + 3 accessors
+private final StringProperty productFilter =
+        new SimpleStringProperty(this, "productFilter", "");
+public StringProperty productFilterProperty() { return productFilter; }
+public String getProductFilter() { return productFilter.get(); }
+public void setProductFilter(String v) { productFilter.set(v); }
+
+// read-only outside, writable inside the ViewModel
+private final ReadOnlyBooleanWrapper loading =
+        new ReadOnlyBooleanWrapper(this, "loading", false);
+public ReadOnlyBooleanProperty loadingProperty() {
+    return loading.getReadOnlyProperty();
+}
+
+// observable list + a live filtered view of it
+private final ObservableList&lt;ProductTotal&gt; products =
+        FXCollections.observableArrayList();
+private final FilteredList&lt;ProductTotal&gt; visibleProducts =
+        new FilteredList&lt;&gt;(products);
+// in the constructor: the predicate follows productFilter
+visibleProducts.predicateProperty().bind(Bindings.createObjectBinding(
+        () -&gt; matcher(productFilter.get()), productFilter));
+
+// list changes arrive in batches: loop over c.next()
+products.addListener((ListChangeListener&lt;ProductTotal&gt;) c -&gt; {
+    while (c.next()) {
+        if (c.wasAdded()) System.out.println("+" + c.getAddedSize());
+    }
+});</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Listener</th><th>Receives</th><th>Cost / use</th></tr></thead>
+          <tbody>
+            <tr><td><code>InvalidationListener</code></td><td>"something changed"</td><td>Cheap, keeps bindings lazy; used by <code>bind</code></td></tr>
+            <tr><td><code>ChangeListener</code></td><td>old and new value</td><td>Forces evaluation on every change; use when you need the old value</td></tr>
+            <tr><td><code>ListChangeListener</code></td><td>batched adds, removes, permutations</td><td>Tables, charts, counters</td></tr>
+            <tr><td><code>subscribe(Consumer)</code> (21+)</td><td>new value</td><td>Returns a <code>Subscription</code> to <code>unsubscribe()</code></td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-2">
+          <li>Expose <strong>read-only</strong> views of output state: <code>ReadOnly*Wrapper</code> and <code>FXCollections.unmodifiableObservableList(summaries)</code>. The view cannot corrupt it.</li>
+          <li>Replace list content with <code>setAll(…)</code>: one change event instead of <em>n</em>.</li>
+          <li><code>FilteredList</code> and <code>SortedList</code> are derived views: never add to them directly.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 4: COMMANDS -->
+<section class="slide" data-title="Command flow" data-topic="Commands and presentation logic in the ViewModel">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Commands</p>
+    <h2 class="mb-3">From a click to a loaded table</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+<pre class="mermaid">
+sequenceDiagram
+  actor U as Analyst
+  participant B as Generate button
+  participant C as generateCommand
+  participant VM as ReportViewModel
+  participant J as BackgroundJobs
+  participant M as SummarySource (model)
+  U->>B: click
+  B->>C: execute()
+  C->>C: canGenerate.get() is true
+  C->>VM: generate()
+  VM->>VM: snapshot month and branches, loading = true
+  Note over B,VM: binding: disable = !canGenerate becomes true
+  VM->>J: submit(work, listener)
+  loop each selected branch (worker thread)
+    J->>M: load(2026-08, "PNH")
+    M-->>J: BranchSummary
+    J-->>VM: progress(1/3) on FX thread
+  end
+  J-->>VM: succeeded(summaries) on FX thread
+  VM->>VM: summaries.setAll(...), loading = false
+  Note over B,VM: TableView, total label, button refresh via bindings
+</pre>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small">
+          <li>A <strong>command</strong> packages an action with its <strong>enabled state</strong> (Command pattern, Gamma et al. 1994; <code>ICommand</code> in WPF).</li>
+          <li>The view does two things per button: call <code>execute()</code> and bind <code>disable</code>.</li>
+          <li><strong>Presentation logic</strong> that belongs in the ViewModel: enable/disable, validation, formatting, filtering and sorting, selection, status and error texts, what happens on cancel.</li>
+          <li>The ViewModel never calls the view back; the view learns everything through bindings.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Command in code">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Commands</p>
+    <h2 class="mb-3"><code>Command</code>, <code>DelegateCommand</code> and the <code>generate</code> action</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">public interface Command {
+    ObservableBooleanValue executableProperty();
+    void execute();
+    default boolean isExecutable() {
+        return executableProperty().get();
+    }
+}
+
+public final class DelegateCommand implements Command {
+    private final Runnable action;
+    private final ObservableBooleanValue executable;
+    // constructor stores both (requireNonNull)
+    @Override
+    public void execute() {
+        // ignore calls while disabled
+        if (executable.get()) {
+            action.run();
+        }
+    }
+    // executableProperty() returns executable
+}
+
+// ReportViewModel constructor
+generateCommand = new DelegateCommand(this::generate,
+        canGenerate);
+cancelCommand = new DelegateCommand(this::cancel,
+        loading.getReadOnlyProperty());
+
+// ReportView: two lines per button
+generate.setOnAction(e -&gt; vm.generateCommand().execute());
+generate.disableProperty().bind(Bindings.not(
+        vm.generateCommand().executableProperty()));</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">private void generate() {
+    YearMonth m = month.get();
+    // snapshot: the worker must never read properties
+    List&lt;String&gt; branches = selectedBranches();
+    loading.set(true);
+    progress.set(0);
+    loadError.set("");
+    status.set("Loading " + m + " for "
+            + String.join(", ", branches));
+    running = jobs.submit(sink -&gt; loadAll(m, branches, sink),
+            new BackgroundJobs.JobListener&lt;&gt;() {
+        public void progress(double f) { progress.set(f); }
+        public void succeeded(List&lt;BranchSummary&gt; r) {
+            show(m, r);
+        }
+        public void failed(Throwable e) {
+            finish("Load failed, previous data kept.");
+            loadError.set(String.valueOf(e.getMessage()));
+        }
+        public void cancelled() {
+            finish("Cancelled, previous data kept.");
+        }
+    });
+}</code></pre>
+        <div class="alert alert-info small mt-3 mb-0"><i class="bi bi-lightbulb"></i> <code>execute()</code> re-checks the guard: keyboard shortcuts, double clicks and a second view can call it while the button is already disabled.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 5: VALIDATION -->
+<section class="slide" data-title="Validation state machine" data-topic="Validation and error state in the ViewModel">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Validation and error state</p>
+    <h2 class="mb-3">The screen as a state machine</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Incomplete
+  Incomplete --> Invalid: future month or no branch
+  Incomplete --> Ready: month ok and a branch ticked
+  Invalid --> Ready: input fixed
+  Ready --> Invalid: input changed
+  Ready --> Loading: generate
+  Loading --> Loaded: succeeded
+  Loading --> Failed: failed
+  Loading --> Ready: cancelled
+  Loaded --> Loading: generate again
+  Failed --> Loading: generate again
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>State</th><th>Property values</th></tr></thead>
+          <tbody>
+            <tr><td>Incomplete</td><td><code>monthError</code> = "Choose a month."</td></tr>
+            <tr><td>Invalid</td><td><code>validationMessage</code> not empty, <code>canGenerate</code> false</td></tr>
+            <tr><td>Ready</td><td><code>valid</code> true, <code>loading</code> false</td></tr>
+            <tr><td>Loading</td><td><code>loading</code> true, <code>progress</code> 0..1, cancel enabled</td></tr>
+            <tr><td>Loaded</td><td><code>summaries</code> filled, <code>status</code> "Loaded 3 branch(es) for 2026-08."</td></tr>
+            <tr><td>Failed</td><td><code>loadError</code> set, old <code>summaries</code> kept</td></tr>
+            <tr><td colspan="2" class="text-secondary">From Loaded or Failed, an input change leads to Invalid or Ready again (edges omitted).</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> Each transition is one unit test. The state is not an enum field: it is <em>derived</em> from a few properties, so it can never disagree with them.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Validation in code">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Validation and error state</p>
+    <h2 class="mb-3">Validation rules as bindings, errors as properties</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">// ReportViewModel constructor
+Observable[] flags = branchSelected.values().toArray(Observable[]::new);
+monthError = Bindings.createStringBinding(
+        () -&gt; checkMonth(month.get()), month);
+branchError = Bindings.createStringBinding(
+        () -&gt; selectedBranches().isEmpty()
+                ? "Select at least one branch." : "",
+        flags);
+validationMessage = Bindings.createStringBinding(
+        () -&gt; Stream.of(monthError.get(), branchError.get())
+                .filter(s -&gt; !s.isEmpty())
+                .collect(Collectors.joining(" ")),
+        monthError, branchError);
+valid = monthError.isEmpty().and(branchError.isEmpty());
+canGenerate = valid.and(loading.not());
+
+// the rule itself: plain Java, the clock is injected
+private String checkMonth(YearMonth m) {
+    if (m == null) {
+        return "Choose a month.";
+    }
+    if (m.isAfter(YearMonth.now(clock))) {
+        return "Month " + m + " is in the future.";
+    }
+    return "";
+}
+
+// ReportView: only decides HOW an error looks
+month.styleProperty().bind(Bindings
+        .when(vm.monthErrorProperty().isEmpty())
+        .then("").otherwise("-fx-border-color: crimson;"));
+validation.textProperty().bind(vm.validationMessageProperty());</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Error kind</th><th>Example</th><th>Exposed as</th></tr></thead>
+          <tbody>
+            <tr><td>Field</td><td>Month 2026-10 is in the future</td><td><code>monthError</code></td></tr>
+            <tr><td>Cross-field / selection</td><td>No branch ticked</td><td><code>branchError</code></td></tr>
+            <tr><td>Summary</td><td>Both, joined</td><td><code>validationMessage</code>, <code>valid</code></td></tr>
+            <tr><td>Operation</td><td>PNH-2026-08-03.csv unreadable</td><td><code>loadError</code>, <code>status</code></td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>Messages are <strong>state, not events</strong>: no dialog is opened by the ViewModel. The view decides between a label, a tooltip or a red border.</li>
+          <li>Inject <code>java.time.Clock</code>: "in the future" depends on today, and tests need a fixed today (2026-09-27).</li>
+          <li>Keep domain validation (bad CSV rows) in the model; the ViewModel only turns its outcome into text.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 6: NO UI TYPES -->
+<section class="slide" data-title="ViewModel free of UI types" data-topic="Keeping the ViewModel free of UI toolkit types for testability">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Testability</p>
+    <h2 class="mb-3">The ViewModel depends on <code>javafx.base</code> only</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+classDiagram
+  direction LR
+  namespace View_javafx_controls {
+    class ReportView
+    class DashboardView
+    class FxBackgroundJobs
+  }
+  namespace ViewModel_javafx_base {
+    class ReportViewModel
+    class Command
+    class BackgroundJobs
+    class SummarySource
+  }
+  namespace Model_plain_Java {
+    class SimpleReportEngine
+    class BranchSummary
+  }
+  namespace Tests_JUnit_6 {
+    class ReportViewModelTest
+    class ManualJobs
+  }
+  class Command { &lt;&lt;interface&gt;&gt; }
+  class BackgroundJobs { &lt;&lt;interface&gt;&gt; }
+  class SummarySource { &lt;&lt;interface&gt;&gt; }
+  ReportView --> ReportViewModel : binds
+  DashboardView --> ReportViewModel : binds
+  ReportViewModel --> Command
+  ReportViewModel --> BackgroundJobs
+  ReportViewModel --> SummarySource
+  ReportViewModel ..> BranchSummary
+  FxBackgroundJobs ..|> BackgroundJobs
+  ManualJobs ..|> BackgroundJobs
+  ReportViewModelTest --> ReportViewModel
+  SimpleReportEngine ..> BranchSummary
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Allowed</strong> in the ViewModel: <code>javafx.beans.*</code> and <code>javafx.collections.*</code> (module <code>javafx.base</code>): an observable-data library, no toolkit.</li>
+          <li><strong>Forbidden</strong>: <code>javafx.scene.*</code> (nodes, controls, <code>Color</code>, <code>Image</code>), <code>javafx.stage.*</code>, <code>javafx.application.Platform</code>, <code>javafx.concurrent.Task</code> (all in <code>javafx.graphics</code>).</li>
+          <li>Threading is hidden behind the <code>BackgroundJobs</code> port; the model behind <code>SummarySource</code>. The composition root (<code>ReportViewerApp</code>) plugs in <code>FxBackgroundJobs</code> and a lambda over <code>SimpleReportEngine</code>.</li>
+          <li>Tests plug in <code>ManualJobs</code>, a fake source and a fixed <code>Clock</code>.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Colours are a classic leak: expose <code>monthError</code> or an enum <code>Severity</code>, and let the view map it to a colour.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Headless-safe JavaFX classes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Testability</p>
+    <h2 class="mb-3">What works without a JavaFX toolkit? Verified by tests</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>API</th><th>Module</th><th>In a plain JUnit test</th></tr></thead>
+          <tbody>
+            <tr class="table-success"><td><code>Simple*Property</code>, <code>ReadOnly*Wrapper</code></td><td>javafx.base</td><td>Safe</td></tr>
+            <tr class="table-success"><td><code>Bindings</code>, fluent <code>and</code>/<code>not</code>/<code>isEmpty</code>, <code>map</code></td><td>javafx.base</td><td>Safe</td></tr>
+            <tr class="table-success"><td><code>FXCollections</code>, <code>FilteredList</code>, <code>SortedList</code></td><td>javafx.base</td><td>Safe</td></tr>
+            <tr class="table-danger"><td><code>Platform.runLater</code></td><td>javafx.graphics</td><td><code>IllegalStateException: Toolkit not initialized</code></td></tr>
+            <tr class="table-danger"><td><code>Task.run()</code></td><td>javafx.graphics</td><td><code>call()</code> never runs; <code>get()</code> throws <code>ExecutionException</code> (Toolkit not initialized)</td></tr>
+            <tr class="table-danger"><td><code>Task.isRunning()</code> etc.</td><td>javafx.graphics</td><td>"Task must only be used from the FX Application Thread"</td></tr>
+            <tr class="table-danger"><td><code>Node</code>, <code>Control</code>, <code>Scene</code></td><td>graphics / controls</td><td>Need the toolkit: <code>new ComboBox&lt;&gt;()</code> throws <code>ExceptionInInitializerError</code></td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Source: <code>HeadlessJavaFxTest</code>, 3 tests, all green with JUnit 6.1.3 and JavaFX 25.0.4 on JDK 25.</p>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">@Test
+void platformRunLaterNeedsTheToolkit() {
+    var e = assertThrows(IllegalStateException.class,
+            () -&gt; Platform.runLater(() -&gt; { }));
+    assertEquals("Toolkit not initialized", e.getMessage());
+}
+
+@Test
+void taskNeedsTheToolkit() {
+    AtomicBoolean called = new AtomicBoolean();
+    Task&lt;Integer&gt; task = new Task&lt;&gt;() {
+        @Override
+        protected Integer call() {
+            called.set(true);
+            return 42;
+        }
+    };
+    task.run();
+    var e = assertThrows(ExecutionException.class, task::get);
+    assertEquals("Toolkit not initialized",
+            e.getCause().getMessage());
+    assertFalse(called.get());
+}
+
+// the port the ViewModel uses instead of Task
+public interface BackgroundJobs {
+    &lt;T&gt; JobHandle submit(Work&lt;T&gt; work, JobListener&lt;T&gt; l);
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 7: ASYNC -->
+<section class="slide" data-title="UI thread vs background task" data-topic="Asynchronous work in the ViewModel without freezing the UI (JavaFX Task, Platform.runLater)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Asynchronous work</p>
+    <h2 class="mb-3">One thread paints the window: keep it free</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Timeline: loading on the FX thread blocks pulses; loading in a Task keeps pulses flowing">
+          <text x="10" y="18" class="f-txt-b">A. Load on the FX Application Thread (Lab-02 MVC)</text>
+          <text x="10" y="56" class="f-mut">FX thread</text>
+          <line x1="70" y1="68" x2="630" y2="68" class="f-line f-dash"/>
+          <line x1="80" y1="40" x2="80" y2="64" class="f-line"/><line x1="96" y1="40" x2="96" y2="64" class="f-line"/>
+          <rect x="104" y="38" width="20" height="28" rx="3" class="f-pri"/><text x="114" y="82" text-anchor="middle" class="f-mut">click</text>
+          <rect x="124" y="38" width="330" height="28" rx="3" class="f-dan"/><text x="289" y="57" text-anchor="middle" class="f-txt-s">summarizeBranch PNH, REP, BTB: no pulses</text>
+          <rect x="454" y="38" width="22" height="28" rx="3" class="f-suc"/><text x="465" y="82" text-anchor="middle" class="f-mut">paint</text>
+          <line x1="492" y1="40" x2="492" y2="64" class="f-line"/><line x1="508" y1="40" x2="508" y2="64" class="f-line"/><line x1="524" y1="40" x2="524" y2="64" class="f-line"/><line x1="540" y1="40" x2="540" y2="64" class="f-line"/>
+          <text x="289" y="100" text-anchor="middle" class="f-txt-s" style="fill:var(--bs-danger)">worst frame gap 586 ms: the window is frozen and not repainted</text>
+
+          <text x="10" y="128" class="f-txt-b">B. Load in a javafx.concurrent.Task (Lab-03 MVVM)</text>
+          <text x="10" y="172" class="f-mut">FX thread</text>
+          <line x1="70" y1="182" x2="630" y2="182" class="f-line f-dash"/>
+          <rect x="104" y="156" width="14" height="24" rx="3" class="f-pri"/>
+          <line x1="130" y1="156" x2="130" y2="180" class="f-line"/><line x1="146" y1="156" x2="146" y2="180" class="f-line"/><line x1="162" y1="156" x2="162" y2="180" class="f-line"/><line x1="178" y1="156" x2="178" y2="180" class="f-line"/><line x1="194" y1="156" x2="194" y2="180" class="f-line"/>
+          <rect x="226" y="156" width="10" height="24" rx="2" class="f-suc"/>
+          <line x1="250" y1="156" x2="250" y2="180" class="f-line"/><line x1="266" y1="156" x2="266" y2="180" class="f-line"/><line x1="282" y1="156" x2="282" y2="180" class="f-line"/><line x1="298" y1="156" x2="298" y2="180" class="f-line"/><line x1="314" y1="156" x2="314" y2="180" class="f-line"/>
+          <rect x="336" y="156" width="10" height="24" rx="2" class="f-suc"/>
+          <line x1="360" y1="156" x2="360" y2="180" class="f-line"/><line x1="376" y1="156" x2="376" y2="180" class="f-line"/><line x1="392" y1="156" x2="392" y2="180" class="f-line"/><line x1="408" y1="156" x2="408" y2="180" class="f-line"/><line x1="424" y1="156" x2="424" y2="180" class="f-line"/>
+          <rect x="446" y="156" width="26" height="24" rx="2" class="f-suc"/>
+          <line x1="490" y1="156" x2="490" y2="180" class="f-line"/><line x1="506" y1="156" x2="506" y2="180" class="f-line"/><line x1="522" y1="156" x2="522" y2="180" class="f-line"/>
+          <text x="111" y="150" text-anchor="middle" class="f-mut">submit</text>
+          <text x="459" y="150" text-anchor="middle" class="f-mut">setAll</text>
+
+          <text x="10" y="236" class="f-mut">worker</text>
+          <line x1="70" y1="246" x2="630" y2="246" class="f-line f-dash"/>
+          <rect x="118" y="220" width="108" height="24" rx="3" class="f-warn"/><text x="172" y="237" text-anchor="middle" class="f-txt-s">load PNH</text>
+          <rect x="228" y="220" width="108" height="24" rx="3" class="f-warn"/><text x="282" y="237" text-anchor="middle" class="f-txt-s">load REP</text>
+          <rect x="338" y="220" width="108" height="24" rx="3" class="f-warn"/><text x="392" y="237" text-anchor="middle" class="f-txt-s">load BTB</text>
+          <line x1="226" y1="218" x2="230" y2="184" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="336" y1="218" x2="340" y2="184" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="446" y1="218" x2="452" y2="184" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="560" y="210" text-anchor="middle" class="f-mut">updateProgress /</text>
+          <text x="560" y="224" text-anchor="middle" class="f-mut">succeeded: via runLater</text>
+          <text x="330" y="270" text-anchor="middle" class="f-txt-s" style="fill:var(--bs-success)">worst frame gap 27 ms: pulses (|) keep flowing, progress bar moves, Cancel works</text>
+          <line x1="70" y1="290" x2="630" y2="290" class="f-line" marker-end="url(#arr)"/><text x="600" y="284" class="f-mut">time</text>
+        </svg>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small">
+          <li>JavaFX has a single <strong>FX Application Thread</strong>: it handles events, runs bindings and listeners, lays out and paints (a <em>pulse</em>, up to 60 per second).</li>
+          <li>Anything slow on that thread (file I/O, parsing, aggregation) stops the pulses: no repaint, no click, no Cancel.</li>
+          <li><code>javafx.concurrent.Task</code> runs <code>call()</code> on a worker and publishes <code>progress</code>, <code>message</code>, <code>value</code> and <code>state</code> back on the FX thread.</li>
+          <li><code>Platform.runLater(r)</code> queues <code>r</code> for the FX thread; <code>Task</code> uses it internally.</li>
+          <li>The ViewModel only sees <code>BackgroundJobs</code>: callbacks arrive on the UI thread, so it can set its properties safely.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Task behind a port">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Asynchronous work</p>
+    <h2 class="mb-3"><code>FxBackgroundJobs</code>: a <code>Task</code> per job, progress bound to a <code>ProgressBar</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">public final class FxBackgroundJobs implements BackgroundJobs {
+    private final Executor executor;
+    // constructor stores the executor
+
+    @Override
+    public &lt;T&gt; JobHandle submit(Work&lt;T&gt; work, JobListener&lt;T&gt; l) {
+        FxTask&lt;T&gt; task = new FxTask&lt;&gt;(work);
+        // Task fires these handlers on the FX Application Thread
+        task.progressProperty().addListener(
+                (obs, old, p) -&gt; l.progress(p.doubleValue()));
+        task.setOnSucceeded(e -&gt; l.succeeded(task.getValue()));
+        task.setOnFailed(e -&gt; l.failed(task.getException()));
+        task.setOnCancelled(e -&gt; l.cancelled());
+        executor.execute(task);
+        return () -&gt; task.cancel(true);
+    }
+
+    private static final class FxTask&lt;T&gt; extends Task&lt;T&gt;
+            implements ProgressSink {
+        private final Work&lt;T&gt; work;
+        FxTask(Work&lt;T&gt; work) { this.work = work; }
+        @Override
+        protected T call() throws Exception {
+            return work.run(this);
+        }
+        @Override
+        public void update(long done, long total) {
+            // coalesced: many calls, at most one pending runLater
+            updateProgress(done, total);
+        }
+        // isCancelled() is inherited from FutureTask
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-java">// ReportViewModel.loadAll: runs on the worker,
+// touches only its arguments and the source
+for (int i = 0; i &lt; branches.size(); i++) {
+    if (sink.isCancelled()) {
+        throw new CancellationException();
+    }
+    out.add(source.load(m, branches.get(i)));
+    sink.update(i + 1, branches.size());
+}
+
+// ReportView
+bar.progressProperty().bind(vm.progressProperty());
+bar.visibleProperty().bind(vm.loadingProperty());
+
+// ReportViewerApp (composition root)
+workers = Executors.newVirtualThreadPerTaskExecutor();
+var vm = new ReportViewModel(
+        (month, branch) -&gt; engine.summarizeBranch(
+                month, branch, dataDir),
+        new FxBackgroundJobs(workers),
+        Clock.systemDefaultZone());</code></pre>
+        <ul class="step-list small mt-3 mb-0">
+          <li><code>cancel(true)</code> moves the task to CANCELLED at once and interrupts the worker; the loop's <code>isCancelled()</code> check stops the work.</li>
+          <li>A cancelled task never reaches SUCCEEDED, so late results cannot overwrite the table.</li>
+          <li>Virtual threads suit this I/O-heavy load; Chapter 04 picks executors for CPU-bound work.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Platform.runLater pitfalls">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Asynchronous work</p>
+    <h2 class="mb-3"><code>Platform.runLater</code> pitfalls, and a measurement</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">// (1) WRONG: property bound to a Label, set from a worker
+static void wrongThread(StringProperty status) {
+    Thread.ofVirtual().start(() -&gt; status.set("Loaded"));
+}
+
+// (2) WRONG: one runLater per row floods the event queue
+for (SaleTransaction row : rows) {
+    Platform.runLater(() -&gt; count.set(count.get() + 1));
+}
+
+// FIX for (2): coalesce, at most one pending update
+AtomicLong latest = new AtomicLong();
+AtomicBoolean pending = new AtomicBoolean();
+for (int i = 0; i &lt; rows.size(); i++) {
+    latest.set(i + 1);
+    if (pending.compareAndSet(false, true)) {
+        Platform.runLater(() -&gt; {
+            pending.set(false);
+            count.set(latest.get());
+        });
+    }
+}</code></pre>
+        <ul class="step-list small mt-3 mb-0">
+          <li>(3) Reading ViewModel properties <em>from the worker</em> races with the user: pass an immutable snapshot (<code>List.copyOf</code>, the <code>YearMonth</code>).</li>
+          <li>(4) Waiting on the FX thread (<code>future.get()</code>, <code>join()</code>) freezes the UI exactly like loading there.</li>
+          <li>(5) <code>runLater</code> inside the ViewModel makes it untestable: "Toolkit not initialized".</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+        <p class="small fw-semibold mb-1"><code>LoadBenchmarkApp</code>: the same ViewModel with two <code>BackgroundJobs</code> implementations</p>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Jobs implementation</th><th>Mean load (ms)</th><th>Worst frame gap (ms)</th><th>Frames lost at 60 Hz</th></tr></thead>
+          <tbody>
+            <tr class="table-danger"><td><code>CallerThreadJobs</code> (FX thread)</td><td>438</td><td>586</td><td>≈ 586 / 16.7 ≈ 35</td></tr>
+            <tr class="table-success"><td><code>FxBackgroundJobs</code> (Task)</td><td>387</td><td>27</td><td>≈ 1</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary">Method: 465,000 rows (3 branches × 31 days × 5,000 rows, seed 42, August 2026); 2 warm-up runs discarded, 5 measured runs per mode; frame gap measured with an <code>AnimationTimer</code> (<code>FrameGapMonitor</code>) while the view is shown. Intel i7-13700F, 32 GB, Windows 11, JDK 25.0.3, JavaFX 25.0.4. Run-to-run spread about ±30 %.</p>
+        <div class="alert alert-info small mb-0"><i class="bi bi-speedometer2"></i> Background loading does not make the load faster (387 vs 438 ms is within noise): it makes the <strong>UI responsive</strong> while loading. Speed-up is Chapter 04's job.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 8: OTHER ECOSYSTEMS -->
+<section class="slide" data-title="MVVM in other ecosystems" data-topic="MVVM beyond Java: WPF, Android Jetpack, web frameworks">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · MVVM beyond Java</p>
+    <h2 class="mb-3">The same ideas under other names</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Concept</th><th>JavaFX</th><th>WPF (.NET)</th><th>Android Jetpack</th><th>Vue 3 / Angular</th></tr></thead>
+          <tbody>
+            <tr><td>View</td><td>code or FXML</td><td>XAML</td><td>Compose functions (or XML views)</td><td>template</td></tr>
+            <tr><td>Observable state</td><td><code>Property</code>, <code>ObservableList</code></td><td><code>INotifyPropertyChanged</code>, <code>ObservableCollection</code></td><td><code>StateFlow</code> (or <code>LiveData</code>)</td><td><code>ref</code>, <code>computed</code> / signals, RxJS</td></tr>
+            <tr><td>One-way</td><td><code>bind</code></td><td><code>{Binding Mode=OneWay}</code></td><td><code>collectAsStateWithLifecycle()</code></td><td><code>{{ x }}</code>, <code>:prop</code> / <code>[prop]</code></td></tr>
+            <tr><td>Two-way</td><td><code>bindBidirectional</code></td><td><code>{Binding Mode=TwoWay}</code></td><td>none: event up, state down</td><td><code>v-model</code> / <code>[(ngModel)]</code></td></tr>
+            <tr><td>Computed</td><td><code>Bindings</code>, fluent API</td><td>converters, computed getters</td><td><code>combine</code>, <code>map</code> on flows</td><td><code>computed()</code></td></tr>
+            <tr><td>Commands</td><td>own <code>Command</code></td><td><code>ICommand</code> (<code>RelayCommand</code>)</td><td>ViewModel functions (events)</td><td>methods, event handlers</td></tr>
+            <tr><td>Async</td><td><code>Task</code>, <code>runLater</code></td><td><code>async</code>/<code>await</code>, <code>Dispatcher</code></td><td><code>viewModelScope</code> coroutines</td><td>Promises, <code>async</code>, RxJS</td></tr>
+            <tr><td>ViewModel lifetime</td><td>you decide</td><td>you decide (DI container)</td><td>survives rotation (<code>ViewModelStore</code>)</td><td>component or store (Pinia, services)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <p class="small fw-semibold mb-1">Android: the Angkor Mart ViewModel as a Kotlin sketch</p>
+<pre><code class="language-kotlin">class ReportViewModel(
+    private val source: SummarySource
+) : ViewModel() {
+    private val _state = MutableStateFlow(ReportState())
+    val state: StateFlow&lt;ReportState&gt; = _state.asStateFlow()
+
+    fun generate(month: YearMonth) {
+        _state.update { it.copy(loading = true) }
+        viewModelScope.launch {
+            val rows = withContext(Dispatchers.IO) {
+                source.loadAll(month)
+            }
+            _state.update {
+                it.copy(loading = false, summaries = rows)
+            }
+        }
+    }
+}</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li>Jetpack favours <strong>unidirectional data flow</strong>: one immutable state object down, events up; no two-way binding.</li>
+          <li>WPF is where MVVM was named: XAML bindings to <code>INotifyPropertyChanged</code> ViewModels.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 9: COMPARISON -->
+<section class="slide" data-title="MVC vs MVP vs MVVM" data-topic="MVC versus MVP versus MVVM: comparison and selection">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Comparison and selection</p>
+    <h2 class="mb-3">MVC, MVP and MVVM side by side</h2>
+    <table class="table table-sm table-bordered small mb-3">
+      <thead class="table-active"><tr><th style="width:18%">Question</th><th>MVC (desktop, Lab-02)</th><th>MVP, passive view</th><th>MVVM (Lab-03)</th></tr></thead>
+      <tbody>
+        <tr><td>Who receives user input?</td><td>Controller (event handlers)</td><td>View forwards to the presenter</td><td>View, through two-way bindings and commands</td></tr>
+        <tr><td>How does the view update?</td><td>Observes the model, or the controller pushes</td><td>Presenter calls <code>view.showSummaries(…)</code></td><td>Bindings pull from ViewModel properties</td></tr>
+        <tr><td>Link between logic and view</td><td>Controller holds controls</td><td>Presenter holds a view <em>interface</em></td><td>ViewModel holds nothing of the view</td></tr>
+        <tr><td>Test presentation logic</td><td>Needs UI (TestFX) or heavy refactoring</td><td>Mock the view interface</td><td>Assert on properties; no mocks of the view</td></tr>
+        <tr><td>Needs a binding framework?</td><td>No</td><td>No</td><td>Yes (JavaFX properties, XAML, Vue…)</td></tr>
+        <tr><td>Boilerplate</td><td>Low</td><td>View interface + wiring per screen</td><td>Properties + bindings; debugging bindings can be hard</td></tr>
+        <tr><td>Several views, same logic</td><td>Hard</td><td>One presenter per view interface</td><td>Natural: many views bind to one ViewModel</td></tr>
+        <tr><td>Typical home</td><td>Web request/response (Spring MVC), simple desktop</td><td>Swing, GWT, early Android</td><td>JavaFX, WPF, Jetpack, Vue, Angular</td></tr>
+      </tbody>
+    </table>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="alert alert-secondary small mb-0">Origins: Reenskaug, MVC at Xerox PARC (1979); Potel, <em>MVP</em> (Taligent, 1996); Fowler, <em>GUI Architectures</em> (2006), which also describes passive view and supervising controller; Gossman, MVVM (2005).</div></div>
+      <div class="col-md-6"><div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> MVVM is Presentation Model plus a binding engine that removes the synchronisation code MVP's presenter writes by hand.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Choosing a pattern">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Comparison and selection</p>
+    <h2 class="mb-3">Testability versus complexity, and a selection guide</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+quadrantChart
+  title Presentation patterns (qualitative)
+  x-axis Low complexity --> High complexity
+  y-axis Low testability --> High testability
+  quadrant-1 Pays off for rich UIs
+  quadrant-2 Sweet spot
+  quadrant-3 Fine for tiny UIs
+  quadrant-4 Avoid
+  Autonomous view: [0.12, 0.12]
+  Classic MVC: [0.3, 0.35]
+  Supervising controller: [0.45, 0.55]
+  Passive view MVP: [0.68, 0.78]
+  MVVM with bindings: [0.42, 0.86]
+  MVVM plus framework: [0.82, 0.9]
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Situation</th><th>Choose</th></tr></thead>
+          <tbody>
+            <tr><td>Server-rendered web pages, request in, page out</td><td>Web MVC (Spring MVC)</td></tr>
+            <tr><td>Toolkit with a binding engine, rich state, rules worth testing</td><td>MVVM</td></tr>
+            <tr><td>Same state on two screens (viewer + dashboard)</td><td>MVVM</td></tr>
+            <tr><td>No binding engine (Swing), logic must be unit-tested</td><td>MVP, passive view</td></tr>
+            <tr><td>Throw-away tool, one form, no rules</td><td>Autonomous view is fine</td></tr>
+          </tbody>
+        </table>
+        <p class="small fw-semibold mb-1">Measured on this chapter's code</p>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Presentation logic in</th><th>Unit tests without toolkit</th><th>Line coverage (JaCoCo)</th></tr></thead>
+          <tbody>
+            <tr><td><code>MvcReportViewerApp.ReportController</code></td><td>0: <code>new ComboBox&lt;&gt;()</code> fails without the toolkit (<code>ExceptionInInitializerError</code>)</td><td>0 %</td></tr>
+            <tr><td><code>ReportViewModel</code></td><td>12, 0.09 s in total</td><td>96 % (118 of 123 lines)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 10: TESTING -->
+<section class="slide" data-title="Testing strategy" data-topic="Unit testing ViewModels">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Unit testing ViewModels</p>
+    <h2 class="mb-3">Testing strategy: most tests below the toolkit</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Test pyramid: many ViewModel unit tests, few adapter tests, very few UI smoke tests">
+          <rect x="150" y="30" width="140" height="56" rx="8" class="f-pri"/>
+          <text x="220" y="52" text-anchor="middle" class="f-txt-b">UI smoke</text>
+          <text x="220" y="70" text-anchor="middle" class="f-mut">TestFX or checklist · 1-3</text>
+          <rect x="90" y="96" width="260" height="66" rx="8" class="f-warn"/>
+          <text x="220" y="120" text-anchor="middle" class="f-txt-b">Adapter tests</text>
+          <text x="220" y="138" text-anchor="middle" class="f-mut">toolkit started once: FxBackgroundJobs,</text>
+          <text x="220" y="152" text-anchor="middle" class="f-mut">converters · a few</text>
+          <rect x="20" y="172" width="400" height="92" rx="8" class="f-suc"/>
+          <text x="220" y="198" text-anchor="middle" class="f-txt-b">ViewModel unit tests (JUnit 6, no toolkit)</text>
+          <text x="220" y="218" text-anchor="middle" class="f-txt-s">fake SummarySource · ManualJobs · fixed Clock</text>
+          <text x="220" y="236" text-anchor="middle" class="f-mut">rules, state transitions, commands, formatting, filtering</text>
+          <text x="220" y="252" text-anchor="middle" class="f-mut">12 tests in 0.09 s</text>
+
+          <text x="450" y="52" class="f-txt-s">wiring: is each control</text>
+          <text x="450" y="68" class="f-txt-s">bound to the right property?</text>
+          <text x="450" y="124" class="f-txt-s">threading: callbacks on the</text>
+          <text x="450" y="140" class="f-txt-s">FX thread, cancel works</text>
+          <text x="450" y="206" class="f-txt-s">behaviour: everything the</text>
+          <text x="450" y="222" class="f-txt-s">analyst can see or do</text>
+          <line x1="440" y1="58" x2="296" y2="58" class="f-line f-dash"/>
+          <line x1="440" y1="130" x2="356" y2="130" class="f-line f-dash"/>
+          <line x1="440" y1="212" x2="426" y2="212" class="f-line f-dash"/>
+          <line x1="20" y1="286" x2="420" y2="286" class="f-line" marker-end="url(#arr)"/>
+          <text x="220" y="280" text-anchor="middle" class="f-mut">faster, more numerous, more deterministic</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-java">/** Jobs wait until the test runs them. */
+final class ManualJobs implements BackgroundJobs {
+    private final Deque&lt;Pending&lt;?&gt;&gt; pending =
+            new ArrayDeque&lt;&gt;();
+
+    public &lt;T&gt; JobHandle submit(Work&lt;T&gt; work,
+            JobListener&lt;T&gt; listener) {
+        Pending&lt;T&gt; job = new Pending&lt;&gt;(work, listener);
+        pending.add(job);
+        return () -&gt; {
+            if (pending.remove(job)) {
+                job.cancelled = true;
+                listener.cancelled();
+            }
+        };
+    }
+    int pendingCount() { return pending.size(); }
+    /** Runs the oldest job, as a worker would. */
+    void runNext() { pending.remove().run(); }
+    // Pending.run(): work.run(this), then
+    // listener.succeeded(value) or failed(e)
+}</code></pre>
+        <p class="small text-secondary mt-2 mb-0">The test controls <em>when</em> work finishes, so "loading" is observable in between: no sleeps, no flaky timing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="ViewModel tests">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Unit testing ViewModels</p>
+    <h2 class="mb-3">JUnit 6 tests of <code>ReportViewModel</code>, no JavaFX started</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">class ReportViewModelTest {
+    static final Clock SEP_27 = Clock.fixed(
+            Instant.parse("2026-09-27T03:00:00Z"),
+            ZoneId.of("Asia/Phnom_Penh"));
+    ManualJobs jobs = new ManualJobs();
+    ReportViewModel vm;   // built in @BeforeEach with a fake source
+
+    @Test
+    void futureMonthIsRejected() {
+        vm.monthProperty().set(YearMonth.of(2026, 10));
+        assertEquals("Month 2026-10 is in the future.",
+                vm.monthErrorProperty().get());
+        assertFalse(vm.generateCommand().isExecutable());
+    }
+
+    @Test
+    void generateStartsLoadingAndDisablesItself() {
+        vm.monthProperty().set(AUG);
+        vm.generateCommand().execute();
+        assertTrue(vm.loadingProperty().get());
+        assertFalse(vm.generateCommand().isExecutable());
+        assertTrue(vm.cancelCommand().isExecutable());
+    }
+
+    @Test
+    void progressFollowsTheBranches() {
+        List&lt;Double&gt; seen = new ArrayList&lt;&gt;();
+        vm.progressProperty().addListener(
+                (obs, old, p) -&gt; seen.add(p.doubleValue()));
+        vm.branchSelectedProperty("BTB").set(false);
+        vm.monthProperty().set(AUG);
+        vm.generateCommand().execute();
+        jobs.runNext();
+        assertEquals(List.of(0.5, 1.0), seen);
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <p class="small fw-semibold mb-1"><code>mvn test</code> (JDK 25, JUnit 6.1.3, JavaFX 25.0.4):</p>
+<pre><code class="language-plaintext">Tests run: 3, Failures: 0, Errors: 0, Skipped: 0,
+  -- in edu.itc.salesreport.ui.HeadlessJavaFxTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0,
+  Time elapsed: 0.087 s
+  -- in edu.itc.salesreport.ui.ReportViewModelTest
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS</code></pre>
+        <p class="small fw-semibold mt-3 mb-1">The other nine tests</p>
+        <ul class="step-list small mb-2">
+          <li>cannot generate before a month is chosen · current month accepted</li>
+          <li>empty branch selection rejected (combined message)</li>
+          <li>generate ignored while invalid (no job submitted)</li>
+          <li>success fills summaries, "USD 600.00", status text</li>
+          <li>failure keeps old data and shows the file error</li>
+          <li>cancel re-enables Generate, keeps old data</li>
+          <li>product filter is case-insensitive</li>
+          <li>worker uses a snapshot of the inputs</li>
+        </ul>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> Test names read like the state machine: one test per transition, asserted on properties the view binds to.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Best practices / common mistakes</p>
+    <h2 class="mb-3">MVVM done right, and the usual ways it goes wrong</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-success"></i> No UI types in the ViewModel</h6>
+        <p class="card-text small mb-0">Only <code>javafx.beans</code> and <code>javafx.collections</code>. Check it in CI: a test that fails if a ViewModel source imports <code>javafx.scene</code>, <code>javafx.stage</code>, <code>javafx.application</code> or <code>javafx.concurrent</code>.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-success"></i> Read-only outputs, snapshot inputs</h6>
+        <p class="card-text small mb-0">Expose <code>ReadOnly*Property</code> and unmodifiable lists. Hand the worker immutable copies (<code>YearMonth</code>, <code>List.copyOf</code>), never the properties.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-success"></i> Inject time, threads and data</h6>
+        <p class="card-text small mb-0"><code>Clock</code>, <code>BackgroundJobs</code>, <code>SummarySource</code> through the constructor; wire the real ones in one composition root.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> The "ViewModel" that is a controller</h6>
+        <p class="card-text small mb-0">It receives <code>TableView</code> or <code>Label</code> in its constructor and calls <code>setText</code>. You renamed MVC, you did not get MVVM's testability.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Logic leaking into bindings in the view</h6>
+        <p class="card-text small mb-0">A 10-line <code>Bindings.createBooleanBinding</code> in <code>ReportView</code> is an untested rule. Move it into the ViewModel and bind to the result.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Threading and listener leaks</h6>
+        <p class="card-text small mb-0">Setting bound properties from a worker, one <code>runLater</code> per row, <code>future.get()</code> on the FX thread, strong <code>addListener</code> lambdas from short-lived views to a long-lived ViewModel.</p></div></div></div>
+    </div>
+    <div class="alert alert-secondary small mt-3 mb-0"><i class="bi bi-rulers"></i> Keep ViewModels small: one per screen or per reusable panel. A 1,000-line ViewModel with 60 properties is a god class with bindings.</div>
+  </div>
+</section>
+
+<!-- ===================================================== QUIZ (keep verbatim; questions live in the JS array below) -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== SUMMARY / LAB (keep structure) -->
+<section class="slide center" data-title="Summary &amp; Lab-03" data-topic="Lab-03">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">The ViewModel is an abstraction of the screen: observable state plus commands, with no reference to the view.</li><li class="list-group-item">Dependencies point View → ViewModel → Model; data flows both ways only through bindings.</li><li class="list-group-item">One-way bindings for outputs, two-way for inputs, computed bindings for rules; bindings are lazy.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Commands pair an action with an observable enabled state; <code>execute()</code> re-checks the guard.</li><li class="list-group-item">Validation and load errors are properties (<code>monthError</code>, <code>loadError</code>), not dialogs.</li><li class="list-group-item">Only <code>javafx.base</code> in the ViewModel: properties, bindings and collections work without a toolkit.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Slow work runs in a <code>Task</code> behind a <code>BackgroundJobs</code> port; callbacks arrive on the FX thread.</li><li class="list-group-item">Measure responsiveness as frame gap: 586 ms on the FX thread versus 27 ms with a Task.</li><li class="list-group-item">Choose MVVM when a binding engine exists and presentation logic deserves fast unit tests.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-03.html"><i class="bi bi-flask"></i> Open Lab-03: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../04-MultithreadedDesignStructures/Chapter-04.html">04 · Multithreaded design structures</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/kotlin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/protobuf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/scala.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 03';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'In the Angkor Mart viewer, which responsibility belongs to the ViewModel?',
+      a: ['Laying out the table and the filter bar', 'Deciding whether the Generate button is enabled', 'Computing line revenue as quantity × unit price − discount', 'Choosing the font of the chain total'], c: 1,
+      why: 'Enabled state is presentation logic: the ViewModel computes canGenerate and the view only binds disable to it.' },
+    { q: 'What does this print? <code>var a = new SimpleStringProperty("PNH"); var b = new SimpleStringProperty("REP"); a.bindBidirectional(b); System.out.println(a.get());</code>',
+      a: ['PNH', 'REP', 'null', 'It throws: a bound value cannot be set'], c: 1,
+      why: 'bindBidirectional copies the argument\'s value into the receiver when the binding starts, so a becomes REP.' },
+    { q: '<code>canGenerate</code> is a <code>Bindings.createBooleanBinding</code> on <code>branches</code> with no listeners attached. After <code>branches.set(1); branches.set(2); branches.set(3); canGenerate.get();</code>, how often has its lambda run?',
+      a: ['Once', 'Three times', 'Four times', 'Never'], c: 0,
+      why: 'Bindings are lazy: each set only invalidates the binding, and the single get() computes the value once.' },
+    { q: 'Which listener forces a binding to be recomputed on every change of its dependencies?',
+      a: ['InvalidationListener', 'ListChangeListener', 'ChangeListener', 'WeakInvalidationListener'], c: 2,
+      why: 'A ChangeListener needs the old and new value, so the binding must be evaluated after every invalidation.' },
+    { q: 'A ViewModel runs <code>Thread.ofVirtual().start(() -&gt; status.set("Loaded"));</code> and <code>status</code> is bound to a Label\'s text. What is wrong?',
+      a: ['Nothing, properties are thread-safe', 'Virtual threads cannot write properties', 'A UI-bound property is changed off the FX Application Thread', 'The binding is garbage collected'], c: 2,
+      why: 'The change propagates to the Label on the worker thread; UI state must only change on the FX thread, for example via Task callbacks.' },
+    { q: 'A plain JUnit test (no toolkit started) calls <code>Platform.runLater(() -&gt; {})</code>. What happens?',
+      a: ['The runnable runs on the test thread', 'The runnable is silently dropped', 'IllegalStateException: Toolkit not initialized', 'The test waits until a window opens'], c: 2,
+      why: 'runLater needs the JavaFX toolkit; that is why the ViewModel uses a BackgroundJobs port instead of Platform or Task.' },
+    { q: 'Why does <code>ReportViewModel</code> take a <code>java.time.Clock</code> in its constructor?',
+      a: ['To time the report generation', 'So the "month in the future" rule is deterministic in tests', 'Because YearMonth requires a Clock', 'To schedule the background task'], c: 1,
+      why: 'Whether 2026-10 is in the future depends on today; a fixed Clock makes the rule testable.' },
+    { q: 'A team maintains a Swing application (no binding engine) and wants its presentation logic unit-tested. Which pattern fits best?',
+      a: ['MVVM with hand-written bindings everywhere', 'MVP with a passive view', 'Autonomous view', 'Web MVC with a front controller'], c: 1,
+      why: 'Without a binding engine, a presenter talking to a view interface gives testability without writing a binding framework.' },
+    { q: 'Loading a month on the FX Application Thread blocks it for about 500 ms. At 60 Hz, roughly how many frames are not painted?',
+      a: ['About 3', 'About 8', 'About 30', 'About 500'], c: 2,
+      why: 'A frame lasts 1000 / 60 ≈ 16.7 ms, and 500 / 16.7 ≈ 30 frames are lost.' },
+    { q: 'In an Android Jetpack ViewModel, what usually plays the role of the JavaFX properties the view observes?',
+      a: ['Intent extras', 'StateFlow (or LiveData)', 'SharedPreferences', 'Fragment arguments'], c: 1,
+      why: 'Jetpack ViewModels expose observable state as StateFlow or LiveData, collected by the UI.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Software Engineering Concepts course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/software-engineering-concepts/", "folders": ["01-IntroductionToSoftwareEngineeringConcepts","02-ModelViewController","03-ModelViewViewModel","04-MultithreadedDesignStructures","05-ThreadCommunicationAndSynchronization","06-Multitasking","07-InterprocessCommunication","08-CaseStudyMonthlySalesReport","09-MicroservicesDesignPattern","10-ScalingMicroservices","11-BuildEngineering","12-MultiLanguageIntegration","13-DomainSpecificLanguages"], "open": ["/courses/software-engineering-concepts/01-IntroductionToSoftwareEngineeringConcepts/Lab-01.html","/courses/software-engineering-concepts/02-ModelViewController/Lab-02.html","/courses/software-engineering-concepts/03-ModelViewViewModel/Lab-03.html","/courses/software-engineering-concepts/04-MultithreadedDesignStructures/Lab-04.html"], "hidden": ["/courses/software-engineering-concepts/05-ThreadCommunicationAndSynchronization/Lab-05.html","/courses/software-engineering-concepts/06-Multitasking/Lab-06.html","/courses/software-engineering-concepts/07-InterprocessCommunication/Lab-07.html","/courses/software-engineering-concepts/08-CaseStudyMonthlySalesReport/Lab-08.html","/courses/software-engineering-concepts/09-MicroservicesDesignPattern/Lab-09.html","/courses/software-engineering-concepts/10-ScalingMicroservices/Lab-10.html","/courses/software-engineering-concepts/11-BuildEngineering/Lab-11.html","/courses/software-engineering-concepts/12-MultiLanguageIntegration/Lab-12.html","/courses/software-engineering-concepts/13-DomainSpecificLanguages/Lab-13.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

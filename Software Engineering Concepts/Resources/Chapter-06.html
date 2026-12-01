@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 06 · Concept of Multitasking</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 06 · Concept of Multitasking  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../05-ThreadCommunicationAndSynchronization/Chapter-05.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 05</a>
+  <a href="Lab-06.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-06</a>
+  <span>Chapter 06 · Concept of Multitasking</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Software Engineering Concepts · Chapter 06</p>
+    <h1 class="display-3 fw-bold mb-3">Concept of Multitasking</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:50rem">A computer runs many programs and many threads "at the same time", even with only a few CPU cores. In this chapter you learn how the operating system shares the CPU between processes and threads, what a switch costs, when to use threads, virtual threads, asynchronous code or separate processes, and how to measure the result on the Angkor Mart report.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">Processes and threads</span>
+      <span class="badge text-bg-info fs-6">Platform and virtual threads</span>
+      <span class="badge text-bg-warning fs-6">ProcessBuilder · exit codes</span>
+      <span class="badge text-bg-secondary fs-6">JDK 25 LTS</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRO -->
+<section class="slide" data-title="Before we start">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">What you will learn, and what you already know</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <h6 class="mb-2"><i class="bi bi-bullseye text-primary"></i> In this chapter you will</h6>
+        <ul class="step-list small">
+          <li>see your Java program the way the <strong>operating system</strong> (OS) sees it: a process with threads;</li>
+          <li>learn how one CPU core is shared by many threads, and what a switch costs;</li>
+          <li>choose between platform threads, virtual threads, asynchronous code and separate processes;</li>
+          <li>start a second JVM from Java and read its result and its exit code;</li>
+          <li>measure CPU utilisation, latency and throughput honestly.</li>
+        </ul>
+        <h6 class="mb-2 mt-3"><i class="bi bi-check2-circle text-success"></i> You already know (Chapters 04 and 05)</h6>
+        <table class="table table-sm table-bordered small mb-0">
+          <tbody>
+            <tr><td><code>new Thread(task).start()</code>, <code>join()</code></td><td>start a thread, wait for it</td></tr>
+            <tr><td><code>ExecutorService</code>, <code>Future</code></td><td>a pool of threads runs tasks</td></tr>
+            <tr><td><code>Executors.newVirtualThreadPerTaskExecutor()</code></td><td>one cheap virtual thread per task</td></tr>
+            <tr><td><code>synchronized</code>, <code>AtomicLong</code></td><td>protect shared data</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="The monthly report run has three kinds of work: waiting for files, computing totals, and risky rendering">
+          <text x="320" y="22" text-anchor="middle" class="f-txt-b">Angkor Mart monthly report: three kinds of work</text>
+          <rect x="15" y="45" width="180" height="90" rx="10" class="f-info"/>
+          <text x="105" y="72" text-anchor="middle" class="f-txt-b">1 Read the files</text>
+          <text x="105" y="92" text-anchor="middle" class="f-txt-s">90 day files: PNH, REP, BTB</text>
+          <text x="105" y="110" text-anchor="middle" class="f-mut">mostly WAITING for the</text>
+          <text x="105" y="124" text-anchor="middle" class="f-mut">disk or the network</text>
+          <rect x="230" y="45" width="180" height="90" rx="10" class="f-warn"/>
+          <text x="320" y="72" text-anchor="middle" class="f-txt-b">2 Compute totals</text>
+          <text x="320" y="92" text-anchor="middle" class="f-txt-s">about 1 million rows</text>
+          <text x="320" y="110" text-anchor="middle" class="f-mut">keeps the CPU BUSY,</text>
+          <text x="320" y="124" text-anchor="middle" class="f-mut">more cores help</text>
+          <rect x="445" y="45" width="180" height="90" rx="10" class="f-dan"/>
+          <text x="535" y="72" text-anchor="middle" class="f-txt-b">3 Render the report</text>
+          <text x="535" y="92" text-anchor="middle" class="f-txt-s">PDF, Excel, charts</text>
+          <text x="535" y="110" text-anchor="middle" class="f-mut">external libraries that</text>
+          <text x="535" y="124" text-anchor="middle" class="f-mut">may CRASH</text>
+          <line x1="195" y1="90" x2="226" y2="90" class="f-line" marker-end="url(#arr)"/>
+          <line x1="410" y1="90" x2="441" y2="90" class="f-line" marker-end="url(#arr)"/>
+          <line x1="105" y1="145" x2="105" y2="196" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="320" y1="145" x2="320" y2="196" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="535" y1="145" x2="535" y2="196" class="f-line-p" marker-end="url(#arr-p)"/>
+          <rect x="30" y="200" width="150" height="44" rx="8" class="f-box2"/>
+          <text x="105" y="219" text-anchor="middle" class="f-txt-s">many virtual threads</text>
+          <text x="105" y="235" text-anchor="middle" class="f-mut">or asynchronous code</text>
+          <rect x="245" y="200" width="150" height="44" rx="8" class="f-box2"/>
+          <text x="320" y="219" text-anchor="middle" class="f-txt-s">a pool of threads</text>
+          <text x="320" y="235" text-anchor="middle" class="f-mut">about one per core</text>
+          <rect x="460" y="200" width="150" height="44" rx="8" class="f-box2"/>
+          <text x="535" y="219" text-anchor="middle" class="f-txt-s">a separate process</text>
+          <text x="535" y="235" text-anchor="middle" class="f-mut">a crash stays inside</text>
+          <text x="320" y="282" text-anchor="middle" class="f-mut">Each kind of work has a different best model. This chapter explains why, and measures it.</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. KEY TERMS -->
+<section class="slide" data-title="Key terms">
+  <div class="slide-inner">
+    <p class="kicker">Introduction · vocabulary</p>
+    <h2 class="mb-3">Key terms of this chapter</h2>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th style="width:30%">Term</th><th>Meaning in plain words</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Program</strong></td><td>A file with code, for example <code>sales-report.jar</code>. It does nothing until you start it.</td></tr>
+            <tr><td><strong>Process</strong></td><td>A running program. The OS gives it its own memory, open files and an id number (<strong>pid</strong>).</td></tr>
+            <tr><td><strong>Thread</strong></td><td>One path of execution inside a process. All threads of a process share its memory.</td></tr>
+            <tr><td><strong>CPU core</strong></td><td>A part of the processor that runs one thread at a time.</td></tr>
+            <tr><td><strong>Hardware thread</strong></td><td>Some cores can hold two threads and switch between them very fast. The OS counts each one as a "logical CPU".</td></tr>
+            <tr><td><strong>Scheduler</strong></td><td>The part of the OS that decides which thread runs on which core, and for how long.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th style="width:30%">Term</th><th>Meaning in plain words</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Time slice</strong></td><td>The short time (a few milliseconds) a thread may run before the scheduler can give the core to another thread.</td></tr>
+            <tr><td><strong>Context switch</strong></td><td>Saving the state of one thread and loading the state of another, so the core can run the other one.</td></tr>
+            <tr><td><strong>Blocking</strong></td><td>A thread stops and waits for something: a file, the network, a lock, <code>sleep</code>.</td></tr>
+            <tr><td><strong>I/O-bound</strong> work</td><td>Work that spends most of its time waiting for input/output (disk, network).</td></tr>
+            <tr><td><strong>CPU-bound</strong> work</td><td>Work that spends most of its time computing (parsing, adding <code>BigDecimal</code>s).</td></tr>
+            <tr><td><strong>Exit code</strong></td><td>A number a process returns when it ends. By convention 0 means "success".</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-book"></i> The OS ideas in this chapter come from Silberschatz, Galvin, Gagne, <em>Operating System Concepts</em>, and Tanenbaum, <em>Modern Operating Systems</em>. Both explain them in more depth if you are curious.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. PROGRAMS, PROCESSES, THREADS -->
+<section class="slide" data-title="Program, process, thread" data-topic="Programs, processes and threads, and their states">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · programs, processes, threads</p>
+    <h2 class="mb-3">A program is a file, a process is a running program, a thread runs code inside it</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 330" role="img" aria-label="One program on disk, two processes with separate memory, threads that share the heap but have their own stacks">
+          <rect x="10" y="40" width="120" height="100" rx="8" class="f-box2"/>
+          <text x="70" y="62" text-anchor="middle" class="f-txt-b">Program</text>
+          <text x="70" y="82" text-anchor="middle" class="f-txt-s">sales-report.jar</text>
+          <text x="70" y="98" text-anchor="middle" class="f-mut">code on the disk,</text>
+          <text x="70" y="114" text-anchor="middle" class="f-mut">does nothing alone</text>
+          <line x1="130" y1="80" x2="166" y2="80" class="f-line" marker-end="url(#arr)"/>
+          <line x1="130" y1="110" x2="166" y2="250" class="f-line" marker-end="url(#arr)"/>
+          <text x="146" y="168" text-anchor="middle" class="f-mut">start</text>
+          <rect x="170" y="20" width="460" height="130" rx="10" class="f-box"/>
+          <text x="180" y="38" class="f-txt-s">Process 1 · java ... ReportApp · pid 8724 · its own memory</text>
+          <rect x="180" y="48" width="95" height="92" rx="6" class="f-box2"/>
+          <text x="227" y="80" text-anchor="middle" class="f-txt-s">code</text>
+          <text x="227" y="96" text-anchor="middle" class="f-mut">the loaded</text>
+          <text x="227" y="110" text-anchor="middle" class="f-mut">classes</text>
+          <rect x="283" y="48" width="160" height="92" rx="6" class="f-pri"/>
+          <text x="363" y="80" text-anchor="middle" class="f-txt-s">heap</text>
+          <text x="363" y="96" text-anchor="middle" class="f-mut">all objects, SHARED</text>
+          <text x="363" y="110" text-anchor="middle" class="f-mut">by all its threads</text>
+          <rect x="451" y="48" width="54" height="92" rx="6" class="f-suc"/>
+          <text x="478" y="80" text-anchor="middle" class="f-txt-s">stack</text>
+          <text x="478" y="96" text-anchor="middle" class="f-mut">main</text>
+          <rect x="511" y="48" width="54" height="92" rx="6" class="f-suc"/>
+          <text x="538" y="80" text-anchor="middle" class="f-txt-s">stack</text>
+          <text x="538" y="96" text-anchor="middle" class="f-mut">thread 1</text>
+          <rect x="571" y="48" width="54" height="92" rx="6" class="f-suc"/>
+          <text x="598" y="80" text-anchor="middle" class="f-txt-s">stack</text>
+          <text x="598" y="96" text-anchor="middle" class="f-mut">thread 2</text>
+          <line x1="170" y1="175" x2="630" y2="175" class="f-line-d f-dash"/>
+          <text x="400" y="168" text-anchor="middle" class="f-txt-s">a wall: one process cannot read the other's memory</text>
+          <rect x="170" y="190" width="460" height="130" rx="10" class="f-box"/>
+          <text x="180" y="208" class="f-txt-s">Process 2 · java ... WorkerMain PNH · pid 20992 · its own memory</text>
+          <rect x="180" y="218" width="95" height="92" rx="6" class="f-box2"/>
+          <text x="227" y="250" text-anchor="middle" class="f-txt-s">code</text>
+          <text x="227" y="266" text-anchor="middle" class="f-mut">its own copy</text>
+          <rect x="283" y="218" width="160" height="92" rx="6" class="f-pri"/>
+          <text x="363" y="250" text-anchor="middle" class="f-txt-s">heap</text>
+          <text x="363" y="266" text-anchor="middle" class="f-mut">separate objects,</text>
+          <text x="363" y="280" text-anchor="middle" class="f-mut">separate garbage collector</text>
+          <rect x="451" y="218" width="54" height="92" rx="6" class="f-suc"/>
+          <text x="478" y="250" text-anchor="middle" class="f-txt-s">stack</text>
+          <text x="478" y="266" text-anchor="middle" class="f-mut">main</text>
+          <rect x="511" y="218" width="114" height="92" rx="6" class="f-box2"/>
+          <text x="568" y="250" text-anchor="middle" class="f-txt-s">open files,</text>
+          <text x="568" y="266" text-anchor="middle" class="f-mut">stdin, stdout,</text>
+          <text x="568" y="280" text-anchor="middle" class="f-mut">stderr</text>
+        </svg>
+        <p class="small text-secondary mb-0">Each thread has its own <strong>stack</strong> (local variables, which method it is in). All threads of one process share the <strong>heap</strong> (the objects). That is why Chapter 05 needed <code>synchronized</code>.</p>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">import java.lang.management.ManagementFactory;
+
+public class ProcessInfo {
+    public static void main(String[] args) {
+        ProcessHandle me = ProcessHandle.current();
+        System.out.println("my pid:       " + me.pid());
+        System.out.println("parent pid:   " + me.parent()
+                .map(ProcessHandle::pid).orElse(-1L));
+        System.out.println("program:      " + me.info().command()
+                .orElse("?"));
+        System.out.println("logical CPUs: "
+                + Runtime.getRuntime().availableProcessors());
+        System.out.println("Java threads: " + ManagementFactory
+                .getThreadMXBean().getThreadCount());
+    }
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">my pid:       17100
+parent pid:   29676
+program:      C:\Progs\EclipseAdoptium\jdk-25.0.3.9-hotspot\bin\java.exe
+logical CPUs: 24
+Java threads: 7</code></pre>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Beginner mistake</strong>: "my program has one thread". Even this tiny program has 7 Java threads (the JVM adds helpers such as the garbage collector), and the OS counts about 20, because the JVM also has internal threads that Java does not list.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. STATES -->
+<section class="slide" data-title="Thread states">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · states</p>
+    <h2 class="mb-3">A thread is ready, running or waiting</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> New
+  New --> Ready : start()
+  Ready --> Running : the scheduler picks it
+  Running --> Ready : its time slice is over
+  Running --> Waiting : sleep, read a file, lock
+  Waiting --> Ready : the wait is over
+  Running --> Terminated : run() ends
+  Terminated --> [*]
+</pre>
+        <ul class="step-list small mb-0">
+          <li><strong>Ready</strong>: could run, waits for a free core. <strong>Running</strong>: is on a core now. <strong>Waiting</strong> (blocked): cannot run until something happens.</li>
+          <li>A process is "running" when at least one of its threads runs. The same states exist for processes (Silberschatz et al., five-state model).</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">Thread worker = new Thread(() -&gt; {
+    try {
+        Thread.sleep(300); // waits, does not use the CPU
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    }
+});
+System.out.println("1 " + worker.getState());
+worker.start();
+System.out.println("2 " + worker.getState());
+Thread.sleep(100);
+System.out.println("3 " + worker.getState());
+worker.join();
+System.out.println("4 " + worker.getState());</code></pre>
+<pre class="mt-2"><code class="language-plaintext">1 NEW
+2 RUNNABLE
+3 TIMED_WAITING
+4 TERMINATED</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-0">
+          <thead class="table-active"><tr><th>OS state</th><th>Java <code>Thread.State</code></th></tr></thead>
+          <tbody>
+            <tr><td>Ready or Running</td><td><code>RUNNABLE</code> (Java does not tell them apart)</td></tr>
+            <tr><td>Waiting</td><td><code>BLOCKED</code> (lock), <code>WAITING</code> (<code>join</code>), <code>TIMED_WAITING</code> (<code>sleep</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. PREEMPTIVE VS COOPERATIVE -->
+<section class="slide" data-title="Sharing one CPU" data-topic="How the operating system shares the CPU: preemptive and cooperative multitasking">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · who decides when to switch?</p>
+    <h2 class="mb-3">Preemptive and cooperative multitasking</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 290" role="img" aria-label="Preemptive: a timer ends every time slice and A, B, C take turns. Cooperative: A runs until it gives control back, B and C wait">
+          <text x="10" y="22" class="f-txt-b">Preemptive: a timer interrupt ends every time slice</text>
+          <text x="10" y="62" class="f-txt-s">core 0</text>
+          <rect x="70" y="42" width="80" height="30" class="f-pri"/><text x="110" y="62" text-anchor="middle" class="f-txt-s">A</text>
+          <rect x="150" y="42" width="80" height="30" class="f-suc"/><text x="190" y="62" text-anchor="middle" class="f-txt-s">B</text>
+          <rect x="230" y="42" width="80" height="30" class="f-warn"/><text x="270" y="62" text-anchor="middle" class="f-txt-s">C</text>
+          <rect x="310" y="42" width="80" height="30" class="f-pri"/><text x="350" y="62" text-anchor="middle" class="f-txt-s">A</text>
+          <rect x="390" y="42" width="80" height="30" class="f-suc"/><text x="430" y="62" text-anchor="middle" class="f-txt-s">B</text>
+          <rect x="470" y="42" width="80" height="30" class="f-warn"/><text x="510" y="62" text-anchor="middle" class="f-txt-s">C</text>
+          <rect x="550" y="42" width="80" height="30" class="f-pri"/><text x="590" y="62" text-anchor="middle" class="f-txt-s">A</text>
+          <path d="M150 90 l-5 -10 h10z M230 90 l-5 -10 h10z M310 90 l-5 -10 h10z M390 90 l-5 -10 h10z M470 90 l-5 -10 h10z M550 90 l-5 -10 h10z" style="fill:var(--bs-danger)"/>
+          <text x="340" y="106" text-anchor="middle" class="f-mut">timer interrupt: the OS takes the core away, even if A is still computing</text>
+          <text x="10" y="150" class="f-txt-b">Cooperative: a task runs until it gives control back</text>
+          <text x="10" y="190" class="f-txt-s">core 0</text>
+          <rect x="70" y="170" width="400" height="30" class="f-pri"/><text x="270" y="190" text-anchor="middle" class="f-txt-s">A: a long loop that never gives control back</text>
+          <rect x="470" y="170" width="80" height="30" class="f-suc"/><text x="510" y="190" text-anchor="middle" class="f-txt-s">B</text>
+          <rect x="550" y="170" width="80" height="30" class="f-warn"/><text x="590" y="190" text-anchor="middle" class="f-txt-s">C</text>
+          <line x1="70" y1="222" x2="466" y2="222" class="f-line-d" marker-end="url(#arr-d)"/>
+          <text x="270" y="240" text-anchor="middle" class="f-txt-s">B and C are ready the whole time, but must wait</text>
+          <text x="340" y="275" text-anchor="middle" class="f-mut">Cooperative today: event loops (the JavaFX UI thread), and virtual threads on their carriers</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Multitasking</strong>: one computer makes progress on many tasks by giving each of them the CPU for a short time.</li>
+          <li><strong>Preemptive</strong>: the OS scheduler may stop a thread at any moment, usually when its time slice ends, and run another one. Windows, Linux and macOS all work this way.</li>
+          <li><strong>Cooperative</strong>: a task keeps the CPU until it <em>gives it back</em> (it returns, blocks or yields). Simple and cheap, but one greedy task stops all the others.</li>
+        </ul>
+        <div class="alert alert-secondary small mb-2"><i class="bi bi-clock-history"></i> History: Windows 3.1 and the classic Mac OS were cooperative. One program in an endless loop froze the whole computer.</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Beginner mistake</strong>: expecting threads to run in a fixed order. With preemption, the order changes from run to run (Chapter 04, interleaving).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. ROUND ROBIN -->
+<section class="slide" data-title="Round robin by hand">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · a scheduler worked by hand</p>
+    <h2 class="mb-3">Round robin: everybody gets a turn of 4 ms</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre class="mermaid">
+gantt
+  title Round robin, time slice 4 ms, one core
+  dateFormat x
+  axisFormat %L
+  section read (10 ms)
+  0 to 4 :a1, 0, 4ms
+  12 to 16 :a2, 12, 4ms
+  18 to 20 :a3, 18, 2ms
+  section render (4 ms)
+  4 to 8 :b1, 4, 4ms
+  section compute (6 ms)
+  8 to 12 :c1, 8, 4ms
+  16 to 18 :c2, 16, 2ms
+</pre>
+        <ul class="step-list small mb-0">
+          <li>The scheduler keeps a <strong>ready queue</strong>. The first thread runs for one <strong>time slice</strong> (4 ms here), then goes to the back of the queue.</li>
+          <li>Real schedulers also use <strong>priorities</strong> and many cores, but the idea is the same. In Java, <code>setPriority</code> is only a hint to the OS.</li>
+        </ul>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-1">Three tasks are ready at t = 0, in this order: read 10 ms, render 4 ms, compute 6 ms. Compare with <strong>FCFS</strong> (first come, first served: each task runs to the end).</p>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th></th><th>FCFS</th><th>Round robin, 4 ms</th></tr></thead>
+          <tbody>
+            <tr><td>Finish: read, render, compute</td><td>10, 14, 20 ms</td><td>20, 8, 18 ms</td></tr>
+            <tr><td>First time on the CPU</td><td>0, 10, 14 ms</td><td>0, 4, 8 ms</td></tr>
+            <tr><td>Average wait for the first turn</td><td>(0+10+14)/3 = 8 ms</td><td>(0+4+8)/3 = <strong>4 ms</strong></td></tr>
+            <tr><td>Context switches</td><td>2</td><td>5</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Time slices make the system <strong>responsive</strong>: render starts after 4 ms instead of 10 ms. The price is more switches, and the long task (read) finishes later (20 ms instead of 10 ms).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. COOPERATIVE IN CODE -->
+<section class="slide" data-title="Cooperative multitasking in code">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · cooperative multitasking in Java</p>
+    <h2 class="mb-3">One thread, three tasks that take turns</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">import java.util.ArrayDeque;
+import java.util.Queue;
+
+public class Cooperative {
+    interface Task {
+        boolean step(); // do a little work, return true when finished
+    }
+
+    static Task counter(String name, int steps) {
+        int[] done = {0};
+        return () -&gt; {
+            done[0]++;
+            System.out.print(name + done[0] + " ");
+            return done[0] == steps;
+        };
+    }
+
+    public static void main(String[] args) {
+        Queue&lt;Task&gt; ready = new ArrayDeque&lt;&gt;();
+        ready.add(counter("PNH", 3));
+        ready.add(counter("REP", 2));
+        ready.add(counter("BTB", 3));
+        while (!ready.isEmpty()) {
+            Task t = ready.poll();
+            boolean finished = t.step(); // the task gives control back
+            if (!finished) {
+                ready.add(t);            // back to the end of the queue
+            }
+        }
+        System.out.println();
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">PNH1 REP1 BTB1 PNH2 REP2 BTB2 PNH3 BTB3</code></pre>
+        <ul class="step-list mt-3">
+          <li>There is only <strong>one thread</strong>. The loop is a tiny scheduler with a ready queue, like round robin.</li>
+          <li>The tasks switch only when a task <em>returns</em> from <code>step()</code>. No timer can stop it.</li>
+          <li>The output is always the same: cooperative switching is predictable.</li>
+        </ul>
+        <div class="alert alert-danger small mb-2"><i class="bi bi-bug"></i> <strong>Beginner mistake</strong>: if REP's <code>step()</code> contained <code>while (true) { }</code>, PNH and BTB would never run again. Nothing can take the thread away.</div>
+        <div class="alert alert-info small mb-0"><i class="bi bi-window"></i> You saw this in Chapter 03: the JavaFX UI thread runs one event handler at a time. A slow handler freezes the whole window, so long work goes to a background <code>Task</code>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. CONCURRENCY VS PARALLELISM -->
+<section class="slide" data-title="Concurrency vs parallelism" data-topic="Concurrency versus parallelism: cores and hardware threads">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · two different words</p>
+    <h2 class="mb-3">Concurrency is "in progress together", parallelism is "at the same instant"</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 280" role="img" aria-label="Concurrency: A and B take turns on one core. Parallelism: A and B run at the same time on two cores">
+          <text x="10" y="22" class="f-txt-b">Concurrent, not parallel: one core, A and B take turns</text>
+          <text x="10" y="58" class="f-txt-s">core 0</text>
+          <rect x="70" y="40" width="60" height="28" class="f-pri"/><text x="100" y="59" text-anchor="middle" class="f-txt-s">A</text>
+          <rect x="130" y="40" width="60" height="28" class="f-suc"/><text x="160" y="59" text-anchor="middle" class="f-txt-s">B</text>
+          <rect x="190" y="40" width="60" height="28" class="f-pri"/><text x="220" y="59" text-anchor="middle" class="f-txt-s">A</text>
+          <rect x="250" y="40" width="60" height="28" class="f-suc"/><text x="280" y="59" text-anchor="middle" class="f-txt-s">B</text>
+          <rect x="310" y="40" width="60" height="28" class="f-pri"/><text x="340" y="59" text-anchor="middle" class="f-txt-s">A</text>
+          <rect x="370" y="40" width="60" height="28" class="f-suc"/><text x="400" y="59" text-anchor="middle" class="f-txt-s">B</text>
+          <line x1="70" y1="84" x2="430" y2="84" class="f-line" marker-end="url(#arr)"/><text x="440" y="88" class="f-mut">time: both end at 6 units</text>
+          <text x="10" y="132" class="f-txt-b">Parallel: two cores run A and B at the same instant</text>
+          <text x="10" y="168" class="f-txt-s">core 0</text>
+          <rect x="70" y="150" width="180" height="28" class="f-pri"/><text x="160" y="169" text-anchor="middle" class="f-txt-s">A</text>
+          <text x="10" y="206" class="f-txt-s">core 1</text>
+          <rect x="70" y="188" width="180" height="28" class="f-suc"/><text x="160" y="207" text-anchor="middle" class="f-txt-s">B</text>
+          <line x1="70" y1="232" x2="250" y2="232" class="f-line" marker-end="url(#arr)"/><text x="260" y="236" class="f-mut">time: both end at 3 units</text>
+          <rect x="450" y="120" width="180" height="110" rx="10" class="f-box2"/>
+          <text x="540" y="142" text-anchor="middle" class="f-txt-s">WAITING tasks (I/O)</text>
+          <text x="540" y="158" text-anchor="middle" class="f-mut">gain from concurrency,</text>
+          <text x="540" y="174" text-anchor="middle" class="f-mut">even on one core</text>
+          <text x="540" y="198" text-anchor="middle" class="f-txt-s">COMPUTING tasks (CPU)</text>
+          <text x="540" y="214" text-anchor="middle" class="f-mut">gain only from parallelism</text>
+          <text x="320" y="268" text-anchor="middle" class="f-mut">Rob Pike, "Concurrency is not parallelism" (2012): dealing with many things vs doing many things at once</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Concurrency</strong>: several tasks are <em>in progress</em> during the same period. They may take turns on one core. It is about how you <em>design</em> the program (threads, tasks, queues).</li>
+          <li><strong>Parallelism</strong>: several tasks run at <em>exactly the same instant</em> on different cores. It needs real hardware.</li>
+          <li>Example: 90 day files, each needs 1 s of <em>waiting</em> for the network. Concurrency alone turns 90 s into about 1 s, even on one core.</li>
+          <li>Example: adding up 1 million rows. Only more <em>cores</em> help; 1,000 threads on one core do not.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Beginner mistake</strong>: "more threads = faster". More threads help only if the work waits, or if there are free cores.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. CORES AND HW THREADS -->
+<section class="slide" data-title="Cores and hardware threads">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · the hardware underneath</p>
+    <h2 class="mb-3">Cores, hardware threads and a measured speed-up</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <svg class="fig mb-2" viewBox="0 0 640 256" role="img" aria-label="i7-13700F: 8 performance cores with 2 hardware threads each, 8 efficiency cores with one each, shared cache">
+          <rect x="10" y="10" width="620" height="200" rx="12" class="f-box"/>
+          <text x="20" y="30" class="f-txt-b">Our test machine: Intel i7-13700F, 16 cores, 24 hardware threads</text>
+          <text x="20" y="54" class="f-txt-s">8 performance cores, each with 2 hardware threads (Hyper-Threading)</text>
+          <g>
+            <rect x="20" y="62" width="70" height="44" rx="6" class="f-pri"/><rect x="26" y="76" width="27" height="22" rx="3" class="f-box2"/><rect x="57" y="76" width="27" height="22" rx="3" class="f-box2"/><text x="55" y="73" text-anchor="middle" class="f-mut">P0</text>
+            <rect x="96" y="62" width="70" height="44" rx="6" class="f-pri"/><rect x="102" y="76" width="27" height="22" rx="3" class="f-box2"/><rect x="133" y="76" width="27" height="22" rx="3" class="f-box2"/><text x="131" y="73" text-anchor="middle" class="f-mut">P1</text>
+            <rect x="172" y="62" width="70" height="44" rx="6" class="f-pri"/><rect x="178" y="76" width="27" height="22" rx="3" class="f-box2"/><rect x="209" y="76" width="27" height="22" rx="3" class="f-box2"/><text x="207" y="73" text-anchor="middle" class="f-mut">P2</text>
+            <rect x="248" y="62" width="70" height="44" rx="6" class="f-pri"/><rect x="254" y="76" width="27" height="22" rx="3" class="f-box2"/><rect x="285" y="76" width="27" height="22" rx="3" class="f-box2"/><text x="283" y="73" text-anchor="middle" class="f-mut">P3</text>
+            <rect x="324" y="62" width="70" height="44" rx="6" class="f-pri"/><rect x="330" y="76" width="27" height="22" rx="3" class="f-box2"/><rect x="361" y="76" width="27" height="22" rx="3" class="f-box2"/><text x="359" y="73" text-anchor="middle" class="f-mut">P4</text>
+            <rect x="400" y="62" width="70" height="44" rx="6" class="f-pri"/><rect x="406" y="76" width="27" height="22" rx="3" class="f-box2"/><rect x="437" y="76" width="27" height="22" rx="3" class="f-box2"/><text x="435" y="73" text-anchor="middle" class="f-mut">P5</text>
+            <rect x="476" y="62" width="70" height="44" rx="6" class="f-pri"/><rect x="482" y="76" width="27" height="22" rx="3" class="f-box2"/><rect x="513" y="76" width="27" height="22" rx="3" class="f-box2"/><text x="511" y="73" text-anchor="middle" class="f-mut">P6</text>
+            <rect x="552" y="62" width="70" height="44" rx="6" class="f-pri"/><rect x="558" y="76" width="27" height="22" rx="3" class="f-box2"/><rect x="589" y="76" width="27" height="22" rx="3" class="f-box2"/><text x="587" y="73" text-anchor="middle" class="f-mut">P7</text>
+          </g>
+          <text x="20" y="128" class="f-txt-s">8 efficiency cores (slower), 1 hardware thread each</text>
+          <rect x="20" y="136" width="296" height="36" rx="6" class="f-suc"/>
+          <rect x="324" y="136" width="298" height="36" rx="6" class="f-suc"/>
+          <g>
+            <rect x="28" y="142" width="64" height="24" rx="3" class="f-box2"/><rect x="100" y="142" width="64" height="24" rx="3" class="f-box2"/><rect x="172" y="142" width="64" height="24" rx="3" class="f-box2"/><rect x="244" y="142" width="64" height="24" rx="3" class="f-box2"/>
+            <rect x="332" y="142" width="64" height="24" rx="3" class="f-box2"/><rect x="404" y="142" width="64" height="24" rx="3" class="f-box2"/><rect x="476" y="142" width="64" height="24" rx="3" class="f-box2"/><rect x="548" y="142" width="64" height="24" rx="3" class="f-box2"/>
+          </g>
+          <rect x="20" y="180" width="602" height="22" rx="4" class="f-warn"/>
+          <text x="321" y="195" text-anchor="middle" class="f-txt-s">one shared cache and one memory bus for all cores</text>
+          <text x="320" y="232" text-anchor="middle" class="f-txt-s">The OS sees 24 logical CPUs = Runtime.getRuntime().availableProcessors()</text>
+          <text x="320" y="246" text-anchor="middle" class="f-mut">two hardware threads share ONE core: together they are faster than one, but not twice as fast</text>
+        </svg>
+        <ul class="step-list small mb-0">
+          <li><strong>Speed-up</strong> = time with 1 thread / time with N threads. Ideal: N. Real: less.</li>
+          <li>Why less? Hardware threads share a core, efficiency cores are slower, the threads share the cache and memory, and other programs use the CPU too.</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+<pre class="mermaid">
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#0d6efd, #20c997"}}}}%%
+xychart-beta
+  title "Count primes below 10 million: speed-up"
+  x-axis "threads in the pool" [1, 2, 4, 8, 16, 24, 48]
+  y-axis "speed-up" 0 --> 16
+  bar [1.00, 2.03, 3.84, 6.28, 8.55, 9.70, 10.05]
+  line [1, 2, 4, 8, 16, 16, 16]
+</pre>
+        <p class="small mb-1">Bars: measured with <code>PrimeSpeedUp</code> (a pure CPU task, 240 chunks, median of 5 runs after a warm-up). Line: the ideal, which stops at the 16 real cores. 1 thread took 2,523 ms, 24 threads 260 ms.</p>
+<pre><code class="language-java">int cores = Runtime.getRuntime().availableProcessors(); // 24
+try (ExecutorService pool = Executors.newFixedThreadPool(n)) {
+    // submit 240 chunks of numbers, each task counts its primes
+}</code></pre>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> Beyond 16 to 24 threads there is no more hardware: extra threads only take turns. For CPU-bound work, a pool of about <code>availableProcessors()</code> threads is the usual choice (Goetz et al., <em>Java Concurrency in Practice</em>, 2006).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. CONTEXT SWITCH -->
+<section class="slide" data-title="What a context switch is" data-topic="Context switches and their cost">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · context switches</p>
+    <h2 class="mb-3">A context switch: put one thread aside, pick up another</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="The five steps of a context switch, and the extra cost of cold caches">
+          <text x="10" y="20" class="f-txt-b">The steps of one switch (done by the OS, in kernel mode)</text>
+          <rect x="10" y="32" width="112" height="56" rx="6" class="f-box2"/><text x="66" y="54" text-anchor="middle" class="f-txt-s">1 stop thread A</text><text x="66" y="72" text-anchor="middle" class="f-mut">timer or blocking</text>
+          <rect x="136" y="32" width="112" height="56" rx="6" class="f-box2"/><text x="192" y="54" text-anchor="middle" class="f-txt-s">2 save A's state</text><text x="192" y="72" text-anchor="middle" class="f-mut">registers, position</text>
+          <rect x="262" y="32" width="112" height="56" rx="6" class="f-box2"/><text x="318" y="54" text-anchor="middle" class="f-txt-s">3 choose thread B</text><text x="318" y="72" text-anchor="middle" class="f-mut">from the ready queue</text>
+          <rect x="388" y="32" width="112" height="56" rx="6" class="f-dan"/><text x="444" y="54" text-anchor="middle" class="f-txt-s">4 switch memory</text><text x="444" y="72" text-anchor="middle" class="f-mut">only if B is in another process</text>
+          <rect x="514" y="32" width="116" height="56" rx="6" class="f-box2"/><text x="572" y="54" text-anchor="middle" class="f-txt-s">5 load B's state</text><text x="572" y="72" text-anchor="middle" class="f-mut">B continues</text>
+          <line x1="122" y1="60" x2="133" y2="60" class="f-line" marker-end="url(#arr)"/><line x1="248" y1="60" x2="259" y2="60" class="f-line" marker-end="url(#arr)"/><line x1="374" y1="60" x2="385" y2="60" class="f-line" marker-end="url(#arr)"/><line x1="500" y1="60" x2="511" y2="60" class="f-line" marker-end="url(#arr)"/>
+          <text x="10" y="126" class="f-txt-b">Timeline of one core</text>
+          <rect x="70" y="140" width="200" height="30" class="f-pri"/><text x="170" y="160" text-anchor="middle" class="f-txt-s">thread A does useful work</text>
+          <rect x="270" y="140" width="50" height="30" class="f-dan"/><text x="295" y="160" text-anchor="middle" class="f-txt-s">switch</text>
+          <rect x="320" y="140" width="80" height="30" class="f-warn"/><text x="360" y="160" text-anchor="middle" class="f-txt-s">B, slow start</text>
+          <rect x="400" y="140" width="230" height="30" class="f-suc"/><text x="515" y="160" text-anchor="middle" class="f-txt-s">thread B does useful work</text>
+          <text x="295" y="192" text-anchor="middle" class="f-mut">direct cost:</text>
+          <text x="295" y="206" text-anchor="middle" class="f-mut">no useful work</text>
+          <text x="360" y="192" text-anchor="middle" class="f-mut">indirect cost:</text>
+          <text x="360" y="206" text-anchor="middle" class="f-mut">cold cache</text>
+          <rect x="10" y="226" width="620" height="62" rx="8" class="f-box"/>
+          <text x="20" y="246" class="f-txt-s">The cache is a small, very fast memory inside the CPU. It holds the data A used recently.</text>
+          <text x="20" y="263" class="f-txt-s">B needs other data, so for a short time B reads from the slow main memory ("cold cache").</text>
+          <text x="20" y="280" class="f-mut">A switch costs about 1 to 10 microseconds. Rare switches are free; millions of them are not.</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>The <strong>state</strong> (context) of a thread: the values in the CPU registers and the address of the next instruction. Its stack stays in memory.</li>
+          <li>A <strong>thread switch</strong> inside one process skips step 4. A <strong>process switch</strong> also changes the memory map, so it costs more.</li>
+          <li><strong>Voluntary</strong> switch: the thread blocks (reads a file, sleeps, waits for a lock). <strong>Involuntary</strong> switch: its time slice ended while it still wanted to run.</li>
+          <li>Many involuntary switches mean: more runnable threads than cores.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Beginner mistake</strong>: starting 1,000 platform threads for CPU work "to go faster". With 24 logical CPUs, the extra threads only add switches.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. MEASURING SWITCHES -->
+<section class="slide" data-title="Measuring a switch">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · measure it yourself</p>
+    <h2 class="mb-3">Ping-pong: two threads pass a ball 100,000 times</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">static final int ROUNDS = 100_000;
+
+static void play(BlockingQueue&lt;String&gt; in, BlockingQueue&lt;String&gt; out) {
+    try {
+        for (int i = 0; i &lt; ROUNDS; i++) {
+            out.put("ball");  // wake up the other thread
+            in.take();        // wait (block) for the ball to come back
+        }
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    }
+}
+
+static long nanosPerPass(Thread.Builder builder) throws Exception {
+    BlockingQueue&lt;String&gt; a = new ArrayBlockingQueue&lt;&gt;(1);
+    BlockingQueue&lt;String&gt; b = new ArrayBlockingQueue&lt;&gt;(1);
+    long t0 = System.nanoTime();
+    Thread left = builder.start(() -&gt; play(a, b));
+    Thread right = builder.start(() -&gt; {
+        try {
+            for (int i = 0; i &lt; ROUNDS; i++) {
+                a.put(b.take()); // send the ball back
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    });
+    left.join();
+    right.join();
+    return (System.nanoTime() - t0) / (2L * ROUNDS);
+}
+// main: nanosPerPass(Thread.ofPlatform()), nanosPerPass(Thread.ofVirtual())</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">platform  3,980 ns   virtual    782 ns per pass
+platform  3,612 ns   virtual    609 ns per pass
+platform  4,154 ns   virtual    551 ns per pass</code></pre>
+        <ul class="step-list small mt-3">
+          <li>Every pass blocks one thread and wakes the other: one <strong>switch</strong>. The time per pass is mostly switching cost.</li>
+          <li><strong>Platform</strong> threads are switched by the OS (kernel). <strong>Virtual</strong> threads are switched by the JVM itself, without the kernel, so the switch is several times cheaper (next topic).</li>
+          <li>Here a platform switch cost about 4 µs and a virtual one about 0.6 µs. The numbers change from run to run, so we always repeat a measurement.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-calculator"></i> <strong>Budget</strong>: a design that hands every one of 1 million rows to another platform thread pays about 1,000,000 × 4 µs = 4 s for switching alone. Hand over a whole file or a batch of rows instead (Chapter 04).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. PLATFORM VS VIRTUAL -->
+<section class="slide" data-title="Platform vs virtual threads" data-topic="Platform threads versus virtual threads">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · two kinds of Java thread</p>
+    <h2 class="mb-3">A platform thread is an OS thread; a virtual thread borrows one</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 280" role="img" aria-label="Platform threads each own an OS thread. Many virtual threads share a few carrier threads; waiting virtual threads are parked on the heap">
+          <text x="10" y="20" class="f-txt-b">Platform: 1 Java thread = 1 OS thread</text>
+          <rect x="20" y="34" width="70" height="24" rx="12" class="f-pri"/><text x="55" y="50" text-anchor="middle" class="f-txt-s">pool-1</text>
+          <rect x="100" y="34" width="70" height="24" rx="12" class="f-pri"/><text x="135" y="50" text-anchor="middle" class="f-txt-s">pool-2</text>
+          <rect x="180" y="34" width="70" height="24" rx="12" class="f-pri"/><text x="215" y="50" text-anchor="middle" class="f-txt-s">pool-3</text>
+          <line x1="55" y1="58" x2="55" y2="84" class="f-line" marker-end="url(#arr)"/><line x1="135" y1="58" x2="135" y2="84" class="f-line" marker-end="url(#arr)"/><line x1="215" y1="58" x2="215" y2="84" class="f-line" marker-end="url(#arr)"/>
+          <rect x="20" y="88" width="70" height="24" rx="4" class="f-box2"/><text x="55" y="104" text-anchor="middle" class="f-mut">OS thread</text>
+          <rect x="100" y="88" width="70" height="24" rx="4" class="f-box2"/><text x="135" y="104" text-anchor="middle" class="f-mut">OS thread</text>
+          <rect x="180" y="88" width="70" height="24" rx="4" class="f-box2"/><text x="215" y="104" text-anchor="middle" class="f-mut">OS thread</text>
+          <text x="135" y="134" text-anchor="middle" class="f-mut">big stack reserved for each thread,</text>
+          <text x="135" y="148" text-anchor="middle" class="f-mut">switched by the OS, thousands at most</text>
+          <text x="290" y="20" class="f-txt-b">Virtual: many virtual threads, few carriers</text>
+          <rect x="290" y="34" width="56" height="24" rx="12" class="f-info"/><text x="318" y="50" text-anchor="middle" class="f-txt-s">vt-1</text>
+          <rect x="352" y="34" width="56" height="24" rx="12" class="f-info"/><text x="380" y="50" text-anchor="middle" class="f-txt-s">vt-2</text>
+          <rect x="414" y="34" width="56" height="24" rx="12" class="f-info"/><text x="442" y="50" text-anchor="middle" class="f-txt-s">vt-3</text>
+          <rect x="476" y="34" width="56" height="24" rx="12" class="f-info"/><text x="504" y="50" text-anchor="middle" class="f-txt-s">vt-4</text>
+          <rect x="538" y="34" width="56" height="24" rx="12" class="f-info"/><text x="566" y="50" text-anchor="middle" class="f-txt-s">vt-5</text>
+          <text x="612" y="50" class="f-txt-b">…</text>
+          <line x1="318" y1="58" x2="345" y2="124" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="442" y1="58" x2="455" y2="124" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="380" y1="58" x2="380" y2="180" class="f-line f-dash"/>
+          <line x1="504" y1="58" x2="504" y2="180" class="f-line f-dash"/>
+          <line x1="566" y1="58" x2="570" y2="124" class="f-line-p" marker-end="url(#arr-p)"/>
+          <rect x="300" y="128" width="90" height="30" rx="6" class="f-pri"/><text x="345" y="147" text-anchor="middle" class="f-txt-s">carrier 1</text>
+          <rect x="410" y="128" width="90" height="30" rx="6" class="f-pri"/><text x="455" y="147" text-anchor="middle" class="f-txt-s">carrier 2</text>
+          <rect x="525" y="128" width="90" height="30" rx="6" class="f-pri"/><text x="570" y="147" text-anchor="middle" class="f-txt-s">carrier 3</text>
+          <rect x="340" y="182" width="200" height="30" rx="6" class="f-box2"/><text x="440" y="201" text-anchor="middle" class="f-txt-s">heap: parked vt-2 and vt-4</text>
+          <text x="440" y="228" text-anchor="middle" class="f-mut">vt-2 and vt-4 are waiting (sleep, I/O): they do not hold a carrier</text>
+          <text x="440" y="243" text-anchor="middle" class="f-mut">carriers = ordinary platform threads, about one per core</text>
+          <text x="320" y="272" text-anchor="middle" class="f-mut">JEP 444 (virtual threads, final in JDK 21)</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>platform thread</strong> is a thin Java wrapper around one OS thread. The OS schedules it preemptively.</li>
+          <li>A <strong>virtual thread</strong> is a small Java object. The JVM runs it on a <strong>carrier</strong> (a platform thread). When it blocks, the JVM <em>parks</em> it on the heap and the carrier runs another virtual thread.</li>
+        </ul>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th></th><th>Platform</th><th>Virtual</th></tr></thead>
+          <tbody>
+            <tr><td>Who switches it</td><td>the OS</td><td>the JVM</td></tr>
+            <tr><td>Cost to create</td><td>high (OS call)</td><td>low (an object)</td></tr>
+            <tr><td>How many</td><td>a few thousand</td><td>millions</td></tr>
+            <tr><td>When it blocks</td><td>its OS thread waits</td><td>the carrier is freed</td></tr>
+            <tr><td>Good for</td><td>CPU work, pool ≈ cores</td><td>many waiting tasks</td></tr>
+            <tr><td>Put them in a pool?</td><td>yes</td><td>no: one per task</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Virtual threads make <em>waiting</em> cheap. They do not make <em>computing</em> faster: there are still only as many carriers as cores.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. 10,000 WAITING TASKS -->
+<section class="slide" data-title="10,000 waiting tasks">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · measured</p>
+    <h2 class="mb-3">10,000 tasks that each wait 100 ms</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">public class SleepingTasks {
+    public static void main(String[] args) {
+        boolean virtual = args.length &gt; 0 &amp;&amp; args[0].equals("virtual");
+        long t0 = System.nanoTime();
+        ExecutorService executor;
+        if (virtual) {
+            executor = Executors.newVirtualThreadPerTaskExecutor();
+        } else {
+            executor = Executors.newFixedThreadPool(200);
+        }
+        try (executor) {
+            for (int i = 0; i &lt; 10_000; i++) {
+                executor.submit(() -&gt; {
+                    Thread.sleep(Duration.ofMillis(100));
+                    return null;
+                });
+            }
+        } // close() waits for all tasks
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        int peak = ManagementFactory.getThreadMXBean()
+                .getPeakThreadCount();
+        System.out.printf("%s: %,d ms, peak platform threads %d%n",
+                virtual ? "virtual " : "pool 200", ms, peak);
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">$ java demo.SleepingTasks
+pool 200: 5,047 ms, peak platform threads 207
+$ java demo.SleepingTasks virtual
+virtual : 141 ms, peak platform threads 33</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-2">
+          <thead class="table-active"><tr><th>Executor</th><th>Why this time?</th></tr></thead>
+          <tbody>
+            <tr><td>Pool of 200</td><td>Only 200 tasks can wait at once: 10,000 / 200 = 50 rounds × 100 ms = 5 s.</td></tr>
+            <tr><td>Virtual threads</td><td>All 10,000 wait at the same time: about 100 ms, plus some time to create and schedule them. Only about 33 platform threads exist (24 carriers + JVM helpers).</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Beginner mistakes</strong>: putting virtual threads in a fixed pool (you lose the benefit), or using virtual threads to speed up pure computing (no gain, see the previous slide).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. BLOCKING VS ASYNC -->
+<section class="slide" data-title="Blocking vs asynchronous" data-topic="Blocking versus asynchronous code: event loops and callbacks">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · blocking and asynchronous calls</p>
+    <h2 class="mb-3">Wait for the answer, or ask to be called back</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <svg class="fig mb-2" viewBox="0 0 640 230" role="img" aria-label="Blocking: main waits one second inside download. Asynchronous: main continues while a helper thread downloads, then the callback runs">
+          <text x="10" y="20" class="f-txt-b">Blocking call</text>
+          <text x="10" y="52" class="f-txt-s">main</text>
+          <rect x="70" y="36" width="40" height="24" class="f-pri"/>
+          <rect x="110" y="36" width="300" height="24" class="f-box2 f-dash"/><text x="260" y="53" text-anchor="middle" class="f-mut">waits inside download("PNH"), 1 s</text>
+          <rect x="410" y="36" width="60" height="24" class="f-pri"/><text x="440" y="53" text-anchor="middle" class="f-txt-s">use it</text>
+          <text x="10" y="110" class="f-txt-b">Asynchronous call with a callback</text>
+          <text x="10" y="142" class="f-txt-s">main</text>
+          <rect x="70" y="126" width="40" height="24" class="f-pri"/>
+          <rect x="110" y="126" width="300" height="24" class="f-suc"/><text x="260" y="143" text-anchor="middle" class="f-txt-s">free: does other work</text>
+          <text x="10" y="186" class="f-txt-s">helper</text>
+          <rect x="110" y="170" width="300" height="24" class="f-box2 f-dash"/><text x="260" y="187" text-anchor="middle" class="f-mut">download("REP"), 1 s</text>
+          <rect x="410" y="170" width="90" height="24" class="f-warn"/><text x="455" y="187" text-anchor="middle" class="f-txt-s">callback</text>
+          <line x1="90" y1="150" x2="120" y2="168" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="222" text-anchor="middle" class="f-mut">solid = working, dashed = waiting</text>
+        </svg>
+        <ul class="step-list small mb-0">
+          <li>A <strong>blocking</strong> call returns only when the result is ready. The calling thread waits.</li>
+          <li>An <strong>asynchronous</strong> call starts the work and returns at once. You give it a <strong>callback</strong>: code to run later, when the result is ready.</li>
+          <li><code>CompletableFuture</code> (Chapter 04) is Java's tool for this: <code>thenAccept</code> registers the callback.</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">static String download(String branch) {
+    sleep(1000); // a slow network call
+    return branch + "-2026-09-01.csv";
+}
+
+public static void main(String[] args) {
+    long t0 = System.currentTimeMillis();
+
+    // 1. blocking: main waits inside download()
+    String file = download("PNH");
+    System.out.println(ms(t0) + " blocking call returned " + file);
+
+    // 2. asynchronous: start the work, give a callback, go on
+    CompletableFuture&lt;Void&gt; done = CompletableFuture
+            .supplyAsync(() -&gt; download("REP"))
+            .thenAccept(f -&gt; System.out.println(
+                    ms(t0) + " callback got " + f));
+    System.out.println(ms(t0) + " main is free to do other work");
+    done.join(); // only so the demo does not end too early
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">1010 ms blocking call returned PNH-2026-09-01.csv
+1046 ms main is free to do other work
+2042 ms callback got REP-2026-09-01.csv</code></pre>
+        <p class="small text-secondary mt-1 mb-0"><code>ms(t0)</code> formats the elapsed time; <code>sleep</code> wraps <code>Thread.sleep</code>. The callback runs on another thread, so the order of the last two lines depends on timing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. EVENT LOOP -->
+<section class="slide" data-title="Event loops">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · event loops</p>
+    <h2 class="mb-3">An event loop: one thread, a queue of events, short handlers</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <svg class="fig mb-2" viewBox="0 0 640 300" role="img" aria-label="Events wait in a queue; one loop thread takes the next event and runs its handler; handlers must be short">
+          <rect x="20" y="30" width="150" height="40" rx="8" class="f-info"/><text x="95" y="55" text-anchor="middle" class="f-txt-s">mouse, keyboard,</text>
+          <rect x="20" y="80" width="150" height="40" rx="8" class="f-info"/><text x="95" y="105" text-anchor="middle" class="f-txt-s">network, timers</text>
+          <line x1="170" y1="75" x2="236" y2="75" class="f-line" marker-end="url(#arr)"/>
+          <rect x="240" y="50" width="200" height="50" rx="6" class="f-box2"/>
+          <rect x="250" y="60" width="40" height="30" class="f-warn"/><rect x="298" y="60" width="40" height="30" class="f-warn"/><rect x="346" y="60" width="40" height="30" class="f-warn"/>
+          <text x="414" y="80" text-anchor="middle" class="f-mut">queue</text>
+          <line x1="440" y1="75" x2="496" y2="75" class="f-line" marker-end="url(#arr)"/>
+          <circle cx="550" cy="75" r="50" class="f-pri"/><text x="550" y="72" text-anchor="middle" class="f-txt-b">1 loop</text><text x="550" y="90" text-anchor="middle" class="f-txt-s">thread</text>
+          <path d="M550 125 C 550 162, 500 162, 434 162" class="f-line" marker-end="url(#arr)"/>
+          <rect x="230" y="140" width="200" height="44" rx="6" class="f-suc"/><text x="330" y="160" text-anchor="middle" class="f-txt-s">run the handler</text><text x="330" y="176" text-anchor="middle" class="f-mut">to the end, then next event</text>
+          <rect x="20" y="220" width="600" height="64" rx="8" class="f-dan"/>
+          <text x="320" y="244" text-anchor="middle" class="f-txt-b">Rule: never block the loop</text>
+          <text x="320" y="266" text-anchor="middle" class="f-txt-s">while one handler waits, no other event is handled</text>
+        </svg>
+        <ul class="step-list small mb-0">
+          <li>Examples: the <strong>JavaFX UI thread</strong> (Chapter 03), web browsers, Node.js, Netty.</li>
+          <li>Each handler starts slow work <em>asynchronously</em> and returns quickly; a callback posts the result back as a new event.</li>
+          <li>This is <strong>cooperative</strong> multitasking (Topic 2) on one thread.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-java">static final BlockingQueue&lt;Runnable&gt; events = new LinkedBlockingQueue&lt;&gt;();
+
+public static void main(String[] args) throws InterruptedException {
+    Thread loop = new Thread(() -&gt; {
+        try {
+            while (true) {
+                Runnable handler = events.take(); // wait for an event
+                handler.run();                    // run it to the end
+            }
+        } catch (InterruptedException e) {
+            log("loop stopped");
+        }
+    });
+    loop.start();
+
+    events.put(() -&gt; log("click: Load PNH"));
+    events.put(() -&gt; {
+        log("click: Export (blocks 2 s!)");
+        sleep(2000); // MISTAKE: blocking in the loop
+    });
+    events.put(() -&gt; log("click: Load REP"));
+    Thread.sleep(2500);
+    loop.interrupt();
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">  31 ms click: Load PNH
+  56 ms click: Export (blocks 2 s!)
+2058 ms click: Load REP
+2533 ms loop stopped</code></pre>
+        <div class="alert alert-danger small mt-2 mb-0"><i class="bi bi-bug"></i> "Load REP" was clicked at once but handled 2 s later: the user sees a frozen window. Fix: the Export handler starts the export on another thread (or asynchronously) and returns.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. PROCESSBUILDER -->
+<section class="slide" data-title="Starting a process" data-topic="Starting processes from Java: ProcessBuilder, ProcessHandle and exit codes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · processes from Java</p>
+    <h2 class="mb-3">Starting a second JVM with <code>ProcessBuilder</code></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 330" role="img" aria-label="The parent JVM starts a child JVM; the child's standard output is a pipe that the parent reads; the exit code returns to the parent">
+          <rect x="10" y="60" width="200" height="190" rx="10" class="f-pri"/>
+          <text x="110" y="84" text-anchor="middle" class="f-txt-b">Parent JVM</text>
+          <text x="110" y="102" text-anchor="middle" class="f-mut">StartChild, pid 31504</text>
+          <text x="110" y="140" text-anchor="middle" class="f-txt-s">pb.start()</text>
+          <text x="110" y="186" text-anchor="middle" class="f-txt-s">child.inputReader()</text>
+          <text x="110" y="232" text-anchor="middle" class="f-txt-s">child.waitFor()</text>
+          <rect x="430" y="60" width="200" height="190" rx="10" class="f-suc"/>
+          <text x="530" y="84" text-anchor="middle" class="f-txt-b">Child JVM</text>
+          <text x="530" y="102" text-anchor="middle" class="f-mut">demo.Child PNH, pid 31972</text>
+          <text x="530" y="140" text-anchor="middle" class="f-txt-s">main(args)</text>
+          <text x="530" y="186" text-anchor="middle" class="f-txt-s">System.out.println</text>
+          <text x="530" y="232" text-anchor="middle" class="f-txt-s">main ends: exit 0</text>
+          <line x1="210" y1="136" x2="426" y2="136" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="320" y="128" text-anchor="middle" class="f-txt-s">command + arguments</text>
+          <line x1="430" y1="182" x2="214" y2="182" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="320" y="174" text-anchor="middle" class="f-txt-s">stdout pipe: text lines</text>
+          <line x1="430" y1="228" x2="214" y2="228" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="220" text-anchor="middle" class="f-txt-s">exit code</text>
+          <text x="320" y="290" text-anchor="middle" class="f-txt-s">A pipe is a small buffer in the OS:</text>
+          <text x="320" y="306" text-anchor="middle" class="f-mut">the child writes into one end, the parent reads from the other.</text>
+        </svg>
+        <p class="small text-secondary mt-2 mb-0">Every process has three standard streams: <strong>stdin</strong> (input), <strong>stdout</strong> (normal output) and <strong>stderr</strong> (error messages). For a child started by <code>ProcessBuilder</code> they are pipes to the parent.</p>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-java">public class StartChild {
+    public static void main(String[] args) throws Exception {
+        String java = Path.of(System.getProperty("java.home"),
+                "bin", "java").toString();
+        ProcessBuilder pb = new ProcessBuilder(java,
+                "-cp", System.getProperty("java.class.path"),
+                "demo.Child", "PNH");
+        Process child = pb.start();
+        System.out.println("parent " + ProcessHandle.current().pid()
+                + " started child " + child.pid());
+
+        try (BufferedReader out = child.inputReader()) {
+            String line;
+            while ((line = out.readLine()) != null) {
+                System.out.println("child says: " + line);
+            }
+        }
+        int code = child.waitFor(); // wait until the child ends
+        System.out.println("child exit code " + code);
+    }
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">parent 31504 started child 31972
+child says: I am process 31972, branch PNH
+child says: SUMMARY|branch=PNH|revenue=1355958.75
+child exit code 0</code></pre>
+        <p class="small text-secondary mt-1 mb-0"><code>demo.Child</code> prints its pid and one <code>SUMMARY</code> line, then <code>main</code> ends. <code>inputReader()</code> is the child's output seen from the parent ("input" for the parent).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. EXIT CODES / TIMEOUT -->
+<section class="slide" data-title="Exit codes and timeouts">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · exit codes, timeouts, <code>ProcessHandle</code></p>
+    <h2 class="mb-3">Never wait forever for a child process</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">public class Timeout {
+    public static void main(String[] args) throws Exception {
+        String java = Path.of(System.getProperty("java.home"),
+                "bin", "java").toString();
+        Process child = new ProcessBuilder(java,
+                "-cp", System.getProperty("java.class.path"),
+                "demo.Hang").start(); // sleeps forever
+
+        boolean ended = child.waitFor(2, TimeUnit.SECONDS);
+        if (!ended) {
+            System.out.println("no answer after 2 s, killing "
+                    + child.pid());
+            child.destroyForcibly();
+            child.waitFor();
+        }
+        System.out.println("alive: " + child.isAlive()
+                + ", exit code " + child.exitValue());
+    }
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">no answer after 2 s, killing 13480
+alive: false, exit code 1</code></pre>
+        <p class="small text-secondary mt-1 mb-0">On Windows a killed process gets exit code 1. On Linux and macOS it gets 137 (128 + signal 9).</p>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Exit code</th><th>Meaning (a convention, not a law)</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>success (<code>main</code> returned normally)</td></tr>
+            <tr><td>1</td><td>an uncaught exception in <code>main</code>, or killed on Windows</td></tr>
+            <tr><td>2, 3, …</td><td>your own codes, for example 2 = wrong arguments, 3 = no data files (<code>System.exit(3)</code>)</td></tr>
+            <tr><td>128 + n</td><td>Linux/macOS: killed by signal n, for example 137 = killed by force</td></tr>
+          </tbody>
+        </table>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>API</th><th>Use it to</th></tr></thead>
+          <tbody>
+            <tr><td><code>ProcessHandle.current().pid()</code></td><td>know your own pid (for logs, <code>jcmd</code>)</td></tr>
+            <tr><td><code>p.waitFor(timeout, unit)</code></td><td>wait, but not forever</td></tr>
+            <tr><td><code>p.destroyForcibly()</code></td><td>kill a stuck child</td></tr>
+            <tr><td><code>p.onExit()</code></td><td>get a <code>CompletableFuture</code> that completes when it ends</td></tr>
+            <tr><td><code>p.info().totalCpuDuration()</code></td><td>see how much CPU time it used</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-bug"></i> <strong>Beginner mistake</strong>: calling <code>waitFor()</code> <em>before</em> reading a child's output. The pipe buffer is small (a few KB). A child that prints a lot fills it, then blocks; the parent waits for the child forever. Read the output first, or on another thread.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. ISOLATION -->
+<section class="slide" data-title="Isolation and fault containment" data-topic="Isolation and fault containment: why use separate processes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · isolation</p>
+    <h2 class="mb-3">A crash in a thread vs a crash in a process</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Left: one JVM with three branch threads; a crash ends the whole process. Right: a parent with three worker processes; only the crashed worker ends">
+          <text x="150" y="20" text-anchor="middle" class="f-txt-b">One JVM, three branch threads</text>
+          <rect x="10" y="32" width="280" height="190" rx="10" class="f-dan"/>
+          <rect x="24" y="48" width="252" height="40" rx="6" class="f-box2"/><text x="150" y="73" text-anchor="middle" class="f-txt-s">one shared heap, one shared process</text>
+          <rect x="24" y="104" width="76" height="60" rx="6" class="f-box2"/><text x="62" y="130" text-anchor="middle" class="f-txt-s">PNH</text><text x="62" y="148" text-anchor="middle" class="f-mut">crashes</text>
+          <rect x="112" y="104" width="76" height="60" rx="6" class="f-box2"/><text x="150" y="138" text-anchor="middle" class="f-txt-s">REP</text>
+          <rect x="200" y="104" width="76" height="60" rx="6" class="f-box2"/><text x="238" y="138" text-anchor="middle" class="f-txt-s">BTB</text>
+          <path d="M82 108 L96 122 M96 108 L82 122" class="f-line-d"/>
+          <text x="150" y="190" text-anchor="middle" class="f-txt-s">the whole process ends</text>
+          <text x="150" y="208" text-anchor="middle" class="f-mut">REP and BTB results are lost too</text>
+          <text x="480" y="20" text-anchor="middle" class="f-txt-b">Parent + three worker processes</text>
+          <rect x="400" y="32" width="160" height="40" rx="8" class="f-pri"/><text x="480" y="57" text-anchor="middle" class="f-txt-s">parent (coordinator)</text>
+          <rect x="330" y="120" width="90" height="56" rx="8" class="f-dan"/><text x="375" y="144" text-anchor="middle" class="f-txt-s">PNH worker</text><text x="375" y="162" text-anchor="middle" class="f-mut">crashed, exit 9</text>
+          <rect x="435" y="120" width="90" height="56" rx="8" class="f-suc"/><text x="480" y="144" text-anchor="middle" class="f-txt-s">REP worker</text><text x="480" y="162" text-anchor="middle" class="f-mut">exit 0</text>
+          <rect x="540" y="120" width="90" height="56" rx="8" class="f-suc"/><text x="585" y="144" text-anchor="middle" class="f-txt-s">BTB worker</text><text x="585" y="162" text-anchor="middle" class="f-mut">exit 0</text>
+          <line x1="440" y1="72" x2="380" y2="116" class="f-line" marker-end="url(#arr)"/>
+          <line x1="480" y1="72" x2="480" y2="116" class="f-line" marker-end="url(#arr)"/>
+          <line x1="520" y1="72" x2="580" y2="116" class="f-line" marker-end="url(#arr)"/>
+          <text x="480" y="204" text-anchor="middle" class="f-txt-s">the parent sees "PNH: exit 9",</text>
+          <text x="480" y="220" text-anchor="middle" class="f-txt-s">keeps REP and BTB, can start PNH again</text>
+          <text x="320" y="262" text-anchor="middle" class="f-txt-s">Fault containment: a failure stays inside the process where it happened.</text>
+          <text x="320" y="286" text-anchor="middle" class="f-mut">The price: start-up time, memory for each JVM, and sending results between processes (Chapter 07).</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Isolation</strong>: processes do not share memory, so one process cannot damage another one's data.</li>
+          <li><strong>Fault containment</strong>: if a process crashes, only that process ends. The OS frees its memory and files.</li>
+        </ul>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Failure</th><th>Same JVM (threads)</th><th>Worker process</th></tr></thead>
+          <tbody>
+            <tr><td>Exception in one task</td><td>that task fails, others go on</td><td>exit 1, start it again</td></tr>
+            <tr><td><code>OutOfMemoryError</code></td><td>shared heap: any thread may fail</td><td>only that worker</td></tr>
+            <tr><td>Native crash, <code>System.exit</code></td><td>everything ends</td><td>one worker ends</td></tr>
+            <tr><td>A task hangs forever</td><td>hard to stop a thread</td><td><code>destroyForcibly()</code></td></tr>
+            <tr><td>Different language (Python)</td><td>not possible</td><td>easy (Chapter 12)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. ISOLATION DEMO -->
+<section class="slide" data-title="Isolation measured">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · try it</p>
+    <h2 class="mb-3">The same crash, once in a thread and once in a process</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">static void branchWork(String branch) {
+    if (branch.equals("PNH")) {
+        System.out.println(branch + " crashes the JVM");
+        Runtime.getRuntime().halt(9); // like a crash in native code
+    }
+    sleep(300);
+    System.out.println(branch + " done");
+}
+
+// java demo.Isolation threads: three threads in ONE JVM
+for (String b : List.of("REP", "BTB", "PNH")) {
+    Thread.ofPlatform().start(() -&gt; branchWork(b));
+}
+
+// java demo.Isolation processes: one child JVM per branch
+for (String b : List.of("REP", "BTB", "PNH")) {
+    Process p = new ProcessBuilder(javaCommand(), "-cp",
+            System.getProperty("java.class.path"),
+            "demo.Isolation", "one", b)   // the child runs branchWork(b)
+            .inheritIO().start();
+    p.onExit().thenAccept(ph -&gt; System.out.println(
+            "  parent: " + b + " exit " + ph.exitValue()));
+}</code></pre>
+        <p class="small text-secondary mt-1 mb-0"><code>inheritIO()</code> lets the child print to the same console as the parent. <code>halt(9)</code> ends the JVM at once with exit code 9, without any clean-up, as a crash in native code would.</p>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">$ java demo.Isolation threads
+PNH crashes the JVM
+$ echo $?
+9</code></pre>
+<pre class="mt-2"><code class="language-plaintext">$ java demo.Isolation processes
+PNH crashes the JVM
+  parent: PNH exit 9
+REP done
+  parent: REP exit 0
+BTB done
+  parent: BTB exit 0
+parent still running</code></pre>
+        <ul class="step-list small mt-3">
+          <li>With threads, REP and BTB never print "done": their work is lost with the process.</li>
+          <li>With processes, only PNH is lost. The parent knows it from the exit code and can run PNH again.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-calculator"></i> The price, measured on our machine: starting a small JVM took about 0.1 s, and an idle JVM used about 39 MB of memory and 22 OS threads. For 3 branch workers that is cheap; for 10,000 tiny tasks it is not.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. CHOOSING -->
+<section class="slide" data-title="Choosing a model" data-topic="Choosing between threads, virtual threads, async code and processes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · decide</p>
+    <h2 class="mb-3">Threads, virtual threads, async code or processes?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  A([A part of<br/>the work]) --> B{Can it crash the JVM,<br/>or is it another<br/>program or language?}
+  B -- yes --> PR[Separate<br/>process]
+  B -- no --> C{Does it mostly<br/>WAIT for disk<br/>or network?}
+  C -- no --> PT[Platform pool,<br/>about one thread<br/>per core]
+  C -- yes --> D{Does it run on<br/>an event loop,<br/>like a UI?}
+  D -- yes --> AS[Async code<br/>with callbacks]
+  D -- no --> VT[Virtual threads,<br/>one per task]
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Angkor Mart part</th><th>Kind of work</th><th>Model</th></tr></thead>
+          <tbody>
+            <tr><td>Download 90 day files from the branch servers</td><td>waiting, many small tasks</td><td>virtual threads</td></tr>
+            <tr><td>Parse and add up 1 million rows</td><td>computing</td><td>platform pool ≈ cores</td></tr>
+            <tr><td>Report viewer (Chapter 03)</td><td>UI event loop</td><td>async: background task + callback</td></tr>
+            <tr><td>PDF rendering with a native library that sometimes crashes</td><td>risky</td><td>separate process</td></tr>
+            <tr><td>A Python forecasting script (Chapter 12)</td><td>other language</td><td>separate process</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Models can be combined: a worker <em>process</em> per branch can use a <em>pool</em> inside for parsing. Write the choice down as an architecture decision record (ADR, Chapter 01) with the numbers that support it (Lab-06, Task 5).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. MEASURING -->
+<section class="slide" data-title="Three measurements" data-topic="Measuring multitasking: CPU utilisation, latency and throughput">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · measuring</p>
+    <h2 class="mb-3">CPU utilisation, throughput and latency</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th style="width:24%">Measure</th><th>Definition and example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>CPU utilisation</strong></td><td>CPU time used / (wall time × logical CPUs). A JVM that used 12 s of CPU time in 2 s on 24 logical CPUs: 12 / (2 × 24) = <strong>25 %</strong>.</td></tr>
+            <tr><td><strong>Throughput</strong></td><td>Tasks finished per second. 900 pages in 4.8 s = <strong>188 pages/s</strong>.</td></tr>
+            <tr><td><strong>Latency</strong></td><td>Time from <em>submitting</em> one task until it is <em>done</em>, including the time it waited in the queue.</td></tr>
+            <tr><td><strong>p50, p95</strong></td><td>Percentiles of latency. p95 = 1,174 ms means: 95 % of the tasks finished within 1,174 ms. p50 is the median.</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-success small mb-0"><i class="bi bi-rulers"></i> <strong>Method</strong> for every table in the lab: 1 warm-up run (the JVM compiles hot code first), then 5 measured runs; report the <strong>median</strong>; write down the CPU, the number of cores, the OS, the JDK, and what else was running.</div>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">import com.sun.management.OperatingSystemMXBean;
+import java.lang.management.ManagementFactory;
+
+/** How busy THIS JVM kept the CPUs between start() and now. */
+public final class CpuMeter {
+    private static final OperatingSystemMXBean OS =
+            (OperatingSystemMXBean)
+            ManagementFactory.getOperatingSystemMXBean();
+
+    private final long cpuStart = OS.getProcessCpuTime();
+    private final long wallStart = System.nanoTime();
+
+    public static CpuMeter start() {
+        return new CpuMeter();
+    }
+
+    /** CPU time used / (elapsed time x number of logical CPUs). */
+    public double utilisation() {
+        double cpu = OS.getProcessCpuTime() - cpuStart;
+        double wall = System.nanoTime() - wallStart;
+        return cpu / (wall * OS.getAvailableProcessors());
+    }
+}</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li><strong>Low CPU and low throughput</strong>: the tasks are waiting. Add concurrency (virtual threads).</li>
+          <li><strong>High CPU</strong>: the tasks are computing. Only more cores or less work help.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. RESULTS -->
+<section class="slide" data-title="Results: an I/O-heavy run">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · our measurements</p>
+    <h2 class="mb-3">The report on slow storage: 900 pages, each waits 20 ms</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+<pre class="mermaid">
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#0d6efd, #20c997"}}}}%%
+xychart-beta
+  title "Throughput (1,000 pages per second)"
+  x-axis [pool-4, pool-16, pool-64, pool-256, virtual]
+  y-axis 0 --> 13
+  bar [0.19, 0.73, 2.69, 5.66, 12.33]
+</pre>
+      </div>
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Executor</th><th>Median wall</th><th>Pages/s</th><th>p50 latency</th><th>p95 latency</th><th>CPU</th></tr></thead>
+          <tbody>
+            <tr><td>fixed pool 4</td><td>4,773 ms</td><td>189</td><td>2,389 ms</td><td>4,528 ms</td><td>0.4 %</td></tr>
+            <tr><td>fixed pool 16</td><td>1,240 ms</td><td>726</td><td>623 ms</td><td>1,174 ms</td><td>3.1 %</td></tr>
+            <tr><td>fixed pool 64</td><td>335 ms</td><td>2,687</td><td>169 ms</td><td>310 ms</td><td>11.9 %</td></tr>
+            <tr><td>fixed pool 256</td><td>159 ms</td><td>5,660</td><td>59 ms</td><td>171 ms</td><td>42.5 %</td></tr>
+            <tr class="table-success"><td>virtual thread per page</td><td>73 ms</td><td>12,329</td><td>42 ms</td><td>78 ms</td><td>42.3 %</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-2"><code>IoBenchmark</code> from Lab-06, Task 2: 5,000 rows per branch per day, pages of 500 rows, 1 warm-up + 5 runs, totals checked against the sequential engine. i7-13700F (24 logical CPUs), Windows 11, JDK 25.0.3, other programs running.</p>
+        <div class="alert alert-info small mb-2"><i class="bi bi-calculator"></i> <strong>Check with arithmetic</strong>: one page holds a thread for about 21 ms (20 ms wait + parsing). A pool of 4 threads can finish at most 4 / 0.021 s ≈ 190 pages per second. We measured 189.</div>
+        <div class="alert alert-success small mb-0"><i class="bi bi-graph-up"></i> The pool of 4 kept the CPU only 0.4 % busy: the threads were waiting, not working. With one virtual thread per page all waits overlap, and the parsing (CPU) becomes the limit.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. GOING FURTHER: FLOW -->
+<section class="slide dense" data-title="Going further: reactive streams" data-topic="Going further: reactive streams with java.util.concurrent.Flow, carrier threads and pinning">
+  <div class="slide-inner">
+    <p class="kicker">Going further (optional, not in the quiz)</p>
+    <h2 class="mb-3">Reactive streams: the consumer says how much it can take</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+sequenceDiagram
+  participant R as CSV reader (publisher)
+  participant S as slow parser (subscriber)
+  R->>S: onSubscribe(subscription)
+  S->>R: request(2)
+  R->>S: onNext(row-1)
+  R->>S: onNext(row-2)
+  S->>R: request(2)
+  R->>S: onNext(row-3), onNext(row-4)
+  Note over R: buffer full? submit() waits
+  R->>S: onComplete()
+</pre>
+        <p class="small text-secondary mb-0">Reactive Streams specification (2015), in the JDK since Java 9 as <code>java.util.concurrent.Flow</code> (JEP 266). Libraries such as Project Reactor and RxJava build on the same idea.</p>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">Flow.Subscriber&lt;String&gt; slowParser = new Flow.Subscriber&lt;&gt;() {
+    Flow.Subscription subscription;
+    int received;
+
+    public void onSubscribe(Flow.Subscription s) {
+        subscription = s;
+        s.request(2);                  // "send me 2 rows"
+    }
+    public void onNext(String row) {
+        System.out.println("parsed " + row);
+        if (++received % 2 == 0) {
+            System.out.println("request(2)");
+            subscription.request(2);   // ready for 2 more
+        }
+    }
+    public void onError(Throwable t) { done.countDown(); }
+    public void onComplete() { done.countDown(); }
+};
+try (SubmissionPublisher&lt;String&gt; reader =
+             new SubmissionPublisher&lt;&gt;()) {
+    reader.subscribe(slowParser);
+    for (int i = 1; i &lt;= 5; i++) {
+        reader.submit("row-" + i); // blocks if the buffer is full
+    }
+}</code></pre>
+        <div class="row g-2 mt-1 align-items-center">
+          <div class="col-5">
+<pre><code class="language-plaintext">parsed row-1
+parsed row-2
+request(2)
+parsed row-3
+parsed row-4
+request(2)
+parsed row-5</code></pre>
+          </div>
+          <div class="col-7">
+            <p class="small mb-0"><strong>Back-pressure</strong>: the reader may send only as many rows as the parser asked for. A fast reader cannot fill the memory with rows that a slow parser has not processed yet. The Lab-06 challenge measures this.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. GOING FURTHER: CARRIERS AND PINNING -->
+<section class="slide" data-title="Going further: carriers and pinning">
+  <div class="slide-inner">
+    <p class="kicker">Going further (optional, not in the quiz)</p>
+    <h2 class="mb-3">Inside virtual threads: carriers, mounting and pinning</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 290" role="img" aria-label="A virtual thread mounts on a carrier, unmounts when it blocks, and mounts again later; a pinned virtual thread keeps its carrier while it blocks">
+          <text x="10" y="20" class="f-txt-b">Normal case: unmount while waiting</text>
+          <text x="10" y="56" class="f-txt-s">carrier 1</text>
+          <rect x="90" y="40" width="120" height="26" class="f-info"/><text x="150" y="58" text-anchor="middle" class="f-txt-s">vt-1 runs</text>
+          <rect x="210" y="40" width="140" height="26" class="f-suc"/><text x="280" y="58" text-anchor="middle" class="f-txt-s">vt-2 runs</text>
+          <rect x="350" y="40" width="120" height="26" class="f-info"/><text x="410" y="58" text-anchor="middle" class="f-txt-s">vt-1 again</text>
+          <text x="280" y="88" text-anchor="middle" class="f-mut">vt-1 blocks on I/O: it is unmounted and parked on the heap, carrier 1 runs vt-2</text>
+          <text x="10" y="132" class="f-txt-b">Pinned: the virtual thread cannot unmount</text>
+          <text x="10" y="168" class="f-txt-s">carrier 2</text>
+          <rect x="90" y="152" width="120" height="26" class="f-dan"/><text x="150" y="170" text-anchor="middle" class="f-txt-s">vt-3 runs</text>
+          <rect x="210" y="152" width="140" height="26" class="f-dan f-dash"/><text x="280" y="170" text-anchor="middle" class="f-txt-s">vt-3 waits, pinned</text>
+          <rect x="350" y="152" width="120" height="26" class="f-suc"/><text x="410" y="170" text-anchor="middle" class="f-txt-s">vt-4 at last</text>
+          <text x="280" y="200" text-anchor="middle" class="f-mut">vt-3 blocks while a native (C) method is on its stack: carrier 2 waits with it</text>
+          <rect x="10" y="222" width="620" height="60" rx="8" class="f-box"/>
+          <text x="20" y="242" class="f-txt-s">A long CPU loop also keeps its carrier: the JVM does not time-slice virtual threads.</text>
+          <text x="20" y="259" class="f-txt-s">So virtual threads are cooperative among themselves; keep long computing on a platform pool.</text>
+          <text x="20" y="276" class="f-mut">Since JDK 24 (JEP 491) a synchronized block no longer pins; native frames still do.</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Carrier thread</strong>: the platform thread that runs a virtual thread at this moment. The carriers form a small <code>ForkJoinPool</code>, by default one per logical CPU.</li>
+          <li><strong>Mount / unmount</strong>: when a virtual thread blocks (sleep, socket, lock), the JVM copies its stack frames to the heap and frees the carrier. Later it mounts it again, maybe on another carrier.</li>
+          <li><strong>Pinning</strong>: in a few cases the JVM cannot unmount, for example while a native method or a native callback is on the stack. Then the carrier blocks too, and fewer virtual threads can make progress.</li>
+          <li>Find pinning with the JDK Flight Recorder event <code>jdk.VirtualThreadPinned</code>.</li>
+        </ul>
+        <p class="small text-secondary mb-0">Sources: JEP 444 (virtual threads), JEP 491 (synchronize virtual threads without pinning).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> First ask: waiting or computing?</h6>
+        <p class="card-text small mb-0">Measure CPU utilisation during a run. Low CPU: the work waits, add concurrency. High CPU: add cores or do less work. <span class="text-danger">Mistake</span>: "more threads always make it faster".</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Size CPU pools to the cores</h6>
+        <p class="card-text small mb-0">For computing, use about <code>availableProcessors()</code> platform threads. More threads only add context switches. <span class="text-danger">Mistake</span>: a pool of 1,000 threads for parsing.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Virtual threads for waiting tasks</h6>
+        <p class="card-text small mb-0">One virtual thread per task, never a pool of them. <span class="text-danger">Mistake</span>: expecting virtual threads to speed up CPU work.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Never block an event loop</h6>
+        <p class="card-text small mb-0">Handlers on the UI thread must be short. Start slow work in the background and come back with a callback. <span class="text-danger">Mistake</span>: <code>Thread.sleep</code> or a file download inside a button handler.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Treat child processes as unreliable</h6>
+        <p class="card-text small mb-0">Read their output before (or while) you wait, use <code>waitFor</code> with a timeout, then <code>destroyForcibly()</code>, and always check the exit code. Pass arguments as a list, never build a shell command from user input.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Measure honestly</h6>
+        <p class="card-text small mb-0">1 warm-up, 5 runs, median; note the hardware and what else was running; check every result against the sequential engine. <span class="text-danger">Mistake</span>: one timing, on a busy laptop, without checking the totals.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-06" data-topic="Lab-06">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A process is a running program with its own memory; its threads share that memory and each has its own stack.</li><li class="list-group-item">The OS gives each thread short time slices and can stop it at any moment (preemptive). An event loop and virtual threads switch only when a task gives control back (cooperative).</li><li class="list-group-item">Concurrency means tasks in progress together; parallelism needs several cores. Waiting work needs the first, computing work the second.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A context switch costs microseconds. Rare switches are free, millions are not: hand over batches, not single rows.</li><li class="list-group-item">Virtual threads make waiting cheap: 10,000 waiting tasks took 5 s on a pool of 200 and 0.14 s on virtual threads. They do not make computing faster.</li><li class="list-group-item">Blocking calls wait; asynchronous calls return at once and run a callback later. Never block an event loop.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item"><code>ProcessBuilder</code> starts a child process: read its output, wait with a timeout, kill it if needed, check its exit code.</li><li class="list-group-item">Separate processes contain crashes: one failed branch worker does not stop the others.</li><li class="list-group-item">Choose a model for each part of the work, and support the choice with CPU utilisation, throughput and latency measured with a stated method.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-06.html"><i class="bi bi-flask"></i> Open Lab-06: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../07-InterprocessCommunication/Chapter-07.html">07 · Interprocess communication</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/kotlin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/protobuf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/scala.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 06';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'What do two threads of the same process share that two separate processes do not share?',
+      a: ['Their stacks', 'The heap (the objects in memory)', 'Nothing: threads are separated like processes', 'Their exit codes'], c: 1,
+      why: 'Threads of one process share its heap and open files; each thread has its own stack, and separate processes share no memory.' },
+    { q: 'A thread is inside Thread.sleep(300). What does worker.getState() return at that moment?',
+      a: ['RUNNABLE', 'BLOCKED', 'TIMED_WAITING', 'TERMINATED'], c: 2,
+      why: 'A sleeping thread waits for a fixed time, which Java shows as TIMED_WAITING (we printed it on the thread states slide).' },
+    { q: 'What does "preemptive multitasking" mean?',
+      a: ['The operating system can stop a running thread, for example when its time slice ends, and run another one', 'Each task runs until it gives control back by itself', 'Only one program can run at a time', 'Threads always run in the order they were started'], c: 0,
+      why: 'In preemptive multitasking a timer lets the OS take the core away from a thread; in cooperative multitasking the task must give it back.' },
+    { q: 'Round robin with a 4 ms time slice on one core. Read (10 ms), render (4 ms) and compute (6 ms) are ready at t = 0 in that order. When does render finish?',
+      a: ['At 4 ms', 'At 8 ms', 'At 14 ms', 'At 18 ms'], c: 1,
+      why: 'Read runs from 0 to 4 ms, then render runs its whole 4 ms from 4 to 8 ms.' },
+    { q: 'Two threads run on a computer with ONE core. Which statement is correct?',
+      a: ['They run in parallel', 'Only one of them can ever start', 'They need virtual threads to run at all', 'They run concurrently (taking turns) but not in parallel'], c: 3,
+      why: 'One core can run only one thread at an instant, so the threads take turns: concurrency without parallelism.' },
+    { q: '10,000 tasks each wait 100 ms (no computing). They run on a fixed pool of 200 platform threads. About how long does it take at least?',
+      a: ['0.1 s', '0.5 s', '5 s', '50 s'], c: 2,
+      why: 'Only 200 tasks can wait at once: 10,000 / 200 = 50 rounds of 100 ms = 5 s (we measured about 5 s).' },
+    { q: 'One event-loop thread gets three events in this order: "Load PNH", then a handler that calls sleep(2000), then "Load REP". When is "Load REP" handled?',
+      a: ['About 2 s later, after the sleeping handler returns', 'Immediately, at the same time as "Load PNH"', 'Never, the loop stops after a sleep', 'Before "Load PNH", because it is shorter'], c: 0,
+      why: 'One loop thread runs one handler at a time, so the blocking handler delays every event behind it.' },
+    { q: 'A parent calls child.waitFor(2, TimeUnit.SECONDS) and it returns false. What should the parent do?',
+      a: ['Call waitFor() again without a timeout', 'Read the exit code with exitValue() at once', 'Ignore it, the child will stop by itself', 'Kill the child with destroyForcibly() and treat that branch as failed'], c: 3,
+      why: 'false means the child is still running after the timeout; the parent must kill it so that it never hangs itself, and handle the failure.' },
+    { q: 'Which part of the report system most clearly needs a separate process?',
+      a: ['Downloading 90 day files from the branch servers', 'Adding up the revenue of one branch', 'Rendering PDFs with a native library that sometimes crashes', 'Updating a progress bar in the UI'], c: 2,
+      why: 'A native crash ends the whole JVM; a separate process contains the crash, and the parent can see the exit code and try again.' },
+    { q: 'A JVM used 12 s of CPU time during 2 s of wall time on a machine with 24 logical CPUs. What is its CPU utilisation?',
+      a: ['6 %', '25 %', '50 %', '600 %'], c: 1,
+      why: 'CPU utilisation = CPU time / (wall time × logical CPUs) = 12 / (2 × 24) = 0.25 = 25 %.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Software Engineering Concepts course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/software-engineering-concepts/", "folders": ["01-IntroductionToSoftwareEngineeringConcepts","02-ModelViewController","03-ModelViewViewModel","04-MultithreadedDesignStructures","05-ThreadCommunicationAndSynchronization","06-Multitasking","07-InterprocessCommunication","08-CaseStudyMonthlySalesReport","09-MicroservicesDesignPattern","10-ScalingMicroservices","11-BuildEngineering","12-MultiLanguageIntegration","13-DomainSpecificLanguages"], "open": ["/courses/software-engineering-concepts/01-IntroductionToSoftwareEngineeringConcepts/Lab-01.html","/courses/software-engineering-concepts/02-ModelViewController/Lab-02.html","/courses/software-engineering-concepts/03-ModelViewViewModel/Lab-03.html","/courses/software-engineering-concepts/04-MultithreadedDesignStructures/Lab-04.html"], "hidden": ["/courses/software-engineering-concepts/05-ThreadCommunicationAndSynchronization/Lab-05.html","/courses/software-engineering-concepts/06-Multitasking/Lab-06.html","/courses/software-engineering-concepts/07-InterprocessCommunication/Lab-07.html","/courses/software-engineering-concepts/08-CaseStudyMonthlySalesReport/Lab-08.html","/courses/software-engineering-concepts/09-MicroservicesDesignPattern/Lab-09.html","/courses/software-engineering-concepts/10-ScalingMicroservices/Lab-10.html","/courses/software-engineering-concepts/11-BuildEngineering/Lab-11.html","/courses/software-engineering-concepts/12-MultiLanguageIntegration/Lab-12.html","/courses/software-engineering-concepts/13-DomainSpecificLanguages/Lab-13.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>
