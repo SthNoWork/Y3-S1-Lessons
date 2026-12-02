@@ -13,7 +13,7 @@ How to convert any subject's source files (`.pdf`/`.pptx` slides, `.docx`/`.pdf`
    - **`<Subject>/Slides/`:** Place `.pdf` or `.pptx` slide decks here. Include `Week N` or `Lecture N` in filenames (e.g., `Week 01 Slides.pdf`) so Slide-Sync Mode maps slides to weeks automatically.
    - **`<Subject>/Extra/`:** Place supplementary study guides, cheat sheets, or past exams here (sorted after exam guides and `Slides`, viewable inline). Use them to double-check formulas, edge cases, and common traps—without adding unrequested bloat.
    - **`<Subject>/Quizes/` (or `Quiz/`), `Practical/`:** Keep raw quizzes and practical handouts here.
-   - **`<Subject>/Note.md` (Required):** Hidden from the website UI (`manifest.json` skips `Note.md`), this file holds the student/AI guidance for that subject: how many lectures/weeks belong to **Midterm** vs **Final**, teacher exam format hints (e.g., *"no QCM, explain only, 60% theory / 40% practical"*), and which quizzes/mocks are teacher-picked. Read `<Subject>/Note.md` **first** before authoring or generating shortcuts.
+   - **`<Subject>/Note.md` (Required):** Hidden from the website UI (`manifest.json` skips `Note.md`), this file holds the student/AI guidance for **Midterm and Final exams only** (or anything explicitly specified in `Note.md`): how many lectures/weeks belong to **Midterm** vs **Final**, teacher exam format hints (e.g., *"no QCM, explain only, 60% theory / 40% practical"*), and which quizzes/mocks are teacher-picked. **`Note.md` only affects `Midterm/`, `Final/`, or other targets explicitly specified inside `Note.md`—never let `Note.md` restrict, trim, or alter `overview.md`, `study.json`, `quiz.json`, or `what-to-remember.json`.** Read `<Subject>/Note.md` **first** before building exam views.
    - **Teacher-Picked Quiz / Shortcut Rule:** **ANY quiz or mock test in the subject is assumed to be hand-picked by the teacher until `Note.md` says otherwise.** Always preserve every quiz 1-to-1 in `bank: "quiz"`, and use those teacher-picked questions + `Note.md` hints to build `Midterm/midterm-shortcut.json`.
 2. **Read everything page-by-page:**
    - Read every page of every slide deck, every `Extra/` file, every quiz + instructor key, and every handout.
@@ -54,7 +54,7 @@ Every student should know what the subject means and why it matters before study
 ## Step 3 — Writing Accurate, Exam-Focused Questions & Answers
 
 ### 1. Study Bank (`bank: "study"`)
-`study` has two jobs: **explain the slides clearly** where a slide is brief or dense, and **turn every testable slide concept into a focused Q&A card** for active recall and Slide-Sync Mode.
+`study` has two jobs: **explain the slides clearly** where a slide is brief or dense, and **turn every testable slide concept into a focused Q&A card** for active recall and Slide-Sync Mode. **Keep `study` strictly a complete, neutral study guide—never filter, trim, or alter it based on `Note.md` exam rules (`Note.md` only governs `Midterm/` and `Final/`).**
 
 - **Zero missed slide info & full Slide-Sync coverage:** Cover **every** content slide across all weeks — including Review / Midterm Review decks, tables, formulas, diagrams, callouts, and in-class exercises — mapping each card to its exact 1-based PDF page numbers via `slides: [...]`.
 - **1 focused slide topic = 1 card:** Never cram 3–4 unrelated topics into one mega-card.
@@ -69,10 +69,10 @@ Every student should know what the subject means and why it matters before study
 
 ### 2. Quiz Bank (`bank: "quiz"`)
 - Strict **1-to-1 mapping** of every original quiz question using exact question wording, exact instructor answer keys, and grading rubrics (`meta: ["3 pts"]` or `["Teacher Highlight"]`).
-- **Multiple-Choice (QCM) Format:** Never show only `**Answer: b.** ...` without the options. Always include all original choices verbatim in `"choices": ["a. ...", "b. ...", "c. ...", "d. ..."]` (rendered visibly inside `<summary>` before revealing the answer). Inside `"answer"`, pick the right option at the top (`**Answer:** **b.** <exact option text>`) and put `**Explanation:** <concise rationale or working>` at the bottom. *(Only omit QCM choices when `<Subject>/Note.md` explicitly instructs converting QCMs into another format, e.g., `"No qcm, only explain questions"`.)*
+- **Multiple-Choice (QCM) Format:** Never show only `**Answer: b.** ...` without the options. Always include all original choices verbatim in `"choices": ["a. ...", "b. ...", "c. ...", "d. ..."]` (rendered visibly inside `<summary>` before revealing the answer). Inside `"answer"`, pick the right option at the top (`**Answer:** **b.** <exact option text>`) and put `**Explanation:** <concise rationale or working>` at the bottom. *(If `Note.md` excludes QCMs from an exam, filter them out in `Midterm/midterm-shortcut.json` or `Final/final-shortcut.json`—keep `quiz.json` faithful to the original quiz.)*
 
 ### 3. Remember Bank (`bank: "remember"`)
-- Put each week's verbatim final-slide takeaways in `sections[].remember` (with optional `rememberSlide` and `callout`), plus crisp Q&A recall cards in `bank: "remember"`.
+- Put each week's verbatim final-slide takeaways in `sections[].remember` (with optional `rememberSlide` and `callout`), plus crisp Q&A recall cards in `bank: "remember"`. Like `study.json` and `quiz.json`, keep `what-to-remember.json` neutral and unaffected by `Note.md` unless explicitly specified in `Note.md`.
 
 ---
 

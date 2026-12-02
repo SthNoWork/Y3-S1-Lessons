@@ -17,7 +17,7 @@ If `<Subject>/Note.md` is missing or empty (for example, right after a student f
 5. **Teacher Hints & Emphasis:** Did the teacher highlight specific topics, labs, or recurring case studies in class?
 6. **Consistent File Naming:** *"Can I rename uploaded files in `Slides/`, `Practical/`, `Quiz/`, and `Extra/` to short, ordered, space-free names (`w01-slides.pdf`, `lab-01.pdf`, `w01-quiz.docx`, `midterm-study-guide.pdf`)?"*
 
-Once answered, write `<Subject>/Note.md` (hidden from the website sidebar automatically by `manifest.json`) capturing the exam scope, verbatim teacher hints, and quiz/review rules.
+Once answered, write `<Subject>/Note.md` (hidden from the website sidebar automatically by `manifest.json`) capturing the exam scope, verbatim teacher hints, and quiz/review rules. `Note.md` only governs `Midterm/`, `Final/`, or targets explicitly specified in `Note.md`—never alter `overview.md`, `study.json`, `quiz.json`, or `what-to-remember.json` based on `Note.md`.
 
 ---
 

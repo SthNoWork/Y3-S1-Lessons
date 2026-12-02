@@ -3118,6 +3118,18 @@
 
         const correctLetter = (d.getAttribute('data-correct') || '').toLowerCase();
         if (correctLetter) {
+          if (d.dataset.qcmToggleBound !== '1') {
+            d.dataset.qcmToggleBound = '1';
+            d.addEventListener('toggle', () => {
+              if (!d.open) {
+                sum.querySelectorAll('.qa-choice').forEach(opt => opt.classList.remove('is-correct', 'is-wrong'));
+                if (isMain) {
+                  qcmAttempts.delete(keyForDetails(d));
+                  updateQcmScoreUI();
+                }
+              }
+            });
+          }
           sum.querySelectorAll('.qa-choice').forEach(ch => {
             if (ch.dataset.qcmBound === '1') return;
             const cm = ch.textContent.trim().match(/^([a-d])\./i);
