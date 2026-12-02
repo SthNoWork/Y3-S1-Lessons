@@ -1,0 +1,15 @@
+{
+  "title": "Software Engineering Concepts — Midterm Full Guide (Chapters 1–4)",
+  "blueprint": "**Midterm Scope (`Note.md`):** Chapters 1–4 (`w01`–`w04`) and `Labs 1–4` — paper-based, 1h limit, QCM, guess the code output, and math.",
+  "links": [
+    { "label": "Course Overview", "path": "../overview.md" },
+    { "label": "Midterm — Shortcut", "path": "midterm-shortcut.json" }
+  ],
+  "source": "../questions.json",
+  "filter": {
+    "week": [1, 2, 3, 4],
+    "bank": ["study", "quiz", "remember"]
+  },
+  "showRememberList": true,
+  "showCallouts": true
+}

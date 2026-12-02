@@ -109,8 +109,9 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100vw;
+      width: 100%;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -351,6 +352,7 @@
     .sidebar-tree {
       flex: 1;
       overflow-y: auto;
+      overflow-x: hidden;
       padding: 8px;
     }
 
@@ -450,8 +452,9 @@
       background: var(--amber-soft);
     }
 
-    .katex { font-size: 1.04em; }
-    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 10px 0; }
+    .katex { font-size: 1.04em; max-width: 100%; }
+    .katex-display { overflow: hidden; max-width: 100%; padding: 4px 0; margin: 10px 0; }
+    .katex-display > .katex { white-space: normal; max-width: 100%; }
     .md-component-slot { margin: 10px 0; }
     .md-component-loading { font-size: 13px; color: var(--muted); }
 
@@ -507,7 +510,8 @@
     .view-pane {
       width: 100%;
       height: 100%;
-      overflow: auto;
+      overflow-y: auto;
+      overflow-x: hidden;
       display: none;
     }
 
@@ -715,6 +719,7 @@
       background: var(--inline-code-bg);
       padding: 2px 5px;
       border-radius: 4px;
+      overflow-wrap: anywhere;
     }
 
     .md-article pre code {
@@ -724,12 +729,13 @@
 
     .md-article table {
       width: 100%;
+      max-width: 100%;
       border-collapse: collapse;
       margin: 16px 0;
       font-size: 13.5px;
       display: table;
       table-layout: auto;
-      overflow-wrap: break-word;
+      overflow-wrap: anywhere;
     }
 
     .md-article th, .md-article td {
@@ -737,6 +743,7 @@
       padding: 8px 11px;
       text-align: left;
       vertical-align: top;
+      overflow-wrap: anywhere;
     }
 
     .md-article th {
@@ -966,6 +973,7 @@
       min-width: 224px;
       height: 100%;
       overflow-y: auto;
+      overflow-x: hidden;
       border-left: 1px solid var(--border);
       background: var(--surface);
       padding: 16px 12px;
@@ -1106,6 +1114,160 @@
     .qa-choice {
       display: block;
       margin: 3px 0;
+      overflow-wrap: anywhere;
+    }
+    .qa-choice.is-interactive {
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .qa-choice.is-interactive:hover,
+    .qa-choice.is-interactive:focus-visible {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+    }
+    .qa-choice.is-correct {
+      border-color: var(--emerald) !important;
+      background: var(--emerald-soft) !important;
+      color: var(--emerald);
+      font-weight: 600;
+    }
+    .qa-choice.is-wrong {
+      border-color: var(--coral) !important;
+      background: var(--coral-soft) !important;
+      color: var(--coral);
+    }
+    .qa-tag-pill.tag-missed { border-color: var(--coral); color: var(--coral); background: var(--coral-soft); }
+    .filter-btn.is-active[data-filter="missed"] { border-color: var(--coral); color: var(--coral); background: var(--coral-soft); }
+    .qcm-score-pill { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+    .qa-tools-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+    }
+    .qa-tools-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .qa-tool-label { color: var(--muted); font-weight: 600; }
+    .qa-mini-btn {
+      position: relative;
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      font: 500 12px "IBM Plex Sans", sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+    }
+    .qa-mini-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .qa-mini-btn.is-active { border-color: var(--coral); color: var(--coral); background: var(--coral-soft); }
+    .qa-mini-btn[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      transform: translateY(3px);
+      width: max-content;
+      max-width: 210px;
+      background: var(--surface-raised);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      text-align: left;
+      white-space: normal;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 40;
+    }
+    .qa-mini-btn[data-tip]:hover::after,
+    .qa-mini-btn[data-tip]:focus-visible::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .study-toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 95;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .study-toast.is-visible { opacity: 1; transform: translateY(0); }
+    .view-pane, .md-scroll, .sidebar-tree, .md-outline, .sync-qa-scroll, .tutorial-body, .sync-pptx-stage {
+      scrollbar-width: none;
+    }
+    @supports not (scrollbar-width: none) {
+      .view-pane::-webkit-scrollbar,
+      .md-scroll::-webkit-scrollbar,
+      .sidebar-tree::-webkit-scrollbar,
+      .md-outline::-webkit-scrollbar,
+      .sync-qa-scroll::-webkit-scrollbar,
+      .tutorial-body::-webkit-scrollbar,
+      .sync-pptx-stage::-webkit-scrollbar {
+        display: none;
+      }
+    }
+    .qa-scratchpad {
+      margin: -4px 0 12px;
+      padding: 8px 10px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .qa-scratchpad-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .qa-scratchpad textarea {
+      width: 100%;
+      min-height: 60px;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .sync-html-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 6px;
+      background: var(--bg);
     }
     .ctrl-btn.is-offline-saved { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-soft); }
     .ctrl-btn.is-flagged { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
@@ -1164,7 +1326,7 @@
       padding: 14px 18px; border-bottom: 1px solid var(--border);
     }
     .tutorial-head h1 { margin: 0; font: 700 18px "Space Grotesk", sans-serif; }
-    .tutorial-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.55; }
+    .tutorial-body { padding: 16px 18px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.55; }
     .tutorial-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
     .tutorial-shortcuts {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px;
@@ -1229,7 +1391,7 @@
     .sync-qa-pane {
       display: flex; flex-direction: column; min-height: 0; background: var(--bg); overflow: hidden;
     }
-    .sync-qa-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; }
+    .sync-qa-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 14px 16px; }
     .sync-qa-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
@@ -1390,7 +1552,7 @@
                 </div>
                 <div class="guide-step">
                   <strong>2. Use Slide Sync</strong>
-                  <span>Study <code>.pdf</code> and <code>.pptx</code> slides beside matching Q&amp;A cards, toggle <b>Hide Q&amp;A</b> to self-test, and save per-slide notes.</span>
+                  <span>Study <code>.pdf</code>, <code>.pptx</code>, and <code>.html</code> slides beside matching Q&amp;A cards, toggle <b>Hide Q&amp;A</b> to self-test, and save per-slide notes.</span>
                 </div>
                 <div class="guide-step">
                   <strong>3. Filter &amp; Drill</strong>
@@ -1411,11 +1573,15 @@
             <div class="md-toolbar" id="mdToolbar">
               <div class="md-toolbar-left">
                 <span class="mastery-pill" id="masteryCount" style="display:none;">0 / 0 mastered</span>
+                <span class="mastery-pill qcm-score-pill" id="qcmScorePill" style="display:none;">QCM: 0 / 0</span>
                 <select class="search-input section-filter-select" id="mdSectionFilter" style="display:none;" title="Focus on one section at a time"></select>
                 <button class="ctrl-btn" id="mdHideDoneBtn" type="button" style="display:none;" title="Hide sections marked done">Hide done</button>
                 <div class="filter-bar" id="mdFilterBar" style="display:none;"></div>
               </div>
               <div class="md-toolbar-right">
+                <button class="ctrl-btn" id="mdShuffleBtn" type="button" style="display:none;" title="Shuffle cards inside each section">Shuffle</button>
+                <button class="ctrl-btn" id="mdBlindBtn" type="button" style="display:none;" title="Show scratchpad boxes to trace code/math before revealing answers">Scratchpad</button>
+                <button class="ctrl-btn" id="mdMockExamBtn" type="button" style="display:none;" title="Start a shuffled 60-minute timed self-test">Mock Exam (60m)</button>
                 <button class="ctrl-btn" id="mdExpandBtn" type="button" style="display:none;">Expand answers</button>
                 <button class="ctrl-btn" id="mdCollapseBtn" type="button" style="display:none;">Collapse answers</button>
                 <button class="ctrl-btn" id="mdResetBtn" type="button" style="display:none;">Reset progress</button>
@@ -1451,6 +1617,7 @@
             <div class="sync-slide-pane" id="syncSlidePane">
               <canvas id="syncCanvas"></canvas>
               <div class="sync-pptx-stage" id="syncPptxStage" style="display:none;"></div>
+              <iframe class="sync-html-frame" id="syncHtmlFrame" title="HTML Slide Viewer" style="display:none;"></iframe>
               <div class="sync-slide-status" id="syncSlideStatus" style="display:none;"></div>
             </div>
             <div class="sync-qa-pane">
@@ -1489,7 +1656,7 @@
     <div class="tutorial-body">
       <ol class="tutorial-list">
         <li><strong>Start with <code>Course Overview</code> (<code>overview.md</code>):</strong> Read what the subject actually means, the <strong>6 Core Ideas</strong>, the recurring case study, exam formulas, and the <strong>Technical Vocabulary Decoder</strong> before diving into slides.</li>
-        <li><strong>Study slides with <code>Slide Sync</code>:</strong> Click <strong>Slide Sync</strong> in the top bar to view each <code>.pdf</code> or <code>.pptx</code> lecture slide next to the exact Q&amp;A cards mapped to that slide. Use <strong>Hide Q&amp;A</strong> to quiz yourself first, and add per-slide notes (exported anytime with <strong>Copy Notes</strong>).</li>
+        <li><strong>Study slides with <code>Slide Sync</code>:</strong> Click <strong>Slide Sync</strong> in the top bar to view each <code>.pdf</code>, <code>.pptx</code>, or <code>.html</code> lecture slide next to the exact Q&amp;A cards mapped to that slide. Use <strong>Hide Q&amp;A</strong> to quiz yourself first, and add per-slide notes (exported anytime with <strong>Copy Notes</strong>).</li>
         <li><strong>Focus on mainstream pillars &amp; worked practice:</strong> Inside <code>Study Guide</code>, use the tag filters—<strong>Core</strong> highlights the highest-value exam topics, <strong>Extra</strong> surfaces foundation <em>"What is X?"</em> cards and worked calculation problems, and <strong>☆</strong> flags cards into <strong>Review</strong>.</li>
         <li><strong>Drill with <code>Quiz Guide</code> &amp; <code>What To Remember</code>:</strong> Test yourself on official quiz questions and final-slide takeaways, and mark finished weeks with <strong>Mark done</strong> + <strong>Hide done</strong>.</li>
       </ol>
@@ -1505,6 +1672,7 @@
       <button class="ctrl-btn is-active" type="submit" value="close" autofocus>Got it</button>
     </form>
   </dialog>
+  <div id="studyToast" class="study-toast" role="status" aria-live="polite"></div>
 
   <script>
     const sidebar = document.getElementById('sidebar');
@@ -1531,9 +1699,13 @@
     const mdContent = document.getElementById('mdContent');
     const mdToolbar = document.getElementById('mdToolbar');
     const masteryCount = document.getElementById('masteryCount');
+    const qcmScorePill = document.getElementById('qcmScorePill');
     const mdFilterBar = document.getElementById('mdFilterBar');
     const mdSectionFilter = document.getElementById('mdSectionFilter');
     const mdHideDoneBtn = document.getElementById('mdHideDoneBtn');
+    const mdShuffleBtn = document.getElementById('mdShuffleBtn');
+    const mdBlindBtn = document.getElementById('mdBlindBtn');
+    const mdMockExamBtn = document.getElementById('mdMockExamBtn');
     const mdExpandBtn = document.getElementById('mdExpandBtn');
     const mdCollapseBtn = document.getElementById('mdCollapseBtn');
     const mdResetBtn = document.getElementById('mdResetBtn');
@@ -1677,6 +1849,28 @@
       renderTimer();
     }
 
+    function startTimerWithDuration(seconds) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerFinished = false;
+      remainingSeconds = seconds;
+      timerBtn.classList.remove('done');
+      timerBtn.classList.add('running');
+      renderTimer();
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          remainingSeconds = 0;
+          timerFinished = true;
+          timerBtn.classList.remove('running');
+          timerBtn.classList.add('done');
+        }
+        renderTimer();
+      }, 1000);
+    }
+
     timerBtn.addEventListener('click', () => {
       if (timerFinished) {
         resetTimer();
@@ -1687,19 +1881,7 @@
         timerInterval = null;
         timerBtn.classList.remove('running');
       } else {
-        timerBtn.classList.add('running');
-        timerInterval = setInterval(() => {
-          remainingSeconds--;
-          if (remainingSeconds <= 0) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            remainingSeconds = 0;
-            timerFinished = true;
-            timerBtn.classList.remove('running');
-            timerBtn.classList.add('done');
-          }
-          renderTimer();
-        }, 1000);
+        startTimerWithDuration(remainingSeconds);
       }
     });
 
@@ -1750,7 +1932,7 @@
       if (lower === 'midterm-shortcut.json') return 'Midterm — Shortcut';
       if (lower === 'final-full.json') return 'Final — Full Guide';
       if (lower === 'final-shortcut.json') return 'Final — Shortcut';
-      const base = filename.replace(/\.(md|pdf|json|pptx)$/i, '')
+      const base = filename.replace(/\.(md|pdf|json|pptx|html)$/i, '')
         .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
         .replace(/[-_]+/g, ' ')
         .replace(/\s+/g, ' ')
@@ -1803,7 +1985,7 @@
           if (/\.(md|mmd)$/i.test(item.path)) assets.push(item.path);
           continue;
         }
-        if (!/\.(md|pdf|json|pptx)$/i.test(item.path)) continue;
+        if (!/\.(md|pdf|json|pptx|html)$/i.test(item.path)) continue;
         const subjectName = segs[0];
         const fileName = segs[segs.length - 1];
         if (['note.md', 'node.md', 'teachersnode.md'].includes(fileName.toLowerCase())) continue;
@@ -1811,7 +1993,7 @@
         if (!subjectMap.has(subjectName)) subjectMap.set(subjectName, new Map());
         const groupMap = subjectMap.get(subjectName);
         if (!groupMap.has(groupName)) groupMap.set(groupName, []);
-        const type = /\.pdf$/i.test(fileName) ? 'pdf' : (/\.pptx$/i.test(fileName) ? 'pptx' : (/\.json$/i.test(fileName) ? 'json' : 'md'));
+        const type = /\.pdf$/i.test(fileName) ? 'pdf' : (/\.html$/i.test(fileName) ? 'html' : (/\.pptx$/i.test(fileName) ? 'pptx' : (/\.json$/i.test(fileName) ? 'json' : 'md')));
         groupMap.get(groupName).push({
           title: humanizeTitle(fileName),
           name: fileName,
@@ -2447,14 +2629,18 @@
           }
 
           let choicesHtml = '';
+          let correctAttr = '';
           if (Array.isArray(c.choices) && c.choices.length) {
             choicesHtml = '<span class="qa-choices">' +
               c.choices.map(ch => '<span class="qa-choice">' + parseMarkdownWithMath(String(ch), true) + '</span>').join('') +
               '</span>';
+            const ansRaw = Array.isArray(c.answer) ? c.answer.join(' ') : String(c.answer || '');
+            const cm = ansRaw.match(/^\*\*Answer:\*\*\s+\*\*([a-d])\.\*\*/i) || ansRaw.match(/^\*\*Answer:\s*([a-d])\.\*\*/i);
+            if (cm) correctAttr = ' data-correct="' + cm[1].toLowerCase() + '"';
           }
 
           parts.push(
-            '<details data-tag="' + escapeHtml(tags) + '"' + metaAttr + slidesAttr + '>' +
+            '<details data-tag="' + escapeHtml(tags) + '"' + metaAttr + slidesAttr + correctAttr + '>' +
             '<summary><strong>Question ' + secNum + '.' + qNum + ':</strong> ' + escapeHtml(c.question || '') + choicesHtml + '</summary>' +
             ansHtml + compHtml +
             '</details>'
@@ -2629,12 +2815,28 @@
       const hasDetails = mdContent.querySelectorAll('details').length > 0;
       mdExpandBtn.style.display = hasDetails ? 'inline-flex' : 'none';
       mdCollapseBtn.style.display = hasDetails ? 'inline-flex' : 'none';
+      mdShuffleBtn.style.display = hasDetails ? 'inline-flex' : 'none';
+      mdBlindBtn.style.display = hasDetails ? 'inline-flex' : 'none';
+      mdMockExamBtn.style.display = hasDetails ? 'inline-flex' : 'none';
+
+      shuffleActive = false;
+      blindMode = false;
+      mockExamMode = false;
+      qcmAttempts = new Map();
+      mdShuffleBtn.classList.remove('is-active');
+      mdBlindBtn.classList.remove('is-active');
+      mdMockExamBtn.classList.remove('is-active');
 
       reviewSet = new Set();
+      missedSet = new Set();
       activeFilter = 'all';
       try { reviewSet = new Set(JSON.parse(lsGet('study-review:' + filePath, '[]'))); } catch (e) {}
-      mdContent.querySelectorAll('details').forEach(d => {
-        if (reviewSet.has(keyForDetails(d))) d.setAttribute('data-review', '1');
+      try { missedSet = new Set(JSON.parse(lsGet('study-missed:' + filePath, '[]'))); } catch (e) {}
+      mdContent.querySelectorAll('details').forEach((d, idx) => {
+        d.setAttribute('data-orig-idx', String(idx));
+        const rk = keyForDetails(d);
+        if (reviewSet.has(rk)) d.setAttribute('data-review', '1');
+        if (missedSet.has(rk)) d.setAttribute('data-missed', '1');
       });
 
       /* Build tag filter buttons when <details data-tag="..."> exists */
@@ -2665,6 +2867,7 @@
         mdFilterBar.appendChild(makeFilterBtn('all', 'All', true));
         presentTags.forEach(t => mdFilterBar.appendChild(makeFilterBtn(t, formatTagLabel(t), false)));
         mdFilterBar.appendChild(makeFilterBtn('review', 'Review (0)', false));
+        mdFilterBar.appendChild(makeFilterBtn('missed', 'Missed (0)', false));
         mdFilterBar.style.display = 'flex';
       } else {
         mdFilterBar.style.display = 'none';
@@ -2675,6 +2878,8 @@
       updateMasteryUI();
       decorateCards(mdContent);
       updateReviewFilterLabel();
+      updateMissedFilterLabel();
+      updateQcmScoreUI();
     }
 
     mdExpandBtn.addEventListener('click', () => {
@@ -2734,8 +2939,13 @@
     function lsGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
     function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     let reviewSet = new Set();
+    let missedSet = new Set();
     let activeFilter = 'all';
     let hideDoneSections = lsGet('study-hide-done', '0') === '1';
+    let shuffleActive = false;
+    let blindMode = false;
+    let mockExamMode = false;
+    let qcmAttempts = new Map();
 
     function formatTagLabel(tag) {
       const map = { core: 'Core', radar: 'Suggested', theory: 'Theory', practical: 'Practical', formula: 'Formula', extra: 'Extra' };
@@ -2747,6 +2957,8 @@
       const s = d.querySelector(':scope > summary');
       const m = s ? s.textContent.match(/Question\s+\d+\.\d+/i) : null;
       if (m) return m[0].toLowerCase().replace(/\s+/g, ' ');
+      const orig = d.getAttribute('data-orig-idx');
+      if (orig !== null) return 'card-' + orig;
       return 'card-' + Array.from(mdContent.querySelectorAll('details')).indexOf(d);
     }
 
@@ -2756,8 +2968,110 @@
       b.textContent = 'Review (' + mdContent.querySelectorAll('details[data-review="1"]').length + ')';
     }
 
+    function updateMissedFilterLabel() {
+      const b = mdFilterBar.querySelector('[data-filter="missed"]');
+      if (!b) return;
+      b.textContent = 'Missed (' + mdContent.querySelectorAll('details[data-missed="1"]').length + ')';
+    }
+
     function saveReviewSet() {
       if (activeFile) lsSet('study-review:' + activeFile.path, JSON.stringify(Array.from(reviewSet)));
+    }
+
+    function saveMissedSet() {
+      if (activeFile) lsSet('study-missed:' + activeFile.path, JSON.stringify(Array.from(missedSet)));
+    }
+
+    function updateQcmScoreUI() {
+      if (!qcmScorePill) return;
+      const totalQcm = mdContent.querySelectorAll('details[data-correct]').length;
+      if (!totalQcm) {
+        qcmScorePill.style.display = 'none';
+        return;
+      }
+      let right = 0;
+      for (const ok of qcmAttempts.values()) {
+        if (ok) right++;
+      }
+      qcmScorePill.textContent = `QCM: ${right} / ${totalQcm}`;
+      qcmScorePill.style.display = 'inline-block';
+    }
+
+    function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+
+    function buildAiPromptForCard(d) {
+      const subj = (activeFile && activeFile.subject) || syncState.subject || 'this subject';
+      const sum = d.querySelector(':scope > summary');
+      let qText = '';
+      const choices = [];
+      if (sum) {
+        const cloneSum = sum.cloneNode(true);
+        cloneSum.querySelectorAll('.qa-review-btn, .qa-tag-row').forEach(el => el.remove());
+        cloneSum.querySelectorAll('.qa-choice').forEach(el => choices.push(el.textContent.trim()));
+        cloneSum.querySelectorAll('.qa-choices').forEach(el => el.remove());
+        qText = cloneSum.textContent.replace(/\s+/g, ' ').trim();
+      }
+      const cloneD = d.cloneNode(true);
+      cloneD.querySelectorAll('summary, .qa-tools-bar').forEach(el => el.remove());
+      const ansText = cloneD.textContent.replace(/\s+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+
+      const lines = [
+        `I am studying ${subj}. Please re-explain this card simply and give a concrete example (and if it is multiple-choice, explain why the wrong options are incorrect):`,
+        '',
+        qText
+      ];
+      if (choices.length) {
+        lines.push('', 'Choices:', ...choices);
+      }
+      if (ansText) {
+        lines.push('', 'Current Answer:', ansText);
+      }
+      return lines.join('\n');
+    }
+
+    function toggleCardScratchpad(d, forceShow) {
+      const existing = (d.nextElementSibling && d.nextElementSibling.classList.contains('qa-scratchpad'))
+        ? d.nextElementSibling : null;
+      if (forceShow === false) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (existing && forceShow !== true) {
+        existing.remove();
+        return;
+      }
+      if (existing) return;
+      const box = document.createElement('div');
+      box.className = 'qa-scratchpad';
+      const label = document.createElement('span');
+      label.className = 'qa-scratchpad-label';
+      label.textContent = 'Scratchpad — Trace your output / math before opening the answer:';
+      const ta = document.createElement('textarea');
+      ta.placeholder = 'Write your predicted output, steps, or notes here...';
+      const sKey = activeFile ? ('study-scratch:' + activeFile.path + '::' + keyForDetails(d)) : '';
+      if (sKey) ta.value = lsGet(sKey, '');
+      ta.addEventListener('input', () => {
+        if (sKey) lsSet(sKey, ta.value);
+      });
+      box.appendChild(label);
+      box.appendChild(ta);
+      d.insertAdjacentElement('afterend', box);
     }
 
     function applyFilter(tag) {
@@ -2766,8 +3080,12 @@
         const tags = (d.getAttribute('data-tag') || '').split(/\s+/);
         let hide = false;
         if (tag === 'review') hide = d.getAttribute('data-review') !== '1';
+        else if (tag === 'missed') hide = d.getAttribute('data-missed') !== '1';
         else if (tag !== 'all') hide = !tags.includes(tag);
         d.classList.toggle('hidden-by-filter', hide);
+        if (d.nextElementSibling && d.nextElementSibling.classList.contains('qa-scratchpad')) {
+          d.nextElementSibling.classList.toggle('hidden-by-filter', hide);
+        }
       });
     }
 
@@ -2782,6 +3100,7 @@
         (d.getAttribute('data-tag') || '').split(/\s+/).filter(Boolean).forEach(t => pills.push([t, formatTagLabel(t)]));
         (d.getAttribute('data-meta') || '').split('·').map(s => s.trim()).filter(Boolean).forEach(m => pills.push(['meta', m]));
         if (d.getAttribute('data-review') === '1') pills.push(['review', '★ Review']);
+        if (d.getAttribute('data-missed') === '1') pills.push(['missed', 'Missed']);
         if (pills.length) {
           const row = document.createElement('span');
           row.className = 'qa-tag-row';
@@ -2796,6 +3115,59 @@
           if (choicesEl) sum.insertBefore(row, choicesEl);
           else sum.appendChild(row);
         }
+
+        const correctLetter = (d.getAttribute('data-correct') || '').toLowerCase();
+        if (correctLetter) {
+          sum.querySelectorAll('.qa-choice').forEach(ch => {
+            if (ch.dataset.qcmBound === '1') return;
+            const cm = ch.textContent.trim().match(/^([a-d])\./i);
+            if (!cm) return;
+            const letter = cm[1].toLowerCase();
+            ch.dataset.qcmBound = '1';
+            ch.dataset.choice = letter;
+            ch.classList.add('is-interactive');
+            ch.setAttribute('role', 'button');
+            ch.setAttribute('tabindex', '0');
+
+            const handlePick = (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              sum.querySelectorAll('.qa-choice').forEach(opt => {
+                opt.classList.remove('is-correct', 'is-wrong');
+                if (opt.dataset.choice === correctLetter) opt.classList.add('is-correct');
+              });
+              const isRight = letter === correctLetter;
+              if (!isRight) {
+                ch.classList.add('is-wrong');
+                d.open = true;
+              }
+              if (isMain) {
+                const rk = keyForDetails(d);
+                qcmAttempts.set(rk, isRight);
+                updateQcmScoreUI();
+                if (!isRight) {
+                  d.setAttribute('data-missed', '1');
+                  missedSet.add(rk);
+                  saveMissedSet();
+                  updateMissedFilterLabel();
+                  decorateCards(mdContent);
+                } else if (missedSet.has(rk)) {
+                  d.removeAttribute('data-missed');
+                  missedSet.delete(rk);
+                  saveMissedSet();
+                  updateMissedFilterLabel();
+                  decorateCards(mdContent);
+                  if (activeFilter === 'missed') applyFilter('missed');
+                }
+              }
+            };
+            ch.addEventListener('click', handlePick);
+            ch.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') handlePick(e);
+            });
+          });
+        }
+
         if (isMain && !d.classList.contains('sync-user-note') && !sum.querySelector('.qa-review-btn')) {
           const rk = keyForDetails(d);
           const flagged = d.getAttribute('data-review') === '1';
@@ -2819,8 +3191,132 @@
           });
           sum.insertBefore(starBtn, sum.firstChild);
         }
+
+        if (!d.classList.contains('sync-user-note') && !d.querySelector(':scope > .qa-tools-bar')) {
+          const bar = document.createElement('div');
+          bar.className = 'qa-tools-bar';
+
+          const aiGroup = document.createElement('div');
+          aiGroup.className = 'qa-tools-group';
+
+          let studyToastTimer = null;
+          const showStudyToast = (msg, ms = 2600) => {
+            const el = document.getElementById('studyToast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('is-visible');
+            clearTimeout(studyToastTimer);
+            studyToastTimer = setTimeout(() => el.classList.remove('is-visible'), ms);
+          };
+
+          const tipText = 'Question copied to clipboard — paste it when you\u2019re in the AI';
+          const makeAiBtn = (label, onClick, tip) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'qa-mini-btn';
+            b.textContent = label;
+            if (tip) b.setAttribute('data-tip', tip);
+            b.addEventListener('click', (e) => { e.stopPropagation(); onClick(b); });
+            return b;
+          };
+
+          aiGroup.appendChild(makeAiBtn('Copy Question', (b) => {
+            copyToClipboard(buildAiPromptForCard(d)).then(() => {
+              const orig = b.textContent;
+              b.textContent = 'Copied!';
+              setTimeout(() => { b.textContent = orig; }, 1600);
+              showStudyToast(tipText);
+            });
+          }, tipText));
+          bar.appendChild(aiGroup);
+
+          if (isMain) {
+            const studyGroup = document.createElement('div');
+            studyGroup.className = 'qa-tools-group';
+            const scratchBtn = makeAiBtn('Scratchpad', () => {
+              toggleCardScratchpad(d);
+              scratchBtn.classList.toggle('is-active', Boolean(d.nextElementSibling && d.nextElementSibling.classList.contains('qa-scratchpad')));
+            });
+            const rk = keyForDetails(d);
+            const missedBtn = makeAiBtn(d.getAttribute('data-missed') === '1' ? '✓ Missed' : 'Mark Missed', () => {
+              const next = d.getAttribute('data-missed') !== '1';
+              if (next) { d.setAttribute('data-missed', '1'); missedSet.add(rk); }
+              else { d.removeAttribute('data-missed'); missedSet.delete(rk); }
+              missedBtn.textContent = next ? '✓ Missed' : 'Mark Missed';
+              missedBtn.classList.toggle('is-active', next);
+              saveMissedSet();
+              updateMissedFilterLabel();
+              decorateCards(mdContent);
+              if (activeFilter === 'missed') applyFilter('missed');
+            });
+            if (d.getAttribute('data-missed') === '1') missedBtn.classList.add('is-active');
+            studyGroup.appendChild(scratchBtn);
+            studyGroup.appendChild(missedBtn);
+            bar.appendChild(studyGroup);
+          }
+
+          d.appendChild(bar);
+        }
       });
     }
+
+    function applyCardShuffle(shuffleOn) {
+      shuffleActive = shuffleOn;
+      mdShuffleBtn.classList.toggle('is-active', shuffleOn);
+      const parents = new Set();
+      mdContent.querySelectorAll('details').forEach(d => {
+        if (d.parentElement) parents.add(d.parentElement);
+      });
+      parents.forEach(parent => {
+        const cards = Array.from(parent.children).filter(el => el.tagName === 'DETAILS');
+        if (cards.length < 2) return;
+        // Remove detached scratchpads temporarily before reordering, then re-attach if blindMode
+        cards.forEach(c => toggleCardScratchpad(c, false));
+        const ordered = [...cards];
+        if (shuffleOn) {
+          for (let i = ordered.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+          }
+        } else {
+          ordered.sort((a, b) => Number(a.getAttribute('data-orig-idx') || 0) - Number(b.getAttribute('data-orig-idx') || 0));
+        }
+        ordered.forEach(c => parent.appendChild(c));
+        if (blindMode) {
+          ordered.forEach(c => toggleCardScratchpad(c, true));
+        }
+      });
+      if (activeFilter !== 'all') applyFilter(activeFilter);
+    }
+
+    mdShuffleBtn.addEventListener('click', () => {
+      applyCardShuffle(!shuffleActive);
+    });
+
+    mdBlindBtn.addEventListener('click', () => {
+      blindMode = !blindMode;
+      mdBlindBtn.classList.toggle('is-active', blindMode);
+      mdContent.querySelectorAll('details').forEach(d => toggleCardScratchpad(d, blindMode));
+      if (activeFilter !== 'all') applyFilter(activeFilter);
+    });
+
+    mdMockExamBtn.addEventListener('click', () => {
+      mockExamMode = !mockExamMode;
+      mdMockExamBtn.classList.toggle('is-active', mockExamMode);
+      if (mockExamMode) {
+        mdContent.querySelectorAll('details').forEach(d => {
+          d.open = false;
+          d.querySelectorAll('.qa-choice').forEach(opt => opt.classList.remove('is-correct', 'is-wrong'));
+        });
+        qcmAttempts = new Map();
+        updateQcmScoreUI();
+        applyCardShuffle(true);
+        startTimerWithDuration(60 * 60);
+      } else {
+        applyCardShuffle(false);
+        resetTimer();
+      }
+    });
 
     mdSectionFilter.addEventListener('change', () => {
       const target = mdSectionFilter.value;
@@ -3000,6 +3496,7 @@
     const syncSlidePane = document.getElementById('syncSlidePane');
     const syncCanvas = document.getElementById('syncCanvas');
     const syncPptxStage = document.getElementById('syncPptxStage');
+    const syncHtmlFrame = document.getElementById('syncHtmlFrame');
     const syncSlideStatus = document.getElementById('syncSlideStatus');
     const syncQaScroll = document.getElementById('syncQaScroll');
     const syncQaTitle = document.getElementById('syncQaTitle');
@@ -3051,7 +3548,7 @@
             if ((fname === 'study.json' || fname === 'study.md') && (!studyFile || fname === 'study.json')) {
               studyFile = { ...f, subject: subj.name, group: grp.name };
             }
-            if (grp.name.toLowerCase() === 'slides' && (f.type === 'pdf' || f.type === 'pptx' || /\.(pdf|pptx)$/i.test(f.path))) {
+            if (grp.name.toLowerCase() === 'slides' && (f.type === 'pdf' || f.type === 'pptx' || f.type === 'html' || /\.(pdf|pptx|html)$/i.test(f.path))) {
               const m = f.name.match(/(?:week|lecture|w)\s*0*(\d+)/i);
               slideFiles.push({
                 ...f,
@@ -3145,6 +3642,17 @@
 
     async function getSyncDeck(slideFile) {
       if (syncState.pdfDocs[slideFile.path]) return syncState.pdfDocs[slideFile.path];
+      const isHtml = slideFile.type === 'html' || /\.html$/i.test(slideFile.path);
+      if (isHtml) {
+        const url = './' + encodePath(slideFile.path);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const htmlText = await res.text();
+        const matches = htmlText.match(/<section[^>]*class="[^"]*\bslide\b[^"]*"[^>]*>/gi) || [];
+        const deck = { kind: 'html', numPages: Math.max(1, matches.length), url };
+        syncState.pdfDocs[slideFile.path] = deck;
+        return deck;
+      }
       const isPptx = slideFile.type === 'pptx' || /\.pptx$/i.test(slideFile.path);
       if (isPptx) {
         if (typeof JSZip === 'undefined') throw new Error('JSZip failed to load.');
@@ -3348,9 +3856,10 @@
       if (!sf) return;
       const seq = ++syncState.renderSeq;
       const isPptx = sf.type === 'pptx' || /\.pptx$/i.test(sf.path);
+      const isHtml = sf.type === 'html' || /\.html$/i.test(sf.path);
       breadcrumb.innerHTML = `${escapeHtml(syncState.subject)} / <strong>Slide Sync</strong> · ${escapeHtml(sf.title)} (Slide ${syncState.pageNum})`;
       openTabLink.href = './' + encodePath(sf.path);
-      openTabLink.textContent = isPptx ? 'Download .pptx' : 'Open PDF';
+      openTabLink.textContent = isPptx ? 'Download .pptx' : (isHtml ? 'Open Slides' : 'Open PDF');
       openTabLink.style.display = 'inline-flex';
       lsSet('study-sync-pos::' + syncState.subject, JSON.stringify({ weekNum: sf.weekNum, pageNum: syncState.pageNum }));
 
@@ -3379,10 +3888,28 @@
         syncPrevBtn.disabled = (syncState.weekIdx === 0 && syncState.pageNum === 1);
         syncNextBtn.disabled = (syncState.weekIdx === syncState.slideFiles.length - 1 && syncState.pageNum === deck.numPages);
 
+        if (deck.kind === 'html') {
+          if (syncState.renderTask) {
+            try { syncState.renderTask.cancel(); } catch (e) {}
+          }
+          syncCanvas.style.display = 'none';
+          syncPptxStage.style.display = 'none';
+          syncHtmlFrame.style.display = 'block';
+          if (syncHtmlFrame.dataset.baseUrl === deck.url && syncHtmlFrame.contentWindow) {
+            syncHtmlFrame.contentWindow.location.hash = '#' + syncState.pageNum;
+          } else {
+            syncHtmlFrame.dataset.baseUrl = deck.url;
+            syncHtmlFrame.src = deck.url + '#' + syncState.pageNum;
+          }
+          syncSlideStatus.style.display = 'none';
+          return;
+        }
+
         if (deck.kind === 'pptx') {
           if (syncState.renderTask) {
             try { syncState.renderTask.cancel(); } catch (e) {}
           }
+          syncHtmlFrame.style.display = 'none';
           syncCanvas.style.display = 'none';
           syncPptxStage.style.display = 'flex';
           const slide = deck.slides[syncState.pageNum - 1] || { title: 'Slide ' + syncState.pageNum, bullets: [] };
@@ -3399,6 +3926,7 @@
           return;
         }
 
+        syncHtmlFrame.style.display = 'none';
         syncPptxStage.style.display = 'none';
         syncCanvas.style.display = 'block';
         const page = await deck.doc.getPage(syncState.pageNum);
@@ -3754,10 +4282,11 @@
       breadcrumb.innerHTML = `${escapeHtml(file.subject)} / ${escapeHtml(file.group)} / <strong>${escapeHtml(file.title)}</strong>`;
       const encodedUrl = './' + encodePath(file.path);
       const isPdf = file.type === 'pdf' || /\.pdf$/i.test(file.path);
+      const isHtml = file.type === 'html' || /\.html$/i.test(file.path);
       const isPptx = file.type === 'pptx' || /\.pptx$/i.test(file.path);
       const isJson = file.type === 'json' || /\.json$/i.test(file.path);
       openTabLink.href = encodedUrl;
-      openTabLink.textContent = isPdf ? 'Open PDF' : (isPptx ? 'Download .pptx' : (isJson ? 'Raw .json' : 'Raw .md'));
+      openTabLink.textContent = isPdf ? 'Open PDF' : (isHtml ? 'Open Slides' : (isPptx ? 'Download .pptx' : (isJson ? 'Raw .json' : 'Raw .md')));
       openTabLink.style.display = 'inline-flex';
 
       if (pushHash) {
@@ -3773,7 +4302,7 @@
         sidebar.classList.add('collapsed');
       }
 
-      if (isPdf) {
+      if (isPdf || isHtml) {
         rawMarkdown = '';
         mdOutline.classList.add('hidden');
         pdfFrame.src = encodedUrl;

@@ -1,0 +1,21 @@
+{
+  "title": "Software Engineering Concepts — Midterm Shortcut (Exam Focus)",
+  "blueprint": "**Shortcut Guide (`Note.md`):** Focused for the **1h paper Midterm (Ch 1–4)**: all **40 teacher chapter-quiz QCMs**, **Core** architecture/MVC/MVVM/concurrency concepts, and **Practical / Formula** cards (code-output tracing & math).",
+  "links": [
+    { "label": "Course Overview", "path": "../overview.md" },
+    { "label": "Midterm — Full Guide", "path": "midterm-full.json" },
+    { "label": "Full Quiz Guide", "path": "../quiz.json" }
+  ],
+  "source": "../questions.json",
+  "filter": {
+    "week": [1, 2, 3, 4],
+    "any": [
+      { "bank": "quiz" },
+      { "bank": "study", "tag": ["core"] },
+      { "bank": "study", "tag": ["practical"] },
+      { "bank": "study", "tag": ["formula"] }
+    ]
+  },
+  "showRememberList": false,
+  "showCallouts": true
+}

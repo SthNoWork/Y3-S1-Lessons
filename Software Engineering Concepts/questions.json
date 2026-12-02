@@ -1,0 +1,3152 @@
+{
+  "title": "Software Engineering Concepts — All Questions (Chapters 1–6)",
+  "blueprint": "**Exam Blueprint (`Note.md`):** **Midterm** covers **Chapters 1–4** & **Labs 1–4** (paper-based, **1h**, **QCM**, **guess the code output**, and **math**). Chapters 5–6 are pre-loaded in the whole-course bank for the **Final**.",
+  "links": [
+    {
+      "label": "Course Overview",
+      "path": "overview.md"
+    },
+    {
+      "label": "Midterm — Full Guide (Ch 1–4)",
+      "path": "Midterm/midterm-full.json"
+    },
+    {
+      "label": "Midterm — Shortcut (Exam Focus)",
+      "path": "Midterm/midterm-shortcut.json"
+    }
+  ],
+  "sections": [
+    {
+      "week": 1,
+      "title": "Chapter 1: Introduction to Software Engineering Concepts",
+      "rememberSlide": "Slide 30",
+      "remember": [
+        "Architecture = the decisions that are expensive to change; make them deliberately and early.",
+        "Quality-attribute scenarios with a response measure turn \"fast\" and \"reliable\" into testable goals.",
+        "A utility tree ranks scenarios by importance and difficulty; (H,H) leaves drive the architecture.",
+        "Styles (layered, client-server, pipe-and-filter, event-driven, microkernel, microservices) trade one quality for another.",
+        "High cohesion, low coupling, SOLID and information hiding lower the cost of change and raise testability.",
+        "Strategy, Observer, Command and Factory are small in modern Java: interfaces, lambdas, sealed types, records.",
+        "Concurrency and distribution are structural forces: Amdahl limits speed-up, networks fail partially.",
+        "C4 context and container diagrams plus ADRs document the architecture at the right level.",
+        "ATAM-style analysis finds sensitivity points, trade-off points and risks instead of a single score."
+      ],
+      "callout": {
+        "type": "IMPORTANT",
+        "text": "**Midterm Core:** Booch's rule (*architecture = expensive to change*), 6-part QA scenarios + `(H,H)` utility tree drivers, `BigDecimal` money invariant, SOLID/DIP, Strategy/Observer/Command, Amdahl's Law, C4 Levels 1–4, ADRs, and ATAM trade-offs."
+      }
+    },
+    {
+      "week": 2,
+      "title": "Chapter 2: Model View Controller (MVC) Design Pattern",
+      "rememberSlide": "Slide 27",
+      "remember": [
+        "MVC splits state and rules (model), rendering (view) and input interpretation (controller); the model depends on neither.",
+        "Observer links model to views: the model knows a listener interface, views pull the state they render.",
+        "Fire only on real change and remove listeners with their view, or you get echo loops and lapsed-listener leaks.",
+        "Swing folds view and controller into UI delegates; in JavaFX the structure is yours, and an FXML controller is view code.",
+        "Web MVC routes every request through a front controller; there is no push, and state lives per request.",
+        "MVP with a passive view moves all display logic into a presenter that is unit-testable without a toolkit.",
+        "Keep domain, model and controller toolkit-free, and enforce it with a test; the same model then serves JavaFX, Swing, console and web.",
+        "Validate raw input into sealed results, then act through command records in one `execute` method.",
+        "Test model, controller and presenter with fakes, `@TempDir` and a fixed `Clock`; watch for fat controllers, anaemic models, view logic leaks."
+      ],
+      "callout": {
+        "type": "IMPORTANT",
+        "text": "**Midterm Core:** Model must not know View/Controller; Observer push-event + pull-state + no-change guard; avoid **Fat Controller**, **Anaemic Domain Model**, and **Lapsed Listener**; toolkit-free packages tested with `Clock.fixed` + `@TempDir` + fakes."
+      }
+    },
+    {
+      "week": 3,
+      "title": "Chapter 3: Model View ViewModel (MVVM) Design Pattern",
+      "rememberSlide": "Slide 26",
+      "remember": [
+        "The ViewModel is an abstraction of the screen: observable state plus commands, with no reference to the view.",
+        "Dependencies point View → ViewModel → Model; data flows both ways only through bindings.",
+        "One-way bindings for outputs, two-way for inputs, computed bindings for rules; bindings are lazy.",
+        "Commands pair an action with an observable enabled state; `execute()` re-checks the guard.",
+        "Validation and load errors are properties (`monthError`, `loadError`), not dialogs.",
+        "Only `javafx.base` in the ViewModel: properties, bindings and collections work without a toolkit.",
+        "Slow work runs in a `Task` behind a `BackgroundJobs` port; callbacks arrive on the FX thread.",
+        "Measure responsiveness as frame gap: 586 ms on the FX thread versus 27 ms with a Task.",
+        "Choose MVVM when a binding engine exists and presentation logic deserves fast unit tests."
+      ],
+      "callout": {
+        "type": "IMPORTANT",
+        "text": "**Midterm Core:** `ViewModel` depends on `javafx.base` only (zero `javafx.scene`/`Platform`/`Task`); `bindBidirectional` copies the argument into the receiver; bindings are lazy (`InvalidationListener`) unless `ChangeListener` is attached; offload slow work off the 60 Hz FX thread."
+      }
+    },
+    {
+      "week": 4,
+      "title": "Chapter 4: Multithreaded Design Structures",
+      "rememberSlide": "Slide 27",
+      "remember": [
+        "A thread runs statements one after another; threads of a process share the heap. `start()` runs a thread, `join()` waits for it.",
+        "The scheduler interleaves threads, so output order changes; shared changing data gives race conditions such as lost updates.",
+        "Threads help in two ways: more cores for computing, and no idle time while waiting.",
+        "An `ExecutorService` reuses threads; a `Callable` returns a value; a `Future` delivers it, or the task's exception, through `get()`.",
+        "Virtual threads make thousands of waiting tasks cheap; they do not speed up computing.",
+        "Four structures: split and combine, producer-consumer with a bounded queue and pills, pipeline, divide and conquer.",
+        "`CompletableFuture` chains steps that run when their inputs are ready.",
+        "Safe by design: immutable objects, one result per task, hand-over through queues and futures.",
+        "Speed-up = T(1) / T(N), limited by the serial part (Amdahl). Measure with warm-up, repetitions and the median, and compare with the sequential report."
+      ],
+      "callout": {
+        "type": "IMPORTANT",
+        "text": "**Midterm Core:** `start()` vs `run()`, `join()`, interleaving & lost updates on `count++`, `ExecutorService`/`Callable`/`Future.get()`, Virtual Threads for waiting tasks vs pool of cores for CPU work, 4 structures (`Split-and-Combine`, `Producer-Consumer` pills = consumers, `Pipeline`, `ForkJoinPool`), Safe-by-design, and Amdahl's Law."
+      }
+    },
+    {
+      "week": 5,
+      "title": "Chapter 5: Threads Communication & Synchronization",
+      "rememberSlide": "Slide 29",
+      "remember": [
+        "`count++` and \"get then put\" are several steps: with shared data, threads overlap and updates are lost.",
+        "`synchronized` lets one thread at a time into a critical section; readers and writers must use the same lock.",
+        "`volatile` makes a write visible to other threads, but it does not make `++` atomic.",
+        "`ReentrantLock` adds `tryLock` and timeouts; `ReadWriteLock` lets many readers in together. Unlock in `finally`.",
+        "Wait for a condition with `wait`/`notifyAll` or `Condition.await`/`signal`, always in a `while` loop.",
+        "Atomic variables and `ConcurrentHashMap.merge` do a whole update in one step, using compare-and-swap.",
+        "`CountDownLatch` waits for N tasks, `Semaphore` limits a resource, `CyclicBarrier` makes N threads meet.",
+        "Avoid deadlock with one lock order and timeouts; find it with `jcmd <pid> Thread.print`.",
+        "Share less, measure contention, and stress-test against the sequential baseline."
+      ],
+      "callout": {
+        "type": "NOTE",
+        "text": "**Final Scope (Ch. 5):** Guard every shared mutable access with the same lock (`synchronized`, `ReentrantLock` + `finally`); `volatile` gives visibility, NOT atomicity; use `LongAdder`/`Atomic*`/`ConcurrentHashMap.merge`, `while` around `wait()`, global lock order to prevent deadlock."
+      }
+    },
+    {
+      "week": 6,
+      "title": "Chapter 6: Concept of Multitasking",
+      "rememberSlide": "Slide 29",
+      "remember": [
+        "A process is a running program with its own memory; its threads share that memory and each has its own stack.",
+        "The OS gives each thread short time slices and can stop it at any moment (preemptive). An event loop and virtual threads switch only when a task gives control back (cooperative).",
+        "Concurrency means tasks in progress together; parallelism needs several cores. Waiting work needs the first, computing work the second.",
+        "A context switch costs microseconds. Rare switches are free, millions are not: hand over batches, not single rows.",
+        "Virtual threads make waiting cheap: 10,000 waiting tasks took 5 s on a pool of 200 and 0.14 s on virtual threads. They do not make computing faster.",
+        "Blocking calls wait; asynchronous calls return at once and run a callback later. Never block an event loop.",
+        "`ProcessBuilder` starts a child process: read its output, wait with a timeout, kill it if needed, check its exit code.",
+        "Separate processes contain crashes: one failed branch worker does not stop the others.",
+        "Choose a model for each part of the work, and support the choice with CPU utilisation, throughput and latency measured with a stated method."
+      ],
+      "callout": {
+        "type": "NOTE",
+        "text": "**Final Scope (Ch. 6):** Preemptive vs cooperative scheduling, Round Robin, concurrency vs parallelism, context-switch cost (`~4 µs` platform vs `~0.6 µs` virtual), `ProcessBuilder` timeouts & crash isolation, CPU utilisation & honest measurement."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "study-ch1-q1",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        3,
+        4
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core Definition"
+      ],
+      "question": "What is the difference between software architecture and design?",
+      "answer": "- **Architecture (Bass, Clements, Kazman):** The structures needed to reason about a system—its elements, their relations, and the properties of both.\n- **Design:** Local decisions inside one element (class shapes, algorithms, local data structures).\n- **Booch's rule of thumb:** Architecture is the design that is **expensive to change** because much code, stored data, or many teams depend on it."
+    },
+    {
+      "id": "study-ch1-q2",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Angkor Mart Invariant"
+      ],
+      "question": "Which Angkor Mart decisions are architectural vs local, and why is `BigDecimal` mandatory for money?",
+      "answer": "- **Architectural (expensive to reverse):** Money representation (`double` vs `BigDecimal`), branch CSV contract, deployment unit (single Maven project vs microservices), IPC/process boundaries, UI technology.\n- **Local (cheap):** `for`-loop vs stream inside one method.\n- **Money rule:** `double` drifts in binary floating point (`1_000_000 × 0.10` prints `100000.00000133288`). Angkor Mart fixes `quantity × unit_price − discount` in `BigDecimal`, scale `2`, `RoundingMode.HALF_UP`."
+    },
+    {
+      "id": "study-ch1-q3",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        6,
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Quality Attributes"
+      ],
+      "question": "What makes a quality-attribute scenario testable, and which utility tree leaves are architectural drivers?",
+      "answer": "- **6-part scenario (Bass et al.):** Source, stimulus, artifact, environment, response, and **response measure** (e.g., `≤ 60 s`)—the measurable number makes it testable.\n- **6 core attributes:** Performance, Scalability, Availability, Modifiability, Security, Testability.\n- **Utility tree:** Leaves are ranked `(business importance, architectural difficulty)` as `H/M/L`. **`(H,H)` and `(H,M)` leaves** are the architectural drivers; `(H,L)` leaves are handled by ordinary good design."
+    },
+    {
+      "id": "study-ch1-q4",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        8,
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Architectural Styles"
+      ],
+      "question": "Compare the 6 architectural styles, their trade-offs, and how pipe-and-filter appears inside one JVM.",
+      "answer": "| Style | Buys you | Costs you |\n|---|---|---|\n| **Layered** | Separation, replaceable layers | Pass-through code, latency |\n| **Client-server** | Central data & rules | Server bottleneck & SPOF |\n| **Pipe-and-filter** | Reusable, parallel stages | Poor for interactive UI; copying |\n| **Event-driven** | Loose coupling, buffering | Hard to trace, eventual consistency |\n| **Microkernel** | Extensibility via plug-ins | Stable plug-in contract needed |\n| **Microservices** | Independent deploy & scale | Network, data ownership, ops |\n- **In-JVM pipe-and-filter:** Java `Stream` pipelines (`Files.lines` → `mapMulti` parse → `filter` → `collect`)."
+    },
+    {
+      "id": "study-ch1-q5",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        10
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Modularity & Formula"
+      ],
+      "question": "Define cohesion, coupling, and Package Instability $I = \\frac{C_e}{C_a + C_e}$.",
+      "answer": "- **Cohesion:** How strongly contents of one module belong together (best: **functional**; worst: **coincidental** like `Utils`).\n- **Coupling:** Dependency between modules (worst → best: content, common, control, stamp, **data**).\n- **Instability:** $I = \\frac{C_e}{C_a + C_e}$, where $C_a$ = incoming dependants and $C_e$ = outgoing dependencies.\n- **Rule:** Low $I$ (e.g., `0.25`) = stable package that should be abstract and change rarely; $I = 1.0$ = unstable UI/edge package free to change."
+    },
+    {
+      "id": "study-ch1-q6",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        11,
+        12
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "SOLID & DI"
+      ],
+      "question": "Why did the original `ReportService` fail modifiability/testability, and how does constructor injection fix it?",
+      "answer": "- **4 smells in original `ReportService`:** Hard-wired path/parser, file I/O mixed with aggregation (low cohesion), no invalid-row policy, inline `new SmtpMailer(...)` (untestable without disk + SMTP).\n- **Fix:** Inject 1-method interfaces (`ReportEngine`, `ReportRenderer`, `ReportStore`, `ReportListener`) via constructor so JUnit tests pass lambdas and run in milliseconds."
+    },
+    {
+      "id": "study-ch1-q7",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "SOLID & Information Hiding"
+      ],
+      "question": "What is Parnas Information Hiding, and how do LSP, ISP, and DIP apply to `ReportStore` and listeners?",
+      "answer": "- **Information Hiding (Parnas, 1972):** Modularise around decisions likely to change (file format, engine, renderer, store) rather than processing steps.\n- **LSP:** `ArchiveStore` throwing `UnsupportedOperationException` on `ReportStore.save()` breaks LSP—split read-only `ReportArchive` out.\n- **ISP:** Split fat listener into small role interfaces (`ProgressListener`, `ReadyListener`).\n- **DIP:** Concrete classes are wired **only** in the **Composition Root**."
+    },
+    {
+      "id": "study-ch1-q8",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        14
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Foundation"
+      ],
+      "question": "What is a Composition Root?",
+      "answer": "The single startup location (e.g., `main()` or JavaFX `Application.start()`) where concrete implementations are instantiated and wired into constructor-injected interfaces, keeping all business/UI logic free of `new ConcreteClass()`."
+    },
+    {
+      "id": "study-ch1-q9",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        15,
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Patterns: Strategy"
+      ],
+      "question": "How do GoF patterns shrink in Java 25, and when choose a `sealed interface` vs open interface for Strategy?",
+      "answer": "- **GoF families:** Creational (`Factory`, `Builder`), Structural (`Adapter`, `Decorator`, `Facade`), Behavioural (`Strategy`, `Observer`, `Command`). In Java 25, 1-method interfaces + lambdas + `record`s + `sealed` switches replace heavy boilerplate.\n- **`sealed interface ReportRenderer permits ...`:** Compiler enforces exhaustive `switch` (no `default` needed), but adding a format requires editing `permits`; unpermitted classes fail compilation.\n- **Open interface:** Allows third-party plug-ins (microkernel), but loses exhaustiveness."
+    },
+    {
+      "id": "study-ch1-q10",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        17,
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Patterns: Observer & Command"
+      ],
+      "question": "How do `Observer` and `Command` work in Angkor Mart, and what are Observer's two main pitfalls?",
+      "answer": "- **Observer (`ReportEvents`):** Stores `CopyOnWriteArrayList<ReportListener>` and returns an unsubscribe `Runnable` handle from `subscribe()`.\n  - **Pitfalls:** (1) Listeners run on the publisher thread (slow listener delays all); (2) forgetting to unsubscribe leaks memory.\n- **Command (`UiCommand` + `CommandHistory`):** Encapsulates an action (`execute()`, `undo()`) as an object in a `Deque` stack so buttons, menus, and shortcuts share one undoable action."
+    },
+    {
+      "id": "study-ch1-q11",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        19,
+        20,
+        21
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Concurrency & Partial Failure"
+      ],
+      "question": "How do capacity math, Amdahl's Law, and partial-failure rules shape `sales-report`?",
+      "answer": "- **Amdahl's Law:** $S(N) = \\frac{1}{s + \\frac{1-s}{N}}$; with serial fraction $s = 0.10$ and $N = 8$, $S(8) = \\frac{1}{0.10 + 0.1125} \\approx 4.7$, and $S_{\\max} = \\frac{1}{s} = 10$.\n- **Partial failure (late `REP` branch):** Across a network, failure is silence. Use bounded timeouts + retries, an explicit partial-report policy (ADR), **idempotent** monthly reruns, and deduplication by `receipt_no + sku`."
+    },
+    {
+      "id": "study-ch1-q12",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        22,
+        23
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "C4 Model"
+      ],
+      "question": "What are the 4 C4 zoom levels, and why is a Java package NOT a C4 Container?",
+      "answer": "- **L1 Context:** System, users, external systems (everyone/client).\n- **L2 Container:** Separately runnable/deployable units or data stores (JavaFX app, batch job, DB, file share) — **not** a Java package or class.\n- **L3 Component:** Major parts inside one container (developers).\n- **L4 Code:** Classes/UML (on demand).\n- **Rule:** Keep one zoom level per diagram; every arrow needs a verb (and protocol from L2+)."
+    },
+    {
+      "id": "study-ch1-q13",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "ADR"
+      ],
+      "question": "What sections belong in an ADR (Nygard format), and how do you update a wrong accepted ADR?",
+      "answer": "- **Sections:** Title, Status (`Proposed` → `Accepted` → `Superseded` / `Deprecated`), Context, Decision, Alternatives considered, Consequences (**negative consequences are mandatory**).\n- **Immutability rule:** Never edit an accepted ADR's decision; write a new ADR that **supersedes** it so decision history survives."
+    },
+    {
+      "id": "study-ch1-q14",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        25,
+        26,
+        27,
+        28
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "ATAM"
+      ],
+      "question": "In ATAM, distinguish sensitivity points, trade-off points, risks, and non-risks.",
+      "answer": "- **Sensitivity point:** Parameter strongly affecting **one** attribute (e.g., parser thread count → QA-1 throughput).\n- **Trade-off point:** Parameter pulling **multiple** attributes in opposite directions (e.g., broker helps QA-3 availability, hurts QA-1 latency & cost).\n- **Risk:** Decision that may block a scenario (e.g., team has never operated Kafka).\n- **Non-risk:** Known safe decision (e.g., `BigDecimal` verified against sequential baseline).\n- **Output:** A list of risks linked to business drivers—never a single score.",
+      "components": [
+        "_components/c4-and-atam.md"
+      ]
+    },
+    {
+      "id": "study-ch1-extra-1",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        5
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Guess Output"
+      ],
+      "question": "Guess the output: `double d = 0; for (int i = 0; i < 1_000_000; i++) d += 0.10; System.out.println(d);` vs `BigDecimal(\"0.10\")` added 1,000,000 times.",
+      "answer": "- **`double`:** Prints `100000.00000133288` (binary floating-point rounding drift).\n- **`BigDecimal(\"0.10\")`:** Prints `100000.00` (exact base-10 arithmetic).\n- **Rule:** Never construct money from `double`; use `new BigDecimal(\"0.10\")` with scale `2`, `HALF_UP`."
+    },
+    {
+      "id": "study-ch1-extra-2",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        18
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Guess Output"
+      ],
+      "question": "Guess the output: `filter` starts at `\"ALL\"`. `CommandHistory` executes `SelectBranch(\"REP\")`, `SelectBranch(\"BTB\")`, then calls `undo()` twice.",
+      "answer": "**Output:** `ALL > REP > BTB > undo > REP > undo > ALL`.\n- Each `SelectBranch.execute()` saves `previous` before calling `setBranch(branch)` and pushes itself onto the `Deque` stack; `undo()` pops LIFO and restores `previous`."
+    },
+    {
+      "id": "study-ch1-extra-3",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        10
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Math Practice"
+      ],
+      "question": "Package `ingest` is used by 2 packages (`Ca = 2`) and depends on 3 packages (`Ce = 3`). Compute its Instability $I$ and state whether it is stable or unstable.",
+      "answer": "$$I = \\frac{C_e}{C_a + C_e} = \\frac{3}{2 + 3} = \\frac{3}{5} = \\mathbf{0.60}$$\n- Since $I = 0.60 > 0.5$, `ingest` is **moderately unstable** (depends more on other packages than others depend on it)."
+    },
+    {
+      "id": "study-ch2-q1",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        3,
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "MVC Roles"
+      ],
+      "question": "What are the 3 MVC responsibilities, the Smart UI anti-pattern, and the single dependency rule that matters most?",
+      "answer": "- **Smart UI (Evans):** Putting file I/O, parsing, filtering, totals, and UI updates in one button handler—untestable without a screen.\n- **Model:** Data, business rules, change notification. **Must know zero UI/controller/toolkit classes.**\n- **View:** Renders model state and forwards raw gestures.\n- **Controller:** Validates input and turns gestures into model commands.\n- **Smalltalk vs JavaFX:** Smalltalk had a controller per widget; JavaFX/Swing fold input into widgets, so controller reacts to widget events.",
+      "components": [
+        "_components/mvc-mvp-mvvm.md"
+      ]
+    },
+    {
+      "id": "study-ch2-q2",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        6,
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "MVC Observer"
+      ],
+      "question": "Explain push-vs-pull in `SalesModel`, the \"no change, no event\" guard, and the lapsed-listener leak.",
+      "answer": "- **Push vs pull:** Model pushes a sealed `SalesEvent` (*what* changed: `MonthLoaded` / `BranchSelected`); views pull state (`summary()`, `visibleTransactions()`).\n- **No change, no event:** `if (newBranch.equals(branch)) return;` stops combo-box echo loops.\n- **`CopyOnWriteArrayList`:** Allows safe listener removal during notification.\n- **Lapsed listener:** A closed view that never calls `removeListener()` stays reachable from the model, leaking memory and repainting."
+    },
+    {
+      "id": "study-ch2-q3",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Swing & JavaFX MVC"
+      ],
+      "question": "How does Swing's UI delegate differ from JavaFX MVC, and what role does an FXML `fx:controller` play?",
+      "answer": "- **Swing model-delegate:** Combines View + Controller into a UI delegate (e.g., `BasicTableUI`), separate from `TableModel` and `SalesModel`.\n- **JavaFX `ReportView`:** Wraps controls (`TableView`, `BarChart`), adapts records via `ReadOnlyStringWrapper`, and forwards gestures to `ReportController`.\n- **FXML `fx:controller`:** Holds `@FXML` widgets, so in MVC terms it is **View code**—keep business/file logic out of it."
+    },
+    {
+      "id": "study-ch2-q4",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        12,
+        13
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Web MVC"
+      ],
+      "question": "Contrast Desktop MVC with Web MVC (Spring MVC) and name Spring's Front Controller.",
+      "answer": "- **Front Controller:** Spring's `DispatcherServlet` receives every HTTP request, maps it via `HandlerMapping` to `@Controller`, and renders a `Template View` (Thymeleaf).\n- **Desktop vs Web MVC:** Desktop `SalesModel` lives as long as the window and pushes Observer events; Web MVC creates/loads state per request with **no** Observer push."
+    },
+    {
+      "id": "study-ch2-q5",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        14,
+        15
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "MVP Passive View"
+      ],
+      "question": "How does MVP Passive View differ from Classic MVC, and why is it ideal for Swing or strict display testing?",
+      "answer": "- **Passive View (`ReportScreen` + `ReportPresenter`):** View knows **nothing** about the model—it exposes setters only (`showStatus`, `showRows`). The presenter formats every string and pushes values.\n- **Advantage:** 100% of formatting and display logic is unit-testable with a simple recording fake screen, with zero UI toolkit started."
+    },
+    {
+      "id": "study-ch2-q6",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        16,
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Toolkit Independence"
+      ],
+      "question": "Which packages must stay toolkit-free in Lab-02, and how is that rule enforced automatically?",
+      "answer": "- **Toolkit-free (`core`):** `model`, `ingest`, `engine`, `ui`, `ui.mvp` must never import `javafx.*`, `java.awt.*`, or `javax.swing.*`.\n- **Toolkit edge:** `ui.fx`, `ui.swing`, `web`, `ui.console`.\n- **Enforcement:** An automated architecture JUnit test (`UiIndependenceTest` / ArchUnit) scans source files and fails the build if any core package imports a toolkit."
+    },
+    {
+      "id": "study-ch2-q7",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        18,
+        19
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Validation & Commands"
+      ],
+      "question": "Describe the 3 validation levels and how `Validation<T>` + `ReportCommand` keep `ReportController` clean.",
+      "answer": "- **3 levels:** (1) Syntax (`2026/09` vs `yyyy-MM`), (2) Semantics (future month, checked with injected `Clock`), (3) Domain invariant (`quantity > 0`, enforced in parser/model).\n- **Pattern:** `InputRules` returns sealed `Validation<T>` (`Valid` | `Invalid`). Controller switches exhaustively into a sealed `ReportCommand` (`LoadMonth` | `SelectBranch`) and runs all error handling in one `execute()` method."
+    },
+    {
+      "id": "study-ch2-q8",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        20,
+        21
+      ],
+      "tag": [
+        "theory",
+        "extra"
+      ],
+      "meta": [
+        "Foundation"
+      ],
+      "question": "What is the difference between a Fake and a Mock (test double), and why use `@TempDir` and `Clock.fixed`?",
+      "answer": "- **Fake:** A working lightweight implementation (e.g., `FakeErrors` recording shown messages in a `List<String>`), clearer than Mockito stubs for tiny interfaces.\n- **`@TempDir`:** JUnit creates a clean temporary directory per test for real CSV files.\n- **`Clock.fixed`:** Locks \"today\" so future-month tests never break when the calendar month changes."
+    },
+    {
+      "id": "study-ch2-q9",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "MVC Decay & Selection"
+      ],
+      "question": "Name the 3 ways MVC decays and the 5 smells found in the Lab-02 Task 4 `onLoad()` refactoring.",
+      "answer": "- **3 decays:** (1) **Fat Controller** (I/O, parsing, totals in handler), (2) **Anaemic Domain Model** (rules leaked out of domain classes), (3) **View Logic Leak** (formatting/filtering trapped in widgets).\n- **Task 4 `onLoad()` smells:** Unclosed `Files.list` (handle leak), no row validation, missing `setScale(2, HALF_UP)`, swallowed `catch -> \"Error\"`, reading widgets inside loops (untestable).\n- **Choosing:** Web → Spring MVC; Swing needing display tests → MVP Passive View; JavaFX/WPF with rich state → MVVM."
+    },
+    {
+      "id": "study-ch2-extra-1",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        6
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Guess Output"
+      ],
+      "question": "Guess `count` after: `model.addListener(e -> count++); model.load(dir, YearMonth.of(2026, 9)); model.selectBranch(\"PNH\"); model.selectBranch(\"PNH\");` (initial branch `\"ALL\"`).",
+      "answer": "**Output:** `count = 2`.\n- `load(...)` fires `MonthLoaded` (`count` → `1`); first `selectBranch(\"PNH\")` changes `\"ALL\"` → `\"PNH\"` and fires `BranchSelected` (`count` → `2`); second `selectBranch(\"PNH\")` hits `if (newBranch.equals(branch)) return;` and fires nothing."
+    },
+    {
+      "id": "study-ch2-extra-2",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        18,
+        21
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Guess Output"
+      ],
+      "question": "With `Clock.fixed` at `2026-09-27`, what does `InputRules.month(\"09/2026\", clock)` vs `InputRules.month(\"2026-10\", clock)` return?",
+      "answer": "- `\"09/2026\"` → `Invalid(\"'09/2026' is not a month in the form yyyy-MM\")` (syntax failure).\n- `\"2026-10\"` → `Invalid(\"2026-10 is in the future\")` (semantic failure against `2026-09`).\n- Neither reaches `SalesModel.load()`."
+    },
+    {
+      "id": "study-ch3-q1",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        3,
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "MVVM Roles"
+      ],
+      "question": "Why move from Lab-02 MVC to MVVM, and how are Model, View, and ViewModel separated?",
+      "answer": "- **Why:** Lab-02 controller read/wrote JavaFX controls directly (untestable without TestFX) and ran loads on the FX thread (UI froze).\n- **Model:** Domain rules (`SaleTransaction.revenue()`), CSV I/O.\n- **ViewModel:** Screen abstraction of observable state (`monthError`, `canGenerate`, `summaries`) + `Command`s—zero references to views or `Node`s.\n- **View:** Creates/lays out controls and binds them to ViewModel properties.\n- **Test:** If checking a rule needs `Platform`, `Node`, or `Scene`, it sits in the wrong layer.",
+      "components": [
+        "_components/mvc-mvp-mvvm.md"
+      ]
+    },
+    {
+      "id": "study-ch3-q2",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        6,
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "JavaFX Bindings"
+      ],
+      "question": "Compare one-way, two-way, and computed bindings, including the initial-value and read-only rules.",
+      "answer": "- **One-way (`target.bind(src)`):** Outputs (`status`, `progress`, `summaries`). Calling `target.set(...)` afterward throws `RuntimeException: A bound value cannot be set`.\n- **Two-way (`control.bindBidirectional(vmProp)`):** Inputs (`month`, `productFilter`). **`a.bindBidirectional(b)` copies `b` into `a` initially**—so always bind the control to the ViewModel so the ViewModel wins.\n- **Computed (`Bindings.createXxxBinding` / fluent API):** **Lazy**—dependency `set()` calls only invalidate; evaluation runs on the next `get()`."
+    },
+    {
+      "id": "study-ch3-q3",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        8,
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Properties & Listeners"
+      ],
+      "question": "Compare `InvalidationListener`, `ChangeListener`, `ListChangeListener`, and `subscribe()`, plus memory-leak safety.",
+      "answer": "- **`InvalidationListener`:** Receives \"invalidated\" only—cheap, keeps bindings **lazy** (used by `bind`).\n- **`ChangeListener`:** Receives `(obs, oldVal, newVal)`—forces **eager recomputation** on every change.\n- **`ListChangeListener`:** Batched list diffs; loop `while (c.next())`. Use `setAll(...)` for 1 event instead of $n$.\n- **`subscribe(Consumer)` (JavaFX 21+):** Returns a `Subscription` to unsubscribe cleanly.\n- **Leaks:** `bind()` uses weak listeners (safe), whereas plain `addListener` lambdas are strong references—always remove them when a view closes."
+    },
+    {
+      "id": "study-ch3-q4",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        10,
+        11
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "MVVM Commands"
+      ],
+      "question": "How does `DelegateCommand` work, and why must `execute()` re-check `executable.get()`?",
+      "answer": "- **Design:** Pairs an action (`Runnable`) with `ObservableBooleanValue executable` (`canGenerate` or `loading`). The view binds `button.disableProperty().bind(Bindings.not(cmd.executableProperty()))` and calls `cmd.execute()`.\n- **Guard re-check:** Keyboard shortcuts, double-clicks, or a second bound view can invoke `execute()` while disabled—re-checking `if (executable.get()) action.run();` prevents illegal execution."
+    },
+    {
+      "id": "study-ch3-q5",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        12,
+        13
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "State Machine & Validation"
+      ],
+      "question": "How does `ReportViewModel` model screen states (`Incomplete`..`Failed`) and validation errors without an enum or dialogs?",
+      "answer": "- **Derived state:** Screen state (`Incomplete`, `Invalid`, `Ready`, `Loading`, `Loaded`, `Failed`) is derived from `monthError`, `branchError`, `loading`, and `loadError`—so it can never disagree with properties.\n- **Validation as state:** Errors are `StringBinding`/`StringProperty` values (`monthError`, `validationMessage`, `loadError`), never dialogs; the View decides styling (red border/label).\n- **Testability:** Inject `Clock` for deterministic `\"future month\"` checks."
+    },
+    {
+      "id": "study-ch3-q6",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        14,
+        15
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Headless JUnit"
+      ],
+      "question": "Which JavaFX modules/APIs run in plain JUnit tests vs throwing `Toolkit not initialized`?",
+      "answer": "- **Safe without toolkit (`javafx.base`):** `Simple*Property`, `ReadOnly*Wrapper`, `Bindings` / fluent API, `FXCollections`, `FilteredList`, `SortedList`.\n- **Needs toolkit (`javafx.graphics` / `controls`):** `Platform.runLater(...)` → `IllegalStateException: Toolkit not initialized`; `Task.run()` + `get()` → `ExecutionException(Toolkit not initialized)`; `new ComboBox<>()` → `ExceptionInInitializerError`.\n- **Architecture fix:** ViewModel imports `javafx.base` only and hides `Task` behind a `BackgroundJobs` port."
+    },
+    {
+      "id": "study-ch3-q7",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        16,
+        17,
+        18
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "FX Thread & Async"
+      ],
+      "question": "How does `FxBackgroundJobs` keep the 60 Hz FX thread responsive, and what are the 5 `Platform.runLater` pitfalls?",
+      "answer": "- **60 Hz budget:** 1 frame = $\\frac{1000}{60} \\approx 16.7\\text{ ms}$. Blocking the FX thread for `586 ms` drops `≈ 35` frames (`27 ms` with `Task` drops `≈ 1`).\n- **`FxBackgroundJobs`:** Runs `Work` on virtual threads inside `javafx.concurrent.Task`, coalesces progress via `updateProgress()`, delivers callbacks on the FX thread, and uses `cancel(true)` + `isCancelled()`.\n- **5 pitfalls:** (1) Setting bound properties off FX thread, (2) flooding queue with 1 `runLater` per row, (3) reading ViewModel properties from worker instead of immutable snapshot, (4) `future.get()`/`join()` on FX thread, (5) `runLater` inside ViewModel (breaks headless tests)."
+    },
+    {
+      "id": "study-ch3-q8",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Comparison & Testing"
+      ],
+      "question": "Compare MVVM across frameworks, contrast MVC/MVP/MVVM testability, and explain `ManualJobs`.",
+      "answer": "- **Cross-framework:** JavaFX (`Property` / `bind`), WPF (`INotifyPropertyChanged` / `ICommand`), Android Jetpack (`StateFlow` / unidirectional data flow), Vue 3 (`ref` / `computed` / `v-model`).\n- **Testability benchmark:** `ReportController` = `0` headless tests (`0%`); `ReportViewModel` + `ManualJobs` = `12` tests in `0.09 s` (`96%` line coverage).\n- **`ManualJobs`:** Queues submitted `BackgroundJobs` so unit tests inspect `loading == true` mid-flight and call `runNext()` deterministically."
+    },
+    {
+      "id": "study-ch3-extra-1",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        7
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Guess Output"
+      ],
+      "question": "Guess the output:\n```java\nvar a = new SimpleStringProperty(\"PNH\");\nvar b = new SimpleStringProperty(\"REP\");\na.bindBidirectional(b);\nSystem.out.println(a.get() + \" / \" + b.get());\n```",
+      "answer": "**Output:** `REP / REP`.\n- `a.bindBidirectional(b)` copies the **argument** (`b`) into the **receiver** (`a`) when the binding is established. Calling `a.set(...)` afterward updates both."
+    },
+    {
+      "id": "study-ch3-extra-2",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        7,
+        9
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Guess Output"
+      ],
+      "question": "Guess the output count: `BooleanBinding ok = Bindings.createBooleanBinding(() -> { runs.incrementAndGet(); return n.get() > 0; }, n); n.set(1); n.set(2); n.set(3); ok.get();` (no `ChangeListener` attached). What if a `ChangeListener` IS attached before the `set` calls?",
+      "answer": "- **No `ChangeListener`:** `runs.get()` = **`1`** (bindings are lazy: the three `set()` calls only invalidate; `ok.get()` evaluates once).\n- **With `ChangeListener` attached:** Evaluates **eagerly** on each change (`runs.get()` increases per `set()` because `ChangeListener` needs old & new values)."
+    },
+    {
+      "id": "study-ch3-extra-3",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        18
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Math Practice"
+      ],
+      "question": "Loading a monthly report on the JavaFX Application Thread blocks it for `586 ms`. At a `60 Hz` refresh rate, approximately how many frames are dropped?",
+      "answer": "- One frame at `60 Hz` lasts $\\frac{1000}{60} \\approx 16.7\\text{ ms}$.\n- Dropped frames: $\\frac{586}{16.7} \\approx \\mathbf{35\\text{ frames}}$."
+    },
+    {
+      "id": "study-ch4-q1",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        3,
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Concurrency Basics"
+      ],
+      "question": "What is the difference between sequential, concurrent, and parallel execution, and CPU-bound vs I/O-bound work?",
+      "answer": "- **Sequential:** One step after another on 1 thread (`SequentialReportEngine` = correctness oracle).\n- **Concurrent:** Multiple tasks in progress during the same period (steps can interleave even on 1 core).\n- **Parallel:** Multiple tasks executing at the **exact same instant** on multiple cores.\n- **CPU-bound vs I/O-bound:** Computing (parsing/BigDecimal) needs more cores; waiting (disk/network) needs concurrency so waiting overlaps."
+    },
+    {
+      "id": "study-ch4-q2",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        6,
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Thread Lifecycle"
+      ],
+      "question": "How do `Thread`, `Runnable`, `start()`, `join()`, `run()`, and `Thread.State` behave?",
+      "answer": "- **Memory:** Each thread has its own **stack** (locals/calls); all threads in a process share the **heap**.\n- **`start()` vs `run()`:** `t.start()` spawns a new thread that calls `run()`; calling `t.run()` directly runs synchronously on the caller's thread (`main`). A thread can be started **only once**.\n- **`join()`:** Calling thread waits until `t` finishes; without `join()`, `main` may read `null`/incomplete results.\n- **`Thread.State`:** `NEW` → `RUNNABLE` → `TIMED_WAITING` (`sleep`) / `WAITING` (`join`) / `BLOCKED` (lock) → `TERMINATED`.",
+      "components": [
+        "_components/thread-lifecycle.md"
+      ]
+    },
+    {
+      "id": "study-ch4-q3",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Interleaving & Race"
+      ],
+      "question": "Why does multithreaded `println` order change between runs, and why does `receipts++` lose updates?",
+      "answer": "- **Interleaving:** The OS scheduler switches threads unpredictably; never assert on concurrent print order—collect results per slot and print after `join()`.\n- **Lost update (`receipts++`):** Compiled as 3 steps: **read → add 1 → write back**. If two threads read the same value before writing, one increment is lost. Ch. 4 fix: **do not share** (each thread writes its own slot)."
+    },
+    {
+      "id": "study-ch4-q4",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        11,
+        12
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "ExecutorService & Future"
+      ],
+      "question": "How do `ExecutorService`, `Callable`, and `Future.get()` handle return values, exceptions, and pool sizing?",
+      "answer": "- **`Callable<V>` vs `Runnable`:** `Callable` returns a value `V` and can throw checked exceptions.\n- **`Future.get()`:** Blocks until done; if the task threw an exception, `get()` throws `ExecutionException` whose **`getCause()`** holds the real exception. Never forgetting `get()` prevents silent failures.\n- **Closing:** Wrap pools in `try (ExecutorService pool = ...)` (AutoCloseable since Java 19).\n- **Pool sizing:** CPU-bound → `≈ availableProcessors()`; I/O-bound → virtual threads."
+    },
+    {
+      "id": "study-ch4-q5",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        13
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Virtual Threads"
+      ],
+      "question": "How do virtual threads differ from platform threads, and why did 10,000 sleeping tasks take ~10 s vs ~0.18 s?",
+      "answer": "- **Platform thread:** 1:1 OS thread (~1 MB stack, limited to a few thousand).\n- **Virtual thread (`Executors.newVirtualThreadPerTaskExecutor()`):** Lightweight JVM-managed object parked on heap when blocking, freeing its carrier OS thread.\n- **Math:** `10,000` tasks × `100 ms` wait on `100` platform threads = `10,000 / 100 = 100` rounds × `0.1 s = 10 s`. Virtual threads overlap all `10,000` waits → `~0.18 s`.\n- **Rule:** Never pool virtual threads, and don't expect them to speed up pure CPU math."
+    },
+    {
+      "id": "study-ch4-q6",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        14,
+        15,
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Structures 1–3"
+      ],
+      "question": "Explain Split-and-Combine, Producer-Consumer (poison pills), and Pipeline (bottleneck) structures.",
+      "answer": "- **1. Split-and-Combine (`PoolReportEngine`):** Submit 1 `Callable<MonthAggregator>` per file, then merge `future.get()` sequentially in `main`. *Trap:* calling `get()` inside the submit loop makes it sequential!\n- **2. Producer-Consumer (`ArrayBlockingQueue`):** Bounded queue prevents OOM (`put()`/`take()` block). **1 poison pill per consumer**, sent in `finally`, stops consumers cleanly.\n- **3. Pipeline (`read → parse → merge`):** Throughput equals the **slowest stage**; never mutate an object after `put()`."
+    },
+    {
+      "id": "study-ch4-q7",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        17,
+        18,
+        19
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "ForkJoin & CompletableFuture"
+      ],
+      "question": "Explain Fork/Join (`RecursiveTask`), `parallelStream()` pitfalls, and `CompletableFuture` chaining.",
+      "answer": "- **Fork/Join (`RecursiveTask<V>`):** Splits work until `<= SMALL`, calls **`left.fork()`**, computes **`right.compute()`**, then **`left.join()`** (*calling `left.join()` before `right.compute()` wastes the current thread*). Idle threads use **work stealing**.\n- **`parallelStream()`:** Good for pure `map`/`filter`/`reduce`/`toList()`. **Never** `forEach` into a shared `ArrayList` or `HashMap` (data corruption/`ArrayIndexOutOfBoundsException`).\n- **`CompletableFuture`:** `supplyAsync` → `thenCombine` / `thenApply` → `exceptionally` → `join()`."
+    },
+    {
+      "id": "study-ch4-q8",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Safe-by-Design & Amdahl"
+      ],
+      "question": "Name the 3 Safe-by-Design techniques, Amdahl's Law, and how to benchmark concurrent code honestly.",
+      "answer": "- **3 Safe-by-Design techniques (Goetz):** (1) **Immutability** (`record`s + `List.copyOf()`, note a record holding an `ArrayList` is still mutable!), (2) **Confinement** (one `MonthAggregator` per task), (3) **Message passing** (`BlockingQueue`, `Future`).\n- **Amdahl's Law:** $S(N) = \\frac{1}{s + \\frac{1-s}{N}}$; upper bound $S_{\\max} = \\frac{1}{s}$.\n- **Honest benchmark:** Warm up (JIT), repeat (5 runs), take **median**, record CPU/cores, verify `actual.equals(expected)` against sequential baseline.",
+      "components": [
+        "_components/concurrency-decision.md"
+      ]
+    },
+    {
+      "id": "study-ch4-extra-1",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        8
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Guess Output"
+      ],
+      "question": "Guess the output:\n```java\nThread t = new Thread(() -> System.out.println(\"run on \" + Thread.currentThread().getName()), \"worker-1\");\nt.run();\n```",
+      "answer": "**Output:** `run on main`.\n- Calling `t.run()` directly is a plain synchronous method call on the `main` thread; it does **not** start `\"worker-1\"`. You must call `t.start()`."
+    },
+    {
+      "id": "study-ch4-extra-2",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        7,
+        9
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Guess Output"
+      ],
+      "question": "Guess all valid outputs:\n```java\nThread t = new Thread(() -> System.out.print(\"B \"));\nt.start();\nSystem.out.print(\"A \");\nt.join();\nSystem.out.print(\"C\");\n```",
+      "answer": "**Valid outputs:** `\"A B C\"` **or** `\"B A C\"`.\n- `A` and `B` run on different threads so the OS scheduler may interleave them in either order, but `t.join()` guarantees `\"C\"` is always printed **last**."
+    },
+    {
+      "id": "study-ch4-extra-3",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        8
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Guess Output"
+      ],
+      "question": "Trace the 3 printed states of `t` (`Runnable` sleeps `500 ms`; `main` prints state before `start()`, sleeps `100 ms` after `start()` and prints state, then calls `t.join()` and prints state).",
+      "answer": "**Output:**\n1. `NEW` (created, not started)\n2. `TIMED_WAITING` (inside `Thread.sleep(500)`)\n3. `TERMINATED` (after `t.join()` completes)"
+    },
+    {
+      "id": "study-ch4-extra-4",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        21
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Math Practice"
+      ],
+      "question": "A report job has a serial fraction $s = 25\\%$ ($0.25$). Using Amdahl's Law, calculate: (a) max speed-up on $N = 4$ cores, and (b) theoretical upper bound as $N \\to \\infty$.",
+      "answer": "- **(a) 4 cores:**\n$$S(4) = \\frac{1}{0.25 + \\frac{0.75}{4}} = \\frac{1}{0.25 + 0.1875} = \\frac{1}{0.4375} \\approx \\mathbf{2.29\\times}$$\n- **(b) Infinite cores ($N \\to \\infty$):**\n$$S_{\\max} = \\frac{1}{0.25} = \\mathbf{4\\times}$$"
+    },
+    {
+      "id": "study-ch4-extra-5",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        13,
+        16
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Math Practice"
+      ],
+      "question": "A 3-stage pipeline processes files at `12 files/s` (read), `5 files/s` (parse), and `25 files/s` (merge). What is the pipeline's steady-state throughput?",
+      "answer": "**`5 files/s`**.\n- Every file passes through all 3 stages sequentially, so the slowest stage (`parse` at `5 files/s`) bounds the entire pipeline."
+    },
+    {
+      "id": "study-ch5-q1",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · Shared Data"
+      ],
+      "question": "What are the two racy patterns (`read-modify-write`, `check-then-act`), and what is Goetz's Golden Rule?",
+      "answer": "- **Read-modify-write:** Read, compute, write back (`count++`, `revenue = revenue.add(r)`).\n- **Check-then-act:** Check state, then act (`map.getOrDefault(...)` followed by `map.put(...)`).\n- **Golden rule:** If >1 thread accesses a variable and ≥1 thread writes it, **every** access (reads & writes) must use the same guard."
+    },
+    {
+      "id": "study-ch5-q2",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · synchronized"
+      ],
+      "question": "How does `synchronized` work, why must getters also synchronize, and what bug happens with two different locks?",
+      "answer": "- **Monitor:** Only 1 thread holds an object's lock at a time (others are `BLOCKED`). Reentrant for the same thread; automatically released on exception.\n- **Readers need the lock:** Without synchronizing `get()`, a reader may see stale cached values.\n- **Wrong-lock bug:** Guarding `addSale` with `lockA` and `addRefund` with `lockB` allows concurrent modification of the same `revenue` field."
+    },
+    {
+      "id": "study-ch5-q3",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · Memory Model"
+      ],
+      "question": "What does `volatile` guarantee (Happens-Before, JLS §17.4.5), and why does `volatile int count; count++` still lose updates?",
+      "answer": "- **Visibility (`volatile`):** Every write to a `volatile` field happens-before every subsequent read by any thread.\n- **Why `count++` fails:** Read and write are visible, but `count++` is still 3 non-atomic steps that can interleave. Use `volatile` for flags, locks/atomics for `++`."
+    },
+    {
+      "id": "study-ch5-q4",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        11,
+        12
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · Explicit Locks"
+      ],
+      "question": "When choose `ReentrantLock` or `ReadWriteLock` over `synchronized`, and where must `unlock()` go?",
+      "answer": "- **`ReentrantLock`:** When you need `tryLock(timeout)`, fairness (`new ReentrantLock(true)`), or multiple `Condition`s. **Always** call `lock.unlock()` in `finally`.\n- **`ReadWriteLock`:** Many concurrent readers OR 1 exclusive writer—worth it when reads vastly outnumber rare writes (e.g., daily price list reload)."
+    },
+    {
+      "id": "study-ch5-q5",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Final · Conditions"
+      ],
+      "question": "Why must `wait()` / `await()` always be inside a `while` loop rather than an `if`, and what does `Condition` add?",
+      "answer": "- **`while (!condition)`:** Another thread may consume the item first, and Java permits **spurious wake-ups**, so the condition must be re-checked.\n- **`Condition`:** A separate waiting room on a `ReentrantLock` (`notFull`, `notEmpty`) so `put()` wakes only consumers (`notEmpty.signal()`)."
+    },
+    {
+      "id": "study-ch5-q6",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · Atomics & Collections"
+      ],
+      "question": "Compare `AtomicLong`, `LongAdder`, CAS, and `ConcurrentHashMap.merge()`, plus `BlockingQueue` operations.",
+      "answer": "- **`AtomicLong` / `AtomicReference`:** Lock-free single-step updates via CPU **Compare-and-Swap (CAS)** loops.\n- **`LongAdder`:** Uses striped cells to avoid contention—fastest for hot counters under heavy multi-thread writes.\n- **`ConcurrentHashMap.merge()`:** Atomic single-call update (unlike `getOrDefault` + `put` check-then-act).\n- **`BlockingQueue`:** `put`/`take` (block), `offer(t)`/`poll(t)` (timeout), `offer`/`poll` (immediate)."
+    },
+    {
+      "id": "study-ch5-q7",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        19,
+        20,
+        21
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · Synchronizers"
+      ],
+      "question": "Distinguish `CountDownLatch`, `Semaphore`, and `CyclicBarrier`.",
+      "answer": "- **`CountDownLatch(N)`:** One-shot gate; workers call `countDown()` (in `finally`), waiter blocks in `await(timeout)` until count hits `0`.\n- **`Semaphore(N)`:** Limits concurrent resource usage (e.g., max `4` open CSV files); `acquire()` before `try`, `release()` in `finally`.\n- **`CyclicBarrier(N, action)`:** Reusable rendezvous where $N$ threads wait at `await()` before proceeding together."
+    },
+    {
+      "id": "study-ch5-q8",
+      "bank": "study",
+      "week": 5,
+      "slides": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · Liveness & Stress"
+      ],
+      "question": "How do Deadlock, Livelock, and Starvation differ, how do you prevent/diagnose Deadlock, and what does a stress test prove?",
+      "answer": "- **Deadlock:** Threads `BLOCKED` forever (Coffman 4 conditions: mutual exclusion, hold-and-wait, no preemption, circular wait). Diagnose with `jcmd <pid> Thread.print`; **fix** via one **global lock order** + timeouts (`tryLock`).\n- **Livelock:** 100% CPU, threads keep yielding without progress.\n- **Starvation:** One thread never gets CPU/lock (fix: fair lock, short critical sections).\n- **Stress test:** 50 passes vs sequential oracle raises confidence, **never** proves absence of races."
+    },
+    {
+      "id": "study-ch6-q1",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · Process & Thread"
+      ],
+      "question": "Compare Program, Process, and Thread, and map OS 5-state threads to Java `Thread.State`.",
+      "answer": "- **Program:** Static file (`.jar`). **Process:** Running program with isolated memory + PID. **Thread:** Execution path inside a process; threads share the **heap** but keep private **stacks**.\n- **OS → Java `Thread.State`:** Ready/Running → `RUNNABLE`; Waiting → `BLOCKED` (monitor), `WAITING` (`join`/`wait`), `TIMED_WAITING` (`sleep`)."
+    },
+    {
+      "id": "study-ch6-q2",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        7,
+        8,
+        9
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Final · Scheduling"
+      ],
+      "question": "Compare Preemptive vs Cooperative multitasking and FCFS vs Round Robin (`4 ms` slice).",
+      "answer": "- **Preemptive (OS):** Timer interrupts threads at slice end; non-deterministic order.\n- **Cooperative (event loop / single-thread scheduler):** Task keeps CPU until it returns/yields; deterministic, but a blocking task freezes everything.\n- **Round Robin (`4 ms`):** Improves responsiveness (avg first-turn wait drops from `8 ms` to `4 ms` for `10, 4, 6 ms` tasks), at the cost of more context switches (`5` vs `2`)."
+    },
+    {
+      "id": "study-ch6-q3",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · Hardware & Switches"
+      ],
+      "question": "Why does CPU speed-up plateau at physical cores, and what is the measured cost of a platform vs virtual context switch?",
+      "answer": "- **Hardware limits:** Hyperthreads share a core, efficiency cores are slower, memory/cache is shared—so CPU pools work best at `≈ availableProcessors()`.\n- **Context switch:** Saving/restoring registers + instruction pointer (process switch also swaps memory map). Measured ping-pong cost: **~4 µs** (platform OS switch) vs **~0.6 µs** (virtual JVM switch) → hand over batches/files, not individual rows."
+    },
+    {
+      "id": "study-ch6-q4",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · Virtual & Event Loops"
+      ],
+      "question": "Compare blocking vs async callbacks, and explain why blocking inside an event loop freezes all later events.",
+      "answer": "- **Blocking vs Async:** Blocking waits for the result; async returns immediately and runs a callback later (`CompletableFuture.thenAccept`).\n- **Event loop:** One thread processes a queue of handlers cooperatively (`JavaFX`, `Node.js`). A `sleep(2000)` handler delays every queued click behind it by `2 s`."
+    },
+    {
+      "id": "study-ch6-q5",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Final · Processes & Isolation"
+      ],
+      "question": "How should Java safely run and bound a child process (`ProcessBuilder`), and when do you need a separate process?",
+      "answer": "- **Safe `ProcessBuilder`:** Read `inputReader()` **before/while** waiting (prevents pipe-buffer deadlock), call `waitFor(timeout, unit)`, then `destroyForcibly()` if `false`, and check exit code (`0` = OK, `1`/`137` = killed).\n- **Separate process:** Needed for native libraries that can crash (`halt(9)`), OOM isolation, or non-JVM languages (Python). Cost: `~0.1 s` startup + `~39 MB` RAM."
+    },
+    {
+      "id": "study-ch6-q6",
+      "bank": "study",
+      "week": 6,
+      "slides": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Final · Metrics & Back-Pressure"
+      ],
+      "question": "Define CPU utilisation, throughput, p50/p95 latency, Reactive Streams back-pressure, and virtual-thread pinning.",
+      "answer": "- **CPU utilisation:** $U_{\\text{CPU}} = \\frac{T_{\\text{CPU}}}{T_{\\text{wall}} \\times N_{\\text{logical CPUs}}}$ (low = I/O waiting; high = CPU-bound).\n- **Throughput & Latency:** Tasks/sec (`pages/s`); `p95` = 95% finished within this time.\n- **Back-pressure (`Flow.Subscriber`):** Consumer requests `request(n)` items so fast producers don't overflow memory.\n- **Pinning:** Native frames can pin a virtual thread to its carrier OS thread (detect with JFR `jdk.VirtualThreadPinned`)."
+    },
+    {
+      "id": "quiz-ch1-q1",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q1"
+      ],
+      "question": "Which Angkor Mart decision is most clearly *architectural*?",
+      "choices": [
+        "a. Whether one method uses a for-loop or a stream",
+        "b. Representing money as `BigDecimal` (scale 2, HALF_UP) everywhere instead of `double`",
+        "c. The name of a local variable in `CsvTransactionParser`",
+        "d. The indentation style of the test classes"
+      ],
+      "answer": "**Answer:** **b.** Representing money as `BigDecimal` (scale 2, HALF_UP) everywhere instead of `double`\n\n**Explanation:** Reversing the money representation touches every calculation, test, stored file and report, so its cost of change is high."
+    },
+    {
+      "id": "quiz-ch1-q2",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q2"
+      ],
+      "question": "Which part of a quality-attribute scenario makes it testable?",
+      "choices": [
+        "a. The source",
+        "b. The environment",
+        "c. The response measure",
+        "d. The artifact"
+      ],
+      "answer": "**Answer:** **c.** The response measure\n\n**Explanation:** The response measure (for example \"≤ 60 s\") is the number you can check; without it the scenario is only a wish."
+    },
+    {
+      "id": "quiz-ch1-q3",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q3"
+      ],
+      "question": "In a utility tree, which leaves are the architectural drivers?",
+      "choices": [
+        "a. All leaves, weighted equally",
+        "b. Leaves ranked (H,H) or (H,M) for importance and difficulty",
+        "c. Leaves ranked (L,H)",
+        "d. Only the security leaves"
+      ],
+      "answer": "**Answer:** **b.** Leaves ranked (H,H) or (H,M) for importance and difficulty\n\n**Explanation:** Scenarios that are both important to the business and hard to achieve shape the architecture; (H,L) ones are satisfied by ordinary good design."
+    },
+    {
+      "id": "quiz-ch1-q4",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q4"
+      ],
+      "question": "Applied: parsing is 90 % of a 20 s sequential run and parallelises perfectly. By Amdahl's law, what speed-up do 8 cores give?",
+      "choices": [
+        "a. 8.0",
+        "b. About 7.2",
+        "c. About 4.7",
+        "d. 10.0"
+      ],
+      "answer": "**Answer:** **c.** About 4.7\n\n**Explanation:** S = 1 / (0.10 + 0.90/8) = 1 / 0.2125 ≈ 4.7, so the run takes about 4.3 s; 10 is the limit for infinitely many cores."
+    },
+    {
+      "id": "quiz-ch1-q5",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q5"
+      ],
+      "question": "Applied: head office wants PDF today, Excel next week and an HTML page later, chosen by the user at run time, without changing `ReportService`. Which pattern fits best?",
+      "choices": [
+        "a. Observer",
+        "b. Strategy",
+        "c. Singleton",
+        "d. Command"
+      ],
+      "answer": "**Answer:** **b.** Strategy\n\n**Explanation:** Strategy puts each rendering algorithm behind one interface that the service calls, so formats vary without editing the client."
+    },
+    {
+      "id": "quiz-ch1-q6",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q6"
+      ],
+      "question": "Applied: `sealed interface ReportRenderer permits PdfRenderer, ExcelRenderer, HtmlRenderer`. A developer adds `final class CsvRenderer implements ReportRenderer` without touching `permits`. What happens?",
+      "choices": [
+        "a. It compiles; switches over ReportRenderer fall through to a default",
+        "b. Compilation fails: CsvRenderer is not a permitted subtype",
+        "c. It compiles, but a switch throws MatchException at run time",
+        "d. It compiles only if CsvRenderer is a record"
+      ],
+      "answer": "**Answer:** **b.** Compilation fails: CsvRenderer is not a permitted subtype\n\n**Explanation:** A sealed interface lists its permitted subtypes; any other class implementing it is a compile-time error, which is what makes switches exhaustive."
+    },
+    {
+      "id": "quiz-ch1-q7",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q7"
+      ],
+      "question": "Applied: package `engine` is used by 3 packages (Ca = 3) and uses 1 package (Ce = 1). What is its instability I = Ce / (Ca + Ce)?",
+      "choices": [
+        "a. 0.25",
+        "b. 0.75",
+        "c. 0.33",
+        "d. 3.0"
+      ],
+      "answer": "**Answer:** **a.** 0.25\n\n**Explanation:** I = 1 / (3 + 1) = 0.25: many dependants and few dependencies make it stable, so it should be abstract and change rarely."
+    },
+    {
+      "id": "quiz-ch1-q8",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q8"
+      ],
+      "question": "Which C4 diagram shows the JavaFX viewer, the report batch job and the report store as separate boxes?",
+      "choices": [
+        "a. Context",
+        "b. Container",
+        "c. Component",
+        "d. Code"
+      ],
+      "answer": "**Answer:** **b.** Container\n\n**Explanation:** Containers are separately runnable or deployable units and data stores; the context diagram shows only the whole system."
+    },
+    {
+      "id": "quiz-ch1-q9",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q9"
+      ],
+      "question": "In ATAM, a broker between ingest and engine improves availability but adds latency and operating cost. What is it?",
+      "choices": [
+        "a. A sensitivity point",
+        "b. A non-risk",
+        "c. A trade-off point",
+        "d. A business driver"
+      ],
+      "answer": "**Answer:** **c.** A trade-off point\n\n**Explanation:** A trade-off point affects several quality attributes in opposite directions; a sensitivity point affects mainly one."
+    },
+    {
+      "id": "quiz-ch1-q10",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q10"
+      ],
+      "question": "Applied: `ReportService.sendMonthly` contains `new SmtpMailer(\"smtp…\").send(…)`. Which principle is violated, and what is the fix?",
+      "choices": [
+        "a. Liskov substitution: make SmtpMailer final",
+        "b. Dependency inversion: inject a listener or notifier interface through the constructor",
+        "c. Interface segregation: add more methods to SmtpMailer",
+        "d. Open/closed: seal the ReportService class"
+      ],
+      "answer": "**Answer:** **b.** Dependency inversion: inject a listener or notifier interface through the constructor\n\n**Explanation:** The policy (the service) depends on a concrete detail; injecting an abstraction makes it testable with a lambda and lets the composition root choose the mailer."
+    },
+    {
+      "id": "quiz-ch2-q1",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q1"
+      ],
+      "question": "In classic MVC, how does a view learn that the model changed?",
+      "choices": [
+        "a. The controller copies the new data into every view",
+        "b. The view registers as an observer and the model notifies it",
+        "c. The view polls the model on a timer",
+        "d. The model calls methods of the concrete view class"
+      ],
+      "answer": "**Answer:** **b.** The view registers as an observer and the model notifies it\n\n**Explanation:** The model only knows a listener interface (Observer), so any number of views can follow it without the model depending on them."
+    },
+    {
+      "id": "quiz-ch2-q2",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q2"
+      ],
+      "question": "A JavaFX button handler lists the CSV files, splits each line, skips other branches and sums revenue before setting a label. Which smell is this?",
+      "choices": [
+        "a. Anaemic model",
+        "b. Fat controller",
+        "c. Lapsed listener",
+        "d. Passive view"
+      ],
+      "answer": "**Answer:** **b.** Fat controller\n\n**Explanation:** I/O, parsing, filtering and totals belong in the model and domain classes; the controller should only translate input and delegate."
+    },
+    {
+      "id": "quiz-ch2-q3",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q3"
+      ],
+      "question": "With the SalesModel from the slides: `model.addListener(e -> count++); model.load(dir, YearMonth.of(2026, 9)); model.selectBranch(\"PNH\"); model.selectBranch(\"PNH\");` What is `count`?",
+      "choices": [
+        "a. 1",
+        "b. 2",
+        "c. 3",
+        "d. 0"
+      ],
+      "answer": "**Answer:** **b.** 2\n\n**Explanation:** load fires MonthLoaded, the first selectBranch fires BranchSelected, and the second is ignored because the branch did not change."
+    },
+    {
+      "id": "quiz-ch2-q4",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q4"
+      ],
+      "question": "A team must unit-test every piece of display text (money format, status line) without starting any UI toolkit. Which structure fits best?",
+      "choices": [
+        "a. Classic MVC where the view observes the model and formats itself",
+        "b. Supervising controller with data binding for simple fields",
+        "c. Passive view (MVP): the presenter pushes preformatted values into a screen interface",
+        "d. Smart UI with everything in the handlers"
+      ],
+      "answer": "**Answer:** **c.** Passive view (MVP): the presenter pushes preformatted values into a screen interface\n\n**Explanation:** In a passive view all formatting and decisions sit in the presenter, which a fake screen can test completely."
+    },
+    {
+      "id": "quiz-ch2-q5",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q5"
+      ],
+      "question": "Which component is the front controller in Spring MVC?",
+      "choices": [
+        "a. DispatcherServlet",
+        "b. The @Controller class",
+        "c. The ViewResolver",
+        "d. The Thymeleaf template engine"
+      ],
+      "answer": "**Answer:** **a.** DispatcherServlet\n\n**Explanation:** Every request enters the DispatcherServlet, which asks the HandlerMapping for a handler and later resolves and renders the view."
+    },
+    {
+      "id": "quiz-ch2-q6",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q6"
+      ],
+      "question": "In the Lab-02 package design, which package is allowed to import `javafx.*`?",
+      "choices": [
+        "a. model",
+        "b. ui (SalesModel, ReportController)",
+        "c. ui.fx",
+        "d. ingest"
+      ],
+      "answer": "**Answer:** **c.** ui.fx\n\n**Explanation:** Only the toolkit adapters (ui.fx, ui.swing) may use a toolkit; the architecture test fails if model, ingest, engine, ui or ui.mvp import one."
+    },
+    {
+      "id": "quiz-ch2-q7",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q7"
+      ],
+      "question": "Why does `InputRules.month(text, clock)` take a `Clock` parameter?",
+      "choices": [
+        "a. JavaFX needs a clock to validate text fields",
+        "b. So tests can fix \"now\" and stay deterministic",
+        "c. To convert the time zone of the CSV dates",
+        "d. YearMonth cannot be parsed without a clock"
+      ],
+      "answer": "**Answer:** **b.** So tests can fix \"now\" and stay deterministic\n\n**Explanation:** The \"future month\" rule depends on the current date; a fixed Clock makes the test give the same result on every day."
+    },
+    {
+      "id": "quiz-ch2-q8",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q8"
+      ],
+      "question": "What is an anaemic domain model?",
+      "choices": [
+        "a. Classes with data and accessors only, while the rules live in controllers or services",
+        "b. A model too large to fit in memory",
+        "c. A model without any listeners",
+        "d. A model that uses BigDecimal instead of double"
+      ],
+      "answer": "**Answer:** **a.** Classes with data and accessors only, while the rules live in controllers or services\n\n**Explanation:** Fowler (2003): behaviour separated from data gets copied into several callers, which then disagree."
+    },
+    {
+      "id": "quiz-ch2-q9",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q9"
+      ],
+      "question": "Each report tab creates a view that calls `model.addListener(this)` in its constructor and never removes it. What happens after 200 tabs are opened and closed?",
+      "choices": [
+        "a. The garbage collector frees the closed views automatically",
+        "b. The closed views stay reachable from the model and keep receiving events",
+        "c. The model throws ConcurrentModificationException",
+        "d. Only the most recent view receives events"
+      ],
+      "answer": "**Answer:** **b.** The closed views stay reachable from the model and keep receiving events\n\n**Explanation:** The listener list holds strong references: a lapsed listener leaks memory and keeps doing work for windows nobody sees."
+    },
+    {
+      "id": "quiz-ch2-q10",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q10"
+      ],
+      "question": "In Swing's model-delegate architecture, what does the UI delegate (for example `BasicTableUI`) combine?",
+      "choices": [
+        "a. Model and view",
+        "b. View and controller",
+        "c. Model and controller",
+        "d. Controller and persistence"
+      ],
+      "answer": "**Answer:** **b.** View and controller\n\n**Explanation:** The delegate paints the component and handles its input events, while the TableModel stays a separate model."
+    },
+    {
+      "id": "quiz-ch3-q1",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q1"
+      ],
+      "question": "In the Angkor Mart viewer, which responsibility belongs to the ViewModel?",
+      "choices": [
+        "a. Laying out the table and the filter bar",
+        "b. Deciding whether the Generate button is enabled",
+        "c. Computing line revenue as quantity × unit price − discount",
+        "d. Choosing the font of the chain total"
+      ],
+      "answer": "**Answer:** **b.** Deciding whether the Generate button is enabled\n\n**Explanation:** Enabled state is presentation logic: the ViewModel computes canGenerate and the view only binds disable to it."
+    },
+    {
+      "id": "quiz-ch3-q2",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q2"
+      ],
+      "question": "What does this print? `var a = new SimpleStringProperty(\"PNH\"); var b = new SimpleStringProperty(\"REP\"); a.bindBidirectional(b); System.out.println(a.get());`",
+      "choices": [
+        "a. PNH",
+        "b. REP",
+        "c. null",
+        "d. It throws: a bound value cannot be set"
+      ],
+      "answer": "**Answer:** **b.** REP\n\n**Explanation:** bindBidirectional copies the argument's value into the receiver when the binding starts, so a becomes REP."
+    },
+    {
+      "id": "quiz-ch3-q3",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q3"
+      ],
+      "question": "`canGenerate` is a `Bindings.createBooleanBinding` on `branches` with no listeners attached. After `branches.set(1); branches.set(2); branches.set(3); canGenerate.get();`, how often has its lambda run?",
+      "choices": [
+        "a. Once",
+        "b. Three times",
+        "c. Four times",
+        "d. Never"
+      ],
+      "answer": "**Answer:** **a.** Once\n\n**Explanation:** Bindings are lazy: each set only invalidates the binding, and the single get() computes the value once."
+    },
+    {
+      "id": "quiz-ch3-q4",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q4"
+      ],
+      "question": "Which listener forces a binding to be recomputed on every change of its dependencies?",
+      "choices": [
+        "a. InvalidationListener",
+        "b. ListChangeListener",
+        "c. ChangeListener",
+        "d. WeakInvalidationListener"
+      ],
+      "answer": "**Answer:** **c.** ChangeListener\n\n**Explanation:** A ChangeListener needs the old and new value, so the binding must be evaluated after every invalidation."
+    },
+    {
+      "id": "quiz-ch3-q5",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q5"
+      ],
+      "question": "A ViewModel runs `Thread.ofVirtual().start(() -> status.set(\"Loaded\"));` and `status` is bound to a Label's text. What is wrong?",
+      "choices": [
+        "a. Nothing, properties are thread-safe",
+        "b. Virtual threads cannot write properties",
+        "c. A UI-bound property is changed off the FX Application Thread",
+        "d. The binding is garbage collected"
+      ],
+      "answer": "**Answer:** **c.** A UI-bound property is changed off the FX Application Thread\n\n**Explanation:** The change propagates to the Label on the worker thread; UI state must only change on the FX thread, for example via Task callbacks."
+    },
+    {
+      "id": "quiz-ch3-q6",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q6"
+      ],
+      "question": "A plain JUnit test (no toolkit started) calls `Platform.runLater(() -> {})`. What happens?",
+      "choices": [
+        "a. The runnable runs on the test thread",
+        "b. The runnable is silently dropped",
+        "c. IllegalStateException: Toolkit not initialized",
+        "d. The test waits until a window opens"
+      ],
+      "answer": "**Answer:** **c.** IllegalStateException: Toolkit not initialized\n\n**Explanation:** runLater needs the JavaFX toolkit; that is why the ViewModel uses a BackgroundJobs port instead of Platform or Task."
+    },
+    {
+      "id": "quiz-ch3-q7",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q7"
+      ],
+      "question": "Why does `ReportViewModel` take a `java.time.Clock` in its constructor?",
+      "choices": [
+        "a. To time the report generation",
+        "b. So the \"month in the future\" rule is deterministic in tests",
+        "c. Because YearMonth requires a Clock",
+        "d. To schedule the background task"
+      ],
+      "answer": "**Answer:** **b.** So the \"month in the future\" rule is deterministic in tests\n\n**Explanation:** Whether 2026-10 is in the future depends on today; a fixed Clock makes the rule testable."
+    },
+    {
+      "id": "quiz-ch3-q8",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q8"
+      ],
+      "question": "A team maintains a Swing application (no binding engine) and wants its presentation logic unit-tested. Which pattern fits best?",
+      "choices": [
+        "a. MVVM with hand-written bindings everywhere",
+        "b. MVP with a passive view",
+        "c. Autonomous view",
+        "d. Web MVC with a front controller"
+      ],
+      "answer": "**Answer:** **b.** MVP with a passive view\n\n**Explanation:** Without a binding engine, a presenter talking to a view interface gives testability without writing a binding framework."
+    },
+    {
+      "id": "quiz-ch3-q9",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q9"
+      ],
+      "question": "Loading a month on the FX Application Thread blocks it for about 500 ms. At 60 Hz, roughly how many frames are not painted?",
+      "choices": [
+        "a. About 3",
+        "b. About 8",
+        "c. About 30",
+        "d. About 500"
+      ],
+      "answer": "**Answer:** **c.** About 30\n\n**Explanation:** A frame lasts 1000 / 60 ≈ 16.7 ms, and 500 / 16.7 ≈ 30 frames are lost."
+    },
+    {
+      "id": "quiz-ch3-q10",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q10"
+      ],
+      "question": "In an Android Jetpack ViewModel, what usually plays the role of the JavaFX properties the view observes?",
+      "choices": [
+        "a. Intent extras",
+        "b. StateFlow (or LiveData)",
+        "c. SharedPreferences",
+        "d. Fragment arguments"
+      ],
+      "answer": "**Answer:** **b.** StateFlow (or LiveData)\n\n**Explanation:** Jetpack ViewModels expose observable state as StateFlow or LiveData, collected by the UI."
+    },
+    {
+      "id": "quiz-ch4-q1",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.4 Quiz Q1"
+      ],
+      "question": "What is the difference between `t.start()` and `t.run()` on a `Thread t`?",
+      "choices": [
+        "a. start() runs the job on a new thread; run() runs it on the thread that calls it",
+        "b. There is no difference",
+        "c. run() starts a new thread; start() only creates it",
+        "d. start() waits until the job has finished"
+      ],
+      "answer": "**Answer:** **a.** start() runs the job on a new thread; run() runs it on the thread that calls it\n\n**Explanation:** start() asks the JVM to create a new thread that then calls run(); calling run() yourself is a normal method call on the current thread."
+    },
+    {
+      "id": "quiz-ch4-q2",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.4 Quiz Q2"
+      ],
+      "question": "What can this code print? `Thread t = new Thread(() -> System.out.println(\"B\")); t.start(); System.out.println(\"A\"); t.join(); System.out.println(\"C\");`",
+      "choices": [
+        "a. Always A B C",
+        "b. Always B A C",
+        "c. A B C or B A C, but C is always last",
+        "d. A, B and C in any order"
+      ],
+      "answer": "**Answer:** **c.** A B C or B A C, but C is always last\n\n**Explanation:** A and B are printed by two different threads, so the scheduler decides their order; C comes after join(), which waits until B has been printed."
+    },
+    {
+      "id": "quiz-ch4-q3",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.4 Quiz Q3"
+      ],
+      "question": "Two threads each run `for (int i = 0; i < 1000; i++) count++;` on the same `static int count`. After both `join()` calls, what can main print?",
+      "choices": [
+        "a. Always 2000",
+        "b. A value up to 2000, often less",
+        "c. Always 1000",
+        "d. Nothing: the code does not compile"
+      ],
+      "answer": "**Answer:** **b.** A value up to 2000, often less\n\n**Explanation:** count++ is read, add 1, write back; when both threads read the same value, one update is lost: a race condition."
+    },
+    {
+      "id": "quiz-ch4-q4",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.4 Quiz Q4"
+      ],
+      "question": "A task submitted to an `ExecutorService` throws an exception. What does `future.get()` do?",
+      "choices": [
+        "a. It returns null",
+        "b. It throws an ExecutionException whose getCause() is the exception of the task",
+        "c. It stops the whole program",
+        "d. It runs the task again"
+      ],
+      "answer": "**Answer:** **b.** It throws an ExecutionException whose getCause() is the exception of the task\n\n**Explanation:** The pool keeps the exception in the Future; get() rethrows it wrapped in an ExecutionException."
+    },
+    {
+      "id": "quiz-ch4-q5",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.4 Quiz Q5"
+      ],
+      "question": "Which work gains the most from virtual threads?",
+      "choices": [
+        "a. Parsing 450,000 rows that are already in memory",
+        "b. 10,000 tasks that each wait 100 ms for an answer from a branch server",
+        "c. Sorting one big list",
+        "d. One loop that adds up numbers"
+      ],
+      "answer": "**Answer:** **b.** 10,000 tasks that each wait 100 ms for an answer from a branch server\n\n**Explanation:** Virtual threads make waiting cheap, so thousands can wait at the same time; computing is still limited by the number of cores."
+    },
+    {
+      "id": "quiz-ch4-q6",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.4 Quiz Q6"
+      ],
+      "question": "A producer-consumer program starts 3 consumers, but the producer puts only 1 poison pill in the queue. What happens?",
+      "choices": [
+        "a. All three consumers stop",
+        "b. One consumer stops; the other two wait in take() forever and the program never ends",
+        "c. The queue throws an exception",
+        "d. The JVM stops the other consumers"
+      ],
+      "answer": "**Answer:** **b.** One consumer stops; the other two wait in take() forever and the program never ends\n\n**Explanation:** Each consumer stops only when it takes a pill itself, so the number of pills must equal the number of consumers."
+    },
+    {
+      "id": "quiz-ch4-q7",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "meta": [
+        "Ch.4 Quiz Q7"
+      ],
+      "question": "A report program has a serial part of 20 % that cannot be split. By Amdahl's law, what is the best possible speed-up on 4 cores?",
+      "choices": [
+        "a. 4",
+        "b. 2.5",
+        "c. 3.2",
+        "d. 5"
+      ],
+      "answer": "**Answer:** **b.** 2.5\n\n**Explanation:** S(4) = 1 / (0.20 + 0.80 / 4) = 1 / 0.40 = 2.5."
+    },
+    {
+      "id": "quiz-ch4-q8",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.4 Quiz Q8"
+      ],
+      "question": "In `PoolReportEngine`, each task creates its own `MonthAggregator` and returns it, and main merges the results after `get()`. Why is no lock needed?",
+      "choices": [
+        "a. MonthAggregator is thread-safe",
+        "b. Each aggregator is used by one thread only (confinement), and main merges after the tasks have finished",
+        "c. An ExecutorService adds locks automatically",
+        "d. Because BigDecimal is immutable"
+      ],
+      "answer": "**Answer:** **b.** Each aggregator is used by one thread only (confinement), and main merges after the tasks have finished\n\n**Explanation:** Nothing changing is shared while the tasks run; the Future hands each result over to main once."
+    },
+    {
+      "id": "quiz-ch4-q9",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "meta": [
+        "Ch.4 Quiz Q9"
+      ],
+      "question": "A pipeline has three stages, one thread each: read (10 files/s), parse (4 files/s) and merge (20 files/s). About how many files per second does it handle?",
+      "choices": [
+        "a. About 4: the speed of the slowest stage",
+        "b. 34: the sum",
+        "c. About 11: the average",
+        "d. 20: the fastest stage"
+      ],
+      "answer": "**Answer:** **a.** About 4: the speed of the slowest stage\n\n**Explanation:** Every file passes through every stage, so the slowest stage sets the pace of the whole pipeline."
+    },
+    {
+      "id": "quiz-ch4-q10",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.4 Quiz Q10"
+      ],
+      "question": "What is wrong here? `List<SaleTransaction> big = new ArrayList<>(); txs.parallelStream().filter(tx -> tx.quantity() == 4).forEach(tx -> big.add(tx));`",
+      "choices": [
+        "a. Nothing, it is correct",
+        "b. Many threads add to one ArrayList at the same time, so the size can be wrong or an exception is thrown; use toList()",
+        "c. filter cannot be used on a parallel stream",
+        "d. It is correct but slower than a loop"
+      ],
+      "answer": "**Answer:** **b.** Many threads add to one ArrayList at the same time, so the size can be wrong or an exception is thrown; use toList()\n\n**Explanation:** ArrayList is not thread-safe; let the stream build the result with toList() or collect."
+    },
+    {
+      "id": "quiz-ch5-q1",
+      "bank": "quiz",
+      "week": 5,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.5 Quiz Q1"
+      ],
+      "question": "Two threads each run `for (int i = 0; i < 1000; i++) count++;` on the same `static int count = 0`, with no lock. Both are started and joined. What can the program print?",
+      "choices": [
+        "a. Always 2000",
+        "b. 2000 or a smaller number, different from run to run",
+        "c. Always a number smaller than 2000",
+        "d. A number bigger than 2000"
+      ],
+      "answer": "**Answer:** **b.** 2000 or a smaller number, different from run to run\n\n**Explanation:** count++ is read, add, write; when the threads overlap one write can overwrite the other, but no increment is ever counted twice."
+    },
+    {
+      "id": "quiz-ch5-q2",
+      "bank": "quiz",
+      "week": 5,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.5 Quiz Q2"
+      ],
+      "question": "A class has `public synchronized void add()` and `public synchronized long total()`. What does `synchronized` guarantee for one object of this class?",
+      "choices": [
+        "a. Only one thread at a time can run either method on that object",
+        "b. Both methods run faster",
+        "c. The methods can never throw an exception",
+        "d. Each thread gets its own copy of the fields"
+      ],
+      "answer": "**Answer:** **a.** Only one thread at a time can run either method on that object\n\n**Explanation:** Both methods use the lock of this, so only the thread that holds it can be inside either method, and it sees the writes made under the same lock."
+    },
+    {
+      "id": "quiz-ch5-q3",
+      "bank": "quiz",
+      "week": 5,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.5 Quiz Q3"
+      ],
+      "question": "Spot the bug: `static boolean stop;` A worker runs `while (!stop) { rows++; }` and main later sets `stop = true`. The worker sometimes never stops. What is the smallest correct fix?",
+      "choices": [
+        "a. Add `Thread.sleep(100)` in main before setting the flag",
+        "b. Make `rows` a `long` instead of an `int`",
+        "c. Declare the field `static volatile boolean stop`",
+        "d. Call `worker.start()` twice"
+      ],
+      "answer": "**Answer:** **c.** Declare the field `static volatile boolean stop`\n\n**Explanation:** A volatile write is visible to every later read of the field, so the worker must see stop = true."
+    },
+    {
+      "id": "quiz-ch5-q4",
+      "bank": "quiz",
+      "week": 5,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.5 Quiz Q4"
+      ],
+      "question": "Where should `lock.unlock()` of a `ReentrantLock` be called?",
+      "choices": [
+        "a. At the end of the try block",
+        "b. In a finally block after the try that follows lock()",
+        "c. Nowhere: it unlocks itself at the end of the method",
+        "d. In the catch block only"
+      ],
+      "answer": "**Answer:** **b.** In a finally block after the try that follows lock()\n\n**Explanation:** Only finally runs on every path, so the lock is released even when the critical section throws an exception."
+    },
+    {
+      "id": "quiz-ch5-q5",
+      "bank": "quiz",
+      "week": 5,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.5 Quiz Q5"
+      ],
+      "question": "Why is `wait()` called inside `while (report == null)` and not inside `if (report == null)`?",
+      "choices": [
+        "a. Because wait() only compiles inside a loop",
+        "b. Because a while loop holds the lock forever",
+        "c. Because it makes the method faster",
+        "d. Because after waking up the condition can be false again, so it must be checked again"
+      ],
+      "answer": "**Answer:** **d.** Because after waking up the condition can be false again, so it must be checked again\n\n**Explanation:** Another thread may take the report first, and rare spurious wake-ups are allowed, so the condition is re-checked after every wake-up."
+    },
+    {
+      "id": "quiz-ch5-q6",
+      "bank": "quiz",
+      "week": 5,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.5 Quiz Q6"
+      ],
+      "question": "Many threads count processed rows in a shared `long rows`. Which change makes the counting correct *without* writing a lock?",
+      "choices": [
+        "a. Use `AtomicLong rows` and call `rows.incrementAndGet()`",
+        "b. Declare `volatile long rows` and keep `rows++`",
+        "c. Use `Long rows` instead of `long rows`",
+        "d. Use `rows = rows + 1` instead of `rows++`"
+      ],
+      "answer": "**Answer:** **a.** Use `AtomicLong rows` and call `rows.incrementAndGet()`\n\n**Explanation:** incrementAndGet is one atomic step built on compare-and-swap; volatile alone does not make the three steps of ++ atomic."
+    },
+    {
+      "id": "quiz-ch5-q7",
+      "bank": "quiz",
+      "week": 5,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.5 Quiz Q7"
+      ],
+      "question": "Eight threads run `int old = map.getOrDefault(\"Grocery\", 0); map.put(\"Grocery\", old + 1);` on one `ConcurrentHashMap`. What happens?",
+      "choices": [
+        "a. It is always correct because ConcurrentHashMap is thread-safe",
+        "b. It throws ConcurrentModificationException",
+        "c. Updates can be lost: get and put are two separate atomic calls",
+        "d. It deadlocks"
+      ],
+      "answer": "**Answer:** **c.** Updates can be lost: get and put are two separate atomic calls\n\n**Explanation:** Each call is safe, but the pair is a check-then-act; map.merge(\"Grocery\", 1, Integer::sum) does the whole update in one atomic step."
+    },
+    {
+      "id": "quiz-ch5-q8",
+      "bank": "quiz",
+      "week": 5,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.5 Quiz Q8"
+      ],
+      "question": "The report engine starts 90 file tasks, but the operating system should never have more than 4 CSV files open at the same time. Which tool fits best?",
+      "choices": [
+        "a. `CountDownLatch(4)`",
+        "b. `Semaphore(4)`",
+        "c. `CyclicBarrier(4)`",
+        "d. `volatile int open`"
+      ],
+      "answer": "**Answer:** **b.** `Semaphore(4)`\n\n**Explanation:** A semaphore with 4 permits lets at most 4 threads past acquire() until they release()."
+    },
+    {
+      "id": "quiz-ch5-q9",
+      "bank": "quiz",
+      "week": 5,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.5 Quiz Q9"
+      ],
+      "question": "Clerk 1 runs `synchronized (pnh) { synchronized (rep) { … } }` and clerk 2 runs `synchronized (rep) { synchronized (pnh) { … } }` at the same time. What can happen, and what is the fix?",
+      "choices": [
+        "a. Nothing bad: synchronized blocks can always be nested",
+        "b. A lost update; fix it with volatile",
+        "c. A deadlock; fix it with Thread.sleep between the two blocks",
+        "d. A deadlock; fix it by taking the locks in one global order, for example PNH before REP, in both clerks"
+      ],
+      "answer": "**Answer:** **d.** A deadlock; fix it by taking the locks in one global order, for example PNH before REP, in both clerks\n\n**Explanation:** Each clerk can hold one lock and wait for the other, a cycle; a single lock order makes the cycle impossible."
+    },
+    {
+      "id": "quiz-ch5-q10",
+      "bank": "quiz",
+      "week": 5,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.5 Quiz Q10"
+      ],
+      "question": "A stress test runs the concurrent engine 50 times and compares each result with `SequentialReportEngine`. All 50 runs pass. What can you conclude?",
+      "choices": [
+        "a. A race is now less likely, but not proven absent",
+        "b. The engine has no race condition",
+        "c. The engine is faster than the sequential one",
+        "d. The test is wrong because concurrent code cannot be tested"
+      ],
+      "answer": "**Answer:** **a.** A race is now less likely, but not proven absent\n\n**Explanation:** A stress test only tries some timings; it raises confidence but cannot prove that no unlucky interleaving exists."
+    },
+    {
+      "id": "quiz-ch6-q1",
+      "bank": "quiz",
+      "week": 6,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.6 Quiz Q1"
+      ],
+      "question": "What do two threads of the same process share that two separate processes do not share?",
+      "choices": [
+        "a. Their stacks",
+        "b. The heap (the objects in memory)",
+        "c. Nothing: threads are separated like processes",
+        "d. Their exit codes"
+      ],
+      "answer": "**Answer:** **b.** The heap (the objects in memory)\n\n**Explanation:** Threads of one process share its heap and open files; each thread has its own stack, and separate processes share no memory."
+    },
+    {
+      "id": "quiz-ch6-q2",
+      "bank": "quiz",
+      "week": 6,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.6 Quiz Q2"
+      ],
+      "question": "A thread is inside Thread.sleep(300). What does worker.getState() return at that moment?",
+      "choices": [
+        "a. RUNNABLE",
+        "b. BLOCKED",
+        "c. TIMED_WAITING",
+        "d. TERMINATED"
+      ],
+      "answer": "**Answer:** **c.** TIMED_WAITING\n\n**Explanation:** A sleeping thread waits for a fixed time, which Java shows as TIMED_WAITING (we printed it on the thread states slide)."
+    },
+    {
+      "id": "quiz-ch6-q3",
+      "bank": "quiz",
+      "week": 6,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.6 Quiz Q3"
+      ],
+      "question": "What does \"preemptive multitasking\" mean?",
+      "choices": [
+        "a. The operating system can stop a running thread, for example when its time slice ends, and run another one",
+        "b. Each task runs until it gives control back by itself",
+        "c. Only one program can run at a time",
+        "d. Threads always run in the order they were started"
+      ],
+      "answer": "**Answer:** **a.** The operating system can stop a running thread, for example when its time slice ends, and run another one\n\n**Explanation:** In preemptive multitasking a timer lets the OS take the core away from a thread; in cooperative multitasking the task must give it back."
+    },
+    {
+      "id": "quiz-ch6-q4",
+      "bank": "quiz",
+      "week": 6,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "meta": [
+        "Ch.6 Quiz Q4"
+      ],
+      "question": "Round robin with a 4 ms time slice on one core. Read (10 ms), render (4 ms) and compute (6 ms) are ready at t = 0 in that order. When does render finish?",
+      "choices": [
+        "a. At 4 ms",
+        "b. At 8 ms",
+        "c. At 14 ms",
+        "d. At 18 ms"
+      ],
+      "answer": "**Answer:** **b.** At 8 ms\n\n**Explanation:** Read runs from 0 to 4 ms, then render runs its whole 4 ms from 4 to 8 ms."
+    },
+    {
+      "id": "quiz-ch6-q5",
+      "bank": "quiz",
+      "week": 6,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.6 Quiz Q5"
+      ],
+      "question": "Two threads run on a computer with ONE core. Which statement is correct?",
+      "choices": [
+        "a. They run in parallel",
+        "b. Only one of them can ever start",
+        "c. They need virtual threads to run at all",
+        "d. They run concurrently (taking turns) but not in parallel"
+      ],
+      "answer": "**Answer:** **d.** They run concurrently (taking turns) but not in parallel\n\n**Explanation:** One core can run only one thread at an instant, so the threads take turns: concurrency without parallelism."
+    },
+    {
+      "id": "quiz-ch6-q6",
+      "bank": "quiz",
+      "week": 6,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "meta": [
+        "Ch.6 Quiz Q6"
+      ],
+      "question": "10,000 tasks each wait 100 ms (no computing). They run on a fixed pool of 200 platform threads. About how long does it take at least?",
+      "choices": [
+        "a. 0.1 s",
+        "b. 0.5 s",
+        "c. 5 s",
+        "d. 50 s"
+      ],
+      "answer": "**Answer:** **c.** 5 s\n\n**Explanation:** Only 200 tasks can wait at once: 10,000 / 200 = 50 rounds of 100 ms = 5 s (we measured about 5 s)."
+    },
+    {
+      "id": "quiz-ch6-q7",
+      "bank": "quiz",
+      "week": 6,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.6 Quiz Q7"
+      ],
+      "question": "One event-loop thread gets three events in this order: \"Load PNH\", then a handler that calls sleep(2000), then \"Load REP\". When is \"Load REP\" handled?",
+      "choices": [
+        "a. About 2 s later, after the sleeping handler returns",
+        "b. Immediately, at the same time as \"Load PNH\"",
+        "c. Never, the loop stops after a sleep",
+        "d. Before \"Load PNH\", because it is shorter"
+      ],
+      "answer": "**Answer:** **a.** About 2 s later, after the sleeping handler returns\n\n**Explanation:** One loop thread runs one handler at a time, so the blocking handler delays every event behind it."
+    },
+    {
+      "id": "quiz-ch6-q8",
+      "bank": "quiz",
+      "week": 6,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Ch.6 Quiz Q8"
+      ],
+      "question": "A parent calls child.waitFor(2, TimeUnit.SECONDS) and it returns false. What should the parent do?",
+      "choices": [
+        "a. Call waitFor() again without a timeout",
+        "b. Read the exit code with exitValue() at once",
+        "c. Ignore it, the child will stop by itself",
+        "d. Kill the child with destroyForcibly() and treat that branch as failed"
+      ],
+      "answer": "**Answer:** **d.** Kill the child with destroyForcibly() and treat that branch as failed\n\n**Explanation:** false means the child is still running after the timeout; the parent must kill it so that it never hangs itself, and handle the failure."
+    },
+    {
+      "id": "quiz-ch6-q9",
+      "bank": "quiz",
+      "week": 6,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.6 Quiz Q9"
+      ],
+      "question": "Which part of the report system most clearly needs a separate process?",
+      "choices": [
+        "a. Downloading 90 day files from the branch servers",
+        "b. Adding up the revenue of one branch",
+        "c. Rendering PDFs with a native library that sometimes crashes",
+        "d. Updating a progress bar in the UI"
+      ],
+      "answer": "**Answer:** **c.** Rendering PDFs with a native library that sometimes crashes\n\n**Explanation:** A native crash ends the whole JVM; a separate process contains the crash, and the parent can see the exit code and try again."
+    },
+    {
+      "id": "quiz-ch6-q10",
+      "bank": "quiz",
+      "week": 6,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "meta": [
+        "Ch.6 Quiz Q10"
+      ],
+      "question": "A JVM used 12 s of CPU time during 2 s of wall time on a machine with 24 logical CPUs. What is its CPU utilisation?",
+      "choices": [
+        "a. 6 %",
+        "b. 25 %",
+        "c. 50 %",
+        "d. 600 %"
+      ],
+      "answer": "**Answer:** **b.** 25 %\n\n**Explanation:** CPU utilisation = CPU time / (wall time × logical CPUs) = 12 / (2 × 24) = 0.25 = 25 %."
+    },
+    {
+      "id": "rem-ch1-1",
+      "bank": "remember",
+      "week": 1,
+      "slides": [
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Rule"
+      ],
+      "question": "What is Booch's rule for distinguishing architecture from local design?",
+      "answer": "Architecture is the design that is **expensive to change** (touches many modules, stored data, other teams, or external contracts). Example: `BigDecimal` vs `double` for money."
+    },
+    {
+      "id": "rem-ch1-2",
+      "bank": "remember",
+      "week": 1,
+      "slides": [
+        6,
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Rule"
+      ],
+      "question": "Which part of a quality-attribute scenario makes it testable, and which utility-tree leaves drive architecture?",
+      "answer": "The **response measure** (a concrete number) makes it testable; **`(H,H)` and `(H,M)`** leaves in the utility tree are the architectural drivers."
+    },
+    {
+      "id": "rem-ch1-3",
+      "bank": "remember",
+      "week": 1,
+      "slides": [
+        10,
+        21
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Formulas"
+      ],
+      "question": "Recall Package Instability $I$ and Amdahl's Law $S(N)$ + upper bound $S_{\\max}$.",
+      "answer": "- Package Instability: $I = \\frac{C_e}{C_a + C_e}$\n- Amdahl's Law: $S(N) = \\frac{1}{s + \\frac{1-s}{N}}$, $\\quad S_{\\max} = \\frac{1}{s}$"
+    },
+    {
+      "id": "rem-ch1-4",
+      "bank": "remember",
+      "week": 1,
+      "slides": [
+        22,
+        24,
+        25
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Docs & ATAM"
+      ],
+      "question": "Recall C4 Level 2 vs packages, ADR immutability, and ATAM Sensitivity vs Trade-off point.",
+      "answer": "- **C4 L2 Container:** Separately runnable/data-storing unit (not a Java package).\n- **ADR:** Never edit an accepted ADR; **supersede** it with a new one.\n- **ATAM:** Sensitivity = affects 1 attribute; Trade-off = pulls multiple attributes in opposite directions."
+    },
+    {
+      "id": "rem-ch2-1",
+      "bank": "remember",
+      "week": 2,
+      "slides": [
+        4,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "MVC"
+      ],
+      "question": "What is the #1 dependency rule in MVC and the 2 Observer safeguards in `SalesModel`?",
+      "answer": "- **Model depends on zero UI/controller/toolkit classes.**\n- Safeguards: (1) **\"No change, no event\"** guard prevents echo loops; (2) **`removeListener()`** prevents lapsed-listener memory leaks."
+    },
+    {
+      "id": "rem-ch2-2",
+      "bank": "remember",
+      "week": 2,
+      "slides": [
+        9,
+        12,
+        15
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Variants"
+      ],
+      "question": "Match each presentation variant to its key mechanism: Classic MVC, Web MVC, and MVP Passive View.",
+      "answer": "- **Classic MVC:** View observes Model and pulls state.\n- **Web MVC (`DispatcherServlet`):** Front controller per HTTP request, no Observer push.\n- **MVP Passive View:** Presenter formats all strings and pushes into a setter-only `ReportScreen` interface."
+    },
+    {
+      "id": "rem-ch2-3",
+      "bank": "remember",
+      "week": 2,
+      "slides": [
+        16,
+        18,
+        21
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Testing"
+      ],
+      "question": "Which packages must stay toolkit-free, and what 3 test tools replace JavaFX/real time/real folders?",
+      "answer": "- **Toolkit-free:** `model`, `ingest`, `engine`, `ui`, `ui.mvp` (only `ui.fx`/`ui.swing`/`web` import toolkits).\n- **Test tools:** Recording **fake** interfaces, **`Clock.fixed`**, and JUnit **`@TempDir`**."
+    },
+    {
+      "id": "rem-ch2-4",
+      "bank": "remember",
+      "week": 2,
+      "slides": [
+        22
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Smells"
+      ],
+      "question": "Name the 3 classic ways MVC decays.",
+      "answer": "1. **Fat Controller** (I/O, parsing, totals in handler)\n2. **Anaemic Domain Model** (rules leaked out of domain classes)\n3. **View Logic Leak** (formatting/rules trapped in widgets)"
+    },
+    {
+      "id": "rem-ch3-1",
+      "bank": "remember",
+      "week": 3,
+      "slides": [
+        6,
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Bindings"
+      ],
+      "question": "Recall the 3 binding rules: one-way set, `a.bindBidirectional(b)` initial value, and lazy evaluation.",
+      "answer": "- **One-way `bind()`:** Target becomes read-only (`set()` throws).\n- **`a.bindBidirectional(b)`:** Copies **`b`** into **`a`** initially.\n- **Lazy:** `set()` only invalidates; computation waits for `get()` (unless a `ChangeListener` is attached)."
+    },
+    {
+      "id": "rem-ch3-2",
+      "bank": "remember",
+      "week": 3,
+      "slides": [
+        14,
+        15
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Headless"
+      ],
+      "question": "Which single JavaFX module may a ViewModel import so it runs in plain JUnit without `Toolkit not initialized`?",
+      "answer": "**`javafx.base` only** (`Property`, `Bindings`, `ObservableList`, `FilteredList`). Never `javafx.scene`, `Platform.runLater`, or `Task`."
+    },
+    {
+      "id": "rem-ch3-3",
+      "bank": "remember",
+      "week": 3,
+      "slides": [
+        16,
+        17,
+        18
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "FX Thread"
+      ],
+      "question": "How long is 1 frame at 60 Hz, and how should slow work update UI state safely?",
+      "answer": "- **1 frame at 60 Hz:** $\\frac{1000}{60} \\approx 16.7\\text{ ms}$.\n- Snapshot inputs (`YearMonth`, `List.copyOf`), run on a worker via `BackgroundJobs`/`Task`, and update bound properties only on the FX thread."
+    },
+    {
+      "id": "rem-ch3-4",
+      "bank": "remember",
+      "week": 3,
+      "slides": [
+        11,
+        13
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Commands"
+      ],
+      "question": "Why are MVVM validation errors properties instead of dialogs, and why does `DelegateCommand.execute()` re-check `executable`?",
+      "answer": "- **Properties:** Keep the ViewModel toolkit-free so tests assert on `monthError` and the view picks styling.\n- **Re-check:** Protects against keyboard shortcuts, double clicks, or secondary views firing while disabled."
+    },
+    {
+      "id": "rem-ch4-1",
+      "bank": "remember",
+      "week": 4,
+      "slides": [
+        8,
+        9,
+        10
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Threads"
+      ],
+      "question": "Recall `start()` vs `run()`, `join()`, and why `count++` loses updates.",
+      "answer": "- `start()` creates a new thread; `run()` runs on the caller thread.\n- `join()` waits for completion before reading results.\n- `count++` is 3 steps (**read, add, write**), causing lost updates when threads interleave."
+    },
+    {
+      "id": "rem-ch4-2",
+      "bank": "remember",
+      "week": 4,
+      "slides": [
+        11,
+        12,
+        13
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Pools & Virtual"
+      ],
+      "question": "When use a fixed platform pool vs virtual threads?",
+      "answer": "- **CPU-bound work:** Platform pool of `≈ availableProcessors()`.\n- **I/O-bound waiting work:** `Executors.newVirtualThreadPerTaskExecutor()` (1 per task, never pooled)."
+    },
+    {
+      "id": "rem-ch4-3",
+      "bank": "remember",
+      "week": 4,
+      "slides": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Structures"
+      ],
+      "question": "Recall the 4 multithreaded structures and their #1 traps.",
+      "answer": "1. **Split-and-Combine:** Trap = calling `get()` inside the submit loop.\n2. **Producer-Consumer:** Trap = fewer poison pills than consumers (sent in `finally`).\n3. **Pipeline:** Trap = mutating objects after `put()`; speed = slowest stage.\n4. **Fork/Join:** Trap = `left.join()` before `right.compute()`."
+    },
+    {
+      "id": "rem-ch4-4",
+      "bank": "remember",
+      "week": 4,
+      "slides": [
+        18,
+        20
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Safety"
+      ],
+      "question": "What are the 3 Safe-by-Design techniques, and why is `parallelStream().forEach(list::add)` wrong?",
+      "answer": "- **3 techniques:** Immutability (`record` + `List.copyOf`), Confinement, Message passing (`BlockingQueue`/`Future`).\n- `ArrayList` is not thread-safe—use `.toList()` or `.reduce()` instead."
+    },
+    {
+      "id": "rem-ch5-1",
+      "bank": "remember",
+      "week": 5,
+      "slides": [
+        4,
+        7,
+        10
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Final · Locks"
+      ],
+      "question": "Recall Goetz's Golden Rule and why `volatile` cannot fix `count++`.",
+      "answer": "Every read and write of shared mutable data must use the **same guard**. `volatile` ensures visibility, not atomicity."
+    },
+    {
+      "id": "rem-ch5-2",
+      "bank": "remember",
+      "week": 5,
+      "slides": [
+        11,
+        13,
+        17
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Final · Patterns"
+      ],
+      "question": "Recall the 3 mandatory idioms: `ReentrantLock`, `wait()`, and `ConcurrentHashMap`.",
+      "answer": "- `ReentrantLock`: `unlock()` in **`finally`**.\n- `wait()` / `await()`: always inside a **`while`** loop.\n- `ConcurrentHashMap`: use single atomic **`merge()`**, never `get` + `put`."
+    },
+    {
+      "id": "rem-ch5-3",
+      "bank": "remember",
+      "week": 5,
+      "slides": [
+        19,
+        21
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Final · Synchronizers"
+      ],
+      "question": "Match `CountDownLatch`, `Semaphore`, and `CyclicBarrier` to their one-line purpose.",
+      "answer": "- **`CountDownLatch(N)`:** Wait once for $N$ tasks.\n- **`Semaphore(N)`:** Cap concurrent resource access to $N$ permits.\n- **`CyclicBarrier(N)`:** Reusable meeting point for $N$ threads step-by-step."
+    },
+    {
+      "id": "rem-ch5-4",
+      "bank": "remember",
+      "week": 5,
+      "slides": [
+        22,
+        23,
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Final · Deadlock"
+      ],
+      "question": "How do you fix Deadlock permanently, and which counter scales best under 8-thread contention?",
+      "answer": "- **Deadlock fix:** Acquire multiple locks in one **global order** (breaks the circular-wait Coffman condition).\n- **Hot counter:** **`LongAdder`** (striped cells beat `synchronized` and `AtomicLong`)."
+    },
+    {
+      "id": "rem-ch6-1",
+      "bank": "remember",
+      "week": 6,
+      "slides": [
+        5,
+        7,
+        10
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Final · OS"
+      ],
+      "question": "Recall what threads share vs processes, Preemptive vs Cooperative, and Concurrency vs Parallelism.",
+      "answer": "- Threads share **heap** (private **stacks**); processes share no memory.\n- **Preemptive:** OS slices CPU; **Cooperative:** task yields.\n- **Concurrency:** in progress together; **Parallelism:** simultaneous on multiple cores."
+    },
+    {
+      "id": "rem-ch6-2",
+      "bank": "remember",
+      "week": 6,
+      "slides": [
+        13,
+        14,
+        15
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Final · Switches"
+      ],
+      "question": "Why are virtual-thread switches ~6× cheaper than platform-thread switches?",
+      "answer": "Virtual threads are switched by the **JVM** in user space (`~0.6 µs`), skipping OS kernel switches (`~4 µs`), and park on the heap when blocking."
+    },
+    {
+      "id": "rem-ch6-3",
+      "bank": "remember",
+      "week": 6,
+      "slides": [
+        17,
+        19,
+        20
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Final · Isolation"
+      ],
+      "question": "Recall the 3 `ProcessBuilder` safety rules and when to use a separate process.",
+      "answer": "- Read `inputReader()` before/while waiting, use `waitFor(timeout)`, call `destroyForcibly()` if stuck.\n- Use a separate process for crash-prone native libraries or external languages."
+    },
+    {
+      "id": "rem-ch6-4",
+      "bank": "remember",
+      "week": 6,
+      "slides": [
+        23,
+        25
+      ],
+      "tag": [
+        "formula"
+      ],
+      "meta": [
+        "Final · Metrics"
+      ],
+      "question": "Recall CPU Utilisation formula and what low CPU + low throughput signals.",
+      "answer": "$$U_{\\text{CPU}} = \\frac{T_{\\text{CPU}}}{T_{\\text{wall}} \\times N_{\\text{logical CPUs}}}$$\nLow CPU + low throughput = tasks are **waiting** (add concurrency / virtual threads)."
+    }
+  ]
+}

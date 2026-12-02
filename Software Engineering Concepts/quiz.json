@@ -1,0 +1,7 @@
+{
+  "title": "Software Engineering Concepts — Chapter Quizzes (QCM)",
+  "source": "questions.json",
+  "filter": { "bank": "quiz" },
+  "showRememberList": false,
+  "showCallouts": false
+}

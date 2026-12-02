@@ -119,3 +119,9 @@ flowchart TD
 | **ECN** | Explicit Congestion Notification lets routers set IP/TCP congestion bits (`C`/`E`) instead of dropping packets to signal queue buildup early. | Receiver echoes the mark back to the sender so `cwnd` can back off without waiting for packet loss. |
 | **Head-of-Line (HoL) Blocking** | When one lost packet stalls delivery of unrelated subsequent objects sharing the same ordered stream. | HTTP/2 over a single TCP connection suffers transport HoL blocking; HTTP/3 over QUIC isolates streams. |
 | **0-RTT (QUIC)** | Returning QUIC client sends early application data on the first flight before handshake completion. | Early data can be **replayed** by an attacker, so applications restrict 0-RTT to idempotent requests. |
+
+---
+
+## Related in Other Subjects
+- **TCP/UDP, HTTP/2 & HTTP/3 (QUIC), TLS, DNS, and Latency Numbers:** Reinforced from an architecture & web-API perspective in [Software System Architecture — Overview](#Software%20System%20Architecture/overview.md) (Week 3).
+- **Distributed Failure & Bandwidth/Capacity Math:** Connects with partial-failure policies and capacity estimation in [Software Engineering Concepts — Overview](#Software%20Engineering%20Concepts/overview.md) (Chapter 1).

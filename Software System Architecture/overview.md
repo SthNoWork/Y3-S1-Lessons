@@ -147,3 +147,9 @@ flowchart TD
 | **Compensating Action (Saga)**     | Multi-step workflow across services where failures trigger explicit undo actions instead of distributed rollback.                                                 | Restaurant rejects after payment → Payment emits `RefundIssued`, order marked `REJECTED`.                         |
 | **CQRS & Event Sourcing**          | **CQRS:** separate write and read models. **Event sourcing:** persist immutable domain events as source of truth and replay for state.                           | Fast read projection for restaurant dashboard; append-only payment ledger for auditability.                       |
 | **DLQ & Prefetch**                 | **DLQ:** dead-letter queue isolating poison messages after bounded retries. **Prefetch:** cap on unacknowledged messages pushed to one worker.                   | `ch.nack(msg, false, false)` routes bad messages to `kitchen.dlq`; `prefetch(1)` balances worker load.            |
+
+---
+
+## Related in Other Subjects
+- **C4 Diagrams, ADRs, ATAM, MVC/MVP/MVVM, Architectural Styles & Concurrency:** Directly overlaps with [Software Engineering Concepts — Overview](#Software%20Engineering%20Concepts/overview.md) (Chapters 1–4).
+- **IP/NAT, TCP vs UDP, HTTP/2–3, TLS & DNS Mechanics:** Deepened at the transport & packet level in [Network System Design — Overview](#Network%20System%20Design/overview.md) (Weeks 1–6).

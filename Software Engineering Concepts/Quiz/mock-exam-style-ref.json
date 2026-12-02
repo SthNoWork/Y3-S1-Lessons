@@ -1,0 +1,279 @@
+{
+  "exam_metadata": {
+    "title": "Mock exam 2026-2027",
+    "course": "IT Project Management",
+    "class": "I3-SE",
+    "date": "1 Dec 2026",
+    "time": "13:00",
+    "room": "A420",
+    "duration": "45 min",
+    "student_name": "SONG PHENGROTH · សុង ផេងរ័ត្ន",
+    "student_id": "p20240046",
+    "coverage": "It covers chapter 1 to chapter 3 of IT Project Management.",
+    "instructions": "Mark your answers on the answer sheet (the first page): only the answer sheet is read. Do not fold it and do not write on its black squares or its code."
+  },
+  "note": "Questions 22 to 27 are not present in the provided images.",
+  "questions": [
+    {
+      "question_number": 1,
+      "points": 2,
+      "type": "multiple_choice",
+      "question": "Which statements about the project charter are true? (Choose all that apply.)",
+      "options": {
+        "A": "It contains the detailed task list and the Gantt chart",
+        "B": "It names the project manager and states the authority of the project manager",
+        "C": "It is short (1 to 3 pages) and high-level",
+        "D": "It is written after the project management plan",
+        "E": "It is issued by the sponsor"
+      }
+    },
+    {
+      "question_number": 2,
+      "points": 1,
+      "type": "single_choice",
+      "question": "The IT department groups all its projects, programmes and operations, and decides which ones are funded first to reach its strategic objectives. What is this group called?",
+      "options": {
+        "A": "A phase",
+        "B": "An operation",
+        "C": "A portfolio",
+        "D": "A programme"
+      }
+    },
+    {
+      "question_number": 3,
+      "points": 1,
+      "type": "single_choice",
+      "question": "When scope, time and cost are all three fixed and the project runs into trouble, quality usually gives way, without anybody deciding it.",
+      "options": {
+        "A": "True",
+        "B": "False"
+      }
+    },
+    {
+      "question_number": 4,
+      "points": 2,
+      "type": "multiple_choice",
+      "question": "Which of these are accountabilities (roles) of a Scrum team, according to the Scrum Guide 2020? (Choose all that apply.)",
+      "options": {
+        "A": "Project manager",
+        "B": "Sponsor",
+        "C": "Developers",
+        "D": "Product owner",
+        "E": "Scrum master"
+      }
+    },
+    {
+      "question_number": 5,
+      "points": 1,
+      "type": "single_choice",
+      "question": "Which of these is a good success criterion for a project charter?",
+      "options": {
+        "A": "A successful launch that everybody likes",
+        "B": "Use Spring Boot for the server",
+        "C": "Pilot with 50 students in week 14, with 0 blocking defects",
+        "D": "Build a great quiz app"
+      }
+    },
+    {
+      "question_number": 6,
+      "points": 2,
+      "type": "numeric_input",
+      "question": "A Kanban board holds 12 cards in progress (WIP). The team finishes 4 cards per week. By Little's law, what is the average lead time of a card, in weeks? Write the number only.",
+      "instruction": "Write your answer in box 6 of the answer sheet."
+    },
+    {
+      "question_number": 7,
+      "points": 1,
+      "type": "single_choice",
+      "question": "A student says \"the timer is 90 % done\" three weeks in a row. Nobody can see the progress; it is only claimed. Which of Brooks's four essential difficulties of software is this?",
+      "options": {
+        "A": "Invisibility",
+        "B": "Changeability",
+        "C": "Conformity",
+        "D": "Complexity"
+      }
+    },
+    {
+      "question_number": 8,
+      "points": 1,
+      "type": "single_choice",
+      "question": "A project that is cancelled needs no closing: nothing was accepted, so no record and no lessons learned are needed.",
+      "options": {
+        "A": "True",
+        "B": "False"
+      }
+    },
+    {
+      "question_number": 9,
+      "points": 1,
+      "type": "single_choice",
+      "question": "A company must change its invoicing software because a new tax rate starts by law on 1 January. Every requirement of the law is mandatory. Which sides of the triangle are fixed, and which side can flex?",
+      "options": {
+        "A": "Cost and scope are fixed; time flexes",
+        "B": "Scope and time are fixed; cost flexes",
+        "C": "Nothing is fixed; the team decides each week",
+        "D": "Time and cost are fixed; scope flexes"
+      }
+    },
+    {
+      "question_number": 10,
+      "points": 1,
+      "type": "single_choice",
+      "question": "Staff report only to the head of their department. The \"project manager\" is a part-time coordinator with little or no authority, and the department head controls the budget. Which organisational structure is this?",
+      "options": {
+        "A": "Balanced matrix",
+        "B": "Projectised",
+        "C": "Strong matrix",
+        "D": "Functional"
+      }
+    },
+    {
+      "question_number": 11,
+      "points": 1,
+      "type": "single_choice",
+      "question": "\"The code is reviewed by another student and the line coverage of new code is at least 80 %.\" This rule applies to every backlog item in every sprint. What is it?",
+      "options": {
+        "A": "The sprint goal",
+        "B": "An item of the definition of done",
+        "C": "An item of the definition of ready",
+        "D": "An acceptance criterion of one backlog item"
+      }
+    },
+    {
+      "question_number": 12,
+      "points": 1,
+      "type": "single_choice",
+      "question": "A team builds a prototype, shows it, and improves the whole product in repeated cycles. The product is delivered only once, at the end. Which life cycle is this?",
+      "options": {
+        "A": "Iterative",
+        "B": "Agile",
+        "C": "Incremental",
+        "D": "Predictive"
+      }
+    },
+    {
+      "question_number": 13,
+      "points": 1,
+      "type": "single_choice",
+      "question": "Which statement about schedule compression is correct?",
+      "options": {
+        "A": "Schedule compression always cuts the scope",
+        "B": "Fast-tracking trades money for time",
+        "C": "Crashing adds resources to critical-path activities: it trades cost for time",
+        "D": "Crashing an activity that is not on the critical path shortens the project"
+      }
+    },
+    {
+      "question_number": 14,
+      "points": 1,
+      "type": "single_choice",
+      "question": "In the V-model, which test level is matched with the requirements, at the top of the V?",
+      "options": {
+        "A": "Acceptance tests",
+        "B": "System tests",
+        "C": "Integration tests",
+        "D": "Unit tests"
+      }
+    },
+    {
+      "question_number": 15,
+      "points": 2,
+      "type": "multiple_choice",
+      "question": "Which statements about MoSCoW prioritisation are true? (Choose all that apply.)",
+      "options": {
+        "A": "Should features have no workaround, so they can never be left out of a release",
+        "B": "Without a Must feature the release is useless or illegal",
+        "C": "Could features are the first to go when time runs short",
+        "D": "Won't features are not written down, because they are out of scope",
+        "E": "The DSDM guidance keeps Must at or below 60 % of the effort"
+      }
+    },
+    {
+      "question_number": 16,
+      "points": 1,
+      "type": "single_choice",
+      "question": "The effort baseline to a milestone is 400 h. The actual effort is 460 h. With variance % = (actual - baseline) / baseline x 100, what does the variance report show?",
+      "options": {
+        "A": "15 % over plan",
+        "B": "15 % under plan",
+        "C": "13 % over plan",
+        "D": "60 % over plan"
+      }
+    },
+    {
+      "question_number": 17,
+      "points": 2,
+      "type": "numeric_input",
+      "question": "A business case: building a tool costs 6,000 USD once. Every year the tool saves 2,500 USD of work and avoids 1,000 USD of licence fees, but its hosting costs 500 USD. What is the payback period in years? Write the number only.",
+      "instruction": "Write your answer in box 17 of the answer sheet."
+    },
+    {
+      "question_number": 18,
+      "points": 2,
+      "type": "numeric_input",
+      "question": "A Scrum team finished 16, 20 and 18 points in its first three sprints. The remaining backlog is 90 points. Using the average velocity, how many more sprints does the team need to finish the backlog? Write the number only.",
+      "instruction": "Write your answer in box 18 of the answer sheet."
+    },
+    {
+      "question_number": 19,
+      "points": 2,
+      "type": "multiple_choice",
+      "question": "Which of these statements are assumptions, not constraints? (Choose all that apply.)",
+      "options": {
+        "A": "We think that 50 volunteers can be recruited for the pilot.",
+        "B": "We believe that the campus network allows WebSocket connections.",
+        "C": "The security policy requires that passwords are hashed.",
+        "D": "The sponsor limited the cash budget to 200 USD.",
+        "E": "The sponsor fixed the pilot in week 14 in the charter."
+      }
+    },
+    {
+      "question_number": 20,
+      "points": 2,
+      "type": "numeric_input",
+      "question": "Weighted scoring: an option scores 3, 4 and 5 on three criteria. The weights of the criteria are 50, 30 and 20. What is the weighted score of the option (the sum of weight x score)? Write the number only.",
+      "instruction": "Write your answer in box 20 of the answer sheet."
+    },
+    {
+      "question_number": 21,
+      "points": 1,
+      "type": "single_choice",
+      "question": "The five process groups are the phases of a project: once planning is finished in week 3, it is not opened again.",
+      "options": {
+        "A": "True",
+        "B": "False"
+      }
+    },
+    {
+      "question_number": 28,
+      "points": 1,
+      "type": "single_choice",
+      "question": "The sponsor and some users ask for many small additions. Each one \"only takes a day\"; none is estimated or approved. After 8 weeks the work is 35 % larger than the baseline. What is this called?",
+      "options": {
+        "A": "Re-baselining",
+        "B": "Fast-tracking",
+        "C": "Gold plating",
+        "D": "Scope creep"
+      }
+    },
+    {
+      "question_number": 29,
+      "points": 2,
+      "type": "numeric_input",
+      "question": "A sprint starts with 45 story points and has 10 working days. At the end of day 5, 30 points remain. How many points per day must the team finish from now on to reach 0 at the end of the sprint? Write the number only.",
+      "instruction": "Write your answer in box 29 of the answer sheet."
+    },
+    {
+      "question_number": 30,
+      "points": 1,
+      "type": "single_choice",
+      "question": "Which PRINCE2 principle says that the business case is checked again at every stage boundary?",
+      "options": {
+        "A": "Focus on products",
+        "B": "Learn from experience",
+        "C": "Manage by exception",
+        "D": "Continued business justification"
+      }
+    }
+  ]
+}

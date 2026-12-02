@@ -20,7 +20,7 @@ function humanizeTitle(filename) {
   if (lower === 'final-full.json') return 'Final — Full Guide';
   if (lower === 'final-shortcut.json') return 'Final — Shortcut';
   const base = filename
-    .replace(/\.(md|pdf|json|pptx)$/i, '')
+    .replace(/\.(md|pdf|json|pptx|html)$/i, '')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/[-_]+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -71,7 +71,7 @@ function walkSubject(dir, subjectRoot, groupMap, assets) {
       } else {
         walkSubject(full, subjectRoot, groupMap, assets);
       }
-    } else if (/\.(md|pdf|json|pptx)$/i.test(entry.name)) {
+    } else if (/\.(md|pdf|json|pptx|html)$/i.test(entry.name)) {
       if (hiddenFiles.has(entry.name.toLowerCase())) continue;
       const relFromSubject = path.relative(subjectRoot, full).split(path.sep).join('/');
       const segs = relFromSubject.split('/');
@@ -79,7 +79,7 @@ function walkSubject(dir, subjectRoot, groupMap, assets) {
       if (!groupMap.has(groupName)) groupMap.set(groupName, []);
       const type = /\.pdf$/i.test(entry.name)
         ? 'pdf'
-        : (/\.pptx$/i.test(entry.name) ? 'pptx' : (/\.json$/i.test(entry.name) ? 'json' : 'md'));
+        : (/\.html$/i.test(entry.name) ? 'html' : (/\.pptx$/i.test(entry.name) ? 'pptx' : (/\.json$/i.test(entry.name) ? 'json' : 'md')));
       groupMap.get(groupName).push({
         title: humanizeTitle(entry.name),
         name: entry.name,
