@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 01 · Introduction to project management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }
+    .slide::after {
+      content: "Chapter 01 · Introduction to project management  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="Lab-01.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-01</a>
+  <span>Chapter 01 · Introduction to project management</span>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">IT Project Management · Chapter 01</p>
+    <h1 class="display-3 fw-bold mb-3">Introduction to project management</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">A project is a temporary endeavour undertaken to create a unique product, service or result; project management applies knowledge, skills, tools and techniques to reach its objectives. This chapter sets the vocabulary used throughout the course and shows why IT projects fail and succeed.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">PMBOK Guide 7th ed.</span>
+      <span class="badge text-bg-secondary fs-6">Process Groups Practice Guide 2022</span>
+      <span class="badge text-bg-secondary fs-6">PRINCE2 7</span>
+      <span class="badge text-bg-secondary fs-6">Case study: Realtime Quiz</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Why manage IT projects">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Why manage IT projects at all, and how this course is built</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>In the Software Engineering course you <strong>build</strong> the Realtime Quiz platform. In this course you <strong>manage</strong> it: decide what gets built, by whom, by when, for how much, and prove it afterwards.</li>
+          <li>Good code does not save a project that solves the wrong problem, runs late or exhausts its budget. Most IT project failures are management failures, not programming failures.</li>
+          <li>Chapters 01 to 03 give the <strong>vocabulary and the life cycle</strong>; chapters 04 to 12 follow the <strong>knowledge areas</strong> in the order a project manager needs them.</li>
+          <li>Every lab produces one part of a single, consistent <strong>project management plan</strong> for the Realtime Quiz project, in a Git repository.</li>
+          <li>Today: what a project is, who the project manager is, why projects fail, and how a project is authorised through a charter and a business case.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 220" role="img" aria-label="Course map: chapters 1 to 3 foundations, chapters 4 to 6 scope time cost, chapters 7 to 9 quality people risk, chapters 10 to 12 communication stakeholders procurement, all feeding one project management plan for Realtime Quiz">
+          <text x="320" y="20" text-anchor="middle" class="f-mut">twelve chapters, twelve labs, one plan</text>
+          <rect x="10" y="40" width="145" height="70" rx="10" class="f-warn"/><text x="82" y="62" text-anchor="middle" class="f-txt-b">Ch. 01-03</text><text x="82" y="80" text-anchor="middle" class="f-txt-s">Foundations</text><text x="82" y="96" text-anchor="middle" class="f-mut">vocabulary, constraints, life cycle</text>
+          <rect x="170" y="40" width="145" height="70" rx="10" class="f-pri"/><text x="242" y="62" text-anchor="middle" class="f-txt-b">Ch. 04-06</text><text x="242" y="80" text-anchor="middle" class="f-txt-s">Scope, time, cost</text><text x="242" y="96" text-anchor="middle" class="f-mut">WBS, schedule, budget, EVM</text>
+          <rect x="330" y="40" width="145" height="70" rx="10" class="f-pri"/><text x="402" y="62" text-anchor="middle" class="f-txt-b">Ch. 07-09</text><text x="402" y="80" text-anchor="middle" class="f-txt-s">Quality, people, risk</text><text x="402" y="96" text-anchor="middle" class="f-mut">checklists, RACI, risk register</text>
+          <rect x="490" y="40" width="145" height="70" rx="10" class="f-pri"/><text x="562" y="62" text-anchor="middle" class="f-txt-b">Ch. 10-12</text><text x="562" y="80" text-anchor="middle" class="f-txt-s">Comms, stakeholders,</text><text x="562" y="96" text-anchor="middle" class="f-mut">procurement: plans, RFP</text>
+          <line x1="155" y1="75" x2="166" y2="75" class="f-line" marker-end="url(#arr)"/>
+          <line x1="315" y1="75" x2="326" y2="75" class="f-line" marker-end="url(#arr)"/>
+          <line x1="475" y1="75" x2="486" y2="75" class="f-line" marker-end="url(#arr)"/>
+          <line x1="82" y1="110" x2="82" y2="150" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="242" y1="110" x2="242" y2="150" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="402" y1="110" x2="402" y2="150" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="562" y1="110" x2="562" y2="150" class="f-line-s" marker-end="url(#arr-s)"/>
+          <rect x="10" y="155" width="625" height="55" rx="10" class="f-suc"/>
+          <text x="322" y="178" text-anchor="middle" class="f-txt-b">a project management plan for the Realtime Quiz platform</text>
+          <text x="322" y="197" text-anchor="middle" class="f-mut">Lab-01 writes the charter; each following lab adds one subsidiary plan; Lab-12 completes it</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. CASE STUDY -->
+<section class="slide" data-title="The case study: Realtime Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">The case study every lab manages: the Realtime Quiz platform</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Fact</th><th>Value used in all twelve labs</th></tr></thead>
+          <tbody>
+            <tr><td>Product</td><td>Web app for live classroom quizzes: instructors author quizzes and drive timed sessions, students join with a code, answer, see instant scores and a leaderboard (Spring Boot, WebSocket/STOMP, PostgreSQL)</td></tr>
+            <tr><td>Sponsor</td><td>Head of the IT department</td></tr>
+            <tr><td>Project manager</td><td>Supervising lecturer</td></tr>
+            <tr><td>Team</td><td>4 students (backend, real-time, frontend, QA/DevOps)</td></tr>
+            <tr><td>Duration</td><td>14-week semester, start 2026-09-29</td></tr>
+            <tr><td>Budget</td><td>Internal estimate in person-hours (490 h) plus about 200 USD cash: Linode VPS at gicitc.com (about 25 USD per month), a domain, optional paid tools</td></tr>
+            <tr><td>Go-live</td><td>Pilot with 50 students in week 14</td></tr>
+            <tr><td>MVP</td><td>All "Must" features (authoring, live session, timer, scoring, leaderboard, accounts and roles) demonstrated in week 7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Realtime Quiz project organisation: sponsor above the project manager, four students below, pilot users and IT operations at the sides, and a 14-week timeline at the bottom">
+          <rect x="230" y="12" width="180" height="46" rx="10" class="f-warn"/><text x="320" y="31" text-anchor="middle" class="f-txt-b">Sponsor</text><text x="320" y="48" text-anchor="middle" class="f-mut">Head of the IT department</text>
+          <line x1="320" y1="58" x2="320" y2="78" class="f-line" marker-end="url(#arr)"/>
+          <rect x="230" y="82" width="180" height="46" rx="10" class="f-pri"/><text x="320" y="101" text-anchor="middle" class="f-txt-b">Project manager</text><text x="320" y="118" text-anchor="middle" class="f-mut">supervising lecturer</text>
+          <line x1="320" y1="128" x2="320" y2="150" class="f-line"/>
+          <line x1="95" y1="150" x2="545" y2="150" class="f-line"/>
+          <g>
+            <line x1="95" y1="150" x2="95" y2="164" class="f-line" marker-end="url(#arr)"/>
+            <line x1="245" y1="150" x2="245" y2="164" class="f-line" marker-end="url(#arr)"/>
+            <line x1="395" y1="150" x2="395" y2="164" class="f-line" marker-end="url(#arr)"/>
+            <line x1="545" y1="150" x2="545" y2="164" class="f-line" marker-end="url(#arr)"/>
+          </g>
+          <rect x="30" y="168" width="130" height="44" rx="8" class="f-box2"/><text x="95" y="186" text-anchor="middle" class="f-txt-s">Student 1</text><text x="95" y="202" text-anchor="middle" class="f-mut">backend, JPA, REST</text>
+          <rect x="180" y="168" width="130" height="44" rx="8" class="f-box2"/><text x="245" y="186" text-anchor="middle" class="f-txt-s">Student 2</text><text x="245" y="202" text-anchor="middle" class="f-mut">WebSocket, scoring</text>
+          <rect x="330" y="168" width="130" height="44" rx="8" class="f-box2"/><text x="395" y="186" text-anchor="middle" class="f-txt-s">Student 3</text><text x="395" y="202" text-anchor="middle" class="f-mut">frontend, UX</text>
+          <rect x="480" y="168" width="130" height="44" rx="8" class="f-box2"/><text x="545" y="186" text-anchor="middle" class="f-txt-s">Student 4</text><text x="545" y="202" text-anchor="middle" class="f-mut">QA, CI, deployment</text>
+          <rect x="20" y="70" width="150" height="46" rx="8" class="f-suc f-dash"/><text x="95" y="89" text-anchor="middle" class="f-txt-s">Pilot users</text><text x="95" y="105" text-anchor="middle" class="f-mut">50 students, lecturers</text>
+          <rect x="470" y="70" width="150" height="46" rx="8" class="f-suc f-dash"/><text x="545" y="89" text-anchor="middle" class="f-txt-s">IT operations</text><text x="545" y="105" text-anchor="middle" class="f-mut">VPS gicitc.com, backups</text>
+          <line x1="170" y1="93" x2="226" y2="100" class="f-line f-dash"/>
+          <line x1="470" y1="93" x2="414" y2="100" class="f-line f-dash"/>
+          <rect x="30" y="240" width="580" height="22" rx="4" class="f-box"/>
+          <rect x="30" y="240" width="41" height="22" rx="4" class="f-warn"/>
+          <rect x="71" y="240" width="207" height="22" class="f-pri"/>
+          <rect x="278" y="240" width="290" height="22" class="f-info"/>
+          <rect x="568" y="240" width="42" height="22" rx="4" class="f-suc"/>
+          <text x="50" y="255" text-anchor="middle" class="f-mut">W1</text>
+          <text x="175" y="255" text-anchor="middle" class="f-txt-s">weeks 2-6 build to MVP</text>
+          <text x="423" y="255" text-anchor="middle" class="f-txt-s">week 7 MVP demo · weeks 8-13 should/could, hardening</text>
+          <text x="589" y="255" text-anchor="middle" class="f-mut">W14</text>
+          <text x="320" y="285" text-anchor="middle" class="f-mut">14 weeks · charter in week 1 · pilot with 50 students and hand-over to operations in week 14</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1: PROJECTS, OPERATIONS, PROGRAMMES, PORTFOLIOS -->
+<section class="slide" data-title="Projects, operations, programmes, portfolios" data-topic="Projects, operations, programmes and portfolios">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Projects, operations, programmes and portfolios <span class="badge text-bg-secondary">PMBOK Guide 7th ed.</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Project</strong>: a temporary endeavour undertaken to create a unique product, service or result. Two tests: it has a <em>definite end</em>, and its output is <em>not a repeat</em> of last time.</li>
+          <li><strong>Operations</strong>: ongoing, repetitive work that keeps the organisation running (helpdesk, hosting, backups). Projects hand over their results to operations.</li>
+          <li><strong>Programme</strong>: related projects and programme activities managed together to obtain benefits that would not be available from managing them one by one.</li>
+          <li><strong>Portfolio</strong>: projects, programmes, subsidiary portfolios and operations grouped to achieve strategic objectives; managed by prioritising and funding.</li>
+          <li>ISO 21502:2020 uses the same three levels; PRINCE2 7 calls the temporary organisation a <em>project</em> and its steady-state counterpart <em>business as usual</em>.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Nested boxes: a portfolio of the IT department contains a Digital classroom programme with the Realtime Quiz and LMS upgrade projects, a standalone Wi-Fi renewal project, and an operations band that receives the project results at go-live">
+          <rect x="8" y="8" width="624" height="284" rx="12" class="f-box"/>
+          <text x="20" y="28" class="f-txt-b">Portfolio: IT department</text>
+          <text x="620" y="28" text-anchor="end" class="f-mut">strategic objectives, funding, prioritisation</text>
+          <rect x="22" y="42" width="380" height="150" rx="10" class="f-pri"/>
+          <text x="34" y="62" class="f-txt-b">Programme: Digital classroom</text>
+          <text x="392" y="62" text-anchor="end" class="f-mut">coordinated for shared benefits</text>
+          <rect x="36" y="78" width="170" height="64" rx="8" class="f-warn"/><text x="121" y="100" text-anchor="middle" class="f-txt-b">Project: Realtime Quiz</text><text x="121" y="117" text-anchor="middle" class="f-mut">temporary · unique result</text><text x="121" y="132" text-anchor="middle" class="f-mut">14 weeks, pilot in week 14</text>
+          <rect x="220" y="78" width="170" height="64" rx="8" class="f-box2"/><text x="305" y="100" text-anchor="middle" class="f-txt-b">Project: LMS upgrade</text><text x="305" y="117" text-anchor="middle" class="f-mut">temporary · unique result</text><text x="305" y="132" text-anchor="middle" class="f-mut">shared login, shared users</text>
+          <text x="212" y="170" text-anchor="middle" class="f-txt-s">benefit only the programme sees: one sign-on and one grade export for both</text>
+          <rect x="420" y="42" width="200" height="150" rx="10" class="f-box2 f-dash"/>
+          <text x="520" y="62" text-anchor="middle" class="f-txt-b">Project: Wi-Fi renewal</text>
+          <text x="520" y="80" text-anchor="middle" class="f-mut">a project outside any programme</text>
+          <rect x="434" y="96" width="172" height="46" rx="8" class="f-box2"/><text x="520" y="115" text-anchor="middle" class="f-txt-s">replace 40 access points</text><text x="520" y="131" text-anchor="middle" class="f-mut">ends when the last one is live</text>
+          <text x="520" y="170" text-anchor="middle" class="f-mut">funded by the portfolio, not the programme</text>
+          <rect x="22" y="222" width="598" height="56" rx="10" class="f-suc"/>
+          <text x="34" y="243" class="f-txt-b">Operations (business as usual)</text>
+          <text x="34" y="262" class="f-mut">helpdesk tickets · hosting on gicitc.com · nightly backups · monthly patching · running quiz sessions after go-live</text>
+          <line x1="121" y1="142" x2="121" y2="218" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="128" y="208" class="f-mut">hand-over at go-live</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 1 cont.: CLASSIFICATION EXERCISE -->
+<section class="slide" data-title="Worked example: project or operation?">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Worked example: project, operation or programme?</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>#</th><th>Initiative in the IT department</th><th>Class</th><th>Justification (temporary? unique? coordinated?)</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Build the Realtime Quiz platform and pilot it with 50 students in week 14</td><td><span class="badge text-bg-warning text-dark">Project</span></td><td>Definite end (week 14), result did not exist before</td></tr>
+            <tr><td>2</td><td>Run the nightly database backup of the gicitc.com VPS</td><td><span class="badge text-bg-success">Operation</span></td><td>Repeats every night, no end date, same output each time</td></tr>
+            <tr><td>3</td><td>Move all department servers to a new Linode region before the December maintenance window</td><td><span class="badge text-bg-warning text-dark">Project</span></td><td>Deadline, one-off migration, ends when the last server is moved</td></tr>
+            <tr><td>4</td><td>Answer helpdesk tickets within the 4-hour service level</td><td><span class="badge text-bg-success">Operation</span></td><td>Continuous service; measured by a level, not by a finish</td></tr>
+            <tr><td>5</td><td>"Digital classroom": quiz platform, LMS upgrade and lecture-capture rollout with one login and one grade export</td><td><span class="badge text-bg-primary">Programme</span></td><td>Several related projects; the shared login is a benefit no single project delivers</td></tr>
+            <tr><td>6</td><td>Apply the monthly security patches to the VPS</td><td><span class="badge text-bg-success">Operation</span></td><td>Repetitive, scheduled, part of keeping the service running</td></tr>
+            <tr><td>7</td><td>Add multi-node scaling to Realtime Quiz next year (RabbitMQ relay, Redis registry)</td><td><span class="badge text-bg-warning text-dark">Project</span></td><td>A new, unique result with its own start and end; a follow-up project, not maintenance</td></tr>
+            <tr><td>8</td><td>Support the quiz platform after go-live: reset passwords, restart, monitor</td><td><span class="badge text-bg-success">Operation</span></td><td>Ongoing; it is what the project hands over to</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-4">
+        <div class="alert alert-info small"><i class="bi bi-lightbulb"></i> <strong>Two-question test.</strong> Does it end? Is the result new? Yes to both: project. No to either: operation. Several related projects that only make sense together: programme.</div>
+        <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle"></i> <strong>Grey zone.</strong> A "release 1.1" with bug fixes only is maintenance (operation). A release that adds a new capability with a deadline and a budget is a small project. Ask who authorised it and what "done" means.</div>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> <strong>Lab-01 Task 1</strong> gives you ten initiatives to classify with this justification column.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2: CHARACTERISTICS OF IT PROJECTS -->
+<section class="slide" data-title="Characteristics of IT projects" data-topic="Characteristics of IT projects and why they are hard">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Characteristics of IT projects and why they are hard</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>The product is <strong>intangible</strong>: you cannot see 60 % of a login feature the way you see 60 % of a wall. Progress is reported, not observed.</li>
+          <li><strong>Requirements move</strong>: users discover what they want when they see a first version; technology and vendors change under the project.</li>
+          <li><strong>Estimation is weak</strong>: every feature hides integration, security, error handling and tests that the one-line description omits.</li>
+          <li><strong>Specialists</strong>: backend, real-time, frontend, database, security and operations rarely sit in one head; communication load grows with team size.</li>
+          <li>Brooks (No Silver Bullet, 1987) named four <em>essential</em> difficulties of software: complexity, conformity, changeability, invisibility. They explain most IT project pain.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 240" role="img" aria-label="Four boxes for Brooks' essential difficulties of software: complexity, conformity, changeability and invisibility, each with a Realtime Quiz example and the management response">
+          <text x="320" y="20" text-anchor="middle" class="f-txt-b">Brooks' four essential difficulties, seen in the Realtime Quiz project</text>
+          <rect x="10" y="36" width="150" height="150" rx="10" class="f-dan"/>
+          <text x="85" y="58" text-anchor="middle" class="f-txt-b">Complexity</text>
+          <text x="85" y="78" text-anchor="middle" class="f-mut">no two parts alike;</text><text x="85" y="92" text-anchor="middle" class="f-mut">grows faster than size</text>
+          <text x="85" y="116" text-anchor="middle" class="f-txt-s">50 students answer in</text><text x="85" y="131" text-anchor="middle" class="f-txt-s">a 20 s window: races,</text><text x="85" y="146" text-anchor="middle" class="f-txt-s">locks, late answers</text>
+          <text x="85" y="172" text-anchor="middle" class="f-mut">PM: decompose (WBS)</text>
+          <rect x="170" y="36" width="150" height="150" rx="10" class="f-warn"/>
+          <text x="245" y="58" text-anchor="middle" class="f-txt-b">Conformity</text>
+          <text x="245" y="78" text-anchor="middle" class="f-mut">must fit rules made</text><text x="245" y="92" text-anchor="middle" class="f-mut">by others</text>
+          <text x="245" y="116" text-anchor="middle" class="f-txt-s">campus proxy blocks</text><text x="245" y="131" text-anchor="middle" class="f-txt-s">WebSocket; student</text><text x="245" y="146" text-anchor="middle" class="f-txt-s">data rules; CSP</text>
+          <text x="245" y="172" text-anchor="middle" class="f-mut">PM: constraints, risks</text>
+          <rect x="330" y="36" width="150" height="150" rx="10" class="f-pri"/>
+          <text x="405" y="58" text-anchor="middle" class="f-txt-b">Changeability</text>
+          <text x="405" y="78" text-anchor="middle" class="f-mut">software is asked to</text><text x="405" y="92" text-anchor="middle" class="f-mut">change because it can</text>
+          <text x="405" y="116" text-anchor="middle" class="f-txt-s">"could we add chat,</text><text x="405" y="131" text-anchor="middle" class="f-txt-s">a question bank, an</text><text x="405" y="146" text-anchor="middle" class="f-txt-s">admin screen?"</text>
+          <text x="405" y="172" text-anchor="middle" class="f-mut">PM: change control</text>
+          <rect x="490" y="36" width="140" height="150" rx="10" class="f-info"/>
+          <text x="560" y="58" text-anchor="middle" class="f-txt-b">Invisibility</text>
+          <text x="560" y="78" text-anchor="middle" class="f-mut">no geometry to look</text><text x="560" y="92" text-anchor="middle" class="f-mut">at; progress is claimed</text>
+          <text x="560" y="116" text-anchor="middle" class="f-txt-s">"timer is 90 % done"</text><text x="560" y="131" text-anchor="middle" class="f-txt-s">for three weeks</text>
+          <text x="560" y="172" text-anchor="middle" class="f-mut">PM: demos, EVM, tests</text>
+          <text x="320" y="215" text-anchor="middle" class="f-mut">Source: F. Brooks, "No Silver Bullet" (1987); management responses are this course's chapters 04, 06, 09</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 2 cont.: WORKED EXAMPLE -->
+<section class="slide" data-title="Worked example: hidden work">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Worked example: one line of feature list, thirty hours of work</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Requirement as written: "Timer functionality for each question"  (1 line)
+
+What it hides once decomposed                              estimate
+  server-side deadline per question                            4 h
+  client clock-offset measurement on connect                   3 h
+  250 ms grace period and rejection of late answers            3 h
+  reconnect: resume the running countdown                      8 h
+  concurrency test: 100 answers arriving at the deadline       6 h
+  host console and play page countdown display                 6 h
+                                                             ------
+Total                                                         30 h
+
+One line of feature list became six tasks and 30 hours. Estimates
+made from feature lists are optimistic because the work is invisible
+until someone decomposes it (Chapter 04, WBS; Chapter 05, PERT).</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Characteristic</th><th>In Realtime Quiz</th><th>What the PM does</th></tr></thead>
+          <tbody>
+            <tr><td>Intangible product</td><td>"Scoring works" cannot be seen</td><td>Weekly demo of running software</td></tr>
+            <tr><td>Moving requirements</td><td>"Could" list grows every review</td><td>Freeze MVP scope at week 4, change log</td></tr>
+            <tr><td>Weak estimates</td><td>Timer: 1 line, 30 h</td><td>Decompose before estimating, keep a reserve</td></tr>
+            <tr><td>Specialists</td><td>4 students, 4 skill sets</td><td>RACI, pairing, shared definition of done</td></tr>
+            <tr><td>Dependence on others</td><td>VPS, campus network, JDK and Spring versions</td><td>Assumptions log, risk register</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>"90 % done" syndrome.</strong> Invisible work makes the last 10 % take as long as the first 90 %. Accept only demonstrated, tested increments as progress.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 3: PM ROLE AND COMPETENCIES -->
+<section class="slide" data-title="The project manager role" data-topic="The project manager role, competencies and ethics">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">The project manager: role and competencies <span class="badge text-bg-secondary">PMI Talent Triangle</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>The <strong>project manager</strong> is assigned by the sponsor to lead the team that is responsible for achieving the project objectives (PMBOK Guide 7th ed.).</li>
+          <li>The PM <strong>integrates</strong>: turns sponsor intent into a plan, keeps scope, schedule, cost, quality, people, risk and communication consistent, and reports the truth.</li>
+          <li>The PM is <em>not</em> necessarily the best programmer. In the Realtime Quiz project the lecturer manages; the students own the technical decisions inside the plan.</li>
+          <li>PMI's <strong>Talent Triangle</strong>: ways of working (technical project management, predictive and agile), power skills (leadership, communication, negotiation), business acumen (why the project exists, its benefits and risks).</li>
+          <li>Time split of a typical PM: most of the day is communication; the plan is updated in the gaps.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="PMI Talent Triangle: ways of working at the top, power skills bottom left, business acumen bottom right, with examples for the Realtime Quiz project manager">
+          <polygon points="320,40 120,240 520,240" class="f-pri"/>
+          <text x="320" y="150" text-anchor="middle" class="f-txt-b">PMI Talent Triangle</text>
+          <text x="320" y="168" text-anchor="middle" class="f-mut">competence = all three sides</text>
+          <rect x="220" y="8" width="200" height="60" rx="10" class="f-warn"/>
+          <text x="320" y="28" text-anchor="middle" class="f-txt-b">Ways of working</text>
+          <text x="320" y="44" text-anchor="middle" class="f-mut">WBS, schedule, EVM, risk register,</text>
+          <text x="320" y="58" text-anchor="middle" class="f-mut">Scrum events, change control</text>
+          <rect x="10" y="222" width="220" height="70" rx="10" class="f-suc"/>
+          <text x="120" y="242" text-anchor="middle" class="f-txt-b">Power skills</text>
+          <text x="120" y="258" text-anchor="middle" class="f-mut">lead 4 students, negotiate scope with the</text>
+          <text x="120" y="272" text-anchor="middle" class="f-mut">sponsor, resolve conflict, give feedback,</text>
+          <text x="120" y="286" text-anchor="middle" class="f-mut">present status honestly</text>
+          <rect x="410" y="222" width="220" height="70" rx="10" class="f-info"/>
+          <text x="520" y="242" text-anchor="middle" class="f-txt-b">Business acumen</text>
+          <text x="520" y="258" text-anchor="middle" class="f-mut">why the department wants live quizzes,</text>
+          <text x="520" y="272" text-anchor="middle" class="f-mut">benefit vs cost of build or buy,</text>
+          <text x="520" y="286" text-anchor="middle" class="f-mut">student data rules, adoption after pilot</text>
+          <text x="600" y="130" text-anchor="end" class="f-txt-s">Technical depth</text>
+          <text x="600" y="146" text-anchor="end" class="f-mut">(Spring, WebSocket) helps</text>
+          <text x="600" y="160" text-anchor="end" class="f-mut">but is not the PM's job</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 3 cont.: ETHICS -->
+<section class="slide" data-title="Ethics: PMI Code of Ethics">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Ethics: four values and a worked dilemma <span class="badge text-bg-secondary">PMI Code of Ethics and Professional Conduct</span></h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Value</th><th>Means</th><th>In a student project</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Responsibility</strong></td><td>Own your decisions and their consequences</td><td>The PM signs the estimate and owns the recovery plan</td></tr>
+            <tr><td><strong>Respect</strong></td><td>Regard for people, resources, environment</td><td>Listen to the QA student's warning before the demo</td></tr>
+            <tr><td><strong>Fairness</strong></td><td>Impartial, objective decisions; no conflicts of interest</td><td>Credit and grade contributions as they were made</td></tr>
+            <tr><td><strong>Honesty</strong></td><td>Understand and report the truth</td><td>Report the real coverage number, not the target</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The code distinguishes <em>aspirational</em> standards (what we strive for) from <em>mandatory</em> standards (what is required, such as not misrepresenting facts). Most exam questions and real dilemmas are about honesty under pressure.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Situation (week 7): the sponsor wants the status report to say "MVP on
+track" for the faculty meeting. Reconnect-and-resume still fails and the
+concurrency test is red.
+
+Options
+  1. Report "on track" as asked; fix it quietly next week.
+  2. Report "amber: MVP demo at risk, 2 defects open, recovery plan attached".
+  3. Report "red" and ask to move the demo.
+
+Values check
+  Honesty         option 1 misstates the status               -> excluded
+  Responsibility  own the recovery plan, not just the news    -> 2 or 3
+  Fairness        the team is not blamed for a plan the PM accepted
+  Respect         raise it with the sponsor first, privately, then in writing
+
+Decision: option 2. The report names the two defects, their owner, the
+retest date (week 8) and the trigger for moving the demo (test still red
+on Thursday). The sponsor keeps the choice; the PM keeps the facts.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 4: SUCCESS CRITERIA -->
+<section class="slide" data-title="Project success criteria" data-topic="Project success criteria and the history of IT project failure (Standish CHAOS, well-known failures)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">What counts as success? Beyond the iron triangle</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>The classic test: delivered <strong>on scope, on time, on budget</strong> (the iron triangle, Chapter 02). Necessary, but not sufficient: a product nobody uses is a failure that met its plan.</li>
+          <li>PMBOK Guide 7th ed. asks for <strong>outcomes and value</strong>: did the intended benefits happen, are stakeholders satisfied, is the result fit for use?</li>
+          <li>Success criteria must be written <strong>before</strong> the work starts, be <strong>measurable</strong>, and be agreed with the sponsor. They go into the charter.</li>
+          <li>Realtime Quiz criteria: pilot in week 14 with 50 students and 0 blocking defects; broadcast latency at most 500 ms (95th percentile); coverage at least 80 %; instructor satisfaction at least 4 of 5; within 490 h and 200 USD.</li>
+          <li>Different stakeholders weight the criteria differently: students want a smooth session, the department wants adoption, the lecturer wants learning.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Iron triangle of scope, time and cost with quality in the middle, surrounded by six wider success criteria: benefits realised, stakeholder satisfaction, fit for use and adopted, operational readiness, team learning, and sustainable and ethical delivery">
+          <polygon points="320,80 240,220 400,220" class="f-warn"/>
+          <text x="320" y="70" text-anchor="middle" class="f-txt-b">Scope</text>
+          <text x="222" y="238" text-anchor="middle" class="f-txt-b">Time</text>
+          <text x="418" y="238" text-anchor="middle" class="f-txt-b">Cost</text>
+          <text x="320" y="176" text-anchor="middle" class="f-txt-s">Quality</text>
+          <text x="320" y="192" text-anchor="middle" class="f-mut">iron triangle</text>
+          <rect x="10" y="20" width="170" height="52" rx="10" class="f-suc"/><text x="95" y="41" text-anchor="middle" class="f-txt-b">Benefits realised</text><text x="95" y="58" text-anchor="middle" class="f-mut">marking time saved, live feedback</text>
+          <rect x="460" y="20" width="170" height="52" rx="10" class="f-suc"/><text x="545" y="41" text-anchor="middle" class="f-txt-b">Stakeholder satisfaction</text><text x="545" y="58" text-anchor="middle" class="f-mut">instructors rate 4/5 or better</text>
+          <rect x="10" y="124" width="170" height="52" rx="10" class="f-info"/><text x="95" y="145" text-anchor="middle" class="f-txt-b">Fit for use, adopted</text><text x="95" y="162" text-anchor="middle" class="f-mut">3 courses use it next semester</text>
+          <rect x="460" y="124" width="170" height="52" rx="10" class="f-info"/><text x="545" y="145" text-anchor="middle" class="f-txt-b">Operational readiness</text><text x="545" y="162" text-anchor="middle" class="f-mut">runbook, backups, hand-over done</text>
+          <rect x="10" y="228" width="170" height="52" rx="10" class="f-pri"/><text x="95" y="249" text-anchor="middle" class="f-txt-b">Team learning</text><text x="95" y="266" text-anchor="middle" class="f-mut">4 students can run a project</text>
+          <rect x="460" y="228" width="170" height="52" rx="10" class="f-pri"/><text x="545" y="249" text-anchor="middle" class="f-txt-b">Sustainable, ethical</text><text x="545" y="266" text-anchor="middle" class="f-mut">student data protected, no crunch</text>
+          <line x1="180" y1="46" x2="290" y2="100" class="f-line f-dash"/>
+          <line x1="460" y1="46" x2="350" y2="100" class="f-line f-dash"/>
+          <line x1="180" y1="150" x2="262" y2="160" class="f-line f-dash"/>
+          <line x1="460" y1="150" x2="378" y2="160" class="f-line f-dash"/>
+          <line x1="180" y1="254" x2="250" y2="224" class="f-line f-dash"/>
+          <line x1="460" y1="254" x2="390" y2="224" class="f-line f-dash"/>
+          <text x="320" y="290" text-anchor="middle" class="f-mut">PMBOK Guide 7th ed.: value delivery and outcomes, not only outputs</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 4 cont.: HISTORY OF FAILURE -->
+<section class="slide" data-title="History of IT project failure">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">The history of IT project failure: CHAOS reports and famous cases</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+<pre class="mermaid">
+pie showData title Why IT projects fail (illustrative, CHAOS-style categories)
+  "Unclear or changing requirements" : 30
+  "Poor planning and estimation" : 20
+  "Weak sponsorship" : 15
+  "Low user involvement" : 15
+  "Technology or skills gap" : 10
+  "Other" : 10
+</pre>
+        <p class="small text-secondary mb-0">The Standish Group has published <strong>CHAOS</strong> reports since 1994. Across editions roughly a third of projects are rated successful (on time, on budget, satisfactory result), about half challenged, the rest failed or cancelled; small projects succeed far more often than large ones. The percentages above are illustrative rounding of the recurring failure categories, not a quotation of one edition.</p>
+      </div>
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Case (widely reported)</th><th>Year</th><th>What happened</th><th>Management lesson</th></tr></thead>
+          <tbody>
+            <tr><td>Denver airport baggage system</td><td>1995</td><td>Automated baggage system delayed the airport opening by about 16 months</td><td>Complexity and scope underestimated; schedule set before design</td></tr>
+            <tr><td>Hershey ERP go-live</td><td>1999</td><td>Cut-over in the peak season; orders for Halloween not shipped</td><td>Compressed schedule, big-bang cut-over, no fallback</td></tr>
+            <tr><td>FBI Virtual Case File</td><td>2005</td><td>Abandoned after roughly 170 million USD</td><td>Changing requirements, weak oversight, no working increments</td></tr>
+            <tr><td>UK NHS National Programme for IT</td><td>2011</td><td>Dismantled; cost estimates around 10 billion GBP</td><td>Too large, top-down, low clinician involvement</td></tr>
+            <tr><td>Knight Capital deployment</td><td>2012</td><td>A faulty release lost about 440 million USD in 45 minutes</td><td>Release and operations controls are project deliverables too</td></tr>
+            <tr><td>Healthcare.gov launch</td><td>2013</td><td>Site failed under load on launch day</td><td>No end-to-end testing, dozens of contractors, no single owner</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Every row is a management failure first: requirements, sponsorship, testing, cut-over planning. The Lab-01 challenge asks you to analyse one such case with this chapter's concepts.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 5: PROCESS GROUPS WHEEL -->
+<section class="slide" data-title="The five process groups" data-topic="Process groups: initiating, planning, executing, monitoring and controlling, closing">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Five process groups <span class="badge text-bg-secondary">Process Groups Practice Guide 2022</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Initiating</strong>: define and authorise the project or a phase; outputs: charter, stakeholder register.</li>
+          <li><strong>Planning</strong>: establish scope, refine objectives, define the course of action; output: the project management plan and its subsidiary plans.</li>
+          <li><strong>Executing</strong>: do the work in the plan; manage people, quality, communication, procurement.</li>
+          <li><strong>Monitoring and controlling</strong>: track, review, regulate progress; compare against baselines; manage changes. Runs from the first day to the last.</li>
+          <li><strong>Closing</strong>: formally complete the project or phase: acceptance, lessons learned, hand-over, release of the team.</li>
+          <li>They are <strong>not phases</strong>: they interact and repeat inside each phase of the life cycle (Chapter 03). The 2022 guide groups 49 processes this way.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Process groups as a wheel: initiating, planning, executing and closing arranged in a loop with arrows, planning and executing feeding each other, and monitoring and controlling in the centre touching all four">
+          <ellipse cx="320" cy="150" rx="88" ry="44" class="f-dan"/>
+          <text x="320" y="146" text-anchor="middle" class="f-txt-b">Monitoring and</text>
+          <text x="320" y="163" text-anchor="middle" class="f-txt-b">controlling</text>
+          <rect x="30" y="112" width="130" height="76" rx="12" class="f-warn"/><text x="95" y="145" text-anchor="middle" class="f-txt-b">Initiating</text><text x="95" y="163" text-anchor="middle" class="f-mut">charter, stakeholders</text>
+          <rect x="255" y="16" width="130" height="66" rx="12" class="f-pri"/><text x="320" y="44" text-anchor="middle" class="f-txt-b">Planning</text><text x="320" y="62" text-anchor="middle" class="f-mut">PM plan, baselines</text>
+          <rect x="480" y="112" width="130" height="76" rx="12" class="f-info"/><text x="545" y="145" text-anchor="middle" class="f-txt-b">Executing</text><text x="545" y="163" text-anchor="middle" class="f-mut">deliverables, demos</text>
+          <rect x="255" y="218" width="130" height="66" rx="12" class="f-suc"/><text x="320" y="246" text-anchor="middle" class="f-txt-b">Closing</text><text x="320" y="264" text-anchor="middle" class="f-mut">acceptance, lessons</text>
+          <path d="M160 130 Q 200 60 251 49" class="f-line" marker-end="url(#arr)"/>
+          <path d="M385 49 Q 440 60 480 130" class="f-line" marker-end="url(#arr)"/>
+          <path d="M480 175 Q 440 240 389 251" class="f-line" marker-end="url(#arr)"/>
+          <path d="M395 90 Q 470 100 485 112" class="f-line-p f-dash" marker-end="url(#arr-p)"/>
+          <text x="470" y="82" text-anchor="middle" class="f-mut">re-plan on variance</text>
+          <path d="M320 82 L 320 104" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <path d="M160 150 L 230 150" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <path d="M480 150 L 410 150" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <path d="M320 218 L 320 196" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="95" y="215" text-anchor="middle" class="f-mut">start of project or phase</text>
+          <text x="545" y="215" text-anchor="middle" class="f-mut">most of the effort</text>
+          <text x="320" y="296" text-anchor="middle" class="f-mut">dashed red: monitoring touches every group · groups repeat in every phase</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 5 cont.: FLOWCHART + SEMESTER MAPPING -->
+<section class="slide" data-title="Process groups over the semester">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Worked example: the five groups mapped to the 14-week semester</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+<pre class="mermaid">
+flowchart LR
+  I([Initiating]) --> P[Planning] --> E[Executing] --> C([Closing])
+  E -->|"variance, change"| P
+  M{{Monitoring and controlling}} -.-> I
+  M -.-> P
+  M -.-> E
+  M -.-> C
+</pre>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Mermaid <code>flowchart</code> source is teaching material: Lab-01 Task 5 asks for a Mermaid <code>gantt</code> of this mapping.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Process group      Weeks   Realtime Quiz outputs (built in this course's labs)
+Initiating         1       charter, stakeholder list, business case (Lab-01)
+Planning           1-3     scope statement and WBS, schedule, budget, quality,
+                           RACI, risk, communication, stakeholder and
+                           procurement plans (Labs 02-12 build them in class)
+Executing          3-13    Realtime Quiz increments; weekly demo; tagged commit
+Monitoring and     1-14    weekly status: schedule and cost variance, risk
+controlling                review, change log, quality checks
+Closing            14      pilot with 50 students, acceptance by the sponsor,
+                           lessons learned, hand-over to IT operations
+
+Rule of thumb: planning does not end in week 3. Every variance found by
+monitoring re-opens planning; every accepted change re-baselines the plan.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 6: KNOWLEDGE AREAS -->
+<section class="slide" data-title="Knowledge areas and this course" data-topic="Knowledge areas and how the chapters of this course map to them">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Ten knowledge areas, twelve chapters, one plan</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Knowledge area</th><th>Question it answers</th><th>Chapter</th><th>Lab deliverable in the plan</th></tr></thead>
+          <tbody>
+            <tr><td>Integration</td><td>How do the parts fit together? Charter, PM plan, change control, closing</td><td>01, 03</td><td>Charter (Lab-01); life cycle selection and tailoring (Lab-03)</td></tr>
+            <tr><td>Scope</td><td>What is, and is not, included?</td><td>02, 04</td><td>Constraint analysis (Lab-02); scope statement, WBS, WBS dictionary (Lab-04)</td></tr>
+            <tr><td>Schedule</td><td>When?</td><td>02, 05</td><td>Activity list, network diagram, critical path, Gantt (Lab-05)</td></tr>
+            <tr><td>Cost</td><td>How much?</td><td>02, 06</td><td>Estimates, budget, earned value baseline (Lab-06)</td></tr>
+            <tr><td>Quality</td><td>How good, and how do we know?</td><td>07</td><td>Quality management plan, checklists (Lab-07)</td></tr>
+            <tr><td>Resource</td><td>Who, and with what?</td><td>08</td><td>Organisation chart, RACI, staffing plan (Lab-08)</td></tr>
+            <tr><td>Risk</td><td>What could go wrong or right?</td><td>09</td><td>Risk register and response plans (Lab-09)</td></tr>
+            <tr><td>Communications</td><td>Who needs to know what, when, how?</td><td>10</td><td>Communication management plan (Lab-10)</td></tr>
+            <tr><td>Stakeholder</td><td>Who cares, and how do we engage them?</td><td>11</td><td>Stakeholder register and engagement plan (Lab-11)</td></tr>
+            <tr><td>Procurement</td><td>What do we buy, from whom, under which contract?</td><td>12</td><td>Procurement plan, RFP, contract evaluation (Lab-12)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small">
+          <li>A <strong>knowledge area</strong> is a field of specialisation with its own processes, inputs, tools and outputs; the ten areas come from the PMBOK Guide 6th ed. and are kept in the Process Groups Practice Guide (2022).</li>
+          <li>The PMBOK Guide 7th ed. reorganised the same content into 12 principles and 8 <strong>performance domains</strong> (stakeholders, team, development approach and life cycle, planning, project work, delivery, measurement, uncertainty). This course teaches by knowledge area because a plan is written that way.</li>
+          <li>Chapter 02 (triple constraint) cuts across scope, schedule and cost; Chapter 03 chooses the life cycle that shapes all the others.</li>
+        </ul>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> Each lab from Lab-01 on produces one of the documents in this table, filled in over the semester.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 7: ORGANISATIONAL STRUCTURES -->
+<section class="slide" data-title="Organisational structures" data-topic="Organisational structures: functional, matrix, projectised, and the PMO">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Organisational structures: how much authority does the PM have?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-4">
+        <ul class="step-list">
+          <li><strong>Functional</strong>: staff report to a department head; the "PM" is a coordinator with little or no authority and part-time staff.</li>
+          <li><strong>Matrix</strong>: staff report to both a functional manager and a PM. Weak, balanced or strong depending on who controls priorities and budget.</li>
+          <li><strong>Projectised</strong>: the team reports only to the PM, who controls the budget; staff are re-assigned when the project ends.</li>
+          <li>The structure is a <strong>constraint</strong> the PM inherits: it decides how work is requested, who resolves conflicts and how fast decisions happen.</li>
+          <li>Realtime Quiz: students belong to a course (functional home), the lecturer-PM controls their project hours and the 200 USD cash: a <strong>balanced to strong matrix</strong>.</li>
+        </ul>
+      </div>
+      <div class="col-lg-8">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Five organisational structures from functional to projectised on a slider of project manager authority, each with PM authority, resource availability, budget control and PM role; the balanced matrix is highlighted for the Realtime Quiz project">
+          <line x1="30" y1="34" x2="618" y2="34" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="30" y="22" class="f-txt-s">PM authority: little or none</text>
+          <text x="610" y="22" text-anchor="end" class="f-txt-s">high to almost total</text>
+          <rect x="10" y="50" width="116" height="200" rx="10" class="f-box2"/>
+          <text x="68" y="72" text-anchor="middle" class="f-txt-b">Functional</text>
+          <text x="68" y="98" text-anchor="middle" class="f-mut">authority: none</text>
+          <text x="68" y="118" text-anchor="middle" class="f-mut">staff: part-time</text>
+          <text x="68" y="138" text-anchor="middle" class="f-mut">budget: functional</text>
+          <text x="68" y="158" text-anchor="middle" class="f-mut">manager</text>
+          <text x="68" y="184" text-anchor="middle" class="f-txt-s">PM role: part-time</text>
+          <text x="68" y="200" text-anchor="middle" class="f-txt-s">coordinator</text>
+          <text x="68" y="232" text-anchor="middle" class="f-mut">e.g. a lab upgrade run</text>
+          <text x="68" y="245" text-anchor="middle" class="f-mut">by the network team</text>
+          <rect x="136" y="50" width="116" height="200" rx="10" class="f-box2"/>
+          <text x="194" y="72" text-anchor="middle" class="f-txt-b">Weak matrix</text>
+          <text x="194" y="98" text-anchor="middle" class="f-mut">authority: low</text>
+          <text x="194" y="118" text-anchor="middle" class="f-mut">staff: part-time</text>
+          <text x="194" y="138" text-anchor="middle" class="f-mut">budget: functional</text>
+          <text x="194" y="158" text-anchor="middle" class="f-mut">manager</text>
+          <text x="194" y="184" text-anchor="middle" class="f-txt-s">PM role: expediter,</text>
+          <text x="194" y="200" text-anchor="middle" class="f-txt-s">part-time</text>
+          <rect x="262" y="50" width="116" height="200" rx="10" class="f-warn"/>
+          <text x="320" y="72" text-anchor="middle" class="f-txt-b">Balanced matrix</text>
+          <text x="320" y="98" text-anchor="middle" class="f-mut">authority: low to</text>
+          <text x="320" y="112" text-anchor="middle" class="f-mut">moderate</text>
+          <text x="320" y="132" text-anchor="middle" class="f-mut">staff: part-time</text>
+          <text x="320" y="152" text-anchor="middle" class="f-mut">budget: mixed</text>
+          <text x="320" y="184" text-anchor="middle" class="f-txt-s">PM role: full-time PM,</text>
+          <text x="320" y="200" text-anchor="middle" class="f-txt-s">shared staff</text>
+          <text x="320" y="232" text-anchor="middle" class="f-txt-s">Realtime Quiz sits</text>
+          <text x="320" y="245" text-anchor="middle" class="f-txt-s">about here</text>
+          <rect x="388" y="50" width="116" height="200" rx="10" class="f-box2"/>
+          <text x="446" y="72" text-anchor="middle" class="f-txt-b">Strong matrix</text>
+          <text x="446" y="98" text-anchor="middle" class="f-mut">authority: moderate</text>
+          <text x="446" y="112" text-anchor="middle" class="f-mut">to high</text>
+          <text x="446" y="132" text-anchor="middle" class="f-mut">staff: full-time</text>
+          <text x="446" y="152" text-anchor="middle" class="f-mut">budget: PM</text>
+          <text x="446" y="184" text-anchor="middle" class="f-txt-s">PM role: full-time,</text>
+          <text x="446" y="200" text-anchor="middle" class="f-txt-s">reports to a PMO</text>
+          <rect x="514" y="50" width="116" height="200" rx="10" class="f-box2"/>
+          <text x="572" y="72" text-anchor="middle" class="f-txt-b">Projectised</text>
+          <text x="572" y="98" text-anchor="middle" class="f-mut">authority: high to</text>
+          <text x="572" y="112" text-anchor="middle" class="f-mut">almost total</text>
+          <text x="572" y="132" text-anchor="middle" class="f-mut">staff: full-time</text>
+          <text x="572" y="152" text-anchor="middle" class="f-mut">budget: PM</text>
+          <text x="572" y="184" text-anchor="middle" class="f-txt-s">PM role: full-time,</text>
+          <text x="572" y="200" text-anchor="middle" class="f-txt-s">team ends with project</text>
+          <text x="572" y="232" text-anchor="middle" class="f-mut">e.g. a software house</text>
+          <text x="572" y="245" text-anchor="middle" class="f-mut">building for a client</text>
+          <text x="320" y="280" text-anchor="middle" class="f-mut">in your own words after PMBOK Guide 6th ed.; PMBOK 7 adds organic, virtual and hybrid forms</text>
+          <text x="320" y="294" text-anchor="middle" class="f-mut">the further right, the faster decisions, the higher the cost of idle specialists</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 7 cont.: PMO -->
+<section class="slide" data-title="The project management office">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">The project management office (PMO): three types</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>PMO type</th><th>Degree of control</th><th>What it does</th><th>Fits when</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Supportive</strong></td><td>Low</td><td>Consultative: templates, training, lessons-learned repository, access to information from other projects</td><td>Many small projects, experienced teams, low risk</td></tr>
+            <tr><td><strong>Controlling</strong></td><td>Moderate</td><td>Requires compliance: a mandated framework, templates, governance gates, reporting format</td><td>Regulated or audited environments, mixed maturity</td></tr>
+            <tr><td><strong>Directive</strong></td><td>High</td><td>Manages the projects directly; project managers report to the PMO</td><td>Large, strategic, cross-department programmes</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small">
+          <li>A PMO standardises governance and shares resources, methods, tools and techniques across projects.</li>
+          <li>It is the natural home of the <strong>portfolio</strong> view: which projects run, which wait, which stop.</li>
+          <li>Danger sign: a PMO that produces reports nobody reads. Its value is measured by projects finished, not templates issued.</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">Worked example: a supportive PMO for the IT department's capstones
+
+Question  Which PMO type for 6-10 student capstone projects a year,
+          each 14 weeks, each with a lecturer as PM?
+Answer    Supportive. Low risk, short, experienced supervisors;
+          control gates would cost more than they save.
+
+What the PMO gives the Realtime Quiz team
+  templates       charter, WBS dictionary, risk register, status report
+                  (this course's lab templates, in a shared repository)
+  standards       Markdown + Git for every plan; one status format
+  knowledge       lessons learned from last year's capstones
+  services        a Linode VPS per project, a domain, a backup job
+  reporting       one page per project, monthly, to the Head of IT
+
+What it does NOT do
+  approve scope changes (sponsor), grade students (lecturer),
+  assign work inside the team (PM and team)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 8: CHARTER ANATOMY -->
+<section class="slide" data-title="Project charter and business case" data-topic="Project charter and business case">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">The project charter and the business case <span class="badge text-bg-secondary">PMBOK Guide · PRINCE2 7</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>The <strong>business case</strong> answers "why should we spend money on this?": problem, options, costs, benefits, risks, recommendation. PRINCE2 7 checks it at every stage boundary: <em>continued business justification</em>.</li>
+          <li>The <strong>project charter</strong> is issued by the <strong>sponsor</strong> (someone outside the project with the authority to fund it). It formally authorises the project, names the project manager and states the PM's authority.</li>
+          <li>It is short (1-3 pages) and high-level: purpose, measurable objectives, success criteria, high-level scope and requirements, milestones, budget summary, key stakeholders, assumptions, constraints, risks, approval.</li>
+          <li>Anything not in the charter is negotiated later in planning; anything in it is a commitment.</li>
+          <li>Business case first, charter second, project management plan third (Labs 01, then 02-12).</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+<pre class="mermaid">
+mindmap
+  root((Project charter))
+    Purpose and justification
+      Business need
+      Link to the business case
+    Objectives
+      SMART
+      Success criteria
+    High-level scope
+      In scope
+      Out of scope
+    Milestones
+    Budget summary
+      Person-hours
+      Cash
+    Roles
+      Sponsor
+      Project manager and authority
+      Key stakeholders
+    Assumptions and constraints
+    High-level risks
+    Approval and signatures
+</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 8 cont.: CHARTER PART 1 -->
+<section class="slide" data-title="Charter excerpt 1: purpose, objectives, scope">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Worked example: Realtime Quiz charter, part 1 (purpose, objectives, scope)</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Project charter: Realtime Quiz platform            v1.0 · 2026-09-29
+
+## Purpose and justification
+Lecturers lose 1-2 hours a week marking paper quizzes and get no live
+picture of class understanding. The platform runs live, timed quizzes
+in class with instant scoring, and gives the department a reusable tool
+(see business-case.md, option C).
+
+## Objectives (SMART) and success criteria
+| #  | Objective                                  | Success criterion    |
+|----|--------------------------------------------|----------------------|
+| O1 | MVP (all Must features) demonstrated       | demo passes, week 7  |
+| O2 | Pilot with 50 students in one live session | 0 blocking defects   |
+| O3 | Broadcast latency during the pilot         | &lt;= 500 ms, 95th pct  |
+| O4 | Automated test coverage                    | &gt;= 80 % line, JaCoCo |
+| O5 | Instructor satisfaction after the pilot    | &gt;= 4 / 5 in survey   |
+
+## High-level scope
+In:  quiz authoring, live sessions with timer, scoring, leaderboard,
+     accounts and roles, CSV/PDF export, responsive web UI, VPS deploy
+Out: native mobile apps, LMS integration, free-text questions,
+     multi-node scaling (documented as a future path only)</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>SMART</th><th>Check on O2 "Pilot with 50 students"</th></tr></thead>
+          <tbody>
+            <tr><td><strong>S</strong>pecific</td><td>one live session, real students, real quiz</td></tr>
+            <tr><td><strong>M</strong>easurable</td><td>50 participants, 0 blocking defects</td></tr>
+            <tr><td><strong>A</strong>chievable</td><td>capacity NFR is 100 per session; 50 is half</td></tr>
+            <tr><td><strong>R</strong>elevant</td><td>proves the purpose: a live quiz in a real class</td></tr>
+            <tr><td><strong>T</strong>ime-bound</td><td>week 14 of the semester</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle"></i> <strong>Not an objective:</strong> "Build a great quiz app" (no measure, no date). <strong>Not scope:</strong> "Use Spring Boot" (that is a constraint or a design decision).</div>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Objectives say <em>what</em> will be true at the end; success criteria say <em>how we will know</em>. Every criterion needs a number and a date.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 8 cont.: CHARTER PART 2 -->
+<section class="slide" data-title="Charter excerpt 2: milestones, budget, roles">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Worked example: Realtime Quiz charter, part 2 (milestones, budget, roles, authority)</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown">## Milestones (14-week semester, start 2026-09-29)
+| Week | Milestone                                    | Process group |
+|------|----------------------------------------------|---------------|
+| 1    | Charter approved, team formed                | Initiating    |
+| 3    | Project management plan baselined            | Planning      |
+| 4    | Accounts, security and quiz authoring done   | Executing     |
+| 7    | MVP demo: live session, timer, leaderboard   | Executing     |
+| 10   | Analytics, export, notifications done        | Executing     |
+| 12   | Hardening: 100-student load test passed      | Executing     |
+| 14   | Pilot with 50 students, lessons learned      | Closing       |
+
+## Budget summary
+Effort: 4 students x 14 weeks x 8 h = 448 h; PM 14 x 3 h = 42 h; 490 h
+Cash:   hosting 4 x 25 USD = 100; domain 15; paid tools 60; reserve 25
+        total 200 USD (Linode VPS at gicitc.com)
+
+## Roles and key stakeholders
+Sponsor: Head of the IT department     PM: supervising lecturer
+Team: 4 students (backend, real-time, frontend, QA/DevOps)
+Key stakeholders: 50 pilot students, course lecturers, IT operations,
+                  Software Engineering lecturer, data protection officer
+
+## Assumptions, constraints, authority
+Assumes:     students give 8 h/week; the VPS is available from week 2
+Constraints: 14 weeks fixed; 200 USD cash cap; student data stays on-site
+Authority:   the PM may re-plan within the budget; scope changes and
+             extra cash need the sponsor's written approval
+Approved: ____________________ (sponsor)      Date: ____________</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Budget line</th><th>Calculation</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Student effort</td><td>4 × 14 weeks × 8 h</td><td>448 h</td></tr>
+            <tr><td>PM effort</td><td>14 weeks × 3 h</td><td>42 h</td></tr>
+            <tr><td><strong>Total effort</strong></td><td>448 + 42</td><td><strong>490 h</strong></td></tr>
+            <tr><td>Hosting</td><td>4 months × 25 USD</td><td>100 USD</td></tr>
+            <tr><td>Domain</td><td>one year</td><td>15 USD</td></tr>
+            <tr><td>Paid tools</td><td>optional (icons, monitoring)</td><td>60 USD</td></tr>
+            <tr><td>Reserve</td><td>about 14 % of 175</td><td>25 USD</td></tr>
+            <tr><td><strong>Total cash</strong></td><td>100 + 15 + 60 + 25</td><td><strong>200 USD</strong></td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The charter budget is a <strong>summary</strong> with an order of magnitude. Lab-06 replaces it with a bottom-up estimate; if the two disagree by more than the reserve, the sponsor is told.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 8 cont.: BUSINESS CASE -->
+<section class="slide" data-title="Business case: build or buy">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Worked example: the business case with a benefit / cost comparison</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Options (figures are course assumptions, not vendor quotes)
+A. Do nothing: paper quizzes, manual marking            cost 0, benefit 0
+B. Buy a quiz SaaS: 10 lecturers x 15 USD x 12 months   = 1,800 USD / year
+C. Build Realtime Quiz: 490 h x 10 USD (notional rate)  = 4,900 USD one-off
+                        + hosting 12 x 25 USD           =   300 USD / year
+
+Annual benefit of B or C
+  marking time saved: 10 lecturers x 1 h x 30 weeks = 300 h x 10 = 3,000 USD
+Extra benefit of C over B
+  SaaS fee avoided                                                1,800 USD
+  own data, no per-seat limit, capstone learning outcome      not priced
+
+Payback of C = 4,900 / (3,000 + 1,800 - 300) = 4,900 / 4,500 = 1.1 years
+Recommendation: C, with B as the fallback if the MVP demo fails in week 7</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Business case section</th><th>Realtime Quiz content</th></tr></thead>
+          <tbody>
+            <tr><td>Problem</td><td>Marking load, no live feedback, no reusable tool</td></tr>
+            <tr><td>Options</td><td>A do nothing, B buy SaaS, C build</td></tr>
+            <tr><td>Costs</td><td>One-off effort, recurring hosting or fees</td></tr>
+            <tr><td>Benefits</td><td>Time saved, fees avoided, data ownership, learning</td></tr>
+            <tr><td>Risks</td><td>MVP slips (C); vendor lock-in and data location (B)</td></tr>
+            <tr><td>Recommendation</td><td>C, reviewed at the week-7 gate</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Student hours are not paid, so the 10 USD notional rate makes options comparable; say so in the document. A business case with unpriced benefits only is an opinion.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 9: PM SOFTWARE -->
+<section class="slide" data-title="Project management software" data-topic="Project management software and information systems overview">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Project management software and the PMIS</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Category</th><th>Typical tools</th><th>Used for</th><th>In this course</th></tr></thead>
+          <tbody>
+            <tr><td>Scheduling</td><td>Microsoft Project 2024, ProjectLibre 1.9</td><td>WBS, Gantt, critical path, resource levelling</td><td>ProjectLibre (Labs 05, 06)</td></tr>
+            <tr><td>Agile tracking</td><td>Jira Cloud, GitHub Projects, Trello</td><td>Backlog, sprints, burndown, kanban</td><td>GitHub Projects</td></tr>
+            <tr><td>Spreadsheets</td><td>Excel 365, LibreOffice Calc 24.x</td><td>Estimates, budgets, earned value, risk register</td><td>Calc or Excel, CSV in Git</td></tr>
+            <tr><td>Diagramming</td><td>draw.io 24.x, Mermaid, PlantUML</td><td>Org charts, stakeholder maps, network diagrams</td><td>draw.io, Mermaid</td></tr>
+            <tr><td>Documents and versions</td><td>Git and GitHub, Markdown, Confluence</td><td>Plans, change history, review</td><td>Git + Markdown, one repo per student</td></tr>
+            <tr><td>Communication</td><td>Teams, Slack, e-mail, Zoom</td><td>Status, decisions, escalation</td><td>Course channel</td></tr>
+            <tr><td>Enterprise PPM</td><td>Planview, Broadcom Clarity, Jira Align</td><td>Portfolio, resource pools, financials</td><td>Recognition only</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Prefer the free tools so every student can complete the labs on their own laptop; the commercial products are shown so you recognise them in a job advertisement.</p>
+      </div>
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="A project management information system: tools on the left feed a shared repository in the middle, which produces baselines, status reports and dashboards on the right">
+          <text x="320" y="20" text-anchor="middle" class="f-txt-b">PMIS: the tools working as one system</text>
+          <rect x="10" y="40" width="170" height="36" rx="8" class="f-box2"/><text x="95" y="63" text-anchor="middle" class="f-txt-s">ProjectLibre schedule (.pod)</text>
+          <rect x="10" y="86" width="170" height="36" rx="8" class="f-box2"/><text x="95" y="109" text-anchor="middle" class="f-txt-s">GitHub Projects backlog</text>
+          <rect x="10" y="132" width="170" height="36" rx="8" class="f-box2"/><text x="95" y="155" text-anchor="middle" class="f-txt-s">Calc: estimates, EVM, risks</text>
+          <rect x="10" y="178" width="170" height="36" rx="8" class="f-box2"/><text x="95" y="201" text-anchor="middle" class="f-txt-s">draw.io and Mermaid diagrams</text>
+          <rect x="10" y="224" width="170" height="36" rx="8" class="f-box2"/><text x="95" y="247" text-anchor="middle" class="f-txt-s">course channel, meeting notes</text>
+          <rect x="235" y="80" width="170" height="140" rx="12" class="f-pri"/>
+          <text x="320" y="118" text-anchor="middle" class="f-txt-b">Git repository</text>
+          <text x="320" y="138" text-anchor="middle" class="f-txt-s">lab files: md, csv, diagrams</text>
+          <text x="320" y="156" text-anchor="middle" class="f-mut">one source of truth,</text>
+          <text x="320" y="170" text-anchor="middle" class="f-mut">history of every change,</text>
+          <text x="320" y="184" text-anchor="middle" class="f-mut">reviewed by merge request</text>
+          <rect x="460" y="60" width="170" height="44" rx="8" class="f-suc"/><text x="545" y="79" text-anchor="middle" class="f-txt-s">Baselines</text><text x="545" y="95" text-anchor="middle" class="f-mut">scope, schedule, cost</text>
+          <rect x="460" y="128" width="170" height="44" rx="8" class="f-suc"/><text x="545" y="147" text-anchor="middle" class="f-txt-s">Weekly status report</text><text x="545" y="163" text-anchor="middle" class="f-mut">SV, CV, SPI, CPI, risks</text>
+          <rect x="460" y="196" width="170" height="44" rx="8" class="f-suc"/><text x="545" y="215" text-anchor="middle" class="f-txt-s">Dashboard for the sponsor</text><text x="545" y="231" text-anchor="middle" class="f-mut">one page, traffic lights</text>
+          <line x1="180" y1="58" x2="231" y2="100" class="f-line" marker-end="url(#arr)"/>
+          <line x1="180" y1="104" x2="231" y2="125" class="f-line" marker-end="url(#arr)"/>
+          <line x1="180" y1="150" x2="231" y2="150" class="f-line" marker-end="url(#arr)"/>
+          <line x1="180" y1="196" x2="231" y2="175" class="f-line" marker-end="url(#arr)"/>
+          <line x1="180" y1="242" x2="231" y2="200" class="f-line" marker-end="url(#arr)"/>
+          <line x1="405" y1="120" x2="456" y2="86" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="405" y1="150" x2="456" y2="150" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="405" y1="180" x2="456" y2="214" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="320" y="285" text-anchor="middle" class="f-mut">a PMIS is the integrated set, not one product; the plan lives where the code lives</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 10: PROFESSIONAL BODIES -->
+<section class="slide" data-title="Professional bodies and certifications" data-topic="Professional bodies and certifications (PMP, CAPM, PRINCE2, PSM)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Professional bodies and certifications</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Body</th><th>Certification</th><th>Audience</th><th>Path (verify current rules on the body's website)</th></tr></thead>
+          <tbody>
+            <tr><td>PMI (Project Management Institute)</td><td><strong>CAPM</strong></td><td>Students, junior team members</td><td>Secondary degree plus 23 h of PM education; one exam; no experience needed</td></tr>
+            <tr><td>PMI</td><td><strong>PMP</strong></td><td>Experienced project managers</td><td>36 months leading projects (with a degree) plus 35 h of education; exam based on the Exam Content Outline; renewal with 60 PDUs every 3 years</td></tr>
+            <tr><td>PMI</td><td>PMI-ACP, PgMP, PfMP</td><td>Agile practitioners, programme and portfolio managers</td><td>Experience in the discipline plus exam</td></tr>
+            <tr><td>PeopleCert (Axelos)</td><td><strong>PRINCE2 7</strong> Foundation, Practitioner</td><td>Method-based roles, common in the UK, Europe and public sector</td><td>Foundation exam; Practitioner requires Foundation</td></tr>
+            <tr><td>Scrum.org</td><td><strong>PSM</strong> I, II, III</td><td>Scrum masters, team members</td><td>Online exam on the Scrum Guide 2020; no course required</td></tr>
+            <tr><td>Scrum Alliance</td><td>CSM, CSPO</td><td>Scrum masters, product owners</td><td>Two-day course plus exam; renewal</td></tr>
+            <tr><td>IPMA</td><td>Level D to A</td><td>Competence-based, national associations</td><td>Assessment against the ICB4 competence baseline</td></tr>
+            <tr><td>CompTIA</td><td>Project+</td><td>IT professionals who also run projects</td><td>One exam</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Why care as a student: CAPM and PSM I are reachable during the degree; vocabulary in this course (charter, WBS, EVM, process groups) is the exam vocabulary.</p>
+      </div>
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Certification ladders: PMI from CAPM to PMP to PgMP and PfMP; PeopleCert PRINCE2 Foundation to Practitioner; Scrum.org PSM I to II to III, drawn as stacked boxes rising with experience">
+          <line x1="30" y1="270" x2="30" y2="40" class="f-line" marker-end="url(#arr)"/>
+          <text x="22" y="150" text-anchor="middle" class="f-mut" transform="rotate(-90 22 150)">experience</text>
+          <text x="140" y="290" text-anchor="middle" class="f-txt-b">PMI</text>
+          <rect x="70" y="210" width="140" height="44" rx="8" class="f-warn"/><text x="140" y="229" text-anchor="middle" class="f-txt-s">CAPM</text><text x="140" y="245" text-anchor="middle" class="f-mut">entry, no experience</text>
+          <rect x="70" y="140" width="140" height="44" rx="8" class="f-pri"/><text x="140" y="159" text-anchor="middle" class="f-txt-s">PMP</text><text x="140" y="175" text-anchor="middle" class="f-mut">36 months, 35 h</text>
+          <rect x="70" y="70" width="140" height="44" rx="8" class="f-suc"/><text x="140" y="89" text-anchor="middle" class="f-txt-s">PgMP · PfMP</text><text x="140" y="105" text-anchor="middle" class="f-mut">programmes, portfolios</text>
+          <line x1="140" y1="210" x2="140" y2="188" class="f-line" marker-end="url(#arr)"/>
+          <line x1="140" y1="140" x2="140" y2="118" class="f-line" marker-end="url(#arr)"/>
+          <text x="330" y="290" text-anchor="middle" class="f-txt-b">PeopleCert · PRINCE2 7</text>
+          <rect x="260" y="210" width="140" height="44" rx="8" class="f-warn"/><text x="330" y="229" text-anchor="middle" class="f-txt-s">Foundation</text><text x="330" y="245" text-anchor="middle" class="f-mut">principles, themes, processes</text>
+          <rect x="260" y="140" width="140" height="44" rx="8" class="f-pri"/><text x="330" y="159" text-anchor="middle" class="f-txt-s">Practitioner</text><text x="330" y="175" text-anchor="middle" class="f-mut">apply and tailor the method</text>
+          <line x1="330" y1="210" x2="330" y2="188" class="f-line" marker-end="url(#arr)"/>
+          <text x="520" y="290" text-anchor="middle" class="f-txt-b">Scrum.org</text>
+          <rect x="450" y="210" width="140" height="44" rx="8" class="f-warn"/><text x="520" y="229" text-anchor="middle" class="f-txt-s">PSM I</text><text x="520" y="245" text-anchor="middle" class="f-mut">Scrum Guide 2020</text>
+          <rect x="450" y="140" width="140" height="44" rx="8" class="f-pri"/><text x="520" y="159" text-anchor="middle" class="f-txt-s">PSM II</text><text x="520" y="175" text-anchor="middle" class="f-mut">apply in complex settings</text>
+          <rect x="450" y="70" width="140" height="44" rx="8" class="f-suc"/><text x="520" y="89" text-anchor="middle" class="f-txt-s">PSM III</text><text x="520" y="105" text-anchor="middle" class="f-mut">expert level</text>
+          <line x1="520" y1="210" x2="520" y2="188" class="f-line" marker-end="url(#arr)"/>
+          <line x1="520" y1="140" x2="520" y2="118" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="30" text-anchor="middle" class="f-mut">three ladders, three philosophies: body of knowledge, method, framework</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. BEST PRACTICES / COMMON MISTAKES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes when starting a project</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Get a named sponsor before you start</h6>
+        <p class="card-text small mb-0">No charter, no project. A project without a sponsor who funds it and settles disputes drifts until it is cancelled. The sponsor signs the charter; the PM does not sign their own authority into existence.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Write success criteria with numbers and dates</h6>
+        <p class="card-text small mb-0">"Pilot with 50 students in week 14, 0 blocking defects" can be checked. "A successful launch" cannot. Every criterion in the charter must be measurable by someone other than the team.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> State what is out of scope</h6>
+        <p class="card-text small mb-0">The exclusions list (no mobile apps, no LMS integration) prevents more arguments than the inclusions list. Changeability is essential to software; the charter is your first defence.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: confusing the charter with the plan</h6>
+        <p class="card-text small mb-0">The charter is 1-3 pages of intent and authority. Task lists, Gantt charts and RACI belong in the project management plan (Labs 02-12). A 40-page charter is a plan nobody approved.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: treating process groups as phases</h6>
+        <p class="card-text small mb-0">"We finished planning in week 3" is a warning sign. Monitoring re-opens planning every week; each phase has its own initiating and closing. Phases are the life cycle (Chapter 03).</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: reporting the plan instead of the facts</h6>
+        <p class="card-text small mb-0">Invisibility tempts everyone to say "90 % done". Report demonstrated increments and test results; keep the honesty value of the PMI code even when the sponsor prefers green.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-01" data-topic="Lab-01">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A project is temporary and produces a unique result; operations are ongoing and repetitive; programmes coordinate related projects for shared benefits; portfolios align everything with strategy.</li><li class="list-group-item">IT projects are hard because software is complex, must conform to others' rules, is asked to change, and is invisible until demonstrated (Brooks).</li><li class="list-group-item">The project manager integrates and communicates; competence spans ways of working, power skills and business acumen, under the PMI values of responsibility, respect, fairness and honesty.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Success is more than scope, time and cost: benefits realised, satisfied stakeholders, a product that is used and can be operated.</li><li class="list-group-item">The CHAOS reports and the famous failures point at requirements, sponsorship, testing and cut-over: management causes, not coding causes.</li><li class="list-group-item">Five process groups interact and repeat in every phase; monitoring and controlling runs from the first week to the last.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Ten knowledge areas structure the project management plan; chapters 02-12 fill one section each.</li><li class="list-group-item">Organisational structure sets the PM's authority from functional to projectised; a PMO can support, control or direct.</li><li class="list-group-item">The business case justifies the investment; the charter, issued by the sponsor, authorises the project, names the PM and fixes measurable success criteria.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-01.html"><i class="bi bi-flask"></i> Open Lab-01: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../02-TripleConstraint/Chapter-02.html">02 · The triple constraint (scope, time, cost)</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 01';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'Which of these initiatives in the IT department is a project?',
+      a: ['Running the nightly database backup of the VPS', 'Answering helpdesk tickets within 4 hours', 'Building the Realtime Quiz platform for a pilot in week 14', 'Applying the monthly security patches'], c: 2,
+      why: 'Only the platform build is temporary and produces a unique result; the others are ongoing, repetitive operations.' },
+    { q: 'The "Digital classroom" initiative groups the quiz platform, an LMS upgrade and a lecture-capture rollout so they share one login. What is it?',
+      a: ['A portfolio', 'A programme', 'A large project', 'An operation'], c: 1,
+      why: 'Related projects managed together for a benefit none of them delivers alone is the definition of a programme.' },
+    { q: 'In which organisational structure does the project manager have the highest authority and control the budget?',
+      a: ['Functional', 'Weak matrix', 'Balanced matrix', 'Projectised'], c: 3,
+      why: 'In a projectised organisation the team reports only to the PM, who controls the budget; authority is high to almost total.' },
+    { q: 'Which process group runs from the first week of the project to the last?',
+      a: ['Initiating', 'Planning', 'Monitoring and controlling', 'Closing'], c: 2,
+      why: 'Monitoring and controlling tracks and regulates progress across all other groups and every phase.' },
+    { q: 'Who issues the project charter?',
+      a: ['The project manager', 'The sponsor, outside the project, with authority to fund it', 'The development team', 'The PMO templates committee'], c: 1,
+      why: 'The charter is issued by the sponsor or initiator; it authorises the project and names the PM and the PM\'s authority.' },
+    { q: 'Four students give 8 hours a week for 14 weeks. How many person-hours of student effort does the charter budget contain?',
+      a: ['112 h', '448 h', '490 h', '560 h'], c: 1,
+      why: '4 × 14 × 8 = 448 h; adding the PM\'s 42 h gives the 490 h total effort.' },
+    { q: 'Business case: build costs 4,900 USD one-off plus 300 USD per year; it saves 3,000 USD of marking time and avoids 1,800 USD of SaaS fees per year. Payback period?',
+      a: ['About 0.6 years', 'About 1.1 years', 'About 1.6 years', 'About 2.7 years'], c: 1,
+      why: 'Net annual benefit is 3,000 + 1,800 - 300 = 4,500 USD; 4,900 / 4,500 = 1.1 years.' },
+    { q: 'Hosting costs 25 USD a month for 4 months, the domain 15 USD and optional tools 60 USD. Cash cost before any reserve?',
+      a: ['100 USD', '160 USD', '175 USD', '200 USD'], c: 2,
+      why: '4 × 25 = 100, plus 15 plus 60 = 175 USD; the charter adds a 25 USD reserve to reach 200 USD.' },
+    { q: 'Which of these is NOT one of the four values of the PMI Code of Ethics and Professional Conduct?',
+      a: ['Responsibility', 'Respect', 'Efficiency', 'Honesty'], c: 2,
+      why: 'The four values are responsibility, respect, fairness and honesty.' },
+    { q: 'A PMO that manages projects directly and to which project managers report is called:',
+      a: ['Supportive', 'Controlling', 'Directive', 'Consultative'], c: 2,
+      why: 'A directive PMO has a high degree of control and runs the projects itself; supportive and controlling PMOs do not.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the IT Project Management course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/it-project-management/", "folders": ["01-IntroductionToProjectManagement","02-TripleConstraint","03-LifeCycleAndMethodology","04-PlanningAndScopeManagement","05-SchedulingAndTimeManagement","06-CostAndBudgetManagement","07-QualityManagement","08-HumanResourceManagement","09-RiskManagement","10-CommunicationManagement","11-StakeholderManagement","12-ProcurementManagement"], "open": ["/courses/it-project-management/01-IntroductionToProjectManagement/Lab-01.html","/courses/it-project-management/02-TripleConstraint/Lab-02.html","/courses/it-project-management/03-LifeCycleAndMethodology/Lab-03.html"], "hidden": ["/courses/it-project-management/04-PlanningAndScopeManagement/Lab-04.html","/courses/it-project-management/05-SchedulingAndTimeManagement/Lab-05.html","/courses/it-project-management/06-CostAndBudgetManagement/Lab-06.html","/courses/it-project-management/07-QualityManagement/Lab-07.html","/courses/it-project-management/08-HumanResourceManagement/Lab-08.html","/courses/it-project-management/09-RiskManagement/Lab-09.html","/courses/it-project-management/10-CommunicationManagement/Lab-10.html","/courses/it-project-management/11-StakeholderManagement/Lab-11.html","/courses/it-project-management/12-ProcurementManagement/Lab-12.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

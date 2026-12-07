@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T15:12:19.353Z",
+  "generatedAt": "2026-12-07T11:49:57.680Z",
   "subjects": [
     {
       "name": "Internet Programming",
@@ -65,6 +65,91 @@
         }
       ],
       "assets": []
+    },
+    {
+      "name": "IT Project Management",
+      "groups": [
+        {
+          "name": "Course",
+          "files": [
+            {
+              "title": "Course Overview",
+              "name": "overview.md",
+              "path": "overview.md",
+              "type": "md"
+            },
+            {
+              "title": "Study Guide",
+              "name": "study.json",
+              "path": "study.json",
+              "type": "json"
+            },
+            {
+              "title": "Quiz Guide",
+              "name": "quiz.json",
+              "path": "quiz.json",
+              "type": "json"
+            },
+            {
+              "title": "What To Remember",
+              "name": "what-to-remember.json",
+              "path": "what-to-remember.json",
+              "type": "json"
+            },
+            {
+              "title": "All Questions",
+              "name": "questions.json",
+              "path": "questions.json",
+              "type": "json"
+            }
+          ]
+        },
+        {
+          "name": "Midterm",
+          "files": [
+            {
+              "title": "Midterm — Full Guide",
+              "name": "midterm-full.json",
+              "path": "Midterm/midterm-full.json",
+              "type": "json"
+            },
+            {
+              "title": "Midterm — Shortcut",
+              "name": "midterm-shortcut.json",
+              "path": "Midterm/midterm-shortcut.json",
+              "type": "json"
+            }
+          ]
+        },
+        {
+          "name": "Slides",
+          "files": [
+            {
+              "title": "Week 01 Chapter",
+              "name": "w01-chapter.html",
+              "path": "Slides/w01-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 02 Chapter",
+              "name": "w02-chapter.html",
+              "path": "Slides/w02-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 03 Chapter",
+              "name": "w03-chapter.html",
+              "path": "Slides/w03-chapter.html",
+              "type": "html"
+            }
+          ]
+        }
+      ],
+      "assets": [
+        "_components/approach-decision.md",
+        "_components/process-groups.md",
+        "_components/v-model-and-lifecycles.md"
+      ]
     },
     {
       "name": "Network System Design",

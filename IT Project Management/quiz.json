@@ -1,0 +1,7 @@
+{
+  "title": "IT Project Management — Chapter & Mock Quizzes",
+  "source": "questions.json",
+  "filter": { "bank": "quiz" },
+  "showRememberList": false,
+  "showCallouts": false
+}

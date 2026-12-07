@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 03 · The project life cycle and methodology</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 03 · The project life cycle and methodology  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../02-TripleConstraint/Chapter-02.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 02</a>
+  <a href="Lab-03.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-03</a>
+  <span>Chapter 03 · The project life cycle and methodology</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">IT Project Management · Chapter 03</p>
+    <h1 class="display-3 fw-bold mb-3">The project life cycle and methodology</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Life cycles describe how a project moves from idea to closure; methodologies prescribe the practices used along the way. In this chapter you learn to choose and tailor an approach for a given IT project.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">PMBOK Guide 7th ed.</span>
+      <span class="badge text-bg-secondary fs-6">Scrum Guide 2020</span>
+      <span class="badge text-bg-secondary fs-6">PRINCE2 7</span>
+      <span class="badge text-bg-secondary fs-6">Agile Practice Guide</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Life cycle, approach, methodology">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Three words that are often confused</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Project life cycle</strong>: the series of phases a project passes through from start to completion (PMBOK Guide 7th ed.). It answers <em>when</em> things happen.</li>
+          <li><strong>Development approach</strong>: how the product is created and delivered: predictive, adaptive (iterative, incremental, agile) or hybrid. It shapes the life cycle.</li>
+          <li><strong>Methodology</strong> or <strong>framework</strong>: a system of practices, roles, events and rules used along the way: PRINCE2, Scrum, Kanban, XP, DevOps.</li>
+          <li>Chapters 01 and 02 gave you the vocabulary and the constraints. This chapter gives you the <strong>route</strong>: which phases, which approach, how to choose, tailor, govern and close.</li>
+          <li>For the Realtime Quiz project, Lab-03 ends with a <strong>tailoring decision record</strong> and a hybrid life cycle over the 14-week semester.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 230" role="img" aria-label="Three layers: the life cycle phases on top, the development approach in the middle that shapes the life cycle, and methodologies at the bottom that prescribe practices">
+          <text x="10" y="30" class="f-txt-b">Life cycle</text>
+          <rect x="110" y="12" width="120" height="34" rx="8" class="f-box2"/><text x="170" y="33" text-anchor="middle" class="f-txt-s">Start</text>
+          <rect x="240" y="12" width="120" height="34" rx="8" class="f-box2"/><text x="300" y="33" text-anchor="middle" class="f-txt-s">Organise and prepare</text>
+          <rect x="370" y="12" width="120" height="34" rx="8" class="f-box2"/><text x="430" y="33" text-anchor="middle" class="f-txt-s">Carry out the work</text>
+          <rect x="500" y="12" width="120" height="34" rx="8" class="f-box2"/><text x="560" y="33" text-anchor="middle" class="f-txt-s">Close</text>
+          <line x1="230" y1="29" x2="236" y2="29" class="f-line" marker-end="url(#arr)"/>
+          <line x1="360" y1="29" x2="366" y2="29" class="f-line" marker-end="url(#arr)"/>
+          <line x1="490" y1="29" x2="496" y2="29" class="f-line" marker-end="url(#arr)"/>
+
+          <text x="10" y="112" class="f-txt-b">Approach</text>
+          <rect x="110" y="92" width="94" height="34" rx="17" class="f-pri"/><text x="157" y="113" text-anchor="middle" class="f-txt-s">Predictive</text>
+          <rect x="212" y="92" width="94" height="34" rx="17" class="f-pri"/><text x="259" y="113" text-anchor="middle" class="f-txt-s">Iterative</text>
+          <rect x="314" y="92" width="94" height="34" rx="17" class="f-pri"/><text x="361" y="113" text-anchor="middle" class="f-txt-s">Incremental</text>
+          <rect x="416" y="92" width="94" height="34" rx="17" class="f-pri"/><text x="463" y="113" text-anchor="middle" class="f-txt-s">Agile</text>
+          <rect x="518" y="92" width="102" height="34" rx="17" class="f-warn"/><text x="569" y="113" text-anchor="middle" class="f-txt-s">Hybrid</text>
+          <line x1="365" y1="88" x2="365" y2="52" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="375" y="72" class="f-mut">shapes the phases: one pass or many loops</text>
+
+          <text x="10" y="192" class="f-txt-b">Methodology</text>
+          <rect x="110" y="172" width="80" height="34" rx="8" class="f-suc"/><text x="150" y="193" text-anchor="middle" class="f-txt-s">PRINCE2</text>
+          <rect x="198" y="172" width="80" height="34" rx="8" class="f-suc"/><text x="238" y="193" text-anchor="middle" class="f-txt-s">Scrum</text>
+          <rect x="286" y="172" width="80" height="34" rx="8" class="f-suc"/><text x="326" y="193" text-anchor="middle" class="f-txt-s">Kanban</text>
+          <rect x="374" y="172" width="80" height="34" rx="8" class="f-suc"/><text x="414" y="193" text-anchor="middle" class="f-txt-s">XP</text>
+          <rect x="462" y="172" width="80" height="34" rx="8" class="f-suc"/><text x="502" y="193" text-anchor="middle" class="f-txt-s">DevOps</text>
+          <rect x="550" y="172" width="70" height="34" rx="8" class="f-box f-dash"/><text x="585" y="188" text-anchor="middle" class="f-mut">PMBOK</text><text x="585" y="200" text-anchor="middle" class="f-mut">(a guide)</text>
+          <line x1="365" y1="168" x2="365" y2="132" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="375" y="152" class="f-mut">prescribes roles, events, artifacts and rules</text>
+          <text x="320" y="225" text-anchor="middle" class="f-mut">PMBOK is not a methodology: it describes good practice and expects you to tailor it</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: GENERIC LIFE CYCLE -->
+<section class="slide" data-title="Generic life cycle and phase gates" data-topic="Generic life cycle phases and phase gates">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">The generic life cycle: phases, gates, and the shape of the curves</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>A <strong>phase</strong> is a collection of logically related activities that ends with one or more deliverables (PMBOK Guide 7th ed.).</li>
+          <li>A <strong>phase gate</strong> (stage gate, kill point) is a review at the end of a phase: <em>continue</em>, <em>continue with changes</em>, <em>stop</em>, or <em>repeat the phase</em>. The decision belongs to the sponsor or steering committee, not to the team.</li>
+          <li><strong>Cost and staffing</strong> are low at the start, peak while the work is carried out and drop at closure.</li>
+          <li><strong>Risk and uncertainty</strong> (and stakeholder influence) are highest at the start and fall as decisions are made.</li>
+          <li>The <strong>cost of a change</strong> rises over time: a requirement changed in week 2 costs a conversation; the same change in week 12 costs a rewrite.</li>
+          <li>Every approach on the next slides is a way of bending these curves: adaptive approaches keep the cost of change low by deciding late and in small pieces.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Four life cycle phases with gate diamonds between them, and below them three curves over time: cost and staffing (bell shape), risk and uncertainty (falling) and cost of changes (rising)">
+          <rect x="20" y="30" width="120" height="40" rx="8" class="f-box2"/><text x="80" y="49" text-anchor="middle" class="f-txt-s">Starting the</text><text x="80" y="62" text-anchor="middle" class="f-txt-s">project</text>
+          <polygon points="150,38 162,50 150,62 138,50" class="f-warn"/><text x="150" y="82" text-anchor="middle" class="f-mut">G1</text>
+          <rect x="170" y="30" width="120" height="40" rx="8" class="f-box2"/><text x="230" y="49" text-anchor="middle" class="f-txt-s">Organising and</text><text x="230" y="62" text-anchor="middle" class="f-txt-s">preparing</text>
+          <polygon points="300,38 312,50 300,62 288,50" class="f-warn"/><text x="300" y="82" text-anchor="middle" class="f-mut">G2</text>
+          <rect x="320" y="30" width="150" height="40" rx="8" class="f-box2"/><text x="395" y="49" text-anchor="middle" class="f-txt-s">Carrying out</text><text x="395" y="62" text-anchor="middle" class="f-txt-s">the work</text>
+          <polygon points="480,38 492,50 480,62 468,50" class="f-warn"/><text x="480" y="82" text-anchor="middle" class="f-mut">G3</text>
+          <rect x="500" y="30" width="100" height="40" rx="8" class="f-box2"/><text x="550" y="49" text-anchor="middle" class="f-txt-s">Ending the</text><text x="550" y="62" text-anchor="middle" class="f-txt-s">project</text>
+          <polygon points="612,38 624,50 612,62 600,50" class="f-suc"/><text x="612" y="82" text-anchor="middle" class="f-mut">accept</text>
+          <text x="320" y="18" text-anchor="middle" class="f-mut">phase gate = decision point: continue · continue with changes · stop · repeat</text>
+
+          <line x1="40" y1="270" x2="628" y2="270" class="f-line" marker-end="url(#arr)"/>
+          <line x1="40" y1="270" x2="40" y2="100" class="f-line" marker-end="url(#arr)"/>
+          <text x="620" y="288" text-anchor="end" class="f-mut">time</text>
+          <text x="30" y="106" text-anchor="end" class="f-mut" transform="rotate(-90 30 106)"></text>
+          <text x="46" y="108" class="f-mut">level</text>
+          <path d="M40 266 C 150 262, 250 140, 380 125 S 560 240, 620 268" class="f-line-p"/>
+          <text x="390" y="112" text-anchor="middle" class="f-txt-s">cost and staffing level</text>
+          <path d="M40 118 C 200 135, 350 235, 620 262" class="f-line-s f-dash"/>
+          <text x="52" y="128" class="f-txt-s">risk, uncertainty, stakeholder influence</text>
+          <path d="M40 262 C 250 252, 450 175, 620 112" class="f-line-d f-dash"/>
+          <text x="560" y="140" text-anchor="middle" class="f-txt-s">cost of changes</text>
+          <line x1="150" y1="90" x2="150" y2="268" class="f-line f-dash" style="opacity:.35"/>
+          <line x1="300" y1="90" x2="300" y2="268" class="f-line f-dash" style="opacity:.35"/>
+          <line x1="480" y1="90" x2="480" y2="268" class="f-line f-dash" style="opacity:.35"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1 cont.: GATES FOR THE CASE STUDY -->
+<section class="slide" data-title="Phase gates for the Realtime Quiz project">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Worked example: four gates for the Realtime Quiz project</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Gate</th><th>When</th><th>Evidence required</th><th>Decides</th></tr></thead>
+          <tbody>
+            <tr><td><strong>G1</strong> plan approved</td><td>end of week 3</td><td>charter, scope statement, WBS, milestone schedule, budget in hours</td><td>sponsor</td></tr>
+            <tr><td><strong>G2</strong> MVP checkpoint</td><td>end of week 7</td><td>all Must features demoed end to end, CI green</td><td>sponsor + PM</td></tr>
+            <tr><td><strong>G3</strong> release candidate</td><td>end of week 11</td><td>coverage &ge; 80 %, load test 100 students, security checklist</td><td>sponsor + PM</td></tr>
+            <tr><td><strong>G4</strong> acceptance</td><td>week 14</td><td>pilot with 50 students without error, hand-over done</td><td>sponsor</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> A gate is only useful if <strong>stop</strong> is a real option. If nobody would ever stop the project at G2, G2 is a status meeting, not a gate.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">GATE REVIEW RECORD
+Gate:       G2 · MVP checkpoint        Date: 2026-11-16 (end of week 7)
+Chair:      Sponsor (Head of IT)       Presenter: project manager
+Evidence checked
+  [x] Must features demoed end to end on a laptop and a phone
+  [x] ./mvnw verify green in CI, line coverage 71 % (80 % due at G3)
+  [ ] Load test with 100 simulated students          -&gt; moved to G3
+  [x] Risk register reviewed: 2 new risks, 1 closed (proxy blocks WS)
+  [x] Hours used 168 of 320 planned (52 %), schedule on track
+Decision:   CONTINUE WITH CHANGES
+Conditions: 1. move "chat" (Could) out of sprint 3
+            2. add a reconnect-and-resume test before G3
+Next gate:  G3 release candidate, 2026-12-14
+Signed:     sponsor, project manager</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: LIFE CYCLE TYPES -->
+<section class="slide" data-title="Predictive, iterative, incremental, agile, hybrid" data-topic="Predictive (waterfall), iterative, incremental, agile and hybrid life cycles">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Five life cycle shapes: how often do you loop, how often do you deliver?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-4">
+        <ul class="step-list">
+          <li><strong>Predictive</strong>: scope, time and cost fixed early; one pass through requirements, design, build, test; one delivery at the end. Change goes through formal change control.</li>
+          <li><strong>Iterative</strong>: the same product is refined in repeated cycles (prototype, review, improve); delivery still at the end. Good when the <em>solution</em> is unclear.</li>
+          <li><strong>Incremental</strong>: usable subsets are delivered one after another; each increment adds features. Good when <em>early value</em> matters.</li>
+          <li><strong>Agile</strong>: both iterative and incremental, in short fixed timeboxes, with the customer reviewing every increment and reordering the backlog.</li>
+          <li><strong>Hybrid</strong>: a deliberate mix, for example a predictive plan and gates around agile delivery. (Agile Practice Guide, PMBOK Guide 7th ed.)</li>
+        </ul>
+      </div>
+      <div class="col-lg-8">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Four strips comparing predictive, iterative, incremental and agile life cycles by number of loops and deliveries, plus a hybrid strip combining a predictive start and end with agile sprints in the middle">
+          <!-- predictive -->
+          <text x="84" y="18" text-anchor="middle" class="f-txt-b">Predictive</text>
+          <text x="84" y="32" text-anchor="middle" class="f-mut">one pass, one delivery</text>
+          <rect x="10" y="60" width="37" height="26" class="f-pri"/><text x="28" y="77" text-anchor="middle" class="f-txt-s">Req</text>
+          <rect x="47" y="60" width="37" height="26" class="f-pri"/><text x="65" y="77" text-anchor="middle" class="f-txt-s">Des</text>
+          <rect x="84" y="60" width="37" height="26" class="f-pri"/><text x="102" y="77" text-anchor="middle" class="f-txt-s">Build</text>
+          <rect x="121" y="60" width="37" height="26" class="f-pri"/><text x="139" y="77" text-anchor="middle" class="f-txt-s">Test</text>
+          <path d="M150 104 L162 104 L156 92 z" class="f-suc"/><text x="156" y="118" text-anchor="middle" class="f-mut">deliver</text>
+          <text x="84" y="150" text-anchor="middle" class="f-mut">change: formal, expensive</text>
+          <text x="84" y="164" text-anchor="middle" class="f-mut">feedback: at the end</text>
+          <!-- iterative -->
+          <text x="242" y="18" text-anchor="middle" class="f-txt-b">Iterative</text>
+          <text x="242" y="32" text-anchor="middle" class="f-mut">refine, deliver once</text>
+          <rect x="168" y="60" width="48" height="26" class="f-pri"/><text x="192" y="77" text-anchor="middle" class="f-txt-s">cycle 1</text>
+          <rect x="218" y="60" width="48" height="26" class="f-pri"/><text x="242" y="77" text-anchor="middle" class="f-txt-s">cycle 2</text>
+          <rect x="268" y="60" width="48" height="26" class="f-pri"/><text x="292" y="77" text-anchor="middle" class="f-txt-s">cycle 3</text>
+          <path d="M192 56 C 186 44, 198 44, 192 56" class="f-line" marker-end="url(#arr)"/>
+          <path d="M242 56 C 236 44, 248 44, 242 56" class="f-line" marker-end="url(#arr)"/>
+          <path d="M292 56 C 286 44, 298 44, 292 56" class="f-line" marker-end="url(#arr)"/>
+          <path d="M308 104 L320 104 L314 92 z" class="f-suc"/><text x="314" y="118" text-anchor="middle" class="f-mut">deliver</text>
+          <text x="242" y="150" text-anchor="middle" class="f-mut">each cycle improves the whole</text>
+          <text x="242" y="164" text-anchor="middle" class="f-mut">feedback: every cycle, internal</text>
+          <!-- incremental -->
+          <text x="400" y="18" text-anchor="middle" class="f-txt-b">Incremental</text>
+          <text x="400" y="32" text-anchor="middle" class="f-mut">deliver usable parts</text>
+          <rect x="326" y="60" width="48" height="26" class="f-pri"/><text x="350" y="77" text-anchor="middle" class="f-txt-s">inc 1</text>
+          <rect x="376" y="60" width="48" height="26" class="f-pri"/><text x="400" y="77" text-anchor="middle" class="f-txt-s">inc 2</text>
+          <rect x="426" y="60" width="48" height="26" class="f-pri"/><text x="450" y="77" text-anchor="middle" class="f-txt-s">inc 3</text>
+          <path d="M366 104 L378 104 L372 92 z" class="f-suc"/>
+          <path d="M416 104 L428 104 L422 92 z" class="f-suc"/>
+          <path d="M466 104 L478 104 L472 92 z" class="f-suc"/><text x="422" y="118" text-anchor="middle" class="f-mut">deliver, deliver, deliver</text>
+          <text x="400" y="150" text-anchor="middle" class="f-mut">each part is complete and used</text>
+          <text x="400" y="164" text-anchor="middle" class="f-mut">feedback: from real use</text>
+          <!-- agile -->
+          <text x="558" y="18" text-anchor="middle" class="f-txt-b">Agile</text>
+          <text x="558" y="32" text-anchor="middle" class="f-mut">iterate and increment</text>
+          <rect x="484" y="60" width="28" height="26" class="f-pri"/>
+          <rect x="514" y="60" width="28" height="26" class="f-pri"/>
+          <rect x="544" y="60" width="28" height="26" class="f-pri"/>
+          <rect x="574" y="60" width="28" height="26" class="f-pri"/>
+          <rect x="604" y="60" width="28" height="26" class="f-pri"/>
+          <text x="558" y="77" text-anchor="middle" class="f-txt-s">S1 S2 S3 S4 S5</text>
+          <path d="M506 104 L518 104 L512 92 z" class="f-suc"/>
+          <path d="M536 104 L548 104 L542 92 z" class="f-suc"/>
+          <path d="M566 104 L578 104 L572 92 z" class="f-suc"/>
+          <path d="M596 104 L608 104 L602 92 z" class="f-suc"/>
+          <path d="M626 104 L638 104 L632 92 z" class="f-suc"/>
+          <text x="558" y="118" text-anchor="middle" class="f-mut">deliver every timebox</text>
+          <text x="558" y="150" text-anchor="middle" class="f-mut">backlog reordered each sprint</text>
+          <text x="558" y="164" text-anchor="middle" class="f-mut">feedback: every 1-4 weeks</text>
+          <!-- hybrid -->
+          <text x="10" y="200" class="f-txt-b">Hybrid (this course's choice for the Realtime Quiz project)</text>
+          <rect x="10" y="212" width="170" height="40" class="f-pri"/><text x="95" y="229" text-anchor="middle" class="f-txt-s">Predictive: charter, scope,</text><text x="95" y="243" text-anchor="middle" class="f-txt-s">plan, budget (weeks 1-3)</text>
+          <rect x="190" y="212" width="75" height="40" class="f-suc"/><text x="227" y="236" text-anchor="middle" class="f-txt-s">Sprint 1</text>
+          <rect x="267" y="212" width="75" height="40" class="f-suc"/><text x="304" y="236" text-anchor="middle" class="f-txt-s">Sprint 2</text>
+          <rect x="344" y="212" width="75" height="40" class="f-suc"/><text x="381" y="236" text-anchor="middle" class="f-txt-s">Sprint 3</text>
+          <rect x="421" y="212" width="75" height="40" class="f-suc"/><text x="458" y="236" text-anchor="middle" class="f-txt-s">Sprint 4</text>
+          <rect x="506" y="212" width="124" height="40" class="f-pri"/><text x="568" y="229" text-anchor="middle" class="f-txt-s">Predictive: pilot,</text><text x="568" y="243" text-anchor="middle" class="f-txt-s">acceptance, closure</text>
+          <polygon points="185,224 193,232 185,240 177,232" class="f-warn"/><text x="185" y="268" text-anchor="middle" class="f-mut">G1</text>
+          <polygon points="343,224 351,232 343,240 335,232" class="f-warn"/><text x="343" y="268" text-anchor="middle" class="f-mut">G2</text>
+          <polygon points="501,224 509,232 501,240 493,232" class="f-warn"/><text x="501" y="268" text-anchor="middle" class="f-mut">G3</text>
+          <polygon points="630,224 638,232 630,240 622,232" class="f-suc"/><text x="630" y="268" text-anchor="middle" class="f-mut">G4</text>
+          <text x="320" y="290" text-anchor="middle" class="f-mut">gates give the sponsor control; sprints give the team feedback and absorb change</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2 cont.: COMPARISON -->
+<section class="slide" data-title="Comparing the life cycles">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Same product, different route: what changes for the sponsor and the team</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th></th><th>Predictive</th><th>Iterative</th><th>Incremental</th><th>Agile</th></tr></thead>
+          <tbody>
+            <tr><td>Requirements</td><td>fixed up front</td><td>elaborated per cycle</td><td>fixed, delivered in parts</td><td>dynamic, reordered</td></tr>
+            <tr><td>Delivery</td><td>once, at the end</td><td>once, at the end</td><td>several planned releases</td><td>every timebox</td></tr>
+            <tr><td>Change</td><td>change control board</td><td>absorbed in next cycle</td><td>between increments</td><td>backlog refinement</td></tr>
+            <tr><td>Risk handled by</td><td>planning and gates</td><td>prototypes</td><td>early value</td><td>short feedback loops</td></tr>
+            <tr><td>Typical contract</td><td>fixed price</td><td>time and materials</td><td>per release</td><td>time and materials, capped</td></tr>
+            <tr><td>Fits when</td><td>stable, regulated, known tech</td><td>solution unclear</td><td>value needed early</td><td>requirements emerge, customer available</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">WORKED EXAMPLE · Realtime Quiz Must features, three routes
+Team: 4 students + lecturer as PM; 14 weeks; pilot in week 14
+
+Route         Sponsor first plays  Reviews   Change in W9   Risk
+              a working quiz       before    "join code     found
+                                   pilot     must be QR"    late?
+------------  -------------------  --------  -------------  ------
+Predictive    week 12 (system      0         reject or      yes
+              test)                          replan W12-13
+Incremental   week 7 (release 1:   2         goes into      medium
+              accounts+authoring)            release 3
+Agile/hybrid  week 5 (sprint 1     4         backlog item   no
+              review)                        for sprint 4
+
+Same 8 Must features, same team: only the order and the
+number of feedback points differ. Count the reviews: that
+is the number of chances to be wrong cheaply.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 3: WATERFALL AND V-MODEL -->
+<section class="slide" data-title="Waterfall and V-model" data-topic="Software development life cycle models: waterfall, V-model, spiral, RUP">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">SDLC models: waterfall and the V-model</h2>
+<pre class="mermaid">
+%%{init: {'flowchart': {'nodeSpacing': 16, 'rankSpacing': 30}}}%%
+flowchart LR
+  subgraph L1[ ]
+    direction LR
+    R[Requirements] -. acceptance test cases .-&gt; AT[Acceptance tests]
+  end
+  subgraph L2[ ]
+    direction LR
+    SD[System design] -. system test cases .-&gt; ST[System tests]
+  end
+  subgraph L3[ ]
+    direction LR
+    AD[Architecture] -. integration test cases .-&gt; IT[Integration tests]
+  end
+  subgraph L4[ ]
+    direction LR
+    MD[Module design] -. unit test cases .-&gt; UT[Unit tests]
+  end
+  R --&gt; SD --&gt; AD --&gt; MD --&gt; C[Coding] --&gt; UT --&gt; IT --&gt; ST --&gt; AT
+  style L1 fill:none,stroke:none
+  style L2 fill:none,stroke:none
+  style L3 fill:none,stroke:none
+  style L4 fill:none,stroke:none
+</pre>
+    <div class="row g-4 mt-1">
+      <div class="col-lg-6">
+        <ul class="step-list small mb-0">
+          <li><strong>Waterfall</strong> (Royce, 1970): requirements, design, implementation, verification, maintenance, each phase completed and documented before the next. Royce himself warned that a single pass fails without feedback to the previous phase.</li>
+          <li><strong>V-model</strong>: the waterfall bent into a V. Each specification level on the left arm has a matching <strong>test level</strong> on the right arm, and the test cases are written <em>when the specification is written</em>, not after coding.</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small mb-0">
+          <li>Still used for safety-critical and regulated software (medical, automotive, public tenders) where traceability from requirement to test is mandatory.</li>
+          <li>Realtime Quiz mapping: FR-A, FR-Q, FR-S, FR-C, FR-R → acceptance tests in the pilot session; pages, API and STOMP events → end-to-end system tests; controllers, services, repositories → Spring Boot integration tests with H2; ScoringService, SessionRegistry → JUnit and Mockito unit tests.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 3 cont.: SPIRAL AND RUP -->
+<section class="slide" data-title="Spiral model and RUP">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Risk-driven models: the spiral and the Rational Unified Process</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Boehm's spiral model: a spiral growing outward through four quadrants, determine objectives, evaluate alternatives and resolve risks, develop and verify, plan the next iteration; the radius represents cumulative cost">
+          <line x1="20" y1="150" x2="320" y2="150" class="f-line f-dash" style="opacity:.5"/>
+          <line x1="170" y1="14" x2="170" y2="290" class="f-line f-dash" style="opacity:.5"/>
+          <path d="M170 140 L173 138 L177 138 L182 138 L186 141 L190 145 L193 150 L194 156 L193 163 L190 170 L186 177 L179 182 L170 185 L160 186 L150 184 L141 179 L132 172 L126 162 L122 150 L122 137 L125 124 L132 112 L142 101 L155 94 L170 90 L186 90 L202 94 L217 103 L230 116 L238 132 L243 150 L243 169 L237 189 L226 206 L211 220 L192 231 L170 236 L147 235 L125 228 L105 215 L89 197 L77 175 L72 150 L73 124 L81 99 L96 76 L117 58 L142 45 L170 39 L199 41 L227 50 L253 67 L273 90 L287 119 L293 150 L291 182 L281 214 L262 242 L236 264 L205 279 L170 286" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="26" y="30" class="f-txt-s">1. Determine objectives,</text><text x="26" y="44" class="f-txt-s">alternatives, constraints</text>
+          <text x="314" y="30" text-anchor="end" class="f-txt-s">2. Evaluate alternatives,</text><text x="314" y="44" text-anchor="end" class="f-txt-s">identify and resolve risks</text>
+          <text x="314" y="272" text-anchor="end" class="f-txt-s">3. Develop and verify</text><text x="314" y="286" text-anchor="end" class="f-txt-s">the next-level product</text>
+          <text x="26" y="272" class="f-txt-s">4. Plan the</text><text x="26" y="286" class="f-txt-s">next iteration</text>
+                    <text x="340" y="30" class="f-txt-b">Spiral model (Boehm, 1988)</text>
+          <text x="340" y="52" class="f-txt-s">Each loop is one iteration through the four</text>
+          <text x="340" y="66" class="f-txt-s">quadrants; the radius is the cumulative cost.</text>
+          <text x="340" y="80" class="f-txt-s">Risk decides what the next loop builds: a</text>
+          <text x="340" y="94" class="f-txt-s">prototype, a benchmark, a design or a release.</text>
+          <text x="340" y="122" class="f-txt-b">RUP (Rational, 1998)</text>
+          <rect x="340" y="134" width="64" height="30" rx="6" class="f-box2"/><text x="372" y="153" text-anchor="middle" class="f-txt-s">Inception</text>
+          <rect x="410" y="134" width="72" height="30" rx="6" class="f-box2"/><text x="446" y="153" text-anchor="middle" class="f-txt-s">Elaboration</text>
+          <rect x="488" y="134" width="76" height="30" rx="6" class="f-box2"/><text x="526" y="153" text-anchor="middle" class="f-txt-s">Construction</text>
+          <rect x="570" y="134" width="62" height="30" rx="6" class="f-box2"/><text x="601" y="153" text-anchor="middle" class="f-txt-s">Transition</text>
+          <text x="404" y="180" text-anchor="middle" class="f-mut">LCO</text>
+          <text x="484" y="180" text-anchor="middle" class="f-mut">LCA</text>
+          <text x="566" y="180" text-anchor="middle" class="f-mut">IOC</text>
+          <text x="632" y="180" text-anchor="end" class="f-mut">release</text>
+          <text x="340" y="206" class="f-txt-s">Phases hold several iterations; every</text>
+          <text x="340" y="220" class="f-txt-s">iteration runs all disciplines (require-</text>
+          <text x="340" y="234" class="f-txt-s">ments, design, implementation, test).</text>
+          <text x="340" y="256" class="f-txt-s">Milestones: LCO scope agreed, LCA</text>
+          <text x="340" y="270" class="f-txt-s">architecture proven, IOC usable release.</text>
+          <text x="340" y="290" class="f-mut">Iterative at heart, use-case driven, architecture-centric.</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">SPIRAL LOOP 2 · Realtime Quiz, "real-time broadcast" risk
+1. Objectives     every client sees a question within 500 ms;
+                  works from the campus network
+   Alternatives   a) STOMP over WebSocket, simple broker
+                  b) STOMP relay to RabbitMQ
+                  c) HTTP polling every second
+   Constraints    one VPS (2 vCPU, 2 GB), 4 students, 2 weeks
+2. Risks          campus proxy blocks WebSocket (high);
+                  RabbitMQ adds operations work (medium);
+                  polling loads the server (high at 100 users)
+   Resolution     prototype a) with SockJS fallback, measure
+                  latency with 100 simulated clients
+3. Develop/verify prototype: 180 ms median, fallback works
+4. Plan next loop choose a); sprint 2 builds the session core;
+                  keep b) as the documented scaling path</code></pre>
+        <div class="alert alert-info small mt-3 mb-0"><i class="bi bi-lightbulb"></i> RUP's <strong>Elaboration</strong> phase is the same idea as spiral loops 1-2: prove the architecture on the riskiest use cases before you commit the whole team to Construction.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 4: SCRUM -->
+<section class="slide" data-title="Scrum framework" data-topic="Scrum: roles, events, artifacts, definition of done">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Scrum: three accountabilities, five events, three artifacts <span class="badge text-bg-secondary">Scrum Guide 2020</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-4">
+        <ul class="step-list">
+          <li><strong>Product owner</strong>: maximises value; owns and orders the product backlog; one person, not a committee.</li>
+          <li><strong>Scrum master</strong>: makes Scrum work; coaches the team and removes impediments; not a project manager.</li>
+          <li><strong>Developers</strong>: everyone who builds the increment; they own the sprint backlog and the plan for the sprint.</li>
+          <li><strong>Events</strong>: the sprint (a container of one month or less), sprint planning, daily scrum, sprint review, sprint retrospective. Every event is timeboxed.</li>
+          <li><strong>Artifacts</strong> and their commitments: product backlog → product goal; sprint backlog → sprint goal; increment → definition of done.</li>
+          <li>Scrum has no "project manager". In a hybrid project the PM works <em>around</em> the Scrum team: gates, budget, stakeholders, risks.</li>
+        </ul>
+      </div>
+      <div class="col-lg-8">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Scrum framework: product backlog flows through sprint planning into the sprint backlog, the sprint circle with the daily scrum produces an increment, which is inspected in the sprint review and the retrospective feeds the next sprint">
+          <text x="60" y="30" text-anchor="middle" class="f-txt-b">Product backlog</text>
+          <rect x="20" y="42" width="80" height="150" rx="8" class="f-box2"/>
+          <rect x="28" y="52" width="64" height="14" rx="3" class="f-pri"/><rect x="28" y="70" width="64" height="14" rx="3" class="f-pri"/><rect x="28" y="88" width="64" height="14" rx="3" class="f-pri"/><rect x="28" y="106" width="64" height="14" rx="3" class="f-box"/><rect x="28" y="124" width="64" height="14" rx="3" class="f-box"/><rect x="28" y="142" width="64" height="14" rx="3" class="f-box"/><rect x="28" y="160" width="64" height="14" rx="3" class="f-box"/>
+          <text x="60" y="208" text-anchor="middle" class="f-mut">ordered by the</text><text x="60" y="220" text-anchor="middle" class="f-mut">product owner</text>
+          <text x="60" y="236" text-anchor="middle" class="f-mut">commitment:</text><text x="60" y="248" text-anchor="middle" class="f-mut">product goal</text>
+
+          <line x1="100" y1="117" x2="126" y2="117" class="f-line" marker-end="url(#arr)"/>
+          <rect x="130" y="92" width="86" height="50" rx="8" class="f-warn"/><text x="173" y="112" text-anchor="middle" class="f-txt-s">Sprint planning</text><text x="173" y="128" text-anchor="middle" class="f-mut">max 8 h / month</text>
+          <line x1="216" y1="117" x2="242" y2="117" class="f-line" marker-end="url(#arr)"/>
+
+          <text x="286" y="30" text-anchor="middle" class="f-txt-b">Sprint backlog</text>
+          <rect x="246" y="42" width="80" height="150" rx="8" class="f-box2"/>
+          <rect x="254" y="52" width="64" height="14" rx="3" class="f-pri"/><rect x="254" y="70" width="64" height="14" rx="3" class="f-pri"/><rect x="254" y="88" width="64" height="14" rx="3" class="f-pri"/>
+          <text x="286" y="122" text-anchor="middle" class="f-mut">why: sprint goal</text><text x="286" y="136" text-anchor="middle" class="f-mut">what: items</text><text x="286" y="150" text-anchor="middle" class="f-mut">how: plan</text>
+          <text x="286" y="208" text-anchor="middle" class="f-mut">owned by the</text><text x="286" y="220" text-anchor="middle" class="f-mut">developers</text>
+
+          <line x1="326" y1="117" x2="356" y2="117" class="f-line" marker-end="url(#arr)"/>
+          <circle cx="420" cy="140" r="58" class="f-pri"/>
+          <text x="420" y="138" text-anchor="middle" class="f-txt-b">Sprint</text><text x="420" y="154" text-anchor="middle" class="f-mut">1 month or less</text><text x="420" y="168" text-anchor="middle" class="f-mut">(2 weeks here)</text>
+          <circle cx="420" cy="62" r="18" class="f-info"/><text x="420" y="59" text-anchor="middle" class="f-mut">Daily</text><text x="420" y="70" text-anchor="middle" class="f-mut">15 min</text>
+          <path d="M438 74 A 24 24 0 1 1 402 74" class="f-line" marker-end="url(#arr)"/>
+
+          <line x1="478" y1="140" x2="504" y2="140" class="f-line" marker-end="url(#arr)"/>
+          <rect x="508" y="112" width="112" height="56" rx="8" class="f-suc"/><text x="564" y="134" text-anchor="middle" class="f-txt-b">Increment</text><text x="564" y="150" text-anchor="middle" class="f-mut">usable, meets the</text><text x="564" y="162" text-anchor="middle" class="f-mut">definition of done</text>
+
+          <rect x="486" y="200" width="144" height="34" rx="8" class="f-warn"/><text x="558" y="215" text-anchor="middle" class="f-txt-s">Sprint review</text><text x="558" y="228" text-anchor="middle" class="f-mut">max 4 h · adapt the backlog</text>
+          <line x1="564" y1="168" x2="564" y2="196" class="f-line" marker-end="url(#arr)"/>
+          <rect x="486" y="246" width="144" height="34" rx="8" class="f-warn"/><text x="558" y="261" text-anchor="middle" class="f-txt-s">Sprint retrospective</text><text x="558" y="274" text-anchor="middle" class="f-mut">max 3 h · improve process</text>
+          <line x1="558" y1="234" x2="558" y2="242" class="f-line" marker-end="url(#arr)"/>
+          <path d="M486 217 C 420 292, 200 292, 104 150" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="290" y="296" text-anchor="middle" class="f-mut">review feedback reorders the product backlog</text>
+          <text x="173" y="60" text-anchor="middle" class="f-mut">Scrum master: coaches,</text>
+          <text x="173" y="72" text-anchor="middle" class="f-mut">removes impediments</text>
+          <text x="173" y="84" text-anchor="middle" class="f-mut">(no PM inside Scrum)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 4 cont.: SPRINT PLAN -->
+<section class="slide" data-title="Sprint events and the sprint 1 plan">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Worked example: timeboxes and the sprint 1 plan for the Realtime Quiz team</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Event</th><th>Scrum Guide max (1-month sprint)</th><th>Our 2-week sprint</th></tr></thead>
+          <tbody>
+            <tr><td>Sprint</td><td>1 month</td><td>2 weeks, Tue to Mon</td></tr>
+            <tr><td>Sprint planning</td><td>8 h</td><td>2 h, first day 10:00</td></tr>
+            <tr><td>Daily scrum</td><td>15 min</td><td>15 min, 09:00, online</td></tr>
+            <tr><td>Sprint review</td><td>4 h</td><td>1 h, last day 14:00, sponsor invited</td></tr>
+            <tr><td>Sprint retrospective</td><td>3 h</td><td>45 min, last day 15:15</td></tr>
+            <tr><td>Backlog refinement</td><td>not an event</td><td>30 min, mid-sprint Thursday</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> A sprint goal is one sentence the sponsor understands, not a list of tickets. If everything in the sprint is "the goal", nothing can be dropped when the team runs late.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">SPRINT 1 PLAN · weeks 4-5 (2026-10-20 to 2026-11-02)
+Sprint goal: an instructor can register, log in and author a quiz
+Capacity:    4 students x 10 h/week x 2 weeks = 80 h
+Velocity:    unknown (first sprint); planning guess 30 points
+
+ID    Backlog item (all Must)                        FR         Pts
+B-01  Project skeleton, CI, Docker Compose, Flyway   -            3
+B-02  Register with email, name, password, role      FR-A1        3
+B-03  Log in and receive a JWT (12 h expiry)         FR-A2, A3    5
+B-04  Role checks: instructor and student pages      FR-A2        3
+B-05  Create a quiz: title, description, visibility  FR-Q1        5
+B-06  Add, edit, reorder, delete questions           FR-Q2, Q3    8
+B-07  Single-answer and multi-answer questions       FR-Q4        3
+                                          Committed:              30
+Not in sprint 1: FR-S* (live sessions) -&gt; sprint 2, per the roadmap
+Risk watched:   Spring Boot 4 examples outdated (mitigation: docs)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 4 cont.: DEFINITION OF DONE -->
+<section class="slide" data-title="Definition of done and definition of ready">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Worked example: definition of done for the Realtime Quiz team</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown">## Definition of Done (applies to every backlog item, every sprint)
+1. Code merged to `main` through a merge request reviewed by
+   another student (no self-merge).
+2. Unit and integration tests written; `./mvnw verify` green in CI.
+3. Line coverage of new `service` and `realtime` code &gt;= 80 % (JaCoCo).
+4. New REST endpoints appear in the OpenAPI document (`/v3/api-docs`).
+5. New STOMP events are listed in the WebSocket table of the plan.
+6. Flyway migration applies cleanly on PostgreSQL and MySQL profiles.
+7. Feature demonstrated in a browser on a desktop and a phone viewport.
+8. No secrets in the repository; no `high` finding in the dependency scan.
+9. User-visible change noted in `CHANGELOG.md`.
+
+## Definition of Ready (an item may enter sprint planning when)
+- It has an FR id from the Realtime Quiz plan and a MoSCoW priority.
+- Acceptance criteria are written (Given / When / Then, 2-5 lines).
+- It is estimated at 8 points or less (otherwise split it).
+- Dependencies on other items or on the VPS are known.
+- A page sketch exists if the item adds or changes a screen.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th></th><th>Definition of done</th><th>Acceptance criteria</th></tr></thead>
+          <tbody>
+            <tr><td>Scope</td><td>every item, every sprint</td><td>one backlog item</td></tr>
+            <tr><td>Owner</td><td>whole Scrum team (organisation may set a minimum)</td><td>product owner</td></tr>
+            <tr><td>Answers</td><td>"is our work releasable?"</td><td>"does it do what was asked?"</td></tr>
+            <tr><td>Example</td><td>coverage &ge; 80 %, reviewed, demoed</td><td>"a wrong join code shows an error within 1 s"</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-3"><i class="bi bi-lightbulb"></i> The Scrum Guide 2020 says work that does not meet the definition of done <strong>cannot be released</strong> and goes back to the product backlog; it is not "90 % done".</div>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-octagon"></i> Anti-pattern: a DoD item like "the leaderboard sorts by score" belongs to <em>one</em> story. Keep the DoD generic, keep acceptance criteria specific.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 5: KANBAN -->
+<section class="slide" data-title="Kanban and flow" data-topic="Kanban, XP practices and DevOps as delivery approaches">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Kanban: visualise the work, limit work in progress, manage flow</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="A Kanban board with five columns, backlog, ready with WIP limit 3, in progress with WIP limit 2, review with WIP limit 2, and done; cards carry requirement ids and one card is blocked">
+          <rect x="10" y="10" width="118" height="280" rx="8" class="f-box"/><text x="69" y="34" text-anchor="middle" class="f-txt-b">Backlog</text><text x="69" y="48" text-anchor="middle" class="f-mut">no limit</text>
+          <rect x="136" y="10" width="118" height="280" rx="8" class="f-box"/><text x="195" y="34" text-anchor="middle" class="f-txt-b">Ready</text><text x="195" y="48" text-anchor="middle" class="f-mut">WIP 3 / 3</text>
+          <rect x="262" y="10" width="118" height="280" rx="8" class="f-box"/><text x="321" y="34" text-anchor="middle" class="f-txt-b">In progress</text><text x="321" y="48" text-anchor="middle" class="f-mut">WIP 2 / 2</text>
+          <rect x="388" y="10" width="118" height="280" rx="8" class="f-box"/><text x="447" y="34" text-anchor="middle" class="f-txt-b">Review</text><text x="447" y="48" text-anchor="middle" class="f-mut">WIP 1 / 2</text>
+          <rect x="514" y="10" width="116" height="280" rx="8" class="f-box"/><text x="572" y="34" text-anchor="middle" class="f-txt-b">Done</text><text x="572" y="48" text-anchor="middle" class="f-mut">this week: 3</text>
+
+          <rect x="19" y="60" width="100" height="30" rx="5" class="f-box2"/><text x="69" y="79" text-anchor="middle" class="f-txt-s">FR-R1 session list</text>
+          <rect x="19" y="96" width="100" height="30" rx="5" class="f-box2"/><text x="69" y="115" text-anchor="middle" class="f-txt-s">FR-R2 per-question</text>
+          <rect x="19" y="132" width="100" height="30" rx="5" class="f-box2"/><text x="69" y="151" text-anchor="middle" class="f-txt-s">FR-N1 toast</text>
+          <rect x="19" y="168" width="100" height="30" rx="5" class="f-box2"/><text x="69" y="187" text-anchor="middle" class="f-txt-s">FR-N2 top-3 toast</text>
+          <rect x="19" y="204" width="100" height="30" rx="5" class="f-box2"/><text x="69" y="223" text-anchor="middle" class="f-txt-s">FR-Q6 duplicate</text>
+
+          <rect x="145" y="60" width="100" height="30" rx="5" class="f-pri"/><text x="195" y="79" text-anchor="middle" class="f-txt-s">FR-S9 reconnect</text>
+          <rect x="145" y="96" width="100" height="30" rx="5" class="f-pri"/><text x="195" y="115" text-anchor="middle" class="f-txt-s">FR-S10 remove</text>
+          <rect x="145" y="132" width="100" height="30" rx="5" class="f-pri"/><text x="195" y="151" text-anchor="middle" class="f-txt-s">FR-Q7 import JSON</text>
+
+          <rect x="271" y="60" width="100" height="30" rx="5" class="f-pri"/><text x="321" y="79" text-anchor="middle" class="f-txt-s">FR-S8 leaderboard</text>
+          <rect x="271" y="96" width="100" height="30" rx="5" class="f-dan"/><text x="321" y="112" text-anchor="middle" class="f-txt-s">FR-C4 tie-break</text><text x="321" y="123" text-anchor="middle" class="f-mut">blocked: waits for S8</text>
+
+          <rect x="397" y="60" width="100" height="30" rx="5" class="f-warn"/><text x="447" y="79" text-anchor="middle" class="f-txt-s">FR-S7 close question</text>
+
+          <rect x="522" y="60" width="100" height="30" rx="5" class="f-suc"/><text x="572" y="79" text-anchor="middle" class="f-txt-s">FR-S5 open question</text>
+          <rect x="522" y="96" width="100" height="30" rx="5" class="f-suc"/><text x="572" y="115" text-anchor="middle" class="f-txt-s">FR-S6 one answer</text>
+          <rect x="522" y="132" width="100" height="30" rx="5" class="f-suc"/><text x="572" y="151" text-anchor="middle" class="f-txt-s">FR-C1 scoring</text>
+
+          <text x="321" y="262" text-anchor="middle" class="f-mut">policy: pull a card only when the next column is below its limit</text>
+          <text x="321" y="278" text-anchor="middle" class="f-mut">"In progress" is full: nobody starts FR-S9, someone helps finish FR-C4</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>Kanban is a <strong>flow</strong> method, not timeboxed: no sprints, work is pulled when capacity frees up. Practices: visualise, <strong>limit WIP</strong>, manage flow, make policies explicit, feedback loops, improve together.</li>
+          <li>Metrics: <strong>lead time</strong> (request to done), <strong>cycle time</strong> (start to done), <strong>throughput</strong> (items per week), cumulative flow diagram.</li>
+          <li>Fits support, operations and the hardening weeks of a project; many teams run Scrum with a Kanban board inside the sprint.</li>
+        </ul>
+<pre><code class="language-plaintext">LITTLE'S LAW   lead time = WIP / throughput
+Board above:   WIP = 6 cards in Ready + In progress + Review
+               throughput = 3 cards done per week
+               lead time = 6 / 3 = 2 weeks per card
+Cut WIP to 3:  lead time = 3 / 3 = 1 week, same team
+=&gt; limiting WIP shortens the wait, not the work</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 5 cont.: XP AND DEVOPS -->
+<section class="slide" data-title="XP practices and DevOps">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">XP gives the engineering practices, DevOps closes the loop to operations</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>XP practice (Beck)</th><th>In the Realtime Quiz project</th></tr></thead>
+          <tbody>
+            <tr><td>Test-driven development</td><td>ScoringService tests written before the formula</td></tr>
+            <tr><td>Pair programming</td><td>WebSocket concurrency code always in pairs</td></tr>
+            <tr><td>Continuous integration</td><td>GitHub Actions runs <code>./mvnw verify</code> on every push</td></tr>
+            <tr><td>Small releases</td><td>deploy to the VPS at the end of every sprint</td></tr>
+            <tr><td>Refactoring, simple design</td><td>no "future-proof" broker until scaling is needed</td></tr>
+            <tr><td>Collective ownership, coding standard</td><td>anyone may change any file; Checkstyle in the build</td></tr>
+            <tr><td>On-site customer, sustainable pace</td><td>lecturer answers within a day; 10 h/week per student</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 200" role="img" aria-label="DevOps infinity loop: plan, code, build, test on the development side flowing into release, deploy, operate, monitor on the operations side, and monitoring feeding back into planning">
+          <path d="M320 100 C 250 20, 100 30, 100 100 C 100 170, 250 180, 320 100 C 390 20, 540 30, 540 100 C 540 170, 390 180, 320 100" class="f-line-p"/>
+          <text x="190" y="104" text-anchor="middle" class="f-txt-b">Dev</text>
+          <text x="450" y="104" text-anchor="middle" class="f-txt-b">Ops</text>
+          <rect x="185" y="30" width="56" height="24" rx="12" class="f-pri"/><text x="213" y="46" text-anchor="middle" class="f-txt-s">plan</text>
+          <rect x="88" y="52" width="56" height="24" rx="12" class="f-pri"/><text x="116" y="68" text-anchor="middle" class="f-txt-s">code</text>
+          <rect x="88" y="124" width="56" height="24" rx="12" class="f-pri"/><text x="116" y="140" text-anchor="middle" class="f-txt-s">build</text>
+          <rect x="185" y="146" width="56" height="24" rx="12" class="f-pri"/><text x="213" y="162" text-anchor="middle" class="f-txt-s">test</text>
+          <rect x="398" y="30" width="64" height="24" rx="12" class="f-suc"/><text x="430" y="46" text-anchor="middle" class="f-txt-s">release</text>
+          <rect x="496" y="52" width="60" height="24" rx="12" class="f-suc"/><text x="526" y="68" text-anchor="middle" class="f-txt-s">deploy</text>
+          <rect x="496" y="124" width="60" height="24" rx="12" class="f-suc"/><text x="526" y="140" text-anchor="middle" class="f-txt-s">operate</text>
+          <rect x="398" y="146" width="64" height="24" rx="12" class="f-suc"/><text x="430" y="162" text-anchor="middle" class="f-txt-s">monitor</text>
+          <text x="320" y="14" text-anchor="middle" class="f-mut">continuous integration → continuous delivery → continuous deployment</text>
+          <text x="320" y="192" text-anchor="middle" class="f-mut">Actuator metrics and incident reports flow back into the backlog</text>
+        </svg>
+<pre><code class="language-plaintext">PIPELINE (GitHub Actions, one job per stage)
+push to main -&gt; build+test: ./mvnw verify (JUnit, JaCoCo &gt;= 80 %)
+             -&gt; package:    docker build -t quiz:sha
+             -&gt; deploy:     ssh gicitc.com docker compose up -d
+             -&gt; verify:     curl /actuator/health == UP
+             -&gt; monitor:    open sessions gauge, error rate</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 6: PRINCE2 -->
+<section class="slide" data-title="PRINCE2 principles, practices, processes" data-topic="PRINCE2 principles, themes and processes compared with PMBOK">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">PRINCE2: seven principles, seven practices, seven processes <span class="badge text-bg-secondary">PRINCE2 7</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Principles (why)</th><th>Practices (what; "themes" before PRINCE2 7)</th><th>Processes (when)</th></tr></thead>
+          <tbody>
+            <tr><td>Continued business justification</td><td>Business case</td><td>Starting up a project (SU)</td></tr>
+            <tr><td>Learn from experience</td><td>Organising</td><td>Directing a project (DP)</td></tr>
+            <tr><td>Defined roles, responsibilities, relationships</td><td>Quality</td><td>Initiating a project (IP)</td></tr>
+            <tr><td>Manage by stages</td><td>Plans</td><td>Controlling a stage (CS)</td></tr>
+            <tr><td>Manage by exception</td><td>Risk</td><td>Managing product delivery (MP)</td></tr>
+            <tr><td>Focus on products</td><td>Issues</td><td>Managing a stage boundary (SB)</td></tr>
+            <tr><td>Tailor to suit the project</td><td>Progress</td><td>Closing a project (CP)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 232" role="img" aria-label="PRINCE2 process model: directing a project spans the top, below it starting up, initiating, controlling a stage with managing product delivery under it, managing a stage boundary looping back, and closing a project">
+          <rect x="20" y="12" width="600" height="34" rx="8" class="f-pri"/><text x="320" y="33" text-anchor="middle" class="f-txt-b">Directing a project (DP) · project board: sponsor, senior user, senior supplier</text>
+          <rect x="20" y="80" width="92" height="44" rx="8" class="f-box2"/><text x="66" y="99" text-anchor="middle" class="f-txt-s">Starting up</text><text x="66" y="113" text-anchor="middle" class="f-mut">SU · pre-project</text>
+          <rect x="132" y="80" width="92" height="44" rx="8" class="f-box2"/><text x="178" y="99" text-anchor="middle" class="f-txt-s">Initiating</text><text x="178" y="113" text-anchor="middle" class="f-mut">IP · PID, plans</text>
+          <rect x="244" y="80" width="150" height="44" rx="8" class="f-warn"/><text x="319" y="99" text-anchor="middle" class="f-txt-s">Controlling a stage</text><text x="319" y="113" text-anchor="middle" class="f-mut">CS · PM, day to day</text>
+          <rect x="414" y="80" width="92" height="44" rx="8" class="f-box2"/><text x="460" y="99" text-anchor="middle" class="f-txt-s">Stage boundary</text><text x="460" y="113" text-anchor="middle" class="f-mut">SB · next plan</text>
+          <rect x="526" y="80" width="94" height="44" rx="8" class="f-suc"/><text x="573" y="99" text-anchor="middle" class="f-txt-s">Closing</text><text x="573" y="113" text-anchor="middle" class="f-mut">CP · acceptance</text>
+          <rect x="244" y="150" width="150" height="44" rx="8" class="f-box2"/><text x="319" y="169" text-anchor="middle" class="f-txt-s">Managing product delivery</text><text x="319" y="183" text-anchor="middle" class="f-mut">MP · team manager, work packages</text>
+          <line x1="112" y1="102" x2="128" y2="102" class="f-line" marker-end="url(#arr)"/>
+          <line x1="224" y1="102" x2="240" y2="102" class="f-line" marker-end="url(#arr)"/>
+          <line x1="394" y1="102" x2="410" y2="102" class="f-line" marker-end="url(#arr)"/>
+          <line x1="506" y1="102" x2="522" y2="102" class="f-line" marker-end="url(#arr)"/>
+          <path d="M460 124 C 460 145, 340 145, 330 128" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="420" y="146" text-anchor="middle" class="f-mut">next stage</text>
+          <line x1="300" y1="124" x2="300" y2="146" class="f-line" marker-end="url(#arr)"/>
+          <line x1="338" y1="146" x2="338" y2="124" class="f-line" marker-end="url(#arr)"/>
+          <line x1="66" y1="46" x2="66" y2="76" class="f-line-p f-dash" marker-end="url(#arr-p)"/>
+          <line x1="178" y1="46" x2="178" y2="76" class="f-line-p f-dash" marker-end="url(#arr-p)"/>
+          <line x1="460" y1="46" x2="460" y2="76" class="f-line-p f-dash" marker-end="url(#arr-p)"/>
+          <line x1="573" y1="46" x2="573" y2="76" class="f-line-p f-dash" marker-end="url(#arr-p)"/>
+          <text x="320" y="214" text-anchor="middle" class="f-mut">the board authorises initiation, each stage, exceptions and closure;</text>
+          <text x="320" y="227" text-anchor="middle" class="f-mut">the project manager reports by exception</text>
+        </svg>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> <strong>Manage by exception</strong>: the board sets <em>tolerances</em> (time, cost, scope, quality, risk, benefits, sustainability). The PM decides inside them and escalates only when a forecast breaches one.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 6 cont.: PRINCE2 VS PMBOK -->
+<section class="slide" data-title="PRINCE2 processes vs PMBOK process groups">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">PRINCE2 processes mapped to the PMBOK process groups, and a stage plan outline</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>PMBOK process group</th><th>PRINCE2 process(es)</th><th>Key difference</th></tr></thead>
+          <tbody>
+            <tr><td>Initiating</td><td>Starting up a project; DP authorises initiation</td><td>PRINCE2 needs a project brief and an outline business case before any planning</td></tr>
+            <tr><td>Planning</td><td>Initiating a project; Managing a stage boundary</td><td>PRINCE2 plans in detail one stage at a time (product-based planning)</td></tr>
+            <tr><td>Executing</td><td>Managing product delivery</td><td>work packages handed to a team manager, who may run Scrum inside</td></tr>
+            <tr><td>Monitoring and controlling</td><td>Controlling a stage; DP gives ad hoc direction</td><td>tolerances and exception reports replace continuous oversight</td></tr>
+            <tr><td>Closing</td><td>Closing a project</td><td>end project report, lessons report, follow-on action recommendations, benefits review plan</td></tr>
+          </tbody>
+        </table>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th></th><th>PMBOK Guide 7th ed.</th><th>PRINCE2 7</th></tr></thead>
+          <tbody>
+            <tr><td>Nature</td><td>descriptive guide: principles, performance domains, tailoring</td><td>prescriptive method: roles, documents, processes</td></tr>
+            <tr><td>Decisions</td><td>project manager, sponsor</td><td>project board; PM manages by exception</td></tr>
+            <tr><td>Certification focus</td><td>PMP (experience-based)</td><td>Foundation, Practitioner (method-based)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-markdown"># Stage plan · Stage 2 "MVP delivery" (weeks 4-7)
+Objective: Must features working end to end (gate G2, 2026-11-16)
+Products (product descriptions in Lab-04):
+- Accounts and security (FR-A1..A4)
+- Quiz authoring (FR-Q1..Q5)
+- Live session core (FR-S1..S7)
+Schedule: sprint 1 (W4-5), sprint 2 (W6-7); end stage assessment W7
+Resources: 4 students x 10 h/week x 4 weeks = 160 h; lecturer 2 h/week
+Tolerances (manage by exception):
+- time  +1 week          - cost  +10 % of hours
+- scope no Must dropped   - quality coverage &gt;= 70 % at G2
+Controls: weekly highlight report (Friday); sprint review =
+  checkpoint; exception report if a tolerance is forecast to fail
+Risks carried: campus proxy blocks WebSocket (SockJS prototype)
+Escalation: PM -&gt; project board (sponsor, senior user, senior supplier)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 7: SELECTING AN APPROACH -->
+<section class="slide" data-title="Selecting an approach" data-topic="Selecting an approach: uncertainty, requirements stability, team, contract">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Selecting an approach: a decision flow built from four questions</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-4">
+        <ul class="step-list">
+          <li><strong>Requirements stability</strong>: can they be written down now and stay valid? If not, plan to learn.</li>
+          <li><strong>Uncertainty of the solution</strong>: proven technology and a team that has built this before, or new ground?</li>
+          <li><strong>Team and customer</strong>: co-located, trained in agile, and is a product owner available every week?</li>
+          <li><strong>Contract and governance</strong>: fixed price, mandated stage gates, audits, a fixed date?</li>
+          <li>PMBOK Guide 7th ed. groups these as product, project and organisation factors; the Agile Practice Guide calls the same idea a <em>suitability filter</em> (culture, team, project).</li>
+          <li>The flow gives a <em>starting point</em>. The scoring on the next slide makes the choice explicit and defensible.</li>
+        </ul>
+      </div>
+      <div class="col-lg-8">
+<pre class="mermaid">
+flowchart LR
+  A([Characterise&lt;br&gt;the project]) --&gt; Q1{Requirements stable&lt;br&gt;and understood?}
+  Q1 -- yes --&gt; Q2{Technology and&lt;br&gt;solution proven?}
+  Q1 -- no --&gt; Q3{Sponsor reviews an&lt;br&gt;increment every 2-4 weeks?}
+  Q2 -- yes --&gt; P[Predictive&lt;br&gt;waterfall, V-model]
+  Q2 -- no --&gt; S[Iterative&lt;br&gt;spiral, RUP elaboration]
+  Q3 -- no --&gt; I[Incremental&lt;br&gt;planned releases]
+  Q3 -- yes --&gt; Q4{Fixed date, contract&lt;br&gt;or mandated gates?}
+  Q4 -- yes --&gt; H[Hybrid&lt;br&gt;plan and gates + sprints]
+  Q4 -- no --&gt; Q5{Team trained in&lt;br&gt;Scrum or Kanban?}
+  Q5 -- yes --&gt; AG[Agile&lt;br&gt;Scrum or Kanban]
+  Q5 -- no --&gt; H
+</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 7 cont.: SCORING -->
+<section class="slide" data-title="Scoring the Realtime Quiz project">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Worked example: where the Realtime Quiz project sits, and a weighted score</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Grid of requirements uncertainty against technical uncertainty with nested regions: simple (predictive), complicated (iterative or incremental), complex (agile or hybrid) and a chaotic strip; the Realtime Quiz project sits on the border of complicated and complex">
+          <polygon points="70,30 470,30 470,250 350,250 350,90 70,90" class="f-warn"/>
+          <polygon points="70,90 350,90 350,250 240,250 240,160 70,160" class="f-pri"/>
+          <rect x="70" y="160" width="170" height="90" class="f-suc"/>
+          <rect x="470" y="30" width="130" height="220" class="f-dan"/>
+          <text x="155" y="200" text-anchor="middle" class="f-txt-b">Simple</text><text x="155" y="216" text-anchor="middle" class="f-txt-s">predictive</text>
+          <text x="295" y="130" text-anchor="middle" class="f-txt-b">Complicated</text><text x="295" y="146" text-anchor="middle" class="f-txt-s">iterative or incremental</text>
+          <text x="410" y="70" text-anchor="middle" class="f-txt-b">Complex</text><text x="410" y="86" text-anchor="middle" class="f-txt-s">agile or hybrid</text>
+          <text x="535" y="130" text-anchor="middle" class="f-txt-b">Chaotic</text><text x="535" y="146" text-anchor="middle" class="f-txt-s">spike or research</text><text x="535" y="160" text-anchor="middle" class="f-txt-s">before you plan</text>
+          <line x1="70" y1="250" x2="612" y2="250" class="f-line" marker-end="url(#arr)"/>
+          <line x1="70" y1="250" x2="70" y2="18" class="f-line" marker-end="url(#arr)"/>
+          <text x="340" y="272" text-anchor="middle" class="f-txt-s">technical uncertainty: new stack, unproven design →</text>
+          <text x="40" y="140" text-anchor="middle" class="f-txt-s" transform="rotate(-90 40 140)">requirements uncertainty →</text>
+          <circle cx="345" cy="98" r="7" class="f-dan"/><circle cx="345" cy="98" r="2.5" style="fill:var(--bs-danger)"/>
+          <text x="356" y="102" class="f-txt-b">Realtime Quiz</text>
+          <text x="356" y="116" class="f-mut">Must fixed, UI emerging, WebSocket new</text>
+          <text x="340" y="292" text-anchor="middle" class="f-mut">own drawing after the Stacey / Cynefin idea: match the approach to the uncertainty</text>
+        </svg>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">WEIGHTED SCORING (fit 1 = poor .. 5 = excellent), weights sum to 100
+                                     Weight  Waterfall  Scrum  Hybrid
+Requirements stability (Must fixed)    25        3        4       5
+Technical uncertainty (WS, Boot 4)     20        2        5       4
+Team experience (first Scrum team)     20        3        2       4
+Governance: fixed date, sponsor gates  20        4        2       5
+Early delivery and feedback (pilot)    15        1        5       4
+Weighted score = SUM(weight x fit) / 100
+  Waterfall = (25x3 + 20x2 + 20x3 + 20x4 + 15x1) / 100 = 270/100 = 2.70
+  Scrum     = (25x4 + 20x5 + 20x2 + 20x2 + 15x5) / 100 = 355/100 = 3.55
+  Hybrid    = (25x5 + 20x4 + 20x4 + 20x5 + 15x4) / 100 = 445/100 = 4.45
+Spreadsheet: C8 = SUMPRODUCT($B$2:$B$6,C2:C6)/100   (copy to D8, E8)
+Decision: hybrid. Sensitivity: Scrum wins only if governance weight
+drops below 5 and team experience is scored 4 or more.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 8: TAILORING -->
+<section class="slide" data-title="Tailoring a hybrid approach" data-topic="Tailoring: combining a predictive plan with agile delivery">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Tailoring: a predictive shell around an agile core</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="A predictive shell (charter, scope baseline, milestone schedule, budget, gates, closure) enclosing four agile sprints with reviews; below it the four PMBOK tailoring steps as chevrons">
+          <rect x="10" y="10" width="620" height="170" rx="14" class="f-pri"/>
+          <text x="320" y="32" text-anchor="middle" class="f-txt-b">Predictive shell: charter · scope baseline · milestones · budget · gates G1-G4 · closure</text>
+          <rect x="30" y="50" width="120" height="110" rx="10" class="f-box2"/><text x="90" y="72" text-anchor="middle" class="f-txt-s">Weeks 1-3</text><text x="90" y="90" text-anchor="middle" class="f-mut">charter, scope,</text><text x="90" y="104" text-anchor="middle" class="f-mut">WBS level 2,</text><text x="90" y="118" text-anchor="middle" class="f-mut">milestones,</text><text x="90" y="132" text-anchor="middle" class="f-mut">budget, risks</text><text x="90" y="150" text-anchor="middle" class="f-txt-s">→ G1</text>
+          <rect x="166" y="50" width="308" height="110" rx="10" class="f-suc"/>
+          <text x="320" y="70" text-anchor="middle" class="f-txt-s">Agile core: weeks 4-11, four 2-week sprints</text>
+          <circle cx="205" cy="112" r="24" class="f-box2"/><text x="205" y="116" text-anchor="middle" class="f-txt-s">S1</text>
+          <circle cx="282" cy="112" r="24" class="f-box2"/><text x="282" y="116" text-anchor="middle" class="f-txt-s">S2</text>
+          <circle cx="359" cy="112" r="24" class="f-box2"/><text x="359" y="116" text-anchor="middle" class="f-txt-s">S3</text>
+          <circle cx="436" cy="112" r="24" class="f-box2"/><text x="436" y="116" text-anchor="middle" class="f-txt-s">S4</text>
+          <line x1="229" y1="112" x2="254" y2="112" class="f-line" marker-end="url(#arr)"/>
+          <line x1="306" y1="112" x2="331" y2="112" class="f-line" marker-end="url(#arr)"/>
+          <line x1="383" y1="112" x2="408" y2="112" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="152" text-anchor="middle" class="f-mut">backlog · DoD · reviews · burndown · retrospectives</text>
+          <polygon points="320,84 328,92 320,100 312,92" class="f-warn"/>
+          <text x="332" y="96" class="f-mut">G2 after S2</text>
+          <rect x="490" y="50" width="120" height="110" rx="10" class="f-box2"/><text x="550" y="72" text-anchor="middle" class="f-txt-s">Weeks 12-14</text><text x="550" y="90" text-anchor="middle" class="f-mut">hardening,</text><text x="550" y="104" text-anchor="middle" class="f-mut">pilot with 50,</text><text x="550" y="118" text-anchor="middle" class="f-mut">acceptance,</text><text x="550" y="132" text-anchor="middle" class="f-mut">hand-over</text><text x="550" y="150" text-anchor="middle" class="f-txt-s">G3 → G4</text>
+          <line x1="150" y1="105" x2="164" y2="105" class="f-line" marker-end="url(#arr)"/>
+          <line x1="474" y1="105" x2="488" y2="105" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="200" text-anchor="middle" class="f-txt-b">Tailoring steps (PMBOK Guide 7th ed.)</text>
+          <polygon points="10,214 150,214 164,236 150,258 10,258 24,236" class="f-box2"/><text x="86" y="240" text-anchor="middle" class="f-txt-s">1 Select initial approach</text>
+          <polygon points="160,214 300,214 314,236 300,258 160,258 174,236" class="f-box2"/><text x="236" y="240" text-anchor="middle" class="f-txt-s">2 Tailor for the organisation</text>
+          <polygon points="310,214 450,214 464,236 450,258 310,258 324,236" class="f-box2"/><text x="386" y="240" text-anchor="middle" class="f-txt-s">3 Tailor for the project</text>
+          <polygon points="460,214 616,214 630,236 616,258 460,258 474,236" class="f-box2"/><text x="544" y="240" text-anchor="middle" class="f-txt-s">4 Implement ongoing improvement</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Keep from predictive</th><th>Keep from agile</th><th>Drop</th></tr></thead>
+          <tbody>
+            <tr><td>charter, scope statement, WBS to level 2</td><td>product backlog with FR ids</td><td>task-level Gantt for weeks 4-11</td></tr>
+            <tr><td>milestone schedule and gates</td><td>2-week sprints, reviews, retrospectives</td><td>change control board for backlog items</td></tr>
+            <tr><td>budget in hours, earned value at gates</td><td>definition of done, burndown</td><td>big design up front beyond the architecture</td></tr>
+            <tr><td>formal acceptance and closure</td><td>daily scrum, product owner</td><td>separate test phase for Must features</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Tailoring is <strong>deliberate</strong> and <strong>written down</strong>: every practice you keep, add or drop needs a reason. "We do Scrum but skip the retrospective" is not tailoring, it is drift.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 8 cont.: DECISION RECORD -->
+<section class="slide" data-title="Tailoring decision record">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Worked example: the tailoring decision record (ADR style)</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># TDR-01 · Life cycle and methodology for the Realtime Quiz project
+Status: accepted · 2026-10-16 · decided by the sponsor and the PM
+
+## Context
+14-week semester, 4 students plus the lecturer as project manager.
+The sponsor (Head of IT) wants an approved plan and budget by week 3
+and a pilot with 50 students in week 14. The Must features are fixed
+by the charter; screen design and real-time details will emerge.
+The team has not used Scrum before; Spring Boot 4 is new to them.
+
+## Options considered
+1. Waterfall: design complete by W5, build W6-11, test W12-13.
+2. Pure Scrum: six sprints from W2, no baseline plan, no gates.
+3. Hybrid: predictive W1-3 and W12-14, four 2-week sprints W4-11.
+
+## Decision
+Option 3 (weighted score 4.45 vs 3.55 and 2.70). Gates G1-G4 give the
+sponsor control points; sprints give feedback every two weeks and
+absorb UI change without a change board.
+
+## Consequences
++ playable quiz at the sprint 1 review (W5), MVP proven at G2 (W7)
++ fixed deadline protected by G3; hours tracked against the budget
+- two vocabularies (stage vs sprint): glossary added to the plan
+- product owner (student) and PM (lecturer) are different people:
+  decision rights written in the RACI (Lab-08)
+- first sprint velocity is a guess: re-plan sprints 2-4 after S1</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Section</th><th>Must answer</th></tr></thead>
+          <tbody>
+            <tr><td>Context</td><td>the facts that constrain the choice: time, team, sponsor, uncertainty</td></tr>
+            <tr><td>Options</td><td>at least three, each realistic, described in one line</td></tr>
+            <tr><td>Decision</td><td>one option, with the evidence (scores, flow) that led to it</td></tr>
+            <tr><td>Consequences</td><td>both the gains and the new problems you accept, with a mitigation each</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-3"><i class="bi bi-lightbulb"></i> The record is short on purpose: one page that a new team member reads in five minutes and that the sponsor signed. It is versioned with the plan; a change of approach means a new record, not an edit.</div>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> Lab-03 Task 3 asks you to write exactly this record for your own scoring from Tasks 1-2, and to draw the chosen life cycle.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 9: LIFE CYCLE IN PRACTICE -->
+<section class="slide" data-title="Hybrid life cycle for the Realtime Quiz project" data-topic="Life cycle in practice: milestones, releases, sprints and stage reviews">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">The hybrid life cycle on the calendar: 14 weeks, four gates, four sprints</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+<pre class="mermaid">
+gantt
+  title Realtime Quiz · hybrid life cycle (weeks 1-14, from 2026-09-29)
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  tickInterval 2week
+  todayMarker off
+  section Predictive
+  Initiate, charter, stakeholders (W1)   :p1, 2026-09-29, 7d
+  Plan, scope, WBS, schedule, budget (W2-3) :p2, after p1, 14d
+  G1 plan approved                       :milestone, m1, 2026-10-19, 0d
+  section Agile delivery
+  Sprint 1 accounts, authoring (W4-5)    :s1, 2026-10-20, 14d
+  Sprint 2 live session core (W6-7)      :s2, after s1, 14d
+  G2 MVP checkpoint                      :milestone, m2, 2026-11-16, 0d
+  Sprint 3 scoring, leaderboard (W8-9)   :s3, after s2, 14d
+  Sprint 4 analytics, export, polish (W10-11) :s4, after s3, 14d
+  G3 release candidate                   :milestone, m3, 2026-12-14, 0d
+  section Release
+  Hardening, load test, docs (W12-13)    :r1, 2026-12-15, 14d
+  Pilot with 50 students (W14)           :r2, after r1, 7d
+  G4 acceptance and closure              :milestone, m4, 2027-01-04, 0d
+</pre>
+      </div>
+      <div class="col-lg-4">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Control point</th><th>Meaning</th><th>Here</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Milestone</strong></td><td>a point in time, zero duration, something is true</td><td>G1-G4</td></tr>
+            <tr><td><strong>Release</strong></td><td>a version handed to users</td><td>R1 internal (W7), R2 candidate (W11), R3 pilot (W14)</td></tr>
+            <tr><td><strong>Sprint</strong></td><td>a timebox that ends with a review</td><td>S1-S4, 2 weeks each</td></tr>
+            <tr><td><strong>Stage review</strong></td><td>gate meeting with the sponsor: continue, change, stop</td><td>G1-G4, chaired by the sponsor</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> A sprint review is <em>not</em> a gate: the team and the product owner inspect the increment. The gate is where the <strong>sponsor</strong> decides about money and time. In this plan G2 happens right after the sprint 2 review, same afternoon.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 9 cont.: BURNDOWN -->
+<section class="slide" data-title="Tracking a sprint: the burndown">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Inside a sprint: reading the burndown, and what the gates see</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+xychart-beta
+  title "Sprint 1 burndown: ideal vs actual (story points remaining)"
+  x-axis "Sprint day" [D0, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10]
+  y-axis "Remaining points" 0 --&gt; 32
+  line [30, 27, 24, 21, 18, 15, 12, 9, 6, 3, 0]
+  line [30, 30, 27, 24, 24, 19, 15, 12, 8, 4, 0]
+</pre>
+        <p class="text-secondary small text-center mb-0">first line: ideal · second line: actual, updated after each daily scrum</p>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">READING THE BURNDOWN (sprint 1, 30 points, 10 working days)
+ideal burn rate   = 30 / 10 = 3 points per day
+day 4: ideal 18, actual 24  -&gt; 6 points behind (two days of work)
+needed from day 4 = 24 / 6 remaining days = 4 points per day
+day 7: ideal 9, actual 12   -&gt; 3 behind, recovering
+day 10: 0 remaining         -&gt; sprint goal met, velocity = 30
+
+Forecast for the remaining Must + Should backlog:
+backlog 120 points / velocity 30 = 4 sprints = 8 weeks
+=&gt; fits weeks 4-11 exactly; any new Must item pushes a Should out
+
+Mermaid source pattern (Lab-03 challenge):
+  x-axis "Sprint day" [D0, D1, ..., D10]
+  line [ideal values]      line [actual values]</code></pre>
+        <div class="alert alert-warning small mt-3 mb-0"><i class="bi bi-exclamation-triangle"></i> A flat line for two days (D0-D1, D3-D4 above) is the signal to look for: items too big, a blocker, or a student absent. Ask at the daily scrum, not at the review.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 10: CLOSURE -->
+<section class="slide" data-title="Closure in each model" data-topic="Project closure in each model: acceptance, lessons learned, hand-over">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Project closure: acceptance, lessons learned and hand-over in each model</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Model</th><th>Acceptance</th><th>Lessons learned</th><th>Hand-over</th></tr></thead>
+          <tbody>
+            <tr><td>Predictive / waterfall</td><td>formal sign-off against the scope statement at the end</td><td>one post-project review; report filed</td><td>documentation package to operations, warranty period</td></tr>
+            <tr><td>V-model</td><td>acceptance tests traced to every requirement</td><td>defect statistics per test level</td><td>test evidence and traceability matrix delivered</td></tr>
+            <tr><td>Scrum / agile</td><td>every sprint: increment meets the definition of done, reviewed by the product owner</td><td>every sprint retrospective; final one for the project</td><td>continuous: DevOps pipeline, product owner keeps the backlog</td></tr>
+            <tr><td>PRINCE2</td><td>Closing a project: confirm product acceptance, verify benefits plan</td><td>lessons log throughout, lessons report at closure</td><td>follow-on action recommendations; operational hand-over confirmed</td></tr>
+            <tr><td>Hybrid (ours)</td><td>DoD each sprint and G4 sign-off after the pilot</td><td>four retrospectives plus a closure workshop</td><td>repository, VPS, runbook to the IT department</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+<pre class="mermaid">
+timeline
+  title Week 14 · closing the Realtime Quiz project
+  Mon : Pilot session with 50 students : Incident log kept live
+  Tue : Acceptance meeting with the sponsor : Success criteria from the charter ticked
+  Wed : Hand-over to the IT department : Runbook, VPS access, repository, backups
+  Thu : Lessons learned workshop : Final retrospective, lessons report
+  Fri : End project report : Archive, release the team, gate G4 signed
+</pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> PMBOK Guide 7th ed.: a project also closes when it is <strong>cancelled</strong>. Then acceptance is replaced by a record of what was delivered and why it stopped; lessons learned matter even more.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. TOPIC 10 cont.: CLOSURE CHECKLIST -->
+<section class="slide" data-title="Closure checklist and lessons learned">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Worked example: closure checklist and lessons learned register</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-markdown">## Closure checklist · Realtime Quiz (gate G4, week 14)
+### Acceptance
+- [ ] Pilot ran with &gt;= 50 students, no severity-1 incident
+- [ ] Every Must and Should requirement verified (test evidence linked)
+- [ ] Sponsor signed the acceptance form against the charter criteria
+### Hand-over
+- [ ] Repository transferred to the department's GitHub organisation
+- [ ] VPS credentials rotated and stored in the department vault
+- [ ] Runbook: deploy, backup, restore, rotate JWT secret, on-call
+- [ ] Known issues and the open backlog exported (CSV) to the owner
+### Lessons learned and administration
+- [ ] Lessons learned workshop held; report filed in `docs/closure/`
+- [ ] Final hours and cash compared with the budget; variance explained
+- [ ] Contracts closed: VPS renewal decided, domain owner recorded
+- [ ] Team released; individual feedback given; grades submitted
+- [ ] Project archive tagged `v1.0-closed`; plan marked CLOSED</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>#</th><th>What happened</th><th>Effect</th><th>Recommendation</th><th>Owner</th></tr></thead>
+          <tbody>
+            <tr><td>L1</td><td>Sprint 1 velocity guessed at 30, actual 30</td><td>plan held</td><td>keep first-sprint guess at 7-8 points per student</td><td>PM</td></tr>
+            <tr><td>L2</td><td>Campus proxy blocked WebSocket in the pilot room</td><td>SockJS fallback used, 2 s lag</td><td>test in the real room at G3, not only on the VPS</td><td>team</td></tr>
+            <tr><td>L3</td><td>Chat (Could) pulled into sprint 3 by a student</td><td>FR-S9 slipped to sprint 4</td><td>product owner alone reorders; PM checks at the review</td><td>PO</td></tr>
+            <tr><td>L4</td><td>Gate G2 record took a day to write</td><td>late report</td><td>fill the gate template during the sprint review</td><td>PM</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> A lesson is only learned when it names a <strong>recommendation and an owner</strong>. "Communication could be better" is a feeling, not a lesson.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. BEST PRACTICES / MISTAKES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Best practices</p>
+    <h2 class="mb-3">Best practices and common mistakes when choosing and running a life cycle</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Decide, record, sign</h6>
+        <p class="card-text small mb-0">Write the tailoring decision record before week 3 and have the sponsor sign it. An approach nobody agreed to is renegotiated at every problem.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Gates with a real stop option</h6>
+        <p class="card-text small mb-0">Define the evidence for each gate in advance and let the sponsor chair it. A gate that always says "continue" is a status meeting.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> One definition of done</h6>
+        <p class="card-text small mb-0">Keep the DoD generic, tested by CI, and visible on the board. Put story-specific checks in the acceptance criteria instead.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: "Scrum-fall"</h6>
+        <p class="card-text small mb-0">Sprints that only code, followed by a big test phase, give the ceremonies of agile with the risk profile of waterfall. Test inside the sprint or call it incremental.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: no baseline in a hybrid</h6>
+        <p class="card-text small mb-0">Agile delivery does not remove the need for a milestone schedule and a budget when the date and the sponsor are fixed. Without a baseline, G3 cannot judge anything.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: closure skipped</h6>
+        <p class="card-text small mb-0">Teams that "just stop" after the last sprint leave no runbook, no acceptance record and no lessons. Book the closure week in the plan from day one.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-03" data-topic="Lab-03">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A life cycle is the sequence of phases; a phase gate is a sponsor decision to continue, change, stop or repeat.</li><li class="list-group-item">Predictive, iterative, incremental, agile and hybrid differ in how often you loop and how often you deliver; the cost of change decides which fits.</li><li class="list-group-item">Waterfall and the V-model give traceability from requirement to test; spiral and RUP put the riskiest work in the first loops.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Scrum: product owner, scrum master, developers; sprint, planning, daily, review, retrospective; backlog, sprint backlog, increment with a definition of done.</li><li class="list-group-item">Kanban limits work in progress (Little's law: lead time = WIP / throughput); XP supplies the engineering practices; DevOps closes the loop to operations.</li><li class="list-group-item">PRINCE2 is a prescriptive method (7 principles, practices, processes, manage by exception); PMBOK is a descriptive guide to tailor.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Select an approach from requirements stability, uncertainty, team and contract; make it explicit with a weighted score.</li><li class="list-group-item">Tailoring means a written decision record: what you keep from predictive, what from agile, what you drop, and why.</li><li class="list-group-item">Every model closes with acceptance, lessons learned and hand-over; in agile they happen every sprint, in a hybrid also at the final gate.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-03.html"><i class="bi bi-flask"></i> Open Lab-03: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../04-PlanningAndScopeManagement/Chapter-04.html">04 · Project Planning and Scope Management</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 03';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'What is the purpose of a phase gate at the end of a life cycle phase?',
+      a: ['To let the team demonstrate the increment to the product owner', 'A decision by the sponsor or steering committee to continue, continue with changes, stop or repeat the phase', 'To update the burndown chart', 'To assign story points to the next phase'], c: 1,
+      why: 'PMBOK Guide 7th ed. describes the phase gate as a review at which the decision to continue, modify or end the project is made.' },
+    { q: 'Which life cycle delivers usable subsets of the product one after another, each adding features, without reworking the earlier parts?',
+      a: ['Predictive', 'Iterative', 'Incremental', 'Spiral'], c: 2,
+      why: 'Incremental delivery adds usable increments; iterative refines the same product; predictive delivers once at the end.' },
+    { q: 'In the V-model, which test level verifies the architecture design (controllers, services, repositories working together)?',
+      a: ['Unit tests', 'Integration tests', 'System tests', 'Acceptance tests'], c: 1,
+      why: 'Each left-arm level mirrors a right-arm test level: module design to unit tests, architecture to integration tests, system design to system tests, requirements to acceptance tests.' },
+    { q: 'Which statement about the definition of done is correct according to the Scrum Guide 2020?',
+      a: ['It is written per backlog item by the product owner', 'It lists the features planned for the sprint', 'It applies to every increment; work that does not meet it cannot be released and returns to the product backlog', 'It is the same thing as the sprint goal'], c: 2,
+      why: 'The DoD is the commitment of the increment; unfinished work is not released and goes back to the product backlog.' },
+    { q: 'The remaining Must and Should backlog is 120 story points and the team\'s velocity is 30 points per two-week sprint. How many weeks of sprints are needed?',
+      a: ['4 weeks', '6 weeks', '8 weeks', '12 weeks'], c: 2,
+      why: '120 / 30 = 4 sprints, and 4 sprints x 2 weeks = 8 weeks.' },
+    { q: 'A Kanban board holds 8 cards in progress and the team finishes 4 cards per week. By Little\'s law, what is the average lead time of a card?',
+      a: ['0.5 week', '2 weeks', '4 weeks', '32 weeks'], c: 1,
+      why: 'Lead time = WIP / throughput = 8 / 4 = 2 weeks.' },
+    { q: 'A sprint starts with 30 points over 10 days. On day 4 the ideal line shows 18 points remaining and the actual is 24. What is the daily rate needed to finish on time?',
+      a: ['3 points per day', '4 points per day', '6 points per day', '2 points per day'], c: 1,
+      why: '24 points remain over 6 remaining days: 24 / 6 = 4 points per day, against an ideal rate of 3.' },
+    { q: 'What does the PRINCE2 principle "manage by exception" mean in practice?',
+      a: ['The project manager reports every decision to the board', 'The board sets tolerances; the PM decides inside them and escalates only when a tolerance is forecast to be exceeded', 'Exceptions are logged in the issue register and ignored', 'The team may skip a stage boundary if it is late'], c: 1,
+      why: 'Tolerances for time, cost, scope, quality, risk, benefits and sustainability define the room in which the PM acts without escalation.' },
+    { q: 'Two criteria carry weights 60 and 40. An approach scores 5 on the first and 2 on the second. What is its weighted score on a 1-5 scale?',
+      a: ['3.5', '3.8', '4.2', '7.0'], c: 1,
+      why: '(60 x 5 + 40 x 2) / 100 = (300 + 80) / 100 = 3.8.' },
+    { q: 'In a hybrid life cycle such as the Realtime Quiz plan, when are lessons learned collected?',
+      a: ['Only in the closure week, so the team is not distracted', 'At every sprint retrospective and again in a closure workshop at the final gate', 'Only when the project is cancelled', 'Never; lessons belong to the next project'], c: 1,
+      why: 'Agile collects lessons every sprint in the retrospective; the predictive shell adds a closure workshop and a lessons report at G4.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the IT Project Management course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/it-project-management/", "folders": ["01-IntroductionToProjectManagement","02-TripleConstraint","03-LifeCycleAndMethodology","04-PlanningAndScopeManagement","05-SchedulingAndTimeManagement","06-CostAndBudgetManagement","07-QualityManagement","08-HumanResourceManagement","09-RiskManagement","10-CommunicationManagement","11-StakeholderManagement","12-ProcurementManagement"], "open": ["/courses/it-project-management/01-IntroductionToProjectManagement/Lab-01.html","/courses/it-project-management/02-TripleConstraint/Lab-02.html","/courses/it-project-management/03-LifeCycleAndMethodology/Lab-03.html"], "hidden": ["/courses/it-project-management/04-PlanningAndScopeManagement/Lab-04.html","/courses/it-project-management/05-SchedulingAndTimeManagement/Lab-05.html","/courses/it-project-management/06-CostAndBudgetManagement/Lab-06.html","/courses/it-project-management/07-QualityManagement/Lab-07.html","/courses/it-project-management/08-HumanResourceManagement/Lab-08.html","/courses/it-project-management/09-RiskManagement/Lab-09.html","/courses/it-project-management/10-CommunicationManagement/Lab-10.html","/courses/it-project-management/11-StakeholderManagement/Lab-11.html","/courses/it-project-management/12-ProcurementManagement/Lab-12.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

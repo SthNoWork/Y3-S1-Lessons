@@ -1,0 +1,1992 @@
+{
+  "title": "IT Project Management — All Questions (Chapters 1–3)",
+  "blueprint": "**Exam Blueprint (`Note.md`):** **Midterm** covers **Chapters 1–3** — paper-based **MCQ** (single-choice, multi-select, T/F, numeric boxes) and **short 2–3 sentence questions**. Includes all **24** official `Quiz/mock-midterm.json` questions + **30** chapter QCMs.",
+  "links": [
+    {
+      "label": "Course Overview",
+      "path": "overview.md"
+    },
+    {
+      "label": "Midterm — Full Guide",
+      "path": "Midterm/midterm-full.json"
+    },
+    {
+      "label": "Midterm — Shortcut",
+      "path": "Midterm/midterm-shortcut.json"
+    }
+  ],
+  "sections": [
+    {
+      "week": 1,
+      "title": "Chapter 1: Introduction to Project Management",
+      "rememberSlide": "Slide 26",
+      "remember": [
+        "A project is temporary and produces a unique result; operations are ongoing and repetitive; programmes coordinate related projects for shared benefits; portfolios align everything with strategy.",
+        "IT projects are hard because software is complex, must conform to others' rules, is asked to change, and is invisible until demonstrated (Brooks).",
+        "The project manager integrates and communicates; competence spans ways of working, power skills and business acumen, under the PMI values of responsibility, respect, fairness and honesty.",
+        "Success is more than scope, time and cost: benefits realised, satisfied stakeholders, a product that is used and can be operated.",
+        "The CHAOS reports and the famous failures point at requirements, sponsorship, testing and cut-over: management causes, not coding causes.",
+        "Five process groups interact and repeat in every phase; monitoring and controlling runs from the first week to the last.",
+        "Ten knowledge areas structure the project management plan; chapters 02-12 fill one section each.",
+        "Organisational structure sets the PM's authority from functional to projectised; a PMO can support, control or direct.",
+        "The business case justifies the investment; the charter, issued by the sponsor, authorises the project, names the PM and fixes measurable success criteria."
+      ],
+      "callout": {
+        "type": "IMPORTANT",
+        "text": "**Ch 1 Focus:** Project vs Operation vs Programme vs Portfolio, Brooks's 4 difficulties, PMI ethics & Talent Triangle, 5 Process Groups (`Monitoring & Controlling` runs start to end), Functional → Matrix → Projectised, PMOs, and Charter vs Business Case."
+      }
+    },
+    {
+      "week": 2,
+      "title": "Chapter 2: The Triple Constraint (Scope, Time, Cost)",
+      "rememberSlide": "Slide 27",
+      "remember": [
+        "Scope, time and cost are the three levers; quality is the area between them and drops silently when the three are over-constrained.",
+        "Extended models add risk, resources and benefits; a project on time and budget that delivers no benefit has still failed.",
+        "Scope creep and gold plating are unpriced scope; a change log with estimates and decisions makes them visible.",
+        "Decide in the charter which side is fixed; Realtime Quiz is fixed-date and fixed-budget, so scope flexes through Should and Could.",
+        "MoSCoW keeps Must at or below 60 % of effort; weighted scoring = sum(weight × score), weights agreed before scoring.",
+        "Crashing buys time with money (crash the cheapest cost per day on the critical path first); fast-tracking buys time with risk.",
+        "Constraints are imposed and fixed; assumptions are believed and must be validated by an owner before a date.",
+        "Baselines change only by approved change; variance = actual - baseline, reported with a trend, a forecast and an action.",
+        "Agile fixes time and cost and lets scope vary; velocity is the data behind \"yes, and here is the price\", recorded in a decision record."
+      ],
+      "callout": {
+        "type": "IMPORTANT",
+        "text": "**Ch 2 Focus:** Iron Triangle (Quality in the center), Scope Creep vs Gold Plating, Fixed Drivers vs Flexing Scope, MoSCoW (`Must ≤ 60%`), Weighted Scoring, Crashing vs Fast-Tracking, Constraints vs Assumptions, Variance %, and Agile Triangle Inversion."
+      }
+    },
+    {
+      "week": 3,
+      "title": "Chapter 3: The Project Life Cycle and Methodology",
+      "rememberSlide": "Slide 27",
+      "remember": [
+        "A life cycle is the sequence of phases; a phase gate is a sponsor decision to continue, change, stop or repeat.",
+        "Predictive, iterative, incremental, agile and hybrid differ in how often you loop and how often you deliver; the cost of change decides which fits.",
+        "Waterfall and the V-model give traceability from requirement to test; spiral and RUP put the riskiest work in the first loops.",
+        "Scrum: product owner, scrum master, developers; sprint, planning, daily, review, retrospective; backlog, sprint backlog, increment with a definition of done.",
+        "Kanban limits work in progress (Little's law: lead time = WIP / throughput); XP supplies the engineering practices; DevOps closes the loop to operations.",
+        "PRINCE2 is a prescriptive method (7 principles, practices, processes, manage by exception); PMBOK is a descriptive guide to tailor.",
+        "Select an approach from requirements stability, uncertainty, team and contract; make it explicit with a weighted score.",
+        "Tailoring means a written decision record: what you keep from predictive, what from agile, what you drop, and why.",
+        "Every model closes with acceptance, lessons learned and hand-over; in agile they happen every sprint, in a hybrid also at the final gate."
+      ],
+      "callout": {
+        "type": "IMPORTANT",
+        "text": "**Ch 3 Focus:** Phase Gates, Predictive / Iterative / Incremental / Agile / Hybrid, V-Model test levels, Scrum roles/events/DoD vs DoR, Kanban & Little's Law (`WIP / Throughput`), PRINCE2 (`Manage by Exception`), Weighted Approach Selection, and Closure."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "study-ch1-q1",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        3,
+        4
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Case Study"
+      ],
+      "question": "Why do most IT projects fail, and what are the core constraints of the Realtime Quiz case study?",
+      "answer": "Most IT project failures are **management failures** (unclear requirements, weak sponsorship, poor estimation), not coding failures. **Realtime Quiz:** `4` students + lecturer PM, Head of IT sponsor, `14` weeks, `490 h` / `200 USD` cash budget, Week 7 MVP, and Week 14 `50`-student pilot."
+    },
+    {
+      "id": "study-ch1-q2",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core Distinction"
+      ],
+      "question": "Distinguish a project, an operation, a programme, and a portfolio.",
+      "answer": "- **Project:** Temporary endeavour with a definite end creating a unique result (e.g., building Realtime Quiz).\n- **Operation:** Ongoing, repetitive work keeping systems running (nightly backups, 4h helpdesk).\n- **Programme / Portfolio:** A **programme** groups related projects for shared benefits (one login across apps); a **portfolio** groups projects, programmes, and operations to prioritise funding for strategy."
+    },
+    {
+      "id": "study-ch1-q3",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Brooks"
+      ],
+      "question": "What are Brooks's four essential difficulties of software, and what causes the `\"90% done\"` syndrome?",
+      "answer": "Brooks (1987) named **complexity, conformity, changeability, and invisibility**. Because software progress is invisible and one-line features hide hidden tasks (error handling, reconnects, concurrency tests), teams claim `\"90% done\"`—so PMs accept only demonstrated, tested increments."
+    },
+    {
+      "id": "study-ch1-q4",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "PM Role & Ethics"
+      ],
+      "question": "What are the 3 sides of the PMI Talent Triangle and the 4 values of the PMI Code of Ethics?",
+      "answer": "- **Talent Triangle:** Ways of working, Power skills (leadership/communication), and Business acumen.\n- **4 Ethics Values:** **Responsibility, Respect, Fairness, and Honesty** (report real red/amber status with a recovery plan—never hide defects for a sponsor)."
+    },
+    {
+      "id": "study-ch1-q5",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        11,
+        12
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Success & CHAOS"
+      ],
+      "question": "Why is the iron triangle alone not enough for project success, and what do CHAOS failures show?",
+      "answer": "A project on time and budget that users never adopt still fails—PMBOK 7th ed. requires measurable **value, outcomes, and stakeholder satisfaction** agreed in the charter. Historical failures (Denver Baggage, Healthcare.gov, Knight Capital) stem from shifting scope, weak oversight, skipped load tests, and big-bang cut-overs."
+    },
+    {
+      "id": "study-ch1-q6",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Process Groups"
+      ],
+      "question": "Name the 5 process groups and explain why they are NOT sequential project phases.",
+      "answer": "**Initiating, Planning, Executing, Monitoring & Controlling, and Closing.** They interact and repeat inside every phase (`Monitoring & Controlling` runs from Week 1 to the last day and re-opens planning whenever variances appear).",
+      "components": [
+        "_components/process-groups.md"
+      ]
+    },
+    {
+      "id": "study-ch1-q7",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        15
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Knowledge Areas"
+      ],
+      "question": "How do the 10 PMBOK knowledge areas map to PMBOK 7th ed.?",
+      "answer": "The 10 areas (**Integration, Scope, Schedule, Cost, Quality, Resource, Risk, Communications, Stakeholder, Procurement**) structure the sections of a project management plan, whereas PMBOK 7th ed. reorganises them into `12` principles and `8` performance domains."
+    },
+    {
+      "id": "study-ch1-q8",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        16,
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Org & PMO"
+      ],
+      "question": "How does PM authority change from Functional to Matrix to Projectised structures, and what are the 3 PMO types?",
+      "answer": "- **Structures:** **Functional** (department head controls budget; PM has little/no authority) → **Weak/Balanced/Strong Matrix** (shared) → **Projectised** (team reports only to PM, who controls budget).\n- **PMO types:** **Supportive** (templates/training, low control), **Controlling** (mandated governance/gates), **Directive** (manages projects directly)."
+    },
+    {
+      "id": "study-ch1-q9",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        18,
+        19,
+        20
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Charter & Budget"
+      ],
+      "question": "Who issues the project charter, what does it contain, and how are SMART criteria checked?",
+      "answer": "Issued by the **sponsor** (never the PM), the short (`1–3` page) charter authorises the project, names the PM + authority, lists in/out-of-scope, summary budget (`490 h` / `200 USD`), and **SMART** criteria (`Specific, Measurable, Achievable, Relevant, Time-bound`). Detailed Gantt charts belong in the PM plan, not the charter."
+    },
+    {
+      "id": "study-ch1-q10",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        21,
+        22,
+        23,
+        24
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Business Case & Certs"
+      ],
+      "question": "How does a business case calculate payback period, and what are the main student-reachable PM certifications?",
+      "answer": "- **Payback period:** $\\frac{\\text{One-off Cost}}{\\text{Annual Savings + Avoided Fees} - \\text{Annual Operating Cost}}$ (Realtime Quiz: `4,900 / 4,500 = 1.1 years`).\n- **Tools & Certs:** Git/Markdown, ProjectLibre, GitHub Projects; student-reachable certifications include **CAPM** (`PMI`, no experience needed) and **PSM I** (`Scrum.org`), alongside **PMP** and **PRINCE2 7**."
+    },
+    {
+      "id": "study-ch2-q1",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        3,
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Iron Triangle"
+      ],
+      "question": "What sits in the centre of the iron triangle, and what happens when all three sides are fixed?",
+      "answer": "**Quality** sits in the centre (the area of Scope, Time, Cost). When all three are fixed and a delay occurs, **quality silently drops** (skipped tests, defects). The extended 6-constraint star adds **Quality, Resources, and Risk** around **Benefits**."
+    },
+    {
+      "id": "study-ch2-q2",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        6,
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Scope Control"
+      ],
+      "question": "Distinguish scope creep from gold plating, and how does a Scope Change Log stop both?",
+      "answer": "- **Scope creep:** Uncontrolled growth from small unapproved external requests.\n- **Gold plating:** Unrequested features added by the team itself (e.g., dark mode).\n- **Fix:** No item enters a sprint without a Change Log row showing week, requester, hour estimate, and decision (**accept with swap, defer, or reject**)."
+    },
+    {
+      "id": "study-ch2-q3",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        8,
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Constraint Classification"
+      ],
+      "question": "In Realtime Quiz, which two constraints are fixed in the charter and which side flexes?",
+      "answer": "**Time** (Week 14 pilot) and **Cost** (`4` students, `200 USD` cap) are **fixed** by the charter. Therefore **Scope** (`Should` and `Could` features) must flex whenever surprises occur—quoting charter clauses proves which side is fixed."
+    },
+    {
+      "id": "study-ch2-q4",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        10,
+        11,
+        12
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "MoSCoW & Scoring"
+      ],
+      "question": "Define MoSCoW classes (with DSDM Must cap), weighted scoring, and the 3-option Trade-off Memo.",
+      "answer": "- **MoSCoW:** **Must** (release useless without it; DSDM keeps **≤ 60%** of effort), **Should** (painful, has workaround), **Could** (cut first), **Won't** (written down as excluded).\n- **Weighted scoring:** $\\sum(\\text{weight} \\times \\text{score})$ with weights agreed *before* scoring.\n- **Trade-off memo:** Never say \"no\"—offer **3 priced options** (swap, pay, defer) with a decision deadline."
+    },
+    {
+      "id": "study-ch2-q5",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Schedule Compression"
+      ],
+      "question": "Compare Crashing and Fast-Tracking, and state the rule for which activity to crash first.",
+      "answer": "- **Crashing:** Adds resources to **critical-path** tasks (trades **money for time**; non-critical tasks save 0 days). Always crash the **cheapest cost/day slope first**, then re-check the critical path.\n- **Fast-tracking:** Overlaps sequential tasks in parallel (trades **rework risk for time**, little cash)."
+    },
+    {
+      "id": "study-ch2-q6",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        15,
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Constraints vs Assumptions"
+      ],
+      "question": "How do constraints differ from assumptions, and what two fields must every assumption have?",
+      "answer": "A **constraint** is a fixed limit imposed on the project (`200 USD` cap); an **assumption** is an unproven planning belief (`campus Wi-Fi allows WebSockets`). Every assumption needs an **owner** and a **validation date** before the dependent phase starts."
+    },
+    {
+      "id": "study-ch2-q7",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        17,
+        18
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Baselines & Variance"
+      ],
+      "question": "What is a performance measurement baseline, and what three things must a variance report include?",
+      "answer": "A **baseline** is the approved scope, schedule, and cost plan (changed only via approved change requests, never edited silently). A variance report computes $\\text{Variance \\%} = \\frac{\\text{Actual}-\\text{Baseline}}{\\text{Baseline}}\\times 100$ plus a **trend, forecast, and proposed action**."
+    },
+    {
+      "id": "study-ch2-q8",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        19,
+        20
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Agile Inversion"
+      ],
+      "question": "How does Agile invert the iron triangle, and how does velocity drive scope decisions?",
+      "answer": "Predictive fixes **scope** and estimates time/cost; **Agile** fixes **time** (sprints) and **cost** (stable team) and lets **scope** vary via an ordered backlog. Multiplying remaining sprints by measured **average velocity** tells the PO how many `Should`/`Could` points realistically fit."
+    },
+    {
+      "id": "study-ch2-q9",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Negotiation & Cases"
+      ],
+      "question": "What lesson contrasts Windows Longhorn (2004) vs HealthCare.gov (2013) when facing a fixed deadline?",
+      "answer": "**Longhorn** explicitly reset and cut scope (`WinFS`) to protect stability, whereas **HealthCare.gov** held both date and scope fixed, compressing testing until quality collapsed at launch. A **Decision Record (`DR`)** records the approved swap, rejected options, and consequences in Git."
+    },
+    {
+      "id": "study-ch3-q1",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        3,
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Life Cycles & Gates"
+      ],
+      "question": "Distinguish life cycle, development approach, and methodology, plus the sponsor's role at a phase gate.",
+      "answer": "- **Life cycle:** Series of phases (*when*); **Approach:** predictive/adaptive/hybrid (*how*); **Methodology:** prescriptive practices (`Scrum`, `PRINCE2`, `Kanban`).\n- **Phase gate (`G1`–`G4`):** Sponsor review deciding **continue, continue with changes, stop, or repeat**—risk falls over time while cost of change rises."
+    },
+    {
+      "id": "study-ch3-q2",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        6,
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "5 Shapes"
+      ],
+      "question": "Compare the 5 life cycle shapes: Predictive, Iterative, Incremental, Agile, and Hybrid.",
+      "answer": "- **Predictive:** One pass, delivery once at end.\n- **Iterative:** Repeated prototype cycles refining one product, delivery at end.\n- **Incremental:** Multiple planned usable releases adding features.\n- **Agile:** Both iterative + incremental in short timeboxes.\n- **Hybrid:** Predictive shell/gates wrapping agile sprints."
+    },
+    {
+      "id": "study-ch3-q3",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        8,
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "V-Model & Spiral"
+      ],
+      "question": "Match each left-arm level of the V-model to its right-arm test level, and explain Spiral / RUP.",
+      "answer": "- **V-model:** Requirements ↔ **Acceptance tests**, System design ↔ **System tests**, Architecture ↔ **Integration tests**, Module design ↔ **Unit tests** (tests planned alongside specs).\n- **Spiral / RUP Elaboration:** Tackle the **riskiest technical unknowns first** via prototypes before full construction.",
+      "components": [
+        "_components/v-model-and-lifecycles.md"
+      ]
+    },
+    {
+      "id": "study-ch3-q4",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        10,
+        11,
+        12
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Scrum"
+      ],
+      "question": "List Scrum's 3 accountabilities, 5 events, 3 artifacts, and distinguish Definition of Done vs Acceptance Criteria.",
+      "answer": "- **Accountabilities:** Product Owner (1 person), Scrum Master (not PM), Developers. **Events:** Sprint, Planning, Daily, Review, Retrospective. **Artifacts:** Product Backlog (`Product Goal`), Sprint Backlog (`Sprint Goal`), Increment (`DoD`).\n- **DoD vs Acceptance Criteria:** **DoD** applies to *every* item/sprint (unfinished work returns to backlog); acceptance criteria are specific to *one* story."
+    },
+    {
+      "id": "study-ch3-q5",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Kanban, XP, DevOps"
+      ],
+      "question": "How does Kanban manage flow (Little's Law), and what do XP and DevOps contribute?",
+      "answer": "- **Kanban:** Flow-based (no sprints), limits **WIP**; by **Little's Law**, $\\text{Lead time} = \\frac{\\text{WIP}}{\\text{Throughput}}$, so halving WIP halves wait time.\n- **XP & DevOps:** XP supplies engineering discipline (TDD, pair programming, CI, simple design); DevOps automates `build → test → deploy → verify → monitor`."
+    },
+    {
+      "id": "study-ch3-q6",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        15,
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "PRINCE2"
+      ],
+      "question": "How does PRINCE2 7 differ from PMBOK 7th ed., and what does `\"manage by exception\"` mean?",
+      "answer": "- **PMBOK 7 vs PRINCE2 7:** PMBOK is a **descriptive** guide to tailor; PRINCE2 is a **prescriptive** method (7 principles, 7 practices, 7 processes, one stage planned at a time).\n- **Manage by exception:** Project board sets tolerances (time, cost, scope, quality, risk, benefits, sustainability); PM acts inside them and escalates only forecast breaches."
+    },
+    {
+      "id": "study-ch3-q7",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Tailoring"
+      ],
+      "question": "Which 4 questions select a life cycle approach, and what goes in a Tailoring Decision Record (`TDR-01`)?",
+      "answer": "- **4 Selection factors:** Requirements stability, Solution uncertainty, Team/customer availability, Contract/mandated gates.\n- **Tailoring (`TDR-01`):** Written record listing what is kept from predictive (`WBS`, gates, budget), kept from agile (`sprints`, `DoD`, `backlog`), dropped (`task Gantt`, `CCB`), and consequences accepted—skipping retrospectives unrecorded is **drift**, not tailoring.",
+      "components": [
+        "_components/approach-decision.md"
+      ]
+    },
+    {
+      "id": "study-ch3-q8",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Burndown & Closure"
+      ],
+      "question": "What signals does a sprint burndown show, and what three things close every project (even cancelled ones)?",
+      "answer": "- **Burndown:** A flat line signals blocked/oversized items; needed rate $= \\frac{\\text{Remaining Points}}{\\text{Remaining Days}}$.\n- **Closure (`G4`):** (1) **Acceptance** (or cancellation record), (2) **Hand-over** (repo, credentials, runbook), and (3) **Actionable lessons learned** (must name a recommendation + owner—avoiding `\"Scrum-fall\"` and skipped closure)."
+    },
+    {
+      "id": "study-ch1-extra-1",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        21
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Math Practice"
+      ],
+      "question": "A system costs `7,500 USD` one-off and `500 USD/yr` to host, while saving `2,000 USD/yr` of staff time and avoiding `1,000 USD/yr` in licences. Calculate the payback period in years.",
+      "answer": "- Net annual benefit $= 2{,}000 + 1{,}000 - 500 = 2{,}500\\text{ USD/yr}$.\n- Payback period $= \\frac{7{,}500}{2{,}500} = \\mathbf{3\\text{ years}}$."
+    },
+    {
+      "id": "study-ch2-extra-1",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        14
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Math Practice"
+      ],
+      "question": "Task X (`normal 5d / 1,000 USD`, `crash 3d / 1,500 USD`) and Task Y (`normal 6d / 900 USD`, `crash 4d / 1,200 USD`) are both critical. What is the cheapest extra cost to finish `3 days` earlier?",
+      "answer": "- Crash slopes: **X** $= \\frac{1500-1000}{5-3} = 250\\text{ USD/day}$ (max `2d`); **Y** $= \\frac{1200-900}{6-4} = 150\\text{ USD/day}$ (max `2d`).\n- Crash **Y** for `2` days (`300 USD`), then **X** for `1` day (`250 USD`) $= \\mathbf{550\\text{ USD}}$."
+    },
+    {
+      "id": "study-ch3-extra-1",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        13,
+        22
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Math Practice"
+      ],
+      "question": "A 10-day sprint starts with `40` points. At the end of day 4, `30` points remain. What daily burn rate is needed to finish on time vs the ideal rate?",
+      "answer": "- Ideal rate $= \\frac{40}{10} = \\mathbf{4\\text{ pts/day}}$.\n- Needed rate ($6$ days left) $= \\frac{30}{6} = \\mathbf{5\\text{ pts/day}}$."
+    },
+    {
+      "id": "mock-q1",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q1 · 2 pt"
+      ],
+      "question": "Which statements about the project charter are true? (Choose all that apply.)",
+      "choices": [
+        "a. It contains the detailed task list and the Gantt chart",
+        "b. It names the project manager and states the authority of the project manager",
+        "c. It is short (1 to 3 pages) and high-level",
+        "d. It is written after the project management plan",
+        "e. It is issued by the sponsor"
+      ],
+      "answer": "**Answer:** **b, c, e.** (**b.** It names the project manager and states the authority of the project manager; **c.** It is short (1 to 3 pages) and high-level; **e.** It is issued by the sponsor)\n\n**Explanation:** A project charter is short (1–3 pages), high-level, issued by the sponsor, and names the PM and their authority. Detailed task lists/Gantt charts belong in the PM plan written *after* the charter."
+    },
+    {
+      "id": "mock-q2",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q2 · 1 pt"
+      ],
+      "question": "The IT department groups all its projects, programmes and operations, and decides which ones are funded first to reach its strategic objectives. What is this group called?",
+      "choices": [
+        "a. A phase",
+        "b. An operation",
+        "c. A portfolio",
+        "d. A programme"
+      ],
+      "answer": "**Answer:** **c.** A portfolio\n\n**Explanation:** Grouping projects, programmes, and operations together to prioritise and fund them toward strategic objectives is a **portfolio**."
+    },
+    {
+      "id": "mock-q3",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q3 · 1 pt"
+      ],
+      "question": "When scope, time and cost are all three fixed and the project runs into trouble, quality usually gives way, without anybody deciding it.",
+      "choices": [
+        "a. True",
+        "b. False"
+      ],
+      "answer": "**Answer:** **a.** True\n\n**Explanation:** True. Quality sits in the centre of the iron triangle—when scope, time, and cost are all fixed and trouble hits, quality drops silently without anyone approving it."
+    },
+    {
+      "id": "mock-q4",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q4 · 2 pt"
+      ],
+      "question": "Which of these are accountabilities (roles) of a Scrum team, according to the Scrum Guide 2020? (Choose all that apply.)",
+      "choices": [
+        "a. Project manager",
+        "b. Sponsor",
+        "c. Developers",
+        "d. Product owner",
+        "e. Scrum master"
+      ],
+      "answer": "**Answer:** **c, d, e.** (**c.** Developers; **d.** Product owner; **e.** Scrum master)\n\n**Explanation:** The Scrum Guide 2020 defines exactly three accountabilities: **Developers**, **Product owner**, and **Scrum master** (no project manager or sponsor inside a Scrum team)."
+    },
+    {
+      "id": "mock-q5",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q5 · 1 pt"
+      ],
+      "question": "Which of these is a good success criterion for a project charter?",
+      "choices": [
+        "a. A successful launch that everybody likes",
+        "b. Use Spring Boot for the server",
+        "c. Pilot with 50 students in week 14, with 0 blocking defects",
+        "d. Build a great quiz app"
+      ],
+      "answer": "**Answer:** **c.** Pilot with 50 students in week 14, with 0 blocking defects\n\n**Explanation:** Good success criteria are specific, measurable, and time-bound (`50 students`, `week 14`, `0 blocking defects`). Option B is a technical constraint, and A/D are unmeasurable wishes."
+    },
+    {
+      "id": "mock-q6",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Mock Q6 · 2 pt"
+      ],
+      "question": "A Kanban board holds 12 cards in progress (WIP). The team finishes 4 cards per week. By Little's law, what is the average lead time of a card, in weeks? Write the number only.",
+      "answer": "**Answer:** **`3` weeks**\n\n**Explanation:** By Little's Law: $\\text{Lead time} = \\frac{\\text{WIP}}{\\text{Throughput}} = \\frac{12}{4} = \\mathbf{3\\text{ weeks}}$."
+    },
+    {
+      "id": "mock-q7",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q7 · 1 pt"
+      ],
+      "question": "A student says \"the timer is 90 % done\" three weeks in a row. Nobody can see the progress; it is only claimed. Which of Brooks's four essential difficulties of software is this?",
+      "choices": [
+        "a. Invisibility",
+        "b. Changeability",
+        "c. Conformity",
+        "d. Complexity"
+      ],
+      "answer": "**Answer:** **a.** Invisibility\n\n**Explanation:** **Invisibility** is Brooks's difficulty meaning software progress cannot be physically seen like a wall, causing the `\"90% done\"` syndrome."
+    },
+    {
+      "id": "mock-q8",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q8 · 1 pt"
+      ],
+      "question": "A project that is cancelled needs no closing: nothing was accepted, so no record and no lessons learned are needed.",
+      "choices": [
+        "a. True",
+        "b. False"
+      ],
+      "answer": "**Answer:** **b.** False\n\n**Explanation:** False. According to PMBOK Guide 7th ed., a cancelled project still closes formally: acceptance is replaced by a record of what was delivered and why it stopped, plus lessons learned."
+    },
+    {
+      "id": "mock-q9",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q9 · 1 pt"
+      ],
+      "question": "A company must change its invoicing software because a new tax rate starts by law on 1 January. Every requirement of the law is mandatory. Which sides of the triangle are fixed, and which side can flex?",
+      "choices": [
+        "a. Cost and scope are fixed; time flexes",
+        "b. Scope and time are fixed; cost flexes",
+        "c. Nothing is fixed; the team decides each week",
+        "d. Time and cost are fixed; scope flexes"
+      ],
+      "answer": "**Answer:** **b.** Scope and time are fixed; cost flexes\n\n**Explanation:** A legal deadline (`1 January`) fixes **time**, and mandatory tax rules fix **scope**, leaving **cost** (overtime, contractors) as the side that flexes."
+    },
+    {
+      "id": "mock-q10",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q10 · 1 pt"
+      ],
+      "question": "Staff report only to the head of their department. The \"project manager\" is a part-time coordinator with little or no authority, and the department head controls the budget. Which organisational structure is this?",
+      "choices": [
+        "a. Balanced matrix",
+        "b. Projectised",
+        "c. Strong matrix",
+        "d. Functional"
+      ],
+      "answer": "**Answer:** **d.** Functional\n\n**Explanation:** In a **functional** organisation, staff report only to department heads, the department head controls the budget, and the PM is a part-time coordinator with little or no authority."
+    },
+    {
+      "id": "mock-q11",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q11 · 1 pt"
+      ],
+      "question": "\"The code is reviewed by another student and the line coverage of new code is at least 80 %.\" This rule applies to every backlog item in every sprint. What is it?",
+      "choices": [
+        "a. The sprint goal",
+        "b. An item of the definition of done",
+        "c. An item of the definition of ready",
+        "d. An acceptance criterion of one backlog item"
+      ],
+      "answer": "**Answer:** **b.** An item of the definition of done\n\n**Explanation:** A rule applying to **every backlog item in every sprint** (code review + `≥ 80%` coverage) is an item of the **Definition of Done (DoD)**."
+    },
+    {
+      "id": "mock-q12",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q12 · 1 pt"
+      ],
+      "question": "A team builds a prototype, shows it, and improves the whole product in repeated cycles. The product is delivered only once, at the end. Which life cycle is this?",
+      "choices": [
+        "a. Iterative",
+        "b. Agile",
+        "c. Incremental",
+        "d. Predictive"
+      ],
+      "answer": "**Answer:** **a.** Iterative\n\n**Explanation:** Refining the whole product through repeated prototype/feedback cycles and delivering **once at the end** is an **iterative** life cycle (incremental delivers multiple usable parts)."
+    },
+    {
+      "id": "mock-q13",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q13 · 1 pt"
+      ],
+      "question": "Which statement about schedule compression is correct?",
+      "choices": [
+        "a. Schedule compression always cuts the scope",
+        "b. Fast-tracking trades money for time",
+        "c. Crashing adds resources to critical-path activities: it trades cost for time",
+        "d. Crashing an activity that is not on the critical path shortens the project"
+      ],
+      "answer": "**Answer:** **c.** Crashing adds resources to critical-path activities: it trades cost for time\n\n**Explanation:** **Crashing** adds resources to critical-path activities (trading cost for time). Fast-tracking overlaps sequential work (trading risk for time), and crashing non-critical tasks saves zero days."
+    },
+    {
+      "id": "mock-q14",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q14 · 1 pt"
+      ],
+      "question": "In the V-model, which test level is matched with the requirements, at the top of the V?",
+      "choices": [
+        "a. Acceptance tests",
+        "b. System tests",
+        "c. Integration tests",
+        "d. Unit tests"
+      ],
+      "answer": "**Answer:** **a.** Acceptance tests\n\n**Explanation:** At the top of the V-model, **requirements** on the left arm match **acceptance tests** on the right arm."
+    },
+    {
+      "id": "mock-q15",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q15 · 2 pt"
+      ],
+      "question": "Which statements about MoSCoW prioritisation are true? (Choose all that apply.)",
+      "choices": [
+        "a. Should features have no workaround, so they can never be left out of a release",
+        "b. Without a Must feature the release is useless or illegal",
+        "c. Could features are the first to go when time runs short",
+        "d. Won't features are not written down, because they are out of scope",
+        "e. The DSDM guidance keeps Must at or below 60 % of the effort"
+      ],
+      "answer": "**Answer:** **b, c, e.** (**b.** Without a Must feature the release is useless or illegal; **c.** Could features are the first to go when time runs short; **e.** The DSDM guidance keeps Must at or below 60 % of the effort)\n\n**Explanation:** **Must** is mandatory (useless/illegal without it), **Could** is dropped first when time is short, and DSDM keeps **Must ≤ 60%** of effort. **Should** features *do* have a temporary workaround, and **Won't** features *are* written down so nobody re-argues them."
+    },
+    {
+      "id": "mock-q16",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Mock Q16 · 1 pt"
+      ],
+      "question": "The effort baseline to a milestone is 400 h. The actual effort is 460 h. With variance % = (actual - baseline) / baseline x 100, what does the variance report show?",
+      "choices": [
+        "a. 15 % over plan",
+        "b. 15 % under plan",
+        "c. 13 % over plan",
+        "d. 60 % over plan"
+      ],
+      "answer": "**Answer:** **a.** 15 % over plan\n\n**Explanation:** $\\text{Variance \\%} = \\frac{460 - 400}{400} \\times 100 = \\frac{60}{400} \\times 100 = \\mathbf{15\\%\\text{ over plan}}$."
+    },
+    {
+      "id": "mock-q17",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Mock Q17 · 2 pt"
+      ],
+      "question": "A business case: building a tool costs 6,000 USD once. Every year the tool saves 2,500 USD of work and avoids 1,000 USD of licence fees, but its hosting costs 500 USD. What is the payback period in years? Write the number only.",
+      "answer": "**Answer:** **`2` years**\n\n**Explanation:** Net annual benefit $= 2{,}500 + 1{,}000 - 500 = 3{,}000\\text{ USD/year}$. Payback period $= \\frac{6{,}000}{3{,}000} = \\mathbf{2\\text{ years}}$."
+    },
+    {
+      "id": "mock-q18",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Mock Q18 · 2 pt"
+      ],
+      "question": "A Scrum team finished 16, 20 and 18 points in its first three sprints. The remaining backlog is 90 points. Using the average velocity, how many more sprints does the team need to finish the backlog? Write the number only.",
+      "answer": "**Answer:** **`5` sprints**\n\n**Explanation:** Average velocity $= \\frac{16 + 20 + 18}{3} = 18\\text{ pts/sprint}$. Remaining sprints $= \\frac{90}{18} = \\mathbf{5\\text{ sprints}}$."
+    },
+    {
+      "id": "mock-q19",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q19 · 2 pt"
+      ],
+      "question": "Which of these statements are assumptions, not constraints? (Choose all that apply.)",
+      "choices": [
+        "a. We think that 50 volunteers can be recruited for the pilot.",
+        "b. We believe that the campus network allows WebSocket connections.",
+        "c. The security policy requires that passwords are hashed.",
+        "d. The sponsor limited the cash budget to 200 USD.",
+        "e. The sponsor fixed the pilot in week 14 in the charter."
+      ],
+      "answer": "**Answer:** **a, b.** (**a.** We think that 50 volunteers can be recruited for the pilot.; **b.** We believe that the campus network allows WebSocket connections.)\n\n**Explanation:** **Assumptions** (`A`, `B`) are planning beliefs not yet proven (`\"we think\"` / `\"we believe\"`). `C`, `D`, and `E` are **constraints** imposed by policy or the sponsor."
+    },
+    {
+      "id": "mock-q20",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Mock Q20 · 2 pt"
+      ],
+      "question": "Weighted scoring: an option scores 3, 4 and 5 on three criteria. The weights of the criteria are 50, 30 and 20. What is the weighted score of the option (the sum of weight x score)? Write the number only.",
+      "answer": "**Answer:** **`370`**\n\n**Explanation:** Weighted score $= (50 \\times 3) + (30 \\times 4) + (20 \\times 5) = 150 + 120 + 100 = \\mathbf{370}$."
+    },
+    {
+      "id": "mock-q21",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q21 · 1 pt"
+      ],
+      "question": "The five process groups are the phases of a project: once planning is finished in week 3, it is not opened again.",
+      "choices": [
+        "a. True",
+        "b. False"
+      ],
+      "answer": "**Answer:** **b.** False\n\n**Explanation:** False. The five process groups are **not** sequential phases—they interact and repeat in every phase, and monitoring/controlling continuously re-opens planning when variances appear."
+    },
+    {
+      "id": "mock-q28",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q28 · 1 pt"
+      ],
+      "question": "The sponsor and some users ask for many small additions. Each one \"only takes a day\"; none is estimated or approved. After 8 weeks the work is 35 % larger than the baseline. What is this called?",
+      "choices": [
+        "a. Re-baselining",
+        "b. Fast-tracking",
+        "c. Gold plating",
+        "d. Scope creep"
+      ],
+      "answer": "**Answer:** **d.** Scope creep\n\n**Explanation:** Uncontrolled scope growth from small unapproved, unestimated additions (`35%` larger than baseline) is **scope creep** (gold plating is unrequested features added by the team itself)."
+    },
+    {
+      "id": "mock-q29",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Mock Q29 · 2 pt"
+      ],
+      "question": "A sprint starts with 45 story points and has 10 working days. At the end of day 5, 30 points remain. How many points per day must the team finish from now on to reach 0 at the end of the sprint? Write the number only.",
+      "answer": "**Answer:** **`6` points/day**\n\n**Explanation:** Remaining days $= 10 - 5 = 5\\text{ days}$. Needed rate $= \\frac{30}{5} = \\mathbf{6\\text{ points/day}}$."
+    },
+    {
+      "id": "mock-q30",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Mock Q30 · 1 pt"
+      ],
+      "question": "Which PRINCE2 principle says that the business case is checked again at every stage boundary?",
+      "choices": [
+        "a. Focus on products",
+        "b. Learn from experience",
+        "c. Manage by exception",
+        "d. Continued business justification"
+      ],
+      "answer": "**Answer:** **d.** Continued business justification\n\n**Explanation:** PRINCE2's **Continued business justification** principle requires checking at every stage boundary whether the business case still holds."
+    },
+    {
+      "id": "quiz-ch1-q1",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q1"
+      ],
+      "question": "Which of these initiatives in the IT department is a project?",
+      "choices": [
+        "a. Running the nightly database backup of the VPS",
+        "b. Answering helpdesk tickets within 4 hours",
+        "c. Building the Realtime Quiz platform for a pilot in week 14",
+        "d. Applying the monthly security patches"
+      ],
+      "answer": "**Answer:** **c.** Building the Realtime Quiz platform for a pilot in week 14\n\n**Explanation:** Only the platform build is temporary and produces a unique result; the others are ongoing, repetitive operations."
+    },
+    {
+      "id": "quiz-ch1-q2",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q2"
+      ],
+      "question": "The \"Digital classroom\" initiative groups the quiz platform, an LMS upgrade and a lecture-capture rollout so they share one login. What is it?",
+      "choices": [
+        "a. A portfolio",
+        "b. A programme",
+        "c. A large project",
+        "d. An operation"
+      ],
+      "answer": "**Answer:** **b.** A programme\n\n**Explanation:** Related projects managed together for a benefit none of them delivers alone is the definition of a programme."
+    },
+    {
+      "id": "quiz-ch1-q3",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q3"
+      ],
+      "question": "In which organisational structure does the project manager have the highest authority and control the budget?",
+      "choices": [
+        "a. Functional",
+        "b. Weak matrix",
+        "c. Balanced matrix",
+        "d. Projectised"
+      ],
+      "answer": "**Answer:** **d.** Projectised\n\n**Explanation:** In a projectised organisation the team reports only to the PM, who controls the budget; authority is high to almost total."
+    },
+    {
+      "id": "quiz-ch1-q4",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q4"
+      ],
+      "question": "Which process group runs from the first week of the project to the last?",
+      "choices": [
+        "a. Initiating",
+        "b. Planning",
+        "c. Monitoring and controlling",
+        "d. Closing"
+      ],
+      "answer": "**Answer:** **c.** Monitoring and controlling\n\n**Explanation:** Monitoring and controlling tracks and regulates progress across all other groups and every phase."
+    },
+    {
+      "id": "quiz-ch1-q5",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q5"
+      ],
+      "question": "Who issues the project charter?",
+      "choices": [
+        "a. The project manager",
+        "b. The sponsor, outside the project, with authority to fund it",
+        "c. The development team",
+        "d. The PMO templates committee"
+      ],
+      "answer": "**Answer:** **b.** The sponsor, outside the project, with authority to fund it\n\n**Explanation:** The charter is issued by the sponsor or initiator; it authorises the project and names the PM and the PM's authority."
+    },
+    {
+      "id": "quiz-ch1-q6",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q6"
+      ],
+      "question": "Four students give 8 hours a week for 14 weeks. How many person-hours of student effort does the charter budget contain?",
+      "choices": [
+        "a. 112 h",
+        "b. 448 h",
+        "c. 490 h",
+        "d. 560 h"
+      ],
+      "answer": "**Answer:** **b.** 448 h\n\n**Explanation:** 4 × 14 × 8 = 448 h; adding the PM's 42 h gives the 490 h total effort."
+    },
+    {
+      "id": "quiz-ch1-q7",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q7"
+      ],
+      "question": "Business case: build costs 4,900 USD one-off plus 300 USD per year; it saves 3,000 USD of marking time and avoids 1,800 USD of SaaS fees per year. Payback period?",
+      "choices": [
+        "a. About 0.6 years",
+        "b. About 1.1 years",
+        "c. About 1.6 years",
+        "d. About 2.7 years"
+      ],
+      "answer": "**Answer:** **b.** About 1.1 years\n\n**Explanation:** Net annual benefit is 3,000 + 1,800 - 300 = 4,500 USD; 4,900 / 4,500 = 1.1 years."
+    },
+    {
+      "id": "quiz-ch1-q8",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q8"
+      ],
+      "question": "Hosting costs 25 USD a month for 4 months, the domain 15 USD and optional tools 60 USD. Cash cost before any reserve?",
+      "choices": [
+        "a. 100 USD",
+        "b. 160 USD",
+        "c. 175 USD",
+        "d. 200 USD"
+      ],
+      "answer": "**Answer:** **c.** 175 USD\n\n**Explanation:** 4 × 25 = 100, plus 15 plus 60 = 175 USD; the charter adds a 25 USD reserve to reach 200 USD."
+    },
+    {
+      "id": "quiz-ch1-q9",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q9"
+      ],
+      "question": "Which of these is NOT one of the four values of the PMI Code of Ethics and Professional Conduct?",
+      "choices": [
+        "a. Responsibility",
+        "b. Respect",
+        "c. Efficiency",
+        "d. Honesty"
+      ],
+      "answer": "**Answer:** **c.** Efficiency\n\n**Explanation:** The four values are responsibility, respect, fairness and honesty."
+    },
+    {
+      "id": "quiz-ch1-q10",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.1 Quiz Q10"
+      ],
+      "question": "A PMO that manages projects directly and to which project managers report is called:",
+      "choices": [
+        "a. Supportive",
+        "b. Controlling",
+        "c. Directive",
+        "d. Consultative"
+      ],
+      "answer": "**Answer:** **c.** Directive\n\n**Explanation:** A directive PMO has a high degree of control and runs the projects itself; supportive and controlling PMOs do not."
+    },
+    {
+      "id": "quiz-ch2-q1",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q1"
+      ],
+      "question": "Weighted scoring: an option scores 4, 3 and 5 on criteria weighted 40, 35 and 25. What is its weighted score?",
+      "choices": [
+        "a. 360",
+        "b. 390",
+        "c. 400",
+        "d. 425"
+      ],
+      "answer": "**Answer:** **b.** 390\n\n**Explanation:** 40 × 4 + 35 × 3 + 25 × 5 = 160 + 105 + 125 = 390."
+    },
+    {
+      "id": "quiz-ch2-q2",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q2"
+      ],
+      "question": "You must finish 2 days earlier. Activity A costs 200 USD per day saved (max 1 day), activity B costs 350 USD per day saved (max 3 days); both are critical. Minimum extra cost?",
+      "choices": [
+        "a. 400 USD",
+        "b. 550 USD",
+        "c. 700 USD",
+        "d. 750 USD"
+      ],
+      "answer": "**Answer:** **b.** 550 USD\n\n**Explanation:** Crash the cheapest slope first: A for 1 day (200), then B for 1 day (350) = 550 USD."
+    },
+    {
+      "id": "quiz-ch2-q3",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q3"
+      ],
+      "question": "Effort baseline to the MVP checkpoint was 280 h; actual is 310 h. What is the effort variance in percent?",
+      "choices": [
+        "a. +9.7 %",
+        "b. +10.7 %",
+        "c. +30 %",
+        "d. -10.7 %"
+      ],
+      "answer": "**Answer:** **b.** +10.7 %\n\n**Explanation:** (310 - 280) / 280 × 100 = 30 / 280 × 100 = 10.7 % over plan."
+    },
+    {
+      "id": "quiz-ch2-q4",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q4"
+      ],
+      "question": "In the iron triangle, what sits in the centre and shrinks when the three sides are squeezed?",
+      "choices": [
+        "a. Risk",
+        "b. Benefits",
+        "c. Quality",
+        "d. Resources"
+      ],
+      "answer": "**Answer:** **c.** Quality\n\n**Explanation:** Quality is the area of the triangle: it is the outcome of the balance between scope, time and cost."
+    },
+    {
+      "id": "quiz-ch2-q5",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q5"
+      ],
+      "question": "The team adds a dark mode to the play page although no requirement or user asked for it. This is an example of:",
+      "choices": [
+        "a. Scope creep",
+        "b. Gold plating",
+        "c. Fast-tracking",
+        "d. Re-baselining"
+      ],
+      "answer": "**Answer:** **b.** Gold plating\n\n**Explanation:** Gold plating is the team adding unrequested features; scope creep is unapproved growth driven by requests."
+    },
+    {
+      "id": "quiz-ch2-q6",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q6"
+      ],
+      "question": "The Realtime Quiz charter fixes the pilot in week 14 and the team at 4 students. Which constraint must flex when the WebSocket phase runs late?",
+      "choices": [
+        "a. Time",
+        "b. Cost",
+        "c. Scope",
+        "d. None; work overtime"
+      ],
+      "answer": "**Answer:** **c.** Scope\n\n**Explanation:** With a fixed date and a fixed budget, only scope (the Should and Could features) can absorb the delay."
+    },
+    {
+      "id": "quiz-ch2-q7",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q7"
+      ],
+      "question": "Planned scope was 80 feature points; by week 8 the work in progress represents 108 points. By what percentage has scope crept?",
+      "choices": [
+        "a. 26 %",
+        "b. 28 %",
+        "c. 35 %",
+        "d. 108 %"
+      ],
+      "answer": "**Answer:** **c.** 35 %\n\n**Explanation:** (108 - 80) / 80 × 100 = 28 / 80 × 100 = 35 %."
+    },
+    {
+      "id": "quiz-ch2-q8",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q8"
+      ],
+      "question": "Which statement is an assumption rather than a constraint for the Realtime Quiz project?",
+      "choices": [
+        "a. The pilot takes place in week 14.",
+        "b. The campus network allows WebSocket connections.",
+        "c. The cash budget is 200 USD.",
+        "d. The stack is Spring Boot 4.1 with PostgreSQL."
+      ],
+      "answer": "**Answer:** **b.** The campus network allows WebSocket connections.\n\n**Explanation:** Network behaviour is believed, not imposed, and must be validated by an owner before week 5; the others are imposed by charter or course."
+    },
+    {
+      "id": "quiz-ch2-q9",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q9"
+      ],
+      "question": "According to the Agile Practice Guide, an adaptive (agile) approach fixes which sides of the triangle?",
+      "choices": [
+        "a. Scope only",
+        "b. Scope and time",
+        "c. Time and cost",
+        "d. Cost only"
+      ],
+      "answer": "**Answer:** **c.** Time and cost\n\n**Explanation:** Agile fixes time (sprints) and cost (a stable team) and lets scope vary through the ordered backlog."
+    },
+    {
+      "id": "quiz-ch2-q10",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.2 Quiz Q10"
+      ],
+      "question": "Starting the play page before the WebSocket API is final, so that two sequential activities overlap, is called:",
+      "choices": [
+        "a. Crashing",
+        "b. Fast-tracking",
+        "c. Resource levelling",
+        "d. Scope freezing"
+      ],
+      "answer": "**Answer:** **b.** Fast-tracking\n\n**Explanation:** Fast-tracking overlaps activities planned in sequence; it trades rework risk for time, while crashing trades money for time."
+    },
+    {
+      "id": "quiz-ch3-q1",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q1"
+      ],
+      "question": "What is the purpose of a phase gate at the end of a life cycle phase?",
+      "choices": [
+        "a. To let the team demonstrate the increment to the product owner",
+        "b. A decision by the sponsor or steering committee to continue, continue with changes, stop or repeat the phase",
+        "c. To update the burndown chart",
+        "d. To assign story points to the next phase"
+      ],
+      "answer": "**Answer:** **b.** A decision by the sponsor or steering committee to continue, continue with changes, stop or repeat the phase\n\n**Explanation:** PMBOK Guide 7th ed. describes the phase gate as a review at which the decision to continue, modify or end the project is made."
+    },
+    {
+      "id": "quiz-ch3-q2",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q2"
+      ],
+      "question": "Which life cycle delivers usable subsets of the product one after another, each adding features, without reworking the earlier parts?",
+      "choices": [
+        "a. Predictive",
+        "b. Iterative",
+        "c. Incremental",
+        "d. Spiral"
+      ],
+      "answer": "**Answer:** **c.** Incremental\n\n**Explanation:** Incremental delivery adds usable increments; iterative refines the same product; predictive delivers once at the end."
+    },
+    {
+      "id": "quiz-ch3-q3",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q3"
+      ],
+      "question": "In the V-model, which test level verifies the architecture design (controllers, services, repositories working together)?",
+      "choices": [
+        "a. Unit tests",
+        "b. Integration tests",
+        "c. System tests",
+        "d. Acceptance tests"
+      ],
+      "answer": "**Answer:** **b.** Integration tests\n\n**Explanation:** Each left-arm level mirrors a right-arm test level: module design to unit tests, architecture to integration tests, system design to system tests, requirements to acceptance tests."
+    },
+    {
+      "id": "quiz-ch3-q4",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q4"
+      ],
+      "question": "Which statement about the definition of done is correct according to the Scrum Guide 2020?",
+      "choices": [
+        "a. It is written per backlog item by the product owner",
+        "b. It lists the features planned for the sprint",
+        "c. It applies to every increment; work that does not meet it cannot be released and returns to the product backlog",
+        "d. It is the same thing as the sprint goal"
+      ],
+      "answer": "**Answer:** **c.** It applies to every increment; work that does not meet it cannot be released and returns to the product backlog\n\n**Explanation:** The DoD is the commitment of the increment; unfinished work is not released and goes back to the product backlog."
+    },
+    {
+      "id": "quiz-ch3-q5",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q5"
+      ],
+      "question": "The remaining Must and Should backlog is 120 story points and the team's velocity is 30 points per two-week sprint. How many weeks of sprints are needed?",
+      "choices": [
+        "a. 4 weeks",
+        "b. 6 weeks",
+        "c. 8 weeks",
+        "d. 12 weeks"
+      ],
+      "answer": "**Answer:** **c.** 8 weeks\n\n**Explanation:** 120 / 30 = 4 sprints, and 4 sprints x 2 weeks = 8 weeks."
+    },
+    {
+      "id": "quiz-ch3-q6",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q6"
+      ],
+      "question": "A Kanban board holds 8 cards in progress and the team finishes 4 cards per week. By Little's law, what is the average lead time of a card?",
+      "choices": [
+        "a. 0.5 week",
+        "b. 2 weeks",
+        "c. 4 weeks",
+        "d. 32 weeks"
+      ],
+      "answer": "**Answer:** **b.** 2 weeks\n\n**Explanation:** Lead time = WIP / throughput = 8 / 4 = 2 weeks."
+    },
+    {
+      "id": "quiz-ch3-q7",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q7"
+      ],
+      "question": "A sprint starts with 30 points over 10 days. On day 4 the ideal line shows 18 points remaining and the actual is 24. What is the daily rate needed to finish on time?",
+      "choices": [
+        "a. 3 points per day",
+        "b. 4 points per day",
+        "c. 6 points per day",
+        "d. 2 points per day"
+      ],
+      "answer": "**Answer:** **b.** 4 points per day\n\n**Explanation:** 24 points remain over 6 remaining days: 24 / 6 = 4 points per day, against an ideal rate of 3."
+    },
+    {
+      "id": "quiz-ch3-q8",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q8"
+      ],
+      "question": "What does the PRINCE2 principle \"manage by exception\" mean in practice?",
+      "choices": [
+        "a. The project manager reports every decision to the board",
+        "b. The board sets tolerances; the PM decides inside them and escalates only when a tolerance is forecast to be exceeded",
+        "c. Exceptions are logged in the issue register and ignored",
+        "d. The team may skip a stage boundary if it is late"
+      ],
+      "answer": "**Answer:** **b.** The board sets tolerances; the PM decides inside them and escalates only when a tolerance is forecast to be exceeded\n\n**Explanation:** Tolerances for time, cost, scope, quality, risk, benefits and sustainability define the room in which the PM acts without escalation."
+    },
+    {
+      "id": "quiz-ch3-q9",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q9"
+      ],
+      "question": "Two criteria carry weights 60 and 40. An approach scores 5 on the first and 2 on the second. What is its weighted score on a 1-5 scale?",
+      "choices": [
+        "a. 3.5",
+        "b. 3.8",
+        "c. 4.2",
+        "d. 7.0"
+      ],
+      "answer": "**Answer:** **b.** 3.8\n\n**Explanation:** (60 x 5 + 40 x 2) / 100 = (300 + 80) / 100 = 3.8."
+    },
+    {
+      "id": "quiz-ch3-q10",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Ch.3 Quiz Q10"
+      ],
+      "question": "In a hybrid life cycle such as the Realtime Quiz plan, when are lessons learned collected?",
+      "choices": [
+        "a. Only in the closure week, so the team is not distracted",
+        "b. At every sprint retrospective and again in a closure workshop at the final gate",
+        "c. Only when the project is cancelled",
+        "d. Never; lessons belong to the next project"
+      ],
+      "answer": "**Answer:** **b.** At every sprint retrospective and again in a closure workshop at the final gate\n\n**Explanation:** Agile collects lessons every sprint in the retrospective; the predictive shell adds a closure workshop and a lessons report at G4."
+    },
+    {
+      "id": "rem-ch1-1",
+      "bank": "remember",
+      "week": 1,
+      "slides": [
+        5,
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Two tests for a Project vs Operation, and Brooks's 4 software difficulties?",
+      "answer": "Project = **definite end + unique result**. Brooks: **complexity, conformity, changeability, invisibility**."
+    },
+    {
+      "id": "rem-ch1-2",
+      "bank": "remember",
+      "week": 1,
+      "slides": [
+        10,
+        13
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Ethics & Process"
+      ],
+      "question": "Name the 4 PMI Ethics values and which Process Group runs start-to-finish.",
+      "answer": "Ethics: **Responsibility, Respect, Fairness, Honesty**. **Monitoring & Controlling** runs from Week 1 to closure."
+    },
+    {
+      "id": "rem-ch1-3",
+      "bank": "remember",
+      "week": 1,
+      "slides": [
+        16,
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Governance"
+      ],
+      "question": "PM authority in Functional vs Projectised, and the 3 PMO types?",
+      "answer": "Functional = **little/none**; Projectised = **high/total (controls budget)**. PMOs: **Supportive, Controlling, Directive**."
+    },
+    {
+      "id": "rem-ch1-4",
+      "bank": "remember",
+      "week": 1,
+      "slides": [
+        18,
+        21
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Charter & Payback"
+      ],
+      "question": "Who issues the Charter, and what is the Payback formula?",
+      "answer": "Issued by the **sponsor** (`1–3` pages). $\\text{Payback} = \\frac{\\text{One-off Cost}}{\\text{Annual Benefit} - \\text{Annual Cost}}$."
+    },
+    {
+      "id": "rem-ch2-1",
+      "bank": "remember",
+      "week": 2,
+      "slides": [
+        4,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Triangle"
+      ],
+      "question": "What suffers when all 3 triangle sides are fixed, and Scope Creep vs Gold Plating?",
+      "answer": "**Quality** drops silently. **Scope creep** = unapproved external additions; **Gold plating** = unrequested team extras."
+    },
+    {
+      "id": "rem-ch2-2",
+      "bank": "remember",
+      "week": 2,
+      "slides": [
+        10,
+        11
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "MoSCoW"
+      ],
+      "question": "Recall DSDM Must cap, Weighted Scoring, and Variance %.",
+      "answer": "**Must ≤ 60%**; $\\text{Score}=\\sum(w_i s_i)$; $\\text{Variance \\%}=\\frac{\\text{Actual}-\\text{Baseline}}{\\text{Baseline}}\\times 100$."
+    },
+    {
+      "id": "rem-ch2-3",
+      "bank": "remember",
+      "week": 2,
+      "slides": [
+        13,
+        15
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Trade-offs"
+      ],
+      "question": "Crashing vs Fast-Tracking, and Constraint vs Assumption?",
+      "answer": "**Crashing** = money for time (critical path); **Fast-tracking** = rework risk for time. **Constraint** = fixed limit; **Assumption** = unproven belief needing owner + date."
+    },
+    {
+      "id": "rem-ch2-4",
+      "bank": "remember",
+      "week": 2,
+      "slides": [
+        19
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Agile"
+      ],
+      "question": "Which sides of the triangle does Agile fix vs flex?",
+      "answer": "Agile fixes **Time (sprints)** and **Cost (stable team)** and flexes **Scope** via backlog order."
+    },
+    {
+      "id": "rem-ch3-1",
+      "bank": "remember",
+      "week": 3,
+      "slides": [
+        4,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Gates & V-Model"
+      ],
+      "question": "Who decides at a Phase Gate, and what sits at the top of the V-model?",
+      "answer": "**Sponsor / steering committee** decides (`continue/change/stop/repeat`). Top of V-model: **Requirements ↔ Acceptance tests**."
+    },
+    {
+      "id": "rem-ch3-2",
+      "bank": "remember",
+      "week": 3,
+      "slides": [
+        10,
+        12
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Scrum"
+      ],
+      "question": "Recall the 3 Scrum accountabilities and DoD vs Acceptance Criteria.",
+      "answer": "**Product owner, Scrum master, Developers**. **DoD** = every increment (`not released -> backlog`); **Acceptance criteria** = per story."
+    },
+    {
+      "id": "rem-ch3-3",
+      "bank": "remember",
+      "week": 3,
+      "slides": [
+        13,
+        22
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Flow Math"
+      ],
+      "question": "Recall Little's Law and Burndown Needed Rate.",
+      "answer": "$\\text{Lead Time} = \\frac{\\text{WIP}}{\\text{Throughput}}$; $\\text{Needed Rate} = \\frac{\\text{Remaining Points}}{\\text{Remaining Days}}$."
+    },
+    {
+      "id": "rem-ch3-4",
+      "bank": "remember",
+      "week": 3,
+      "slides": [
+        15,
+        23
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "PRINCE2 & Closure"
+      ],
+      "question": "What is PRINCE2 \"Manage by Exception\", and does a cancelled project close?",
+      "answer": "Board sets **tolerances**; PM escalates only breaches. **Yes**—cancelled projects still close with a stop record and lessons learned."
+    }
+  ]
+}

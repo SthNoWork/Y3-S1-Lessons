@@ -7,7 +7,7 @@
 ## Teacher & Exam Notes (Verbatim)
 - **Scope:** Chapters 1–4 (`1-4`)
 - **Format:** paper based, QCM, guess the code output, some math if there is, 1h time limit
-- **Style Reference:** `Quiz/mock-exam-style-ref.json` (instructor's IT Project Management mock exam — shows the exact shallow, crisp, direct question style: 1-pt single-choice QCM, 2-pt multi-select QCM, 1-pt True/False, and 2-pt short numeric box calculations. Use strictly as style reference, NOT IT Project Management content.)
+- **Style Reference:** Moved to `../IT Project Management/Quiz/mock-midterm.json` (instructor's IT Project Management mock exam — shows the short, crisp style: 1-pt single-choice QCM, 2-pt multi-select QCM, 1-pt True/False, and 2-pt short numeric box calculations).
 - **Teacher Hints & Emphasis:** No extra hints; follow the Authoring Guide priority of focusing deeply on mainstream/popular topics before niche details.
 
 ## Quiz & Shortcut Guidance
