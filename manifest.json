@@ -1,70 +1,115 @@
 {
-  "generatedAt": "2026-12-07T11:49:57.680Z",
+  "generatedAt": "2026-12-08T03:31:01.033Z",
   "subjects": [
     {
       "name": "Internet Programming",
       "groups": [
         {
-          "name": "Resources",
+          "name": "Course",
           "files": [
             {
-              "title": "02. Introduction To Internet Programming",
-              "name": "02. Introduction to Internet Programming.pdf",
-              "path": "Resources/02. Introduction to Internet Programming.pdf",
+              "title": "Course Overview",
+              "name": "overview.md",
+              "path": "overview.md",
+              "type": "md"
+            },
+            {
+              "title": "Study Guide",
+              "name": "study.json",
+              "path": "study.json",
+              "type": "json"
+            },
+            {
+              "title": "What To Remember",
+              "name": "what-to-remember.json",
+              "path": "what-to-remember.json",
+              "type": "json"
+            },
+            {
+              "title": "All Questions",
+              "name": "questions.json",
+              "path": "questions.json",
+              "type": "json"
+            }
+          ]
+        },
+        {
+          "name": "Midterm",
+          "files": [
+            {
+              "title": "Midterm — Full Guide",
+              "name": "midterm-full.json",
+              "path": "Midterm/midterm-full.json",
+              "type": "json"
+            },
+            {
+              "title": "Midterm — Shortcut",
+              "name": "midterm-shortcut.json",
+              "path": "Midterm/midterm-shortcut.json",
+              "type": "json"
+            }
+          ]
+        },
+        {
+          "name": "Slides",
+          "files": [
+            {
+              "title": "Week 02 Intro",
+              "name": "w02-intro.pdf",
+              "path": "Slides/w02-intro.pdf",
               "type": "pdf"
             },
             {
-              "title": "03. Java Script Basics To Advanced",
-              "name": "03. JavaScript_Basics_to_Advanced.pptx",
-              "path": "Resources/03. JavaScript_Basics_to_Advanced.pptx",
+              "title": "Week 03 Js",
+              "name": "w03-js.pptx",
+              "path": "Slides/w03-js.pptx",
               "type": "pptx"
             },
             {
-              "title": "3.1. Nodejs Structure",
-              "name": "3.1. Nodejs structure.pdf",
-              "path": "Resources/3.1. Nodejs structure.pdf",
+              "title": "Week 03 Nodejs",
+              "name": "w03-nodejs.pdf",
+              "path": "Slides/w03-nodejs.pdf",
               "type": "pdf"
             },
             {
-              "title": "Week 04 Practice Handout",
-              "name": "W04 Practice Handout.pdf",
-              "path": "Resources/W04 Practice Handout.pdf",
+              "title": "Week 04 Vue1",
+              "name": "w04-vue1.pdf",
+              "path": "Slides/w04-vue1.pdf",
               "type": "pdf"
             },
             {
-              "title": "Week 04 Vue 1, Components And Reactivity",
-              "name": "W04 Vue 1, Components and Reactivity.pdf",
-              "path": "Resources/W04 Vue 1, Components and Reactivity.pdf",
+              "title": "Week 05 Vue2",
+              "name": "w05-vue2.pdf",
+              "path": "Slides/w05-vue2.pdf",
               "type": "pdf"
             },
             {
-              "title": "Week 05 Vue 2, Building A Single Page App",
-              "name": "W05 Vue 2, Building a Single-Page App.pdf",
-              "path": "Resources/W05 Vue 2, Building a Single-Page App.pdf",
+              "title": "Week 06 Http Rest Nestjs",
+              "name": "w06-http-rest-nestjs.pdf",
+              "path": "Slides/w06-http-rest-nestjs.pdf",
               "type": "pdf"
             },
             {
-              "title": "Week 06 HTTP, REST And Nest JS",
-              "name": "W06 HTTP, REST and NestJS.pdf",
-              "path": "Resources/W06 HTTP, REST and NestJS.pdf",
+              "title": "Week 07 Postgres Prisma",
+              "name": "w07-postgres-prisma.pdf",
+              "path": "Slides/w07-postgres-prisma.pdf",
               "type": "pdf"
             },
             {
-              "title": "Week 07 Databases With Postgre SQL And Prisma",
-              "name": "W07 Databases with PostgreSQL and Prisma.pdf",
-              "path": "Resources/W07 Databases with PostgreSQL and Prisma.pdf",
-              "type": "pdf"
-            },
-            {
-              "title": "Week 08 Authentication And Authorisation",
-              "name": "W08 Authentication and Authorisation.pdf",
-              "path": "Resources/W08 Authentication and Authorisation.pdf",
+              "title": "Week 08 Auth",
+              "name": "w08-auth.pdf",
+              "path": "Slides/w08-auth.pdf",
               "type": "pdf"
             }
           ]
         }
       ],
-      "assets": []
+      "assets": [
+        "_components/js-event-loop.md",
+        "_components/nestjs-request-lifecycle.md",
+        "_components/vue-spa-architecture.md",
+        "_components/web-request-flow.md"
+      ]
     },
     {
       "name": "IT Project Management",

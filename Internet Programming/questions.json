@@ -1,0 +1,711 @@
+{
+  "subject": "Internet Programming",
+  "sections": [
+    {
+      "id": "w01-web-js-basics",
+      "title": "Week 1: How the Web Works, JS Foundations & Node.js",
+      "week": 1,
+      "remember": [
+        "URL anatomy: scheme://host:port/path?query#fragment — the fragment (#) is NEVER sent to the server.",
+        "HTTP is stateless; GET is safe & idempotent, POST is neither, PUT & DELETE are idempotent.",
+        "const by default, let to reassign, never var; always use === and !==.",
+        "a ?? b only falls back on null/undefined; a || b falls back on any falsy value (0, \"\", false).",
+        "Spread ({ ...obj }, [...arr]) is a shallow copy — nested objects/arrays are still shared references.",
+        "Closures remember the lexical scope where they were created, even after the outer function returns."
+      ]
+    },
+    {
+      "id": "w02-async-fetch-dom",
+      "title": "Week 2: Async JS, Event Loop, fetch, Modules & DOM",
+      "week": 2,
+      "remember": [
+        "Execution order: synchronous call stack first -> ALL microtasks (Promise .then / after await) -> ONE task (setTimeout / I/O).",
+        "An async function runs synchronously until its first await, then yields.",
+        "fetch() only rejects on network/CORS failure; 404 and 500 resolve with res.ok === false — always check res.ok.",
+        "Use textContent (not innerHTML) for API/user strings to prevent XSS.",
+        "Browsers block ES modules on file:// URLs; serve over HTTP (Vite/dev server)."
+      ]
+    },
+    {
+      "id": "w03-ts-tooling-nodejs",
+      "title": "Week 3: TypeScript, Tooling, Git & Node.js Runtime",
+      "week": 3,
+      "remember": [
+        "TypeScript types are erased at build time — the server MUST still validate every request at runtime.",
+        "Prefer unknown over any (unknown forces narrowing before use).",
+        "Partial<T> makes all fields optional (PATCH); Omit<T, \"id\"> drops id (POST); Pick<T, K> selects a subset.",
+        "Discriminated unions (shared literal kind field) prevent impossible state combinations.",
+        "npm ci installs exact lockfile versions (use in CI/production); never commit node_modules or .env."
+      ]
+    },
+    {
+      "id": "w04-vue1-reactivity",
+      "title": "Week 4: Vue 1 — Components, Templates & Reactivity",
+      "week": 4,
+      "remember": [
+        "Declarative UI: the page is a function of state — change data, never manipulate the DOM manually.",
+        "Use .value on ref() in <script setup>, never in <template>. Never destructure reactive() without toRefs().",
+        "computed() is cached and pure (no side effects); watch() is for side effects (use immediate: true to run on start).",
+        "Always use a stable unique :key=\"item.id\" in v-for (never the array index if items can be deleted/reordered).",
+        "Props down, events up: never mutate a prop in a child; emit an event (or use defineModel) so the parent updates state."
+      ]
+    },
+    {
+      "id": "w05-vue2-spa-pinia",
+      "title": "Week 5: Vue 2 — SPA Routing, Forms, Pinia & API Layer",
+      "week": 5,
+      "remember": [
+        "SPA changes URL with history.pushState (no server request); production servers must serve index.html for all app paths.",
+        "When only a route param changes (/events/2 -> /events/3), Vue reuses the component — watch(id, load, { immediate: true }).",
+        "Router guards and client validation are UX only — never security.",
+        "Use storeToRefs(store) when destructuring Pinia state/getters; call actions directly on the store.",
+        "Every data-fetching page must handle 4 states: loading, error (with retry), empty, and success."
+      ]
+    },
+    {
+      "id": "w06-http-rest-nestjs",
+      "title": "Week 6: HTTP, REST Contracts & NestJS Fundamentals",
+      "week": 6,
+      "remember": [
+        "Resources are plural nouns (/events, /events/2/bookings), HTTP methods are verbs, and one uniform error format is used everywhere.",
+        "CORS is enforced by the browser (Same-Origin Policy), NOT curl/Postman; enabling CORS does not secure an API.",
+        "NestJS request lifecycle: Middleware -> Guards (401/403) -> Interceptors (before) -> Pipes (400) -> Handler -> Interceptors (after) -> Exception Filters.",
+        "DTOs must be classes (not interfaces) so class-validator decorators exist at runtime.",
+        "ValidationPipe with whitelist + forbidNonWhitelisted prevents mass assignment; ParseIntPipe converts :id strings to numbers (or 400)."
+      ]
+    },
+    {
+      "id": "w07-postgres-prisma",
+      "title": "Week 7: Databases with PostgreSQL & Prisma",
+      "week": 7,
+      "remember": [
+        "1-N puts the foreign key on the N side; N-N uses a join table (which can carry its own columns like seats).",
+        "LEFT JOIN keeps all left rows (NULL if unmatched); COUNT(col) ignores NULLs while COUNT(*) counts them.",
+        "A transaction ($transaction) guarantees atomicity (all-or-nothing), NOT race-freedom on plain reads.",
+        "Prevent lost updates with an atomic conditional update: updateMany({ where: { id, booked: { lte: capacity - seats } }, data: { booked: { increment: seats } } }).",
+        "Avoid the N+1 query problem using Prisma include or select; prisma migrate dev changes DB, prisma generate updates TS types."
+      ]
+    },
+    {
+      "id": "w08-auth-jwt-guards",
+      "title": "Week 8: Authentication, Passwords, JWT & Authorisation",
+      "week": 8,
+      "remember": [
+        "Authentication = who are you? (401 Unauthorized). Authorisation = may you do this? (403 Forbidden).",
+        "Store passwords only as slow, salted, one-way hashes (argon2id or bcrypt) — never plain, encrypted, MD5, or unsalted SHA-256.",
+        "JWT (header.payload.signature) is base64url-encoded and signed, NOT encrypted — never put secrets in the payload.",
+        "Token (JwtAuthGuard) and role (RolesGuard) checks belong in guards (run before pipes); ownership checks belong in the service.",
+        "In Vue, http.ts attaches Authorization: Bearer <token> in one place and logs out on 401 when a token was sent."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "ip-w01-001",
+      "sectionId": "w01-web-js-basics",
+      "week": 1,
+      "bank": "study",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "w02-intro.pdf · Slides 3–5",
+      "question": "Distinguish Frontend vs Backend in Web Application Architecture (the 20%/80% iceberg) and explain SSR vs CSR.",
+      "answer": "- **Frontend (Client, ~20%):** Runs in the browser (`HTML`, `CSS`, `JavaScript`/Vue) — renders UI, validates inputs for UX, and sends HTTP requests.\n- **Backend (Server, ~80%):** Runs on the server (Node.js/NestJS, PHP, Python, Java) + File System + Database (`PostgreSQL`, `MySQL`) — enforces auth, business rules, and data persistence.\n- **SSR (Server-Side Rendering):** Server builds complete HTML per request (fast first paint, SEO-friendly).\n- **CSR (Client-Side Rendering / SPA):** Server sends one minimal HTML shell + JS bundle; JS builds the UI in the browser and fetches JSON from an API."
+    },
+    {
+      "id": "ip-w01-002",
+      "sectionId": "w01-web-js-basics",
+      "week": 1,
+      "bank": "study",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "w02-intro.pdf · Slides 6–8",
+      "question": "Trace what happens from typing a URL to seeing a rendered page, and explain why a single page load triggers dozens of HTTP requests.",
+      "answer": "1. Browser parses the URL (`scheme`, `host`, `port`, `path`, `query`, `fragment`).\n2. **DNS lookup** resolves hostname to IP address (cached with TTL).\n3. **TCP handshake** (+ **TLS handshake** for HTTPS) opens the connection.\n4. Browser sends the **HTTP request** (request line, headers, optional body).\n5. Server returns **HTTP response** (status line, headers, body).\n6. Browser parses HTML -> **DOM**, CSS -> **CSSOM**, runs JS, and requests every linked CSS, JS, image, font, and API endpoint (hence dozens of requests)."
+    },
+    {
+      "id": "ip-w01-003",
+      "sectionId": "w01-web-js-basics",
+      "week": 1,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "Midterm Review Guide · W1 Q1–Q3",
+      "question": "Given `https://lib.example.org:8080/search?q=vue&page=3#results`, identify every URL part, state which part never reaches the server, and determine for each error whether an HTTP request reached the server: (a) `DNS_PROBE_FINISHED_NXDOMAIN`, (b) `ERR_CONNECTION_REFUSED`, (c) `404 Not Found`, (d) `blocked by CORS policy`.",
+      "answer": "- **URL parts:** `scheme = https`, `host = lib.example.org`, `port = 8080`, `path = /search`, `query = q=vue&page=3`, `fragment = results`.\n- **Never sent to server:** `#results` (the fragment is browser-only).\n- **Did HTTP request reach the server?**\n  - (a) **No** — DNS lookup failed before any connection.\n  - (b) **No** — TCP connection refused (no program listening on that port).\n  - (c) **Yes** — `404` is an HTTP response from the server.\n  - (d) **Yes** — the server responded, but the browser blocked the page from reading it."
+    },
+    {
+      "id": "ip-w01-004",
+      "sectionId": "w01-web-js-basics",
+      "week": 1,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "Midterm Review Guide · W1 Q4–Q6",
+      "question": "Why is double-clicking a \"Pay\" button harmless for `GET` but dangerous for `POST`? Also give one concrete situation for HTTP status codes `201`, `204`, and `304`, and state what HTTPS protects vs does NOT protect.",
+      "answer": "- **`GET` vs `POST`:** `GET` is **safe** (no state change) and **idempotent** (repeating has the same effect). `POST` is neither — two `POST` requests can create two payments (so UIs disable the button while pending).\n- **Status codes:**\n  - `201 Created`: `POST` created a new resource (e.g., a new booking).\n  - `204 No Content`: Success with no response body (e.g., `DELETE /bookings/9`).\n  - `304 Not Modified`: Browser's cached copy (e.g., CSS/JS) is still valid.\n- **HTTPS:** Protects the **network connection** (confidentiality, integrity, domain authenticity via certificate). Does **not** make the site honest (phishing sites can have certs) or fix server bugs (SQLi/XSS)."
+    },
+    {
+      "id": "ip-w01-005",
+      "sectionId": "w01-web-js-basics",
+      "week": 1,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w03-js.pptx · Slides 6–10 & Review Guide W1 Q7",
+      "question": "Predict the exact output of each JavaScript snippet:\n```js\nconsole.log(\"\" || \"guest\");\nconsole.log(\"\" ?? \"guest\");\nconsole.log(\"5\" == 5, \"5\" === 5);\nconsole.log(typeof [], typeof null, Number.isNaN(NaN));\nconst u = null;\nconsole.log(u?.name);\nconsole.log([10, 1, 3].sort());\n```",
+      "answer": "1. `\"guest\"` (`\"\"` is falsy, so `||` falls back)\n2. `\"\"` (`??` only falls back on `null`/`undefined`)\n3. `true false` (`==` coerces `\"5\"` to `5`; `===` checks type + value)\n4. `\"object\" \"object\" true` (`typeof []` and `typeof null` are `\"object\"`; use `Array.isArray([])`)\n5. `undefined` (optional chaining `?.` short-circuits on `null`)\n6. `[1, 10, 3]` (default `.sort()` sorts lexicographically as strings; use `.toSorted((a, b) => a - b)`)"
+    },
+    {
+      "id": "ip-w01-006",
+      "sectionId": "w01-web-js-basics",
+      "week": 1,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w03-js.pptx · Slides 12–14 & Review Guide W1 Q8",
+      "question": "Trace what `hi(\"Dara\")` returns and explain how closures and `this` work here:\n```js\nfunction makeGreeter(greeting) {\n  return (name) => `${greeting}, ${name}!`;\n}\nconst hi = makeGreeter(\"Hi\");\nconst hello = makeGreeter(\"Hello\");\n```\nAlso fix why `setInterval(function () { this.seconds++; }, 1000)` fails inside an object method `timer.start()`.",
+      "answer": "- `hi(\"Dara\")` returns `\"Hi, Dara!\"`.\n- **Closure:** The returned arrow function retains a reference to the lexical scope created by `makeGreeter(\"Hi\")`, keeping `greeting = \"Hi\"` alive even after `makeGreeter` returns. `hello` has its own separate scope (`\"Hello\"`).\n- **`this` bug:** A regular `function ()` gets its own `this` based on how it is called (`undefined` in strict mode when invoked by `setInterval`). **Fix:** Use an arrow function `() => this.seconds++`, which inherits `this` from the surrounding `start()` call (`timer`)."
+    },
+    {
+      "id": "ip-w01-007",
+      "sectionId": "w01-web-js-basics",
+      "week": 1,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w03-js.pptx · Slides 15–18 & Review Guide W1 Q9–Q10",
+      "question": "Predict the console output and the value of `r`:\n```js\nconst a = [{ n: 1 }];\nconst b = [...a];\nb[0].n = 9;\nb.push({ n: 2 });\nconsole.log(a.length, a[0].n);\n\nconst r = [5, 12, 8, 3]\n  .filter(n => n > 4)\n  .map(n => n * 2)\n  .reduce((sum, n) => sum + n, 0);\n```",
+      "answer": "- `console.log(a.length, a[0].n)` prints **`1 9`**: `[...a]` creates a **shallow copy** (so `b.push` does not change `a.length`), but `b[0]` and `a[0]` still point to the **same object** in memory. Use `structuredClone(a)` for a deep copy.\n- `r` equals **`50`**: `.filter` keeps `[5, 12, 8]`, `.map` doubles to `[10, 24, 16]`, `.reduce` sums to `50`."
+    },
+    {
+      "id": "ip-w02-008",
+      "sectionId": "w02-async-fetch-dom",
+      "week": 2,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w03-js.pptx · Slides 21, 25 & Review Guide W2 Q1–Q2",
+      "question": "Predict the exact print order for both snippets:\n```js\n// Snippet A\nsetTimeout(() => console.log(\"timeout\"), 0);\nconsole.log(\"start\");\nPromise.resolve().then(() => console.log(\"then\"));\nconsole.log(\"end\");\n\n// Snippet B\nasync function f() {\n  console.log(\"in f\");\n  await null;\n  console.log(\"after await\");\n}\nf();\nconsole.log(\"outside\");\n```",
+      "answer": "- **Snippet A:** `start`, `end`, `then`, `timeout` (synchronous code runs first -> microtask queue `.then` drains -> task queue `setTimeout` runs).\n- **Snippet B:** `in f`, `outside`, `after await` (`f()` runs synchronously up to `await null`, then schedules the continuation as a microtask after synchronous `console.log(\"outside\")`).",
+      "components": [
+        "js-event-loop.md"
+      ]
+    },
+    {
+      "id": "ip-w02-009",
+      "sectionId": "w02-async-fetch-dom",
+      "week": 2,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w03-js.pptx · Slides 22–24 & Review Guide W2 Q3–Q5",
+      "question": "Answer these `fetch` and `Promise` questions:\n1. `fetch(\"/api/rooms/99\")` receives a `404`. Does the Promise reject? Write a safe `getJson(url)` helper.\n2. Loading user + notifications takes 1 s each. How long sequentially vs `Promise.all`? Which combinator lets the user still load if notifications fail?\n3. Write a 1-line `Promise.race` wrapper that rejects with `new Error(\"Timeout\")` after 3 seconds.",
+      "answer": "1. **No**, `fetch` only rejects on network/CORS failure; `404` resolves with `res.ok === false`:\n```js\nasync function getJson(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}\n```\n2. **~2 s** sequential (`await` one after another) vs **~1 s** with `Promise.all`. Use **`Promise.allSettled`** when partial failure should not break the whole page.\n3. `Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(\"Timeout\")), 3000))])`."
+    },
+    {
+      "id": "ip-w02-010",
+      "sectionId": "w02-async-fetch-dom",
+      "week": 2,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w03-js.pptx · Slides 26–30 & Review Guide W2 Q6–Q9",
+      "question": "Find the **4 bugs** in `saveNote(note)` and answer the 3 DOM/module/race questions:\n```js\nasync function saveNote(note) {\n  const res = await fetch(\"/api/notes\", { method: \"POST\", body: note });\n  if (res.ok = false) return;\n  return res.json;\n}\n```\nAlso: (a) Why `textContent` instead of `innerHTML`? (b) Why do `<script type=\"module\">` files fail on `file://`? (c) How do you prevent a slow response for User A from overwriting User B?",
+      "answer": "- **4 bugs in `saveNote`:**\n  1. `body` must be `JSON.stringify(note)` with header `headers: { \"Content-Type\": \"application/json\" }`.\n  2. `res.ok = false` assigns instead of comparing — use `if (!res.ok)`.\n  3. `res.json` is not called — use `return await res.json()`.\n  4. Silent `return` returns `undefined` on HTTP error — `throw new Error(...)` so the UI can show an error.\n- **(a) XSS:** `innerHTML` parses HTML/scripts (`<img src=x onerror=...>`); `textContent` renders plain text.\n- **(b) `file://`:** Browsers block ES modules on `file://` for security; serve via HTTP dev server.\n- **(c) Race condition:** Track a request counter (`const call = ++latest;`) and ignore stale responses (`if (call !== latest) return;`)."
+    },
+    {
+      "id": "ip-w02-011",
+      "sectionId": "w02-async-fetch-dom",
+      "week": 2,
+      "bank": "study",
+      "tags": [
+        "core",
+        "practical"
+      ],
+      "slideRef": "w03-js.pptx · Slide 30 (Activity 4)",
+      "question": "Spot at least **5 defects** in this AI-generated `averageScore(classId)` function (assume `active` is a boolean) and provide the fixed version:\n```js\nasync function averageScore(classId) {\n  const res = fetch(`/api/classes/${classId}/students`);\n  const students = await res.json();\n  var total = 0;\n  for (var i = 0; i <= students.length; i++) {\n    if (students[i].active == \"true\") {\n      total += students[i].score;\n    }\n  }\n  return total / students.length;\n}\n```",
+      "answer": "- **Defects:**\n  1. Missing `await` on `fetch(...)` (`res` is a Promise, so `res.json()` crashes).\n  2. Missing `if (!res.ok) throw ...` HTTP error check.\n  3. `i <= students.length` off-by-one (`students[students.length]` is `undefined` -> `TypeError`).\n  4. `students[i].active == \"true\"` — boolean `true == \"true\"` is `false` in JS (`Number(\"true\")` is `NaN`); use `students[i].active === true`.\n  5. Divides `total` by `students.length` instead of the count of active students (also division by zero if `0` active).\n  6. Uses `var` instead of `const`/`let`.\n- **Fix:**\n```js\nasync function averageScore(classId) {\n  const res = await fetch(`/api/classes/${classId}/students`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  const students = await res.json();\n  const active = students.filter(s => s.active === true);\n  if (active.length === 0) return 0;\n  return active.reduce((sum, s) => sum + s.score, 0) / active.length;\n}\n```"
+    },
+    {
+      "id": "ip-w03-012",
+      "sectionId": "w03-ts-tooling-nodejs",
+      "week": 3,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "Midterm Review Guide · W3 Q1–Q2",
+      "question": "With `strict: true`, which lines fail to compile and why? Also describe `Omit<Room, \"id\">`, `Partial<Omit<Room, \"id\">>`, and `Pick<Room, \"id\" | \"name\">` for `interface Room { id: number; name: string; capacity: number; floor?: number }`.\n```ts\nlet n: number = \"3\";\nfunction len(s?: string) { return s.length; }\ntype Size = \"S\" | \"M\"; let x: Size = \"L\";\nconst v: unknown = 5; v.toFixed();\nconst a: any = 5; a.toUpperCase();\n```",
+      "answer": "- **Compile checks:**\n  1. `let n: number = \"3\"` -> **Error:** `string` not assignable to `number`.\n  2. `s.length` -> **Error:** `s` is possibly `undefined` (optional param).\n  3. `let x: Size = \"L\"` -> **Error:** `\"L\"` not in `\"S\" | \"M\"`.\n  4. `v.toFixed()` -> **Error:** `v` is `unknown`; must narrow (`if (typeof v === \"number\")`) first.\n  5. `a.toUpperCase()` -> **Compiles** (`any` disables checking), but **crashes at runtime** (`TypeError`).\n- **Utility types:**\n  - `Omit<Room, \"id\">`: `{ name, capacity, floor? }` — create body (`POST`).\n  - `Partial<Omit<Room, \"id\">>`: all fields optional — update body (`PATCH`).\n  - `Pick<Room, \"id\" | \"name\">`: only `id` and `name` — summary card."
+    },
+    {
+      "id": "ip-w03-013",
+      "sectionId": "w03-ts-tooling-nodejs",
+      "week": 3,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "Midterm Review Guide · W3 Q3–Q5",
+      "question": "Write a discriminated union `SaveState` for a Save button (`idle`, `saving`, `failed` with `message`, or `saved` with `savedAt: Date`) and explain why it beats 3 booleans. Also explain: (a) True/False: \"Our frontend is TypeScript, so the server does not need to validate request bodies.\" (b) What type does `last([\"a\", \"b\"])` have for `function last<T>(xs: T[]): T | undefined`?",
+      "answer": "- **Discriminated union:**\n```ts\ntype SaveState =\n  | { kind: \"idle\" }\n  | { kind: \"saving\" }\n  | { kind: \"error\"; message: string }\n  | { kind: \"saved\"; savedAt: Date };\n```\n  Eliminates impossible states (e.g. `isSaving && isError`), and narrowing `if (s.kind === \"error\")` proves `s.message` exists.\n- **(a) False:** TypeScript types are **erased at build time**; any client (`curl`, modified browser) can send arbitrary JSON, so the server must validate at runtime.\n- **(b) `string | undefined`:** `T` is inferred as `string`, and `| undefined` accounts for an empty array."
+    },
+    {
+      "id": "ip-w03-014",
+      "sectionId": "w03-ts-tooling-nodejs",
+      "week": 3,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "Midterm Review Guide · W3 Q6–Q8",
+      "question": "Answer these tooling, Git, and product-scoping questions:\n1. When do you use `npm ci` instead of `npm install`?\n2. A repo's last commit is `\"final2\"`, pushed the night before deadline, containing `node_modules/` and `.env` with `JWT_SECRET=secret`. List all problems.\n3. `\"Use JWT\"` is not a user story. Rewrite a real user story for a study-room booking app with acceptance criteria.",
+      "answer": "1. **`npm ci`:** Used in **CI and production servers** — installs exact versions from `package-lock.json` without modifying it.\n2. **Repo problems:** `node_modules/` committed (should be in `.gitignore`); `.env` with secrets committed (remove, rotate secrets, commit `.env.example` instead); weak `JWT_SECRET=secret`; meaningless commit message; one giant last-minute commit instead of small feature-branch commits.\n3. **User story:** *\"As a student, I want to reserve a study room for a time slot so that I have a quiet place to work.\"* **Acceptance criteria:** Free slot succeeds and appears in My Reservations; taken slot shows a conflict error."
+    },
+    {
+      "id": "ip-w03-015",
+      "sectionId": "w03-ts-tooling-nodejs",
+      "week": 3,
+      "bank": "study",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "w03-nodejs.pdf · Slides 3–13",
+      "question": "Explain Node.js's non-blocking event-driven architecture (V8, `libuv`, worker thread pool) and trace the output order of `foo` + `setTimeout(bar, 0)` + `Promise.resolve().then(...)` + `baz`.",
+      "answer": "- **Node.js components:** **V8** executes JS; **libuv** provides the **Event Loop** and offloads blocking I/O (file system, DNS, crypto) to the **Worker Thread Pool** or OS async I/O, queuing callbacks back when done. A heavy CPU loop on the main thread blocks all requests.\n- **Execution order:** Synchronous `foo()` and `baz()` run on the Call Stack first -> **ES6 Job Queue** (Microtasks: `Promise.then`) drains next -> **Message/Task Queue** (`setTimeout(bar, 0)`) runs last."
+    },
+    {
+      "id": "ip-w03-016",
+      "sectionId": "w03-ts-tooling-nodejs",
+      "week": 3,
+      "bank": "study",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "w03-nodejs.pdf · Slides 14–17",
+      "question": "Trace the Express middleware & route pipeline (`app.use`, `app.get('/users/:uid/edit')`, `req.params`, `res.render`) and `package.json` / `nodemon` workflow.",
+      "answer": "- Requests flow sequentially through registered middleware (`app.use(...)`) before matching a route handler (`app.get('/users/:uid/edit', ...)`).\n- Route parameters (`:uid`) are parsed into `req.params.uid`, and the handler either calls `next()` or sends a response (`res.json()` / `res.render()`).\n- `npm init` creates `package.json`; `npm install --save express` adds dependencies; `nodemon index.js` auto-restarts on file changes during dev."
+    },
+    {
+      "id": "ip-w04-017",
+      "sectionId": "w04-vue1-reactivity",
+      "week": 4,
+      "bank": "study",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "w04-vue1.pdf · Slides 4–9",
+      "question": "Why does declarative UI (`State -> Template -> DOM`) beat imperative vanilla JS DOM updates, and what are the three blocks of a Vue Single-File Component (`.vue`)?",
+      "answer": "- **Declarative vs Imperative:** Imperative JS manually queries and updates every DOM node on each state change (easy to forget places -> silent stale UI bugs). Declarative Vue describes the UI as a **function of state** — you only update state, and Vue patches the minimal DOM differences.\n- **SFC blocks:** `<script setup lang=\"ts\">` (state & logic), `<template>` (HTML + Vue directives), `<style scoped>` (CSS scoped via `data-v-xxxx` attribute). Vite compiles `.vue` files into JS render functions."
+    },
+    {
+      "id": "ip-w04-018",
+      "sectionId": "w04-vue1-reactivity",
+      "week": 4,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w04-vue1.pdf · Slides 11–16 & Review Guide W4 Q1",
+      "question": "Given `stock = 0`, `items = [\"pen\", \"ink\"]`, what does the page show?\n```html\n<button :disabled=\"stock === 0\">Buy</button>\n<p v-if=\"stock > 0\">In stock</p>\n<p v-else>Sold out</p>\n<li v-for=\"i in items\" :key=\"i\">{{ i }}</li>\n<button disabled=\"false\">Help</button>\n```\nAlso contrast `v-if` vs `v-show`, and explain why `v-model.number` is needed for numeric inputs.",
+      "answer": "- **Rendered output:**\n  - `Buy` button is **disabled** (`:disabled=\"true\"`).\n  - `\"Sold out\"` paragraph renders (`v-if` false -> removed from DOM; `v-else` shown).\n  - Two `<li>` items: `pen`, `ink`.\n  - `Help` button is **disabled**! Without `:`, `disabled=\"false\"` is a plain HTML string attribute, whose mere presence disables the button.\n- **`v-if` vs `v-show`:** `v-if` creates/destroys DOM nodes; `v-show` toggles CSS `display: none` (cheaper for frequent toggles).\n- **`.number`:** DOM `<input>` values are always strings; without `.number`, `seats + 1` concatenates (`\"21\"`)."
+    },
+    {
+      "id": "ip-w04-019",
+      "sectionId": "w04-vue1-reactivity",
+      "week": 4,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w04-vue1.pdf · Slides 18–24 & Review Guide W4 Q2–Q5",
+      "question": "Answer these Vue reactivity questions:\n1. When do you write `.value`, and when not?\n2. Explain `track` and `trigger` when `{{ price }}` renders and later `price.value = 20` runs.\n3. Fix the failing snippets:\n```ts\nconst price = ref(10); const withTax = price.value * 1.1; // (a)\nconst form = reactive({ q: \"\" }); let { q } = form;      // (b)\nconst list = ref<string[]>([]); list.value.push(\"x\");    // (c)\nconst n = ref(1); const big = computed(() => n > 3);     // (d)\n```\n4. Choose `computed` or `watch`: (i) full name from first+last; (ii) save draft to `localStorage`; (iii) reload when `props.id` changes and once on start.",
+      "answer": "1. **`.value`:** Required on `ref` in `<script setup>` (`count.value++`). **Not** in `<template>` (auto-unwrapped) and **not** on `reactive()` objects (`form.name`).\n2. **Proxy tracking:** During render, reading `price.value` invokes Proxy `get` -> **track** records the component effect. Writing `price.value = 20` invokes Proxy `set` -> **trigger** schedules a batched re-render.\n3. **Snippet fixes:**\n   - (a) Fails (computed once) -> `computed(() => price.value * 1.1)`.\n   - (b) Fails (destructuring loses reactivity) -> use `form.q` or `toRefs(form)`.\n   - (c) **Works** (`push` on `.value` is tracked).\n   - (d) Fails (compares the `Ref` object, not its value) -> `n.value > 3`.\n4. **(i)** `computed`; **(ii)** `watch(..., { deep: true })`; **(iii)** `watch(() => props.id, load, { immediate: true })`."
+    },
+    {
+      "id": "ip-w04-020",
+      "sectionId": "w04-vue1-reactivity",
+      "week": 4,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w04-vue1.pdf · Slides 13, 26–34 & Review Guide W4 Q6–Q9",
+      "question": "Find the **3 problems** in this Vue component, and explain: (a) why `:key=\"index\"` breaks when deleting the first item; (b) why `RatingStars` must not mutate a prop; (c) where `myReservations` should live when both the header and cards need it:\n```vue\n<script setup lang=\"ts\">\nconst props = defineProps<{ room: Room }>();\nlet note = \"\";\nfunction rename(name: string) { props.room.name = name; }\n</script>\n<template>\n  <div v-html=\"room.description\"></div>\n  <input v-model=\"note\" />\n</template>\n```",
+      "answer": "- **3 problems:**\n  1. `let note = \"\"` is not reactive — use `ref(\"\")`.\n  2. `props.room.name = name` mutates a prop — emit `rename` (`defineEmits`) so the parent updates state.\n  3. `v-html=\"room.description\"` allows **XSS** — use `{{ room.description }}`.\n- **(a) `:key=\"index\"`:** Deleting row 0 shifts indices down, so Vue reuses the wrong DOM element and typed input/focus stays next to the wrong item. Use a stable `item.id`.\n- **(b) Props down, events up:** Parent owns the data; child emits `update:rating` (or uses `defineModel()`).\n- **(c) Lowest common parent:** `App.vue` (or a Pinia store) owns `myReservations`; cards emit `reserve(room.id)`."
+    },
+    {
+      "id": "ip-w04-021",
+      "sectionId": "w04-vue1-reactivity",
+      "week": 4,
+      "bank": "study",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "w04-vue1.pdf · Slides 23, 29–33, 35",
+      "question": "Summarize Vue lifecycle hooks (`onMounted`, `onUnmounted`), slots (`<slot />`, named `#title`), `defineModel()`, and component naming/testing (`@vue/test-utils`).",
+      "answer": "- **Lifecycle:** `setup` -> `onMounted` (fetch data, focus input, start timers) -> `updated` -> `onUnmounted` (clear timers, remove listeners).\n- **Slots & `defineModel`:** Slots let parents pass markup (`<template #title>`). `defineModel<number>()` simplifies two-way `v-model` on custom components.\n- **Conventions & Testing:** PascalCase multi-word names (`EventCard.vue`), base UI components start with `Base*`, test with `mount(EventCard, { props })` + `w.emitted()`. "
+    },
+    {
+      "id": "ip-w05-022",
+      "sectionId": "w05-vue2-spa-pinia",
+      "week": 5,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w05-vue2.pdf · Slides 4–11 & Review Guide W5 Q1–Q3",
+      "question": "Given routes in order: `/` (`rooms`), `/rooms/new` (`meta: { adminOnly: true }`), `/rooms/:id(\\d+)` (`room-detail`), `/:pathMatch(.*)*` (`not-found`), with a guard redirecting non-admins to `/`:\n1. Where does each URL go for a logged-in **student**? (a) `/rooms/7?tab=photos` (b) `/rooms/seven` (c) `/rooms/new` (d) `/rooms/7/edit`\n2. Why does refreshing `/rooms/7` in production give a server 404, and how is it fixed?\n3. Does the router guard prevent students from creating rooms?",
+      "answer": "1. **Route matches:**\n   - (a) `room-detail` with `params: { id: \"7\" }` (string!) and `query: { tab: \"photos\" }`.\n   - (b) `not-found` (`seven` fails `\\d+`).\n   - (c) Redirected to `/` by the `beforeEach` guard.\n   - (d) `not-found` (no route matches `/rooms/7/edit`).\n2. **Refresh 404:** Clicking `<RouterLink>` uses `history.pushState` (browser-only); refreshing sends `GET /rooms/7` to the server, which has no file there. **Fix:** Configure the server (e.g. Nginx `try_files`) to return `index.html` for all app paths (or use hash history).\n3. **No:** Router guards are **UX only**; a student can call `POST /rooms` via `curl` or modify client JS. The API must enforce roles."
+    },
+    {
+      "id": "ip-w05-023",
+      "sectionId": "w05-vue2-spa-pinia",
+      "week": 5,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w05-vue2.pdf · Slides 13–17, 27 & Review Guide W5 Q5–Q6",
+      "question": "Answer these SPA data-page & form questions:\n1. Name the **4 states** every data page must handle and what the user sees in each.\n2. `RoomDetailPage` loads in `onMounted`. Clicking \"Next room\" (`/rooms/3` -> `/rooms/4`) still shows room 3. Why, and how do you fix it?\n3. Describe the form submission lifecycle (`submitted`, `computed` errors, `pending`, `try / catch / finally`).",
+      "answer": "1. **4 states:** **Loading** (spinner/\"Loading...\"), **Error** (message + Retry button), **Empty** (\"No rooms yet\"), **Success** (rendered data).\n2. **Component reuse bug:** When only `:id` changes, Vue reuses the same component instance, so `onMounted` does **not** run again. **Fix:** `watch(() => props.id, load, { immediate: true })` (plus stale-response counter `call !== latest`).\n3. **Form lifecycle:** Set `submitted.value = true` on submit so field errors appear only after first submit; if valid, set `pending = true`, disable button, keep user input on server error, and reset `pending.value = false` in `finally`."
+    },
+    {
+      "id": "ip-w05-024",
+      "sectionId": "w05-vue2-spa-pinia",
+      "week": 5,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w05-vue2.pdf · Slides 19–26 & Review Guide W5 Q4, Q7–Q9",
+      "question": "Answer these state-management and API-layer questions:\n1. Where should each live (`local ref`, `props`, `composable`, `Pinia store`, `URL`): (a) confirm dialog open; (b) logged-in user; (c) shareable search filter; (d) reusable table sort logic; (e) rooms list across pages.\n2. Why call a Pinia store / `api/rooms.ts` -> `api/http.ts` instead of `fetch()` in components?\n3. What is wrong with `const { rooms, status } = useRoomsStore()`?\n4. Is `VITE_MAPS_SECRET_KEY` in Vue `.env` hidden from users?",
+      "answer": "1. (a) `local ref`; (b) `Pinia store`; (c) `URL` query; (d) `composable`; (e) `Pinia store`.\n2. **Layered architecture (`component -> store -> api/*.ts -> http.ts`):** Centralizes `BASE_URL`, uniform `ApiError` parsing, and attaching the `Authorization` header in one file (`http.ts`), making components easy to test.\n3. **Lost reactivity:** Destructuring a Pinia store copies plain values once. Use `storeToRefs(store)` for state/getters (and call actions on `store`).\n4. **No!** `VITE_` env vars are bundled into public client JS. Never put secrets in the frontend."
+    },
+    {
+      "id": "ip-w05-025",
+      "sectionId": "w05-vue2-spa-pinia",
+      "week": 5,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w05-vue2.pdf · Slides 28–31 & Review Guide W5 Q10",
+      "question": "Compare CSR, SSR, and SSG (choosing one for: (a) admin dashboard behind login, (b) public news site needing SEO, (c) static course docs), and explain the Week 5 `json-server` limitation when booking (`POST /bookings` then `PATCH /events/2`).",
+      "answer": "- **Rendering:** (a) **CSR / SPA** (no SEO needed, rich interactivity behind login); (b) **SSR** (Nuxt — fast first paint + SEO per request); (c) **SSG** (pre-built static HTML at build time).\n- **`json-server` limitation:** Has no validation, no permissions, and no transactions. If `POST /bookings` succeeds and `PATCH /events/2` fails, the booking exists without updating `booked` — fixed in Week 6/7 by moving booking into one server endpoint + DB transaction."
+    },
+    {
+      "id": "ip-w06-026",
+      "sectionId": "w06-http-rest-nestjs",
+      "week": 6,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w06-http-rest-nestjs.pdf · Slides 4–7, 13–16 & Review Guide W6 Q1–Q2",
+      "question": "Design REST endpoints & status codes for a study-room API:\n1. Give method, URL, and status code for: (a) list rooms on floor 2; (b) admin creates a valid room; (c) reserve room 4 for a taken slot; (d) cancel reservation 12 twice; (e) `GET /rooms/abc`; (f) search `\"zzz\"` with 0 matches.\n2. Fix these bad URLs: `GET /getRooms`, `POST /rooms/4/delete`, `POST /createReservation?roomId=4`, `GET /Room/4/`.",
+      "answer": "1. **Contract:**\n   - (a) `GET /rooms?floor=2` -> `200`\n   - (b) `POST /rooms` -> `201`\n   - (c) `POST /rooms/4/reservations` -> `409 Conflict`\n   - (d) `DELETE /reservations/12` -> `204` first time, then `404` second time (still idempotent in server state!)\n   - (e) `GET /rooms/abc` -> `400` (`ParseIntPipe`)\n   - (f) `GET /rooms?search=zzz` -> `200 []` (empty array, **not** `404`)\n2. **Fixed URLs:** `GET /rooms`, `DELETE /rooms/4`, `POST /rooms/4/reservations`, `GET /rooms/4` (plural nouns, lowercase, no verbs, no trailing slash)."
+    },
+    {
+      "id": "ip-w06-027",
+      "sectionId": "w06-http-rest-nestjs",
+      "week": 6,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w06-http-rest-nestjs.pdf · Slides 8–10 & Review Guide W6 Q3–Q4",
+      "question": "Vue on `localhost:5173` calls NestJS on `localhost:3000`: Postman works, but the browser console throws a CORS error. Why, and does `app.enableCors()` protect the API? Also, which requests trigger an `OPTIONS` preflight: (a) plain `GET /rooms`, (b) `DELETE /rooms/4`, (c) `POST` with `Content-Type: application/json`, (d) any request with `Authorization` header?",
+      "answer": "- **Why CORS blocks:** Different port = different **origin** (`scheme + host + port`). The browser enforces the **Same-Origin Policy** and blocks JS from reading the response unless the server sends `Access-Control-Allow-Origin`. Postman/curl ignore CORS.\n- **Security:** Enabling CORS **protects nothing** — anyone can still call the API with `curl`; auth & validation protect the API.\n- **Preflight (`OPTIONS`):** Triggered by **(b)**, **(c)**, and **(d)**; a simple `GET` without custom headers does not preflight."
+    },
+    {
+      "id": "ip-w06-028",
+      "sectionId": "w06-http-rest-nestjs",
+      "week": 6,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w06-http-rest-nestjs.pdf · Slides 20–26 & Review Guide W6 Q5–Q6",
+      "question": "Explain how NestJS Dependency Injection wires `ReservationsService` (`constructor(private readonly rooms: RoomsService) {}`) and why it helps unit testing. Then map each job to its NestJS lifecycle layer: (a) turns `\"4\"` into `4`; (b) checks JWT; (c) turns `NotFoundException` into 404 JSON; (d) logs raw requests; (e) validates body fields.",
+      "answer": "- **DI & Testing:** At startup Nest reads constructor metadata (`@Injectable()`), builds the dependency graph, instantiates each provider once as a **singleton** (dependencies first), and injects them. Because classes never call `new`, tests can swap in a fake (`{ provide: RoomsService, useValue: fake }`).\n- **Lifecycle layers:** (a) **Pipe** (`ParseIntPipe`); (b) **Guard** (`JwtAuthGuard`); (c) **Exception filter**; (d) **Middleware**; (e) **Pipe** (`ValidationPipe` + DTO).",
+      "components": [
+        "nestjs-request-lifecycle.md"
+      ]
+    },
+    {
+      "id": "ip-w06-029",
+      "sectionId": "w06-http-rest-nestjs",
+      "week": 6,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w06-http-rest-nestjs.pdf · Slides 29–35 & Review Guide W6 Q7–Q9",
+      "question": "Find **4 problems** in `RoomsController` below. Also: (a) why must a DTO be a `class` and not an `interface`? (b) What happens to `{ \"name\": \"Lab A\", \"isApproved\": true }` (where `isApproved` is not in the DTO) with: no DTO/`Object.assign`, `whitelist: true`, and `whitelist + forbidNonWhitelisted`?\n```ts\n@Controller('rooms')\nexport class RoomsController {\n  constructor(private rooms: RoomsService) {}\n  @Delete(':id')\n  remove(@Param('id') id: number) {\n    const ok = this.rooms.remove(id);\n    if (!ok) return { message: 'not found' };\n    return { message: 'deleted' };\n  }\n  @Patch(':id')\n  update(@Param('id', ParseIntPipe) id: number, @Body() body: any) {\n    return this.rooms.update(id, body);\n  }\n}\n```",
+      "answer": "- **4 controller problems:**\n  1. `@Param('id')` lacks `ParseIntPipe` — `id` is a `string` at runtime (`===` fails, `/rooms/abc` isn't `400`).\n  2. Missing room returns `200` with `{ message: 'not found' }` — service should throw `NotFoundException` (`404`).\n  3. `DELETE` returns `200` with body — add `@HttpCode(204)` and return nothing.\n  4. `@Body() body: any` disables validation and allows mass assignment — use `UpdateRoomDto` (`PartialType(CreateRoomDto)`).\n- **(a) Class vs Interface:** Interfaces are erased at compile time; `class-validator` needs the class + decorators at runtime.\n- **(b) Mass assignment:** No DTO -> `isApproved` saved! `whitelist: true` -> stripped silently (`200`). `+ forbidNonWhitelisted: true` -> **`400 Bad Request`**."
+    },
+    {
+      "id": "ip-w07-030",
+      "sectionId": "w07-postgres-prisma",
+      "week": 7,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w07-postgres-prisma.pdf · Slides 4–9 & Review Guide W7 Q1, Q10",
+      "question": "Design the relational tables, FKs, and join tables for: *\"A user makes many reservations; a room has many reservations; a room has many pieces of equipment and the same equipment is in many rooms.\"* Also compare `onDelete: Cascade` vs `onDelete: Restrict` when deleting an event/room that has bookings.",
+      "answer": "- **Tables & Keys:**\n  - `User(id PK, ...)`\n  - `Room(id PK, ...)`\n  - `Reservation(id PK, userId FK, roomId FK, startTime, hours)` — `1-N` FK goes on the `N` side; `Reservation` joins `User` & `Room` and carries its own columns.\n  - `Equipment(id PK, ...)` + join table `RoomEquipment(roomId FK, equipmentId FK)` (or implicit Prisma N-N `rooms Room[]` / `equipment Equipment[]`).\n- **`onDelete`:** **`Cascade`** automatically deletes child bookings when the parent is deleted; **`Restrict`** refuses to delete the parent while child bookings exist (API returns `409`)."
+    },
+    {
+      "id": "ip-w07-031",
+      "sectionId": "w07-postgres-prisma",
+      "week": 7,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w07-postgres-prisma.pdf · Slides 11–15, 18 & Review Guide W7 Q2–Q4",
+      "question": "Given `Room(id, name, floor, capacity)` and `Reservation(id, roomId, userId, hours)`, write SQL for:\n(a) rooms on floor 2 with capacity >= 6, biggest first;\n(b) every room name with its reservation count (including rooms with 0);\n(c) total hours reserved by user 5;\n(d) `roomId`s with more than 3 reservations.\nAlso: if Room A has 2 reservations and Room B has 0, how many rows do `JOIN` vs `LEFT JOIN` return? And name one benefit, one cost, and one non-use case of a B-tree index.",
+      "answer": "- **SQL:**\n```sql\n-- (a)\nSELECT * FROM \"Room\" WHERE floor = 2 AND capacity >= 6 ORDER BY capacity DESC;\n-- (b)\nSELECT r.name, COUNT(v.id) AS reservations FROM \"Room\" r LEFT JOIN \"Reservation\" v ON v.\"roomId\" = r.id GROUP BY r.id, r.name;\n-- (c)\nSELECT SUM(hours) FROM \"Reservation\" WHERE \"userId\" = 5;\n-- (d)\nSELECT \"roomId\", COUNT(*) FROM \"Reservation\" GROUP BY \"roomId\" HAVING COUNT(*) > 3;\n```\n*(Note: `COUNT(v.id)` counts `0` for `NULL`; `COUNT(*)` would count `1`. Group filters use `HAVING`, not `WHERE`.)*\n- **`JOIN` vs `LEFT JOIN`:** `JOIN` returns **2 rows** (A only); `LEFT JOIN` returns **3 rows** (2 for A + 1 for B with `NULL`s).\n- **Index:** Benefit: fast lookups/joins/sorts ($\\approx 20$ steps for 1M rows); Cost: slower writes + storage; No help: tiny tables or `ILIKE '%lab%'` (leading `%`)."
+    },
+    {
+      "id": "ip-w07-032",
+      "sectionId": "w07-postgres-prisma",
+      "week": 7,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w07-postgres-prisma.pdf · Slides 16–17, 32–35 & Review Guide W7 Q5–Q6",
+      "question": "A workshop has **1 seat left**. Inside `prisma.$transaction`, the code reads `event`, checks `seats <= capacity - booked` in JS, then updates `booked: event.booked + 1`. Two students click at the exact same moment.\n1. What happens, and why doesn't `$transaction` prevent it?\n2. Write the Prisma conditional update fix.\n3. Why must cancelling a reservation (delete + decrement `booked`) also be inside one transaction?",
+      "answer": "1. **Lost update:** Both transactions read the same `booked` (a plain `SELECT` takes no lock at `READ COMMITTED`), both pass the JS check, and both write — selling **2 seats for 1 spot**.\n2. **Fix (single atomic conditional `UPDATE`):**\n```ts\nconst { count } = await tx.event.updateMany({\n  where: { id, booked: { lte: event.capacity - seats } },\n  data: { booked: { increment: seats } },\n});\nif (count === 0) throw new ConflictException(\"Not enough seats\");\n```\nRow-level lock on `UPDATE` forces the second request to wait and re-check `booked <= capacity - seats`.\n3. **Atomicity (ACID):** If the server crashes between delete and decrement, `$transaction` rolls back both so `booked` never drifts out of sync."
+    },
+    {
+      "id": "ip-w07-033",
+      "sectionId": "w07-postgres-prisma",
+      "week": 7,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w07-postgres-prisma.pdf · Slides 20–31 & Review Guide W7 Q7–Q9",
+      "question": "Answer these Prisma workflow & query questions:\n1. Contrast `prisma migrate dev`, `prisma generate`, and `prisma migrate deploy`.\n2. Spot the performance bug and fix it in 1 query:\n```ts\nconst rooms = await this.prisma.room.findMany();\nfor (const r of rooms) {\n  r.reservations = await this.prisma.reservation.findMany({ where: { roomId: r.id } });\n}\n```\n3. You add required `phone String` (no default) to a `User` table that already has rows. What happens on migrate, and how do you fix it?",
+      "answer": "1. **`migrate dev`:** creates SQL migration + applies to dev DB; **`generate`:** regenerates typed `PrismaClient`; **`migrate deploy`:** applies existing migrations only (CI/tests/prod).\n2. **N+1 query problem:** Runs $1 + N$ queries (1001 for 1000 rooms). **Fix:** `this.prisma.room.findMany({ include: { reservations: true } })` (2 queries).\n3. **Migration fails:** Existing rows cannot have `NULL` for a `NOT NULL` column without a default. **Fix:** Add as nullable (`String?`) or with `@default(...)`, backfill existing rows, then make required."
+    },
+    {
+      "id": "ip-w08-034",
+      "sectionId": "w08-auth-jwt-guards",
+      "week": 8,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w08-auth.pdf · Slides 4–9 & Review Guide W8 Q1",
+      "question": "Roles: `STUDENT` and `ADMIN`. `POST/DELETE /rooms` require `ADMIN`; all `/reservations` routes require a token. Give the HTTP status code and which layer produces it:\n(a) no token, `GET /reservations`\n(b) student, `POST /rooms` with valid body\n(c) admin, `DELETE /rooms/99` (missing)\n(d) student cancels another student's reservation\n(e) expired token, `GET /reservations`\n(f) student, `POST /rooms` with empty body `{}`",
+      "answer": "- (a) **`401`** — `JwtAuthGuard` (missing token)\n- (b) **`403`** — `RolesGuard` (wrong role)\n- (c) **`404`** — `RoomsService` (does not exist)\n- (d) **`403`** — `ReservationsService` ownership check (or `404` if hiding private data existence)\n- (e) **`401`** — `JwtAuthGuard` (`verifyAsync` rejects expired token)\n- (f) **`403`** — `RolesGuard` (**Guards run before `ValidationPipe`**, so 403 beats 400!)"
+    },
+    {
+      "id": "ip-w08-035",
+      "sectionId": "w08-auth-jwt-guards",
+      "week": 8,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w08-auth.pdf · Slides 11–17 & Review Guide W8 Q2–Q3, Q8",
+      "question": "Find **5 security/correctness problems** in this `register` method, and explain: (a) why hash (`argon2id`) instead of encrypt or `SHA-256`? (b) If two users pick `password123`, are their `argon2id` hashes identical?\n```ts\nasync register(dto: RegisterDto) {\n  console.log('new user', dto);\n  const user = await this.prisma.user.create({\n    data: {\n      email: dto.email, name: dto.name, role: dto.role,\n      password: createHash('sha256').update(dto.password).digest('hex'),\n    },\n  });\n  return user;\n}\n```",
+      "answer": "- **5 bugs in `register`:**\n  1. Accepts `dto.role` from client — anyone can register as `ADMIN`! Always force default role (`STUDENT`).\n  2. Unsalted fast `SHA-256` — use `await argon2.hash(dto.password)`.\n  3. `console.log(dto)` logs plaintext passwords!\n  4. Returns full `user` (leaking password hash) — strip hash via `toPublicUser(user)`.\n  5. No `dto.email.toLowerCase()` normalisation and no duplicate-email `409 ConflictException` check.\n- **(a) Hashing vs Encryption / SHA-256:** Encryption is two-way (key can leak); SHA-256 is fast (billions of GPU guesses/sec). `argon2id` is one-way, slow, and memory-hard.\n- **(b) Salts:** Each `argon2id` hash generates a unique random **salt**, so identical passwords produce completely different hashes (defeating rainbow tables)."
+    },
+    {
+      "id": "ip-w08-036",
+      "sectionId": "w08-auth-jwt-guards",
+      "week": 8,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w08-auth.pdf · Slides 19–27 & Review Guide W8 Q4–Q7",
+      "question": "Answer these JWT & Guard questions:\n1. A student decodes their JWT (`header.payload.signature`), edits `\"role\": \"STUDENT\"` to `\"ADMIN\"`, re-encodes, and keeps the old signature. What happens? What if the attacker had `JWT_SECRET`?\n2. Which may go in a JWT payload: `userId (sub)`, `role`, `email`, `passwordHash`, `exp`?\n3. Can a copied JWT still be used after clicking Log out (`localStorage`)? How do production apps enable real revocation?\n4. Where do (i) valid token, (ii) admin role, and (iii) reservation ownership live in NestJS, and why can't (iii) live in a guard?",
+      "answer": "1. **`401 Unauthorized`:** Signature verification (`HMAC(header.payload, JWT_SECRET)`) fails. With `JWT_SECRET`, an attacker could forge any token/role — keep it 32+ random bytes in `.env`.\n2. **Payload:** `sub`, `role`, `exp` (and `email` if needed) are OK; **never** `passwordHash` or secrets (payload is only base64url-encoded, readable via `atob()`).\n3. **Yes**, until `exp` expires (stateless JWT). Real revocation uses short-lived access tokens + **refresh tokens** stored in DB (deleted on logout).\n4. (i) `JwtAuthGuard`; (ii) `RolesGuard`; (iii) **Service** — guards only see the token & route, whereas ownership requires fetching the record from the DB."
+    },
+    {
+      "id": "ip-w08-037",
+      "sectionId": "w08-auth-jwt-guards",
+      "week": 8,
+      "bank": "study",
+      "tags": [
+        "core",
+        "review-guide",
+        "practical"
+      ],
+      "slideRef": "w08-auth.pdf · Slides 29–35 & Review Guide W8 Q9–Q11",
+      "question": "Answer these Vue-auth & token-storage questions:\n1. Compare `localStorage + Bearer header` vs `httpOnly cookie` (1 advantage + 1 risk each).\n2. A Vue page calls `GET /reservations?userId=7` with no `Authorization` header and gets user 7's bookings. What is wrong?\n3. Dara's JWT expired; she clicks **Reserve**. Trace what happens end-to-end in the Vue app (`http.ts` -> auth store -> router).",
+      "answer": "1. **`localStorage` + Bearer:** (+) Simple, works cross-origin, immune to CSRF; (-) Readable by any JS, so **XSS** steals the token. **`httpOnly` cookie:** (+) JS cannot read it (XSS cannot steal token); (-) Browser sends it automatically, exposing **CSRF** (needs `SameSite` + CSRF tokens).\n2. **Broken Auth / IDOR:** Never trust a client-supplied `userId` query param! Require `JwtAuthGuard` and filter on the server with `where: { userId: user.id }` from the verified token.\n3. **Expired-token trace:** `POST /rooms/4/reservations` sends the expired `Bearer` token -> API returns **`401`** -> `http.ts` sees `res.status === 401 && token` and calls `onUnauthorized()` -> auth store `logout()` clears `token`, `user`, and `localStorage` -> router redirects to `/login?redirect=...`, returning her to the room after re-login."
+    },
+    {
+      "id": "ip-w01-038",
+      "sectionId": "w01-web-js-basics",
+      "week": 1,
+      "bank": "remember",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "Midterm Review Guide · W1",
+      "question": "Week 1 Key Takeaways: URLs, HTTP Methods/Status, JS Scope & Shallow Copies",
+      "answer": "- **URL fragment (`#`)** is never sent to the server.\n- **`GET`** is safe & idempotent; **`POST`** is neither; **`PUT`/`DELETE`** are idempotent.\n- **`const` by default**, `===` always, `??` for `null`/`undefined` only.\n- **Shallow spread** (`{ ...o }`, `[...a]`) shares nested objects; **closures** capture their outer scope."
+    },
+    {
+      "id": "ip-w02-039",
+      "sectionId": "w02-async-fetch-dom",
+      "week": 2,
+      "bank": "remember",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "Midterm Review Guide · W2",
+      "question": "Week 2 Key Takeaways: Event Loop Order, fetch() & XSS-Safe DOM",
+      "answer": "- **Order:** Sync Call Stack -> ALL Microtasks (`.then`, post-`await`) -> ONE Task (`setTimeout`).\n- **`fetch()`** does NOT reject on `404`/`500` — always check `if (!res.ok) throw ...`.\n- Use `Promise.all` (fail-fast parallel), `Promise.allSettled` (partial success), `Promise.race` (timeouts).\n- Use `textContent` (never `innerHTML` with user/API data) to prevent XSS."
+    },
+    {
+      "id": "ip-w03-040",
+      "sectionId": "w03-ts-tooling-nodejs",
+      "week": 3,
+      "bank": "remember",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "Midterm Review Guide · W3",
+      "question": "Week 3 Key Takeaways: TypeScript Erasure, Utility Types & Node.js",
+      "answer": "- **Types are erased at build time:** Server must validate every request at runtime.\n- Prefer **`unknown`** over `any`; use **discriminated unions** for UI states.\n- **`Omit<T, \"id\">`** (create), **`Partial<T>`** (update), **`Pick<T, K>`** (summary).\n- **`npm ci`** for CI/servers; never commit `node_modules/` or `.env`."
+    },
+    {
+      "id": "ip-w04-041",
+      "sectionId": "w04-vue1-reactivity",
+      "week": 4,
+      "bank": "remember",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "Midterm Review Guide · W4",
+      "question": "Week 4 Key Takeaways: Declarative UI, Reactivity & Props/Events",
+      "answer": "- **UI = f(state):** Change data, not the DOM.\n- **`.value` in `<script setup>`**, unwrapped in `<template>`; don't destructure `reactive()`.\n- **`computed()`** for cached derived values; **`watch()`** for side effects.\n- Stable unique **`:key=\"e.id\"`** in `v-for`; **props down, events up** (never mutate props)."
+    },
+    {
+      "id": "ip-w05-042",
+      "sectionId": "w05-vue2-spa-pinia",
+      "week": 5,
+      "bank": "remember",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "Midterm Review Guide · W5",
+      "question": "Week 5 Key Takeaways: Vue Router, Pinia & 4 Page States",
+      "answer": "- **SPA routing** uses `history.pushState`; production servers need `index.html` fallback.\n- Reuse on param change -> **`watch(() => props.id, load, { immediate: true })`**.\n- **Guards & client validation are UX, not security.**\n- **`storeToRefs(store)`** keeps Pinia state reactive; every data page handles **loading, error, empty, success**."
+    },
+    {
+      "id": "ip-w06-043",
+      "sectionId": "w06-http-rest-nestjs",
+      "week": 6,
+      "bank": "remember",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "Midterm Review Guide · W6",
+      "question": "Week 6 Key Takeaways: REST Contracts, CORS & NestJS Pipeline",
+      "answer": "- **REST:** Plural nouns, methods as verbs, one uniform error format, empty search = `200 []`.\n- **CORS** is a browser rule, not API security.\n- **NestJS order:** Middleware -> Guards (`401`/`403`) -> Pipes (`400`) -> Controller -> Service (`404`/`409`).\n- **DTO classes** + `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })` stop mass assignment."
+    },
+    {
+      "id": "ip-w07-044",
+      "sectionId": "w07-postgres-prisma",
+      "week": 7,
+      "bank": "remember",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "Midterm Review Guide · W7",
+      "question": "Week 7 Key Takeaways: SQL Joins, N+1 & Race-Safe Transactions",
+      "answer": "- **1-N:** FK on `N` side; **N-N:** join table.\n- **`LEFT JOIN`** keeps unmatched left rows; filter groups with **`HAVING`**.\n- **N+1 fix:** `include` / `select`.\n- **`$transaction`** is atomic, **not** race-free — use conditional `updateMany({ where: { id, booked: { lte: capacity - seats } } })`."
+    },
+    {
+      "id": "ip-w08-045",
+      "sectionId": "w08-auth-jwt-guards",
+      "week": 8,
+      "bank": "remember",
+      "tags": [
+        "core"
+      ],
+      "slideRef": "Midterm Review Guide · W8",
+      "question": "Week 8 Key Takeaways: Authn/Authz, argon2id & JWT",
+      "answer": "- **`401`** = who are you (token/login); **`403`** = not allowed (role/ownership).\n- Hash passwords with **`argon2id`** (slow, salted, one-way) — never plain/AES/MD5/SHA-256.\n- **JWT** (`header.payload.signature`) is signed, **not encrypted** — no secrets in payload.\n- Guards check token & role (before pipes); **service** checks record ownership."
+    }
+  ]
+}

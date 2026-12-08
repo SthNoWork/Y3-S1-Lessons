@@ -1,0 +1,5 @@
+{
+  "title": "Midterm Shortcut (Teacher Review Guide) — Internet Programming",
+  "source": "../questions.json",
+  "filter": { "week": [1, 2, 3, 4, 5, 6, 7, 8], "tag": ["review-guide"] }
+}
