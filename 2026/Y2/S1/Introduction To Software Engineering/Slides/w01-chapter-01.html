@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 01 · Software Development Challenges</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 01 · Software Development Challenges  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="Lab-01.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-01</a>
+  <span>Chapter 01 · Software Development Challenges</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Introduction to Software Engineering · Chapter 01</p>
+    <h1 class="display-3 fw-bold mb-3">Software Development Challenges</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Software is everywhere, and building it well is hard. This chapter introduces software engineering as a discipline, explains the essential and accidental difficulties of building software, and uses real failures to show what is at stake.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">SWEBOK Guide v4.0</span>
+      <span class="badge text-bg-secondary fs-6">Brooks, No Silver Bullet (1986)</span>
+      <span class="badge text-bg-secondary fs-6">C++20 · CMake · GitHub</span>
+      <span class="badge text-bg-secondary fs-6">Case study: ITC Club Hub</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Why this course">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">From "my program works" to "our product works for everyone"</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>You can already write a C++ program that works on your laptop. This course is about building <strong>software that other people depend on</strong>, with a team, over months and years.</li>
+          <li>Each chapter adds one engineering practice; each lab applies it to one team project: <strong>ITC Club Hub</strong>, an application for student clubs at the institute.</li>
+          <li>Teams of 4 to 5 analyse and model the full web and mobile system and implement its core in <strong>C++20</strong>: domain model, business rules, a command-line front end, CSV or JSON storage.</li>
+          <li>This chapter asks the first question: <em>why is building software hard, and what goes wrong when we ignore that?</em></li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 250" role="img" aria-label="Course map: understand in weeks 1 to 3, specify and model in weeks 4 to 7, midterm in week 8, build in sprints in weeks 9 to 12, look ahead and ship in weeks 13 and 14; all work lives in one team repository">
+          <text x="64" y="34" text-anchor="middle" class="f-txt-s" style="font-weight:600">You are here: Lab-01</text>
+          <rect x="8" y="44" width="112" height="72" rx="10" class="f-pri"/><text x="64" y="72" text-anchor="middle" class="f-txt-b">Understand</text><text x="64" y="92" text-anchor="middle" class="f-mut">Ch 01-03 · wk 1-3</text>
+          <rect x="136" y="44" width="112" height="72" rx="10" class="f-pri"/><text x="192" y="68" text-anchor="middle" class="f-txt-b">Specify</text><text x="192" y="84" text-anchor="middle" class="f-txt-b">and model</text><text x="192" y="104" text-anchor="middle" class="f-mut">Ch 04-06 · wk 4-7</text>
+          <rect x="264" y="44" width="112" height="72" rx="10" class="f-warn"/><text x="320" y="72" text-anchor="middle" class="f-txt-b">Midterm</text><text x="320" y="92" text-anchor="middle" class="f-mut">week 8</text>
+          <rect x="392" y="44" width="112" height="72" rx="10" class="f-suc"/><text x="448" y="68" text-anchor="middle" class="f-txt-b">Build in</text><text x="448" y="84" text-anchor="middle" class="f-txt-b">sprints</text><text x="448" y="104" text-anchor="middle" class="f-mut">Ch 07-10 · wk 9-12</text>
+          <rect x="520" y="44" width="112" height="72" rx="10" class="f-suc"/><text x="576" y="68" text-anchor="middle" class="f-txt-b">Look ahead</text><text x="576" y="84" text-anchor="middle" class="f-txt-b">and ship</text><text x="576" y="104" text-anchor="middle" class="f-mut">Ch 11 · wk 13-14</text>
+          <line x1="120" y1="80" x2="132" y2="80" class="f-line" marker-end="url(#arr)"/>
+          <line x1="248" y1="80" x2="260" y2="80" class="f-line" marker-end="url(#arr)"/>
+          <line x1="376" y1="80" x2="388" y2="80" class="f-line" marker-end="url(#arr)"/>
+          <line x1="504" y1="80" x2="516" y2="80" class="f-line" marker-end="url(#arr)"/>
+          <text x="64" y="140" text-anchor="middle" class="f-txt-s">team charter, repo,</text><text x="64" y="155" text-anchor="middle" class="f-txt-s">failure analysis,</text><text x="64" y="170" text-anchor="middle" class="f-txt-s">quality, ethics</text>
+          <text x="192" y="140" text-anchor="middle" class="f-txt-s">process choice,</text><text x="192" y="155" text-anchor="middle" class="f-txt-s">requirements, SRS,</text><text x="192" y="170" text-anchor="middle" class="f-txt-s">UML diagrams</text>
+          <text x="320" y="140" text-anchor="middle" class="f-txt-s">checkpoint 1:</text><text x="320" y="155" text-anchor="middle" class="f-txt-s">requirements and</text><text x="320" y="170" text-anchor="middle" class="f-txt-s">models reviewed</text>
+          <text x="448" y="140" text-anchor="middle" class="f-txt-s">Sprint 1 and 2,</text><text x="448" y="155" text-anchor="middle" class="f-txt-s">CI pipeline, tests,</text><text x="448" y="170" text-anchor="middle" class="f-txt-s">change requests</text>
+          <text x="576" y="140" text-anchor="middle" class="f-txt-s">technology review,</text><text x="576" y="155" text-anchor="middle" class="f-txt-s">final increment,</text><text x="576" y="170" text-anchor="middle" class="f-txt-s">report and demo</text>
+          <rect x="8" y="192" width="624" height="44" rx="10" class="f-box2"/>
+          <text x="320" y="211" text-anchor="middle" class="f-txt-b">One team repository for the whole semester</text>
+          <text x="320" y="228" text-anchor="middle" class="f-mut">lab01/ ... lab11/ for documents · src/, include/clubhub/, tests/ for the C++20 code</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: WHAT SE IS -->
+<section class="slide" data-title="What software engineering is" data-topic="What software engineering is: programs versus software products, and the engineering mindset">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · What software engineering is</p>
+    <h2 class="mb-3">Software is everywhere, and a product is much more than a program</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Software engineering</strong>: the application of a systematic, disciplined, quantifiable approach to the development, operation and maintenance of software (IEEE definition, used by SWEBOK Guide v4.0).</li>
+          <li>A <strong>program</strong> is written by its author for its author. A <strong>software product</strong> is used by people who did not write it, on machines the author never saw, for years.</li>
+          <li>Brooks (The Mythical Man-Month, 1975): making a program general, tested and documented triples the effort; making it fit into a larger system triples it again, so about <strong>9 times</strong> in total.</li>
+          <li><strong>Engineering mindset</strong>: understand the problem before coding, make trade-offs explicit (time, cost, quality), measure instead of guessing, design for change, and take responsibility for the result.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Left: software at the centre of phones, banking, cars, hospitals, the power grid and campus apps. Right: Brooks's grid from program to programming product, programming system and programming systems product, each step about three times the effort">
+          <text x="150" y="16" text-anchor="middle" class="f-mut">Software everywhere</text>
+          <line x1="150" y1="120" x2="150" y2="58" class="f-line"/>
+          <line x1="150" y1="200" x2="150" y2="262" class="f-line"/>
+          <line x1="186" y1="142" x2="210" y2="109" class="f-line"/>
+          <line x1="186" y1="178" x2="210" y2="211" class="f-line"/>
+          <line x1="114" y1="142" x2="90" y2="109" class="f-line"/>
+          <line x1="114" y1="178" x2="90" y2="211" class="f-line"/>
+          <circle cx="150" cy="160" r="40" class="f-pri"/><text x="150" y="165" text-anchor="middle" class="f-txt-b">Software</text>
+          <rect x="105" y="30" width="90" height="28" rx="8" class="f-box2"/><text x="150" y="48" text-anchor="middle" class="f-txt-s">Phone apps</text>
+          <rect x="205" y="81" width="90" height="28" rx="8" class="f-box2"/><text x="250" y="99" text-anchor="middle" class="f-txt-s">Banking</text>
+          <rect x="205" y="211" width="90" height="28" rx="8" class="f-box2"/><text x="250" y="229" text-anchor="middle" class="f-txt-s">Cars</text>
+          <rect x="105" y="262" width="90" height="28" rx="8" class="f-box2"/><text x="150" y="280" text-anchor="middle" class="f-txt-s">Hospitals</text>
+          <rect x="5" y="211" width="90" height="28" rx="8" class="f-box2"/><text x="50" y="229" text-anchor="middle" class="f-txt-s">Power grid</text>
+          <rect x="5" y="81" width="90" height="28" rx="8" class="f-suc"/><text x="50" y="99" text-anchor="middle" class="f-txt-s">Club Hub</text>
+
+          <rect x="340" y="40" width="130" height="80" rx="10" class="f-box2"/>
+          <text x="405" y="66" text-anchor="middle" class="f-txt-b">Program</text><text x="405" y="88" text-anchor="middle" class="f-mut">by the author,</text><text x="405" y="102" text-anchor="middle" class="f-mut">for the author</text>
+          <rect x="500" y="40" width="130" height="80" rx="10" class="f-pri"/>
+          <text x="565" y="62" text-anchor="middle" class="f-txt-b">Programming</text><text x="565" y="78" text-anchor="middle" class="f-txt-b">product</text><text x="565" y="96" text-anchor="middle" class="f-mut">general, tested,</text><text x="565" y="110" text-anchor="middle" class="f-mut">documented · ×3</text>
+          <rect x="340" y="170" width="130" height="80" rx="10" class="f-pri"/>
+          <text x="405" y="192" text-anchor="middle" class="f-txt-b">Programming</text><text x="405" y="208" text-anchor="middle" class="f-txt-b">system</text><text x="405" y="226" text-anchor="middle" class="f-mut">fits other parts,</text><text x="405" y="240" text-anchor="middle" class="f-mut">interfaces · ×3</text>
+          <rect x="500" y="170" width="130" height="80" rx="10" class="f-suc"/>
+          <text x="565" y="192" text-anchor="middle" class="f-txt-b">Programming</text><text x="565" y="208" text-anchor="middle" class="f-txt-b">systems product</text><text x="565" y="226" text-anchor="middle" class="f-mut">both at once:</text><text x="565" y="240" text-anchor="middle" class="f-mut">about ×9 the effort</text>
+          <line x1="470" y1="80" x2="496" y2="80" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="405" y1="120" x2="405" y2="166" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="565" y1="120" x2="565" y2="166" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="470" y1="210" x2="496" y2="210" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="485" y="280" text-anchor="middle" class="f-mut">Brooks, The Mythical Man-Month (1975)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1 cont.: PROGRAM VS PRODUCT CODE -->
+<section class="slide" data-title="Program vs product in C++">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · What software engineering is</p>
+    <h2 class="mb-3">Worked example: the same feature as a program and as a product</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-cpp">// A program: works for its author, today, on this laptop
+int main() {
+    int capacity, registered;
+    std::cin &gt;&gt; capacity &gt;&gt; registered;
+    std::cout &lt;&lt; capacity - registered &lt;&lt; " seats left\n";
+}</code></pre>
+<pre class="mt-2"><code class="language-cpp">// A product: other users, bad input, future change, tests
+namespace clubhub {
+
+// Seats still free for an event. Never negative: an overbooked
+// event reports 0, and the overbooking itself is caught elsewhere.
+[[nodiscard]] constexpr int seatsLeft(int capacity, int registered) {
+    if (capacity &lt; 0 || registered &lt; 0) {
+        throw std::invalid_argument("negative count");
+    }
+    return std::max(0, capacity - registered);
+}
+
+}  // namespace clubhub
+
+// tests/seats_left_test.cpp (GoogleTest, Chapter 09)
+TEST(SeatsLeft, NeverNegative) {
+    EXPECT_EQ(clubhub::seatsLeft(30, 32), 0);
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Question</th><th>Program</th><th>Product</th></tr></thead>
+          <tbody>
+            <tr><td>Who uses it?</td><td>The author</td><td>Hundreds of students, admins</td></tr>
+            <tr><td>Bad input?</td><td>"I will type it right"</td><td>Validated, clear error</td></tr>
+            <tr><td>How long does it live?</td><td>Until the assignment is graded</td><td>Years, many releases</td></tr>
+            <tr><td>Who changes it?</td><td>The author</td><td>People who never met the author</td></tr>
+            <tr><td>How do we know it works?</td><td>"It ran once"</td><td>Automated tests, reviews</td></tr>
+            <tr><td>Where are the rules written?</td><td>In one head</td><td>Requirements, docs, tests</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The extra lines on the right are not "bureaucracy": each one answers a question that a user, a tester or a future maintainer will ask. That is the ×3 of Brooks's grid in miniature.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: HISTORY -->
+<section class="slide" data-title="The software crisis" data-topic="A short history: the software crisis and the birth of the discipline">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · A short history</p>
+    <h2 class="mb-2">The software crisis and the birth of the discipline</h2>
+<pre class="mermaid">
+timeline
+  section Crisis
+    1960s : Hardware gets cheaper, programs get huge
+          : Projects late, over budget, unreliable
+    1968 : NATO conference in Garmisch names the field software engineering
+  section Discipline
+    1970 : Royce describes staged development
+    1975 : Brooks, The Mythical Man-Month
+    1986 : Brooks, No Silver Bullet
+  section Iterative era
+    2001 : Manifesto for Agile Software Development
+    2009 : DevOps movement starts
+  section Today
+    2024 : SWEBOK Guide v4.0
+         : AI-assisted coding goes mainstream
+</pre>
+    <div class="row g-3 mt-1">
+      <div class="col-lg-8">
+        <ul class="step-list small mb-0">
+          <li>In the 1960s computers became powerful enough for large systems (operating systems, airline booking, defence), and projects failed in ways nobody had planned for: this became known as the <strong>software crisis</strong>.</li>
+          <li>The <strong>1968 NATO conference</strong> chose the provocative title "Software Engineering": building software should rest on the theory and discipline that other engineering fields already had.</li>
+          <li>Each generation since then found new answers: structured programming, process models, object orientation, agile, DevOps, cloud. The crisis never fully ended, because systems grew as fast as our methods improved; the failures in Topic 8 all happened after 1985.</li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <div class="alert alert-secondary small mb-0"><i class="bi bi-book"></i> SWEBOK Guide v4.0 (IEEE Computer Society, 2024) maps what the discipline knows today; Topic 9 uses it as the map of this course.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 3: ESSENTIAL DIFFICULTIES -->
+<section class="slide" data-title="Brooks's essential difficulties" data-topic="Essential difficulties: complexity, conformity, changeability, invisibility (Brooks)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Essential difficulties</p>
+    <h2 class="mb-3">Why there is no silver bullet: four essential difficulties</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 340" role="img" aria-label="Four quadrants: complexity, conformity, changeability, invisibility, each with an ITC Club Hub example and the practice that manages it; accidental difficulties below">
+          <rect x="10" y="10" width="300" height="130" rx="12" class="f-pri"/>
+          <text x="24" y="36" class="f-txt-b">Complexity</text>
+          <text x="24" y="58" class="f-txt-s">No two parts alike; states multiply.</text>
+          <text x="24" y="76" class="f-txt-s">Club Hub: 5 rules × 4 roles × dates</text>
+          <text x="24" y="94" class="f-txt-s">and times, all interacting.</text>
+          <text x="24" y="122" class="f-mut">managed by: modules, abstraction, tests</text>
+          <rect x="330" y="10" width="300" height="130" rx="12" class="f-info"/>
+          <text x="372" y="36" class="f-txt-b">Conformity</text>
+          <text x="372" y="58" class="f-txt-s">Must fit rules invented by others:</text>
+          <text x="372" y="76" class="f-txt-s">laws, policies, other systems.</text>
+          <text x="372" y="94" class="f-txt-s">Club Hub: student ID format, rooms.</text>
+          <text x="372" y="122" class="f-mut">managed by: clear interfaces, adapters</text>
+          <rect x="10" y="150" width="300" height="130" rx="12" class="f-warn"/>
+          <text x="24" y="176" class="f-txt-b">Changeability</text>
+          <text x="24" y="198" class="f-txt-s">Useful software is asked to change,</text>
+          <text x="24" y="216" class="f-txt-s">and it looks cheap to change.</text>
+          <text x="24" y="234" class="f-txt-s">Club Hub: waiting list, new report.</text>
+          <text x="24" y="262" class="f-mut">managed by: version control, tests, small steps</text>
+          <rect x="330" y="150" width="300" height="130" rx="12" class="f-suc"/>
+          <text x="372" y="176" class="f-txt-b">Invisibility</text>
+          <text x="372" y="198" class="f-txt-s">Software has no natural picture:</text>
+          <text x="372" y="216" class="f-txt-s">you cannot see a design by looking.</text>
+          <text x="372" y="234" class="f-txt-s">Club Hub: where is the capacity rule?</text>
+          <text x="372" y="262" class="f-mut">managed by: UML models, docs, code review</text>
+          <circle cx="320" cy="145" r="44" class="f-box2"/>
+          <text x="320" y="142" text-anchor="middle" class="f-txt-b">Essential</text>
+          <text x="320" y="158" text-anchor="middle" class="f-mut">in the problem</text>
+          <rect x="10" y="292" width="620" height="42" rx="10" class="f-dan"/>
+          <text x="320" y="309" text-anchor="middle" class="f-txt-s"><tspan font-weight="600">Accidental</tspan>: slow builds, low-level languages, poor tools, manual deployment.</text>
+          <text x="320" y="325" text-anchor="middle" class="f-txt-s">Better tools remove accidental difficulties; essential ones can only be managed.</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>Brooks, <strong>No Silver Bullet (1986)</strong>: the hard part of software is the <em>essence</em>, the concepts and their relations, not the <em>accidents</em> of writing them down in a language on a machine.</li>
+          <li>High-level languages, time-sharing and IDEs removed large accidental difficulties. No single new tool can make the essence ten times easier: hence "no silver bullet".</li>
+          <li>Each essential difficulty has practices that <strong>manage</strong> it; they are the chapters of this course (UML for invisibility, requirements for conformity, tests and version control for changeability).</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Common mistake:</strong> expecting a new framework or an AI assistant to remove the hard part. They speed up typing; they do not decide what the capacity rule should be.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 3 cont.: CHANGEABILITY CODE -->
+<section class="slide" data-title="Changeability in C++">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Essential difficulties</p>
+    <h2 class="mb-3">Worked example: an innocent change silently breaks a caller</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-cpp">using Clock = std::chrono::system_clock;
+
+// Week 3, Dara writes: whole HOURS until the event starts
+int timeUntilStart(const Event&amp; e, Clock::time_point now) {
+    return std::chrono::duration_cast&lt;std::chrono::hours&gt;(
+        e.start() - now).count();
+}
+
+// Week 3, Sokha uses it in RegistrationService::cancel
+if (timeUntilStart(event, now) &lt; 24) {
+    throw std::runtime_error("cancellation closes 24 h before start");
+}
+
+// Week 9, Dara needs minutes for reminders and "improves" it
+int timeUntilStart(const Event&amp; e, Clock::time_point now) {
+    return std::chrono::duration_cast&lt;std::chrono::minutes&gt;(
+        e.start() - now).count();
+}
+// It still compiles and no test covers the 24-hour rule.
+// Cancelling now closes 24 MINUTES before the start.</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-cpp">// Fix: let the type carry the unit
+std::chrono::minutes timeUntilStart(
+    const Event&amp; e, Clock::time_point now) {
+    return std::chrono::duration_cast&lt;
+        std::chrono::minutes&gt;(e.start() - now);
+}
+
+// the caller compares durations, not raw ints
+using namespace std::chrono_literals;
+if (timeUntilStart(event, now) &lt; 24h) {
+    throw std::runtime_error("cancellation closed");
+}</code></pre>
+        <ul class="step-list small mt-3">
+          <li>Both versions of <code>int timeUntilStart</code> have the same signature, so the compiler cannot warn: the <strong>meaning</strong> changed, not the shape.</li>
+          <li>With <code>std::chrono::minutes</code> the comparison with <code>24h</code> converts units correctly, and passing a plain <code>int</code> no longer compiles.</li>
+          <li>The second safety net is a unit test for the business rule "cancellation closes 24 hours before the start" (Chapter 09).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 4: SCALE -->
+<section class="slide" data-title="Communication paths" data-topic="Scale: from a single developer to large teams, and the cost of communication">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Scale</p>
+    <h2 class="mb-3">From one developer to a team: communication paths grow as n(n-1)/2</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+xychart-beta
+  title "Communication paths = n(n-1)/2"
+  x-axis "Team size n" [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15]
+  y-axis "Paths" 0 --> 110
+  bar [1, 3, 6, 10, 15, 21, 28, 36, 45, 66, 105]
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-2">Every pair of people who may need to agree on something is one path. With <em>n</em> people there are <em>n</em>(<em>n</em>-1)/2 pairs.</p>
+<pre><code class="language-plaintext">n =  5 :  5 × 4 / 2  =    10 paths
+n = 10 : 10 × 9 / 2  =    45 paths   (×4.5)
+n = 50 : 50 × 49 / 2 = 1 225 paths   (×122)
+
+Club Hub team of 5 + the client (TA) = 6
+       6 × 5 / 2 = 15 paths</code></pre>
+        <ul class="step-list small mt-3">
+          <li>People grow linearly, paths grow quadratically: doubling the team from 5 to 10 multiplies the paths by 4.5.</li>
+          <li><strong>Brooks's law</strong> (The Mythical Man-Month, 1975): adding people to a late project makes it later, because newcomers need training and add paths.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 4 cont.: WHAT CHANGES WITH SCALE -->
+<section class="slide" data-title="What changes with scale">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Scale</p>
+    <h2 class="mb-3">What changes when the team grows</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Scale</th><th>Paths</th><th>How knowledge moves</th><th>Practices that become necessary</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Solo</strong> (1)</td><td>0</td><td>In one head</td><td>Version control, so that "yesterday's you" can be recovered</td></tr>
+            <tr><td><strong>Team</strong> (4-9)</td><td>6-36</td><td>Conversation, a shared board, pull requests</td><td>Team charter, backlog, code review, one build command, CI</td></tr>
+            <tr><td><strong>Team of teams</strong> (20-100)</td><td>190-4 950</td><td>Documents, interfaces, meetings of representatives</td><td>Architecture with clear module boundaries, written requirements, release planning</td></tr>
+            <tr><td><strong>Organisation</strong> (1 000+)</td><td>~500 000</td><td>Standards, platforms, internal tools</td><td>Processes, platform teams, automated compliance checks, incident management</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Large organisations do not let every pair talk. They <strong>cut paths</strong>: small teams (often 5 to 9 people) that talk to each other through well-defined interfaces, both in the code (modules, APIs) and in the organisation (one contact per team).</div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card h-100"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-people"></i> Worked example: a sixth member in week 11</h6>
+          <p class="mb-2">A Club Hub team of 5 is behind in Sprint 2 and asks for one more student.</p>
+          <ul class="mb-2">
+            <li>Paths inside the team: 10 → 15 (+50 %).</li>
+            <li>The newcomer needs about 3 days to read the code, build it and learn the rules; someone must answer questions during those days.</li>
+            <li>Sprint 2 ends in week 12: the help arrives when the sprint is nearly over.</li>
+          </ul>
+          <p class="mb-0"><strong>Better:</strong> cut scope (move a Should feature to later), pair two existing members on the blocking task, and keep the team at 5.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 5: COST OF CHANGE -->
+<section class="slide" data-title="Cost-of-change curve" data-topic="Changing requirements and the cost-of-change curve">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Changing requirements</p>
+    <h2 class="mb-3">The cost-of-change curve: the later a defect is found, the more it costs</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Relative cost to fix a defect by the phase in which it is found, on a log scale: 1 in requirements, 5 in design, 10 in code, 20 in test, 100 in operation; a flatter dashed curve for iterative delivery with automated tests">
+          <text x="340" y="16" text-anchor="middle" class="f-mut">Illustrative ratios after Boehm (1981); real values vary widely between projects</text>
+          <line x1="70" y1="250" x2="615" y2="250" class="f-line" marker-end="url(#arr)"/>
+          <line x1="70" y1="250" x2="70" y2="30" class="f-line" marker-end="url(#arr)"/>
+          <text x="22" y="140" text-anchor="middle" class="f-mut" transform="rotate(-90 22 140)">relative cost to fix (log scale)</text>
+          <text x="62" y="244" text-anchor="end" class="f-mut">1×</text>
+          <text x="62" y="149" text-anchor="end" class="f-mut">10×</text>
+          <text x="62" y="54" text-anchor="end" class="f-mut">100×</text>
+          <line x1="66" y1="145" x2="74" y2="145" class="f-line"/>
+          <line x1="66" y1="50" x2="74" y2="50" class="f-line"/>
+          <polyline points="120,240 220,174 320,145 420,116 540,50" class="f-line-d"/>
+          <polyline points="120,240 220,228 320,219 420,210 540,200" class="f-line-s f-dash"/>
+          <circle cx="120" cy="240" r="4" class="f-dan"/><circle cx="220" cy="174" r="4" class="f-dan"/><circle cx="320" cy="145" r="4" class="f-dan"/><circle cx="420" cy="116" r="4" class="f-dan"/><circle cx="540" cy="50" r="4" class="f-dan"/>
+          <text x="120" y="228" text-anchor="middle" class="f-txt-b">1×</text>
+          <text x="214" y="162" text-anchor="end" class="f-txt-b">5×</text>
+          <text x="314" y="133" text-anchor="end" class="f-txt-b">10×</text>
+          <text x="414" y="104" text-anchor="end" class="f-txt-b">20×</text>
+          <text x="530" y="46" text-anchor="end" class="f-txt-b">100× and more</text>
+          <text x="600" y="172" text-anchor="end" class="f-txt-s">small iterations, tests, CI:</text>
+          <text x="600" y="186" text-anchor="end" class="f-txt-s">flatter curve (Beck)</text>
+          <text x="120" y="268" text-anchor="middle" class="f-txt-s">Requirements</text>
+          <text x="220" y="268" text-anchor="middle" class="f-txt-s">Design</text>
+          <text x="320" y="268" text-anchor="middle" class="f-txt-s">Code</text>
+          <text x="420" y="268" text-anchor="middle" class="f-txt-s">Test</text>
+          <text x="540" y="268" text-anchor="middle" class="f-txt-s">Operation</text>
+          <text x="340" y="292" text-anchor="middle" class="f-mut">phase in which the defect is found</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-2">Why the curve rises: everything built on a wrong decision (design, code, tests, data, user habits) must be found and redone.</p>
+<pre><code class="language-plaintext">Club Hub, rule misunderstood:
+  client means "cancel up to 24 h before"
+  team writes "cancel up to 2 h before"
+
+Found in a requirements review:
+  fix one sentence                   0.5 h
+Found after release:
+  fix code + tests                   3.0 h
+  rebuild, re-release                1.0 h
+  find and undo late cancellations   3.0 h
+  apologise to 4 clubs               1.0 h
+                                     -----
+                                     8.0 h
+Cost-of-change ratio: 8.0 / 0.5 = 16×</code></pre>
+        <div class="alert alert-success small mt-3 mb-0"><i class="bi bi-check2-circle"></i> Two answers: find defects early (reviews, prototypes, acceptance criteria) and keep late change cheap (small releases, automated tests, CI).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 5 cont.: HANDLING CHANGE -->
+<section class="slide" data-title="Handling requirement changes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Changing requirements</p>
+    <h2 class="mb-3">Requirements will change: decide changes instead of discovering them</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mermaid">
+flowchart LR
+  R["Change request&lt;br/&gt;CR-001"] --> I["Impact analysis&lt;br/&gt;stories, code, tests"]
+  I --> D{"Product Owner&lt;br/&gt;and client decide"}
+  D -->|accept| B["Update backlog,&lt;br/&gt;requirements, tests"]
+  D -->|defer| L["Later release"]
+  D -->|reject| X["Record the reason"]
+</pre>
+        <table class="table table-sm table-bordered small mt-3 mb-0">
+          <thead class="table-active"><tr><th>Why requirements change</th><th>Club Hub example</th></tr></thead>
+          <tbody>
+            <tr><td>Users see the product and learn what they want</td><td>"Can we have a waiting list?"</td></tr>
+            <tr><td>The environment changes</td><td>New rule: rooms above 50 people need a booking</td></tr>
+            <tr><td>A misunderstanding is discovered</td><td>"Capacity" meant seats, not registrations</td></tr>
+            <tr><td>Priorities shift</td><td>The monthly report is needed before the midterm</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-markdown">## CR-001 · Waiting list when an event is full
+Requested by: Club leader, Robotics Club   Date: 2026-11-04
+Description: when capacity is reached, further students join a
+  waiting list; a cancellation promotes the first one waiting.
+Reason: popular workshops fill in minutes; seats freed by
+  cancellations stay empty.
+Impact:
+  - Requirements: new status RegistrationStatus::Waitlisted
+  - Code: RegistrationService::registerStudent, cancel
+  - Tests: 4 new cases (full, promote, cancel waitlisted, order)
+  - Effort: about 6 h; Sprint 2 has 4 h of slack
+Decision (PO + client, 2026-11-05): ACCEPT for Sprint 2,
+  drop "export report as PDF" (Could) to make room.</code></pre>
+        <div class="alert alert-info small mt-3 mb-0"><i class="bi bi-lightbulb"></i> Change is not the enemy; <strong>unmanaged</strong> change is. A change request makes the cost visible before anyone says yes. Chapter 05 covers requirements, Chapter 10 change impact analysis.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 6: RELIABILITY, SECURITY, SAFETY -->
+<section class="slide" data-title="Reliability, security, safety" data-topic="Reliability, security and safety expectations of modern software">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Reliability, security and safety</p>
+    <h2 class="mb-3">What users expect today: it works, it is safe from attackers, it harms no one</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 290" role="img" aria-label="Three columns: reliability asks does it keep working, security asks can it resist attackers, safety asks can it harm people; each with properties, an ITC Club Hub example and high-stakes domains">
+          <rect x="10" y="10" width="200" height="248" rx="12" class="f-pri"/>
+          <text x="110" y="36" text-anchor="middle" class="f-txt-b">Reliability</text>
+          <text x="110" y="54" text-anchor="middle" class="f-mut">Does it keep working?</text>
+          <text x="24" y="82" class="f-txt-s">• availability (uptime)</text>
+          <text x="24" y="100" class="f-txt-s">• fault tolerance, recovery</text>
+          <text x="24" y="118" class="f-txt-s">• correct results under load</text>
+          <text x="24" y="136" class="f-txt-s">• measured: % uptime, MTBF</text>
+          <line x1="24" y1="152" x2="196" y2="152" class="f-line f-dash"/>
+          <text x="24" y="172" class="f-txt-s" style="font-weight:600">Club Hub</text>
+          <text x="24" y="188" class="f-txt-s">registration must stay open</text>
+          <text x="24" y="204" class="f-txt-s">when a popular event opens</text>
+          <text x="24" y="228" class="f-txt-s" style="font-weight:600">High stakes</text>
+          <text x="24" y="244" class="f-txt-s">payments, telecom, cloud</text>
+          <rect x="220" y="10" width="200" height="248" rx="12" class="f-warn"/>
+          <text x="320" y="36" text-anchor="middle" class="f-txt-b">Security</text>
+          <text x="320" y="54" text-anchor="middle" class="f-mut">Can it resist attackers?</text>
+          <text x="234" y="82" class="f-txt-s">• confidentiality of data</text>
+          <text x="234" y="100" class="f-txt-s">• integrity: no tampering</text>
+          <text x="234" y="118" class="f-txt-s">• authenticity, accountability</text>
+          <text x="234" y="136" class="f-txt-s">• never trust input</text>
+          <line x1="234" y1="152" x2="406" y2="152" class="f-line f-dash"/>
+          <text x="234" y="172" class="f-txt-s" style="font-weight:600">Club Hub</text>
+          <text x="234" y="188" class="f-txt-s">student emails and phone</text>
+          <text x="234" y="204" class="f-txt-s">numbers must not leak</text>
+          <text x="234" y="228" class="f-txt-s" style="font-weight:600">High stakes</text>
+          <text x="234" y="244" class="f-txt-s">banking, health records</text>
+          <rect x="430" y="10" width="200" height="248" rx="12" class="f-dan"/>
+          <text x="530" y="36" text-anchor="middle" class="f-txt-b">Safety</text>
+          <text x="530" y="54" text-anchor="middle" class="f-mut">Can it harm people?</text>
+          <text x="444" y="82" class="f-txt-s">• hazards identified first</text>
+          <text x="444" y="100" class="f-txt-s">• fail-safe states</text>
+          <text x="444" y="118" class="f-txt-s">• interlocks, independent review</text>
+          <text x="444" y="136" class="f-txt-s">• domain safety standards</text>
+          <line x1="444" y1="152" x2="616" y2="152" class="f-line f-dash"/>
+          <text x="444" y="172" class="f-txt-s" style="font-weight:600">Club Hub</text>
+          <text x="444" y="188" class="f-txt-s">low, but a wrong capacity</text>
+          <text x="444" y="204" class="f-txt-s">can overcrowd a room</text>
+          <text x="444" y="228" class="f-txt-s" style="font-weight:600">High stakes</text>
+          <text x="444" y="244" class="f-txt-s">medical devices, cars, aircraft</text>
+          <text x="320" y="280" text-anchor="middle" class="f-mut">ISO/IEC 25010:2023 lists reliability, security and (new in this edition) safety as product quality characteristics</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Availability</th><th>Downtime allowed per year</th></tr></thead>
+          <tbody>
+            <tr><td>99 %</td><td>3.65 days</td></tr>
+            <tr><td>99.9 % ("three nines")</td><td>8.76 hours</td></tr>
+            <tr><td>99.99 %</td><td>52.6 minutes</td></tr>
+            <tr><td>99.999 %</td><td>5.26 minutes</td></tr>
+          </tbody>
+        </table>
+<pre><code class="language-plaintext">1 year = 365 × 24 = 8 760 h
+99.9 %  ->  0.001 × 8 760 h = 8.76 h down</code></pre>
+        <ul class="step-list small mt-3 mb-0">
+          <li>Each extra nine costs far more than the last: redundancy, monitoring, people on call.</li>
+          <li>Club Hub does not need five nines; it needs its <em>rules</em> to be right and its <em>personal data</em> to stay private. Choosing the right targets is Chapter 02.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 6 cont.: DEFENSIVE INPUT -->
+<section class="slide" data-title="Never trust input">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Reliability, security and safety</p>
+    <h2 class="mb-3">Worked example: reliable and secure code starts with input it does not trust</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre><code class="language-cpp">#include &lt;charconv&gt;
+#include &lt;optional&gt;
+#include &lt;string_view&gt;
+
+// The capacity column comes from events.csv, which people edit by hand.
+// Reliability: never crash on bad data.
+// Security: never trust input; reject anything unexpected.
+std::optional&lt;int&gt; parseCapacity(std::string_view text) {
+    int value = 0;
+    const char* first = text.data();
+    const char* last = text.data() + text.size();
+    auto [ptr, ec] = std::from_chars(first, last, value);
+    if (ec != std::errc{} || ptr != last) return std::nullopt;
+    if (value &lt; 1 || value &gt; 500) return std::nullopt;
+    return value;
+}
+
+// caller decides what "no value" means: skip the row and log it
+if (auto cap = parseCapacity(fields[4])) {
+    events.push_back(Event{/* ... */ *cap});
+} else {
+    log.warn("events.csv line {}: bad capacity", lineNo);
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Input text</th><th>Result</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><code>"30"</code></td><td>30</td><td>valid</td></tr>
+            <tr><td><code>"30 "</code></td><td>no value</td><td>trailing character</td></tr>
+            <tr><td><code>"abc"</code></td><td>no value</td><td>not a number</td></tr>
+            <tr><td><code>"-5"</code></td><td>no value</td><td>below 1</td></tr>
+            <tr><td><code>"501"</code></td><td>no value</td><td>above the largest hall</td></tr>
+            <tr><td><code>"99999999999"</code></td><td>no value</td><td>does not fit in <code>int</code></td></tr>
+            <tr><td><code>""</code></td><td>no value</td><td>empty field</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <code>std::stoi("30abc")</code> returns 30 and throws on <code>"abc"</code>; <code>std::atoi</code> returns 0 for garbage. Both hide bad data. <code>std::from_chars</code> reports exactly how much it parsed.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 7: LEGACY AND INTEGRATION -->
+<section class="slide" data-title="Legacy systems and integration" data-topic="Legacy systems, integration and technical debt">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Legacy, integration, technical debt</p>
+    <h2 class="mb-3">No system starts alone: legacy systems and integration</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 290" role="img" aria-label="ITC Club Hub core in the centre, connected to a legacy student information system, the institute login, an email and SMS gateway, spreadsheet reports and future web and mobile clients">
+          <rect x="235" y="115" width="170" height="64" rx="12" class="f-pri"/>
+          <text x="320" y="142" text-anchor="middle" class="f-txt-b">ITC Club Hub core</text>
+          <text x="320" y="162" text-anchor="middle" class="f-mut">C++20 · CSV/JSON files</text>
+          <rect x="240" y="10" width="160" height="52" rx="10" class="f-info"/>
+          <text x="320" y="32" text-anchor="middle" class="f-txt-b">Web and mobile</text>
+          <text x="320" y="50" text-anchor="middle" class="f-mut">clients (modelled only)</text>
+          <rect x="10" y="30" width="190" height="60" rx="10" class="f-warn"/>
+          <text x="105" y="54" text-anchor="middle" class="f-txt-b">Student information</text>
+          <text x="105" y="72" text-anchor="middle" class="f-mut">legacy system · nightly CSV</text>
+          <rect x="10" y="200" width="190" height="60" rx="10" class="f-box2"/>
+          <text x="105" y="224" text-anchor="middle" class="f-txt-b">Institute login</text>
+          <text x="105" y="242" text-anchor="middle" class="f-mut">someone else's rules</text>
+          <rect x="440" y="30" width="190" height="60" rx="10" class="f-box2"/>
+          <text x="535" y="54" text-anchor="middle" class="f-txt-b">Email / SMS gateway</text>
+          <text x="535" y="72" text-anchor="middle" class="f-mut">reminders · rate limits</text>
+          <rect x="440" y="200" width="190" height="60" rx="10" class="f-box2"/>
+          <text x="535" y="224" text-anchor="middle" class="f-txt-b">Spreadsheet reports</text>
+          <text x="535" y="242" text-anchor="middle" class="f-mut">admins expect CSV</text>
+          <line x1="320" y1="62" x2="320" y2="111" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="200" y1="72" x2="232" y2="122" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="200" y1="218" x2="232" y2="172" class="f-line f-dash" marker-start="url(#arr)"/>
+          <line x1="405" y1="122" x2="437" y2="72" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="405" y1="172" x2="437" y2="218" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="320" y="282" text-anchor="middle" class="f-mut">Every dashed arrow is an interface you do not fully control: agree the format, the contract and who may change it</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>legacy system</strong> is one that still does valuable work but is hard to change: old technology, missing documentation, original authors gone. It cannot simply be switched off.</li>
+          <li><strong>Integration</strong> is where conformity bites: the other system decides the format of a student ID, the date format in a CSV export or the number of emails per hour.</li>
+          <li>Typical integration failures: a field changes type, a date arrives as <code>03/11/2026</code> (3 November or 11 March?), an export silently drops rows, the other side is down.</li>
+          <li>Defence: an <strong>adapter</strong> per external system, validated input (previous slide), and a written interface agreement with an owner and a version.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 7 cont.: TECHNICAL DEBT CURVE -->
+<section class="slide" data-title="Technical debt">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Legacy, integration, technical debt</p>
+    <h2 class="mb-3">Technical debt: a shortcut today, interest on every change tomorrow</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 280" role="img" aria-label="Effort per new feature over time: a clean design stays flat; code with technical debt is cheaper at first, then rises; the gap is interest; refactoring repays the principal and brings effort back down">
+          <text x="340" y="16" text-anchor="middle" class="f-mut">Metaphor: Ward Cunningham (1992)</text>
+          <line x1="60" y1="240" x2="620" y2="240" class="f-line" marker-end="url(#arr)"/>
+          <line x1="60" y1="240" x2="60" y2="26" class="f-line" marker-end="url(#arr)"/>
+          <text x="22" y="135" text-anchor="middle" class="f-mut" transform="rotate(-90 22 135)">effort per new feature</text>
+          <text x="340" y="262" text-anchor="middle" class="f-mut">time (sprints, releases)</text>
+          <polygon points="205,188 260,172 360,135 460,100 560,62 600,48 600,172 460,176 360,180 260,186" class="f-dan" style="stroke:none"/>
+          <polyline points="60,195 600,172" class="f-line-s"/>
+          <polyline points="60,215 160,200 260,172 360,135 460,100 560,62 600,48" class="f-line-d"/>
+          <polyline points="360,135 380,184 600,176" class="f-line-p f-dash" marker-end="url(#arr-p)"/>
+          <text x="66" y="185" class="f-txt-s">clean design</text>
+          <text x="70" y="230" class="f-txt-s">shortcut: faster at first</text>
+          <text x="500" y="130" text-anchor="middle" class="f-txt-b">interest</text>
+          <text x="500" y="146" text-anchor="middle" class="f-txt-s">extra effort on every change</text>
+          <text x="390" y="206" class="f-txt-s">refactor: repay the principal</text>
+          <text x="560" y="40" text-anchor="end" class="f-txt-s">keep borrowing</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Technical debt</strong>: the future cost of a quick-and-dirty solution chosen today. The <em>principal</em> is the work needed to clean it up; the <em>interest</em> is the extra effort every later change pays while it stays.</li>
+          <li>Debt can be a good decision (ship the demo on Friday) if it is <strong>deliberate, recorded and repaid</strong>. Unnoticed debt is the dangerous kind.</li>
+          <li>Forms: duplicated code, missing tests, hard-coded values, outdated dependencies, no documentation, "temporary" workarounds.</li>
+          <li>Legacy systems are often systems whose debt was never repaid.</li>
+        </ul>
+        <div class="alert alert-secondary small mb-0"><i class="bi bi-journal-check"></i> Record debt where the team sees it: a GitHub issue labelled <code>tech-debt</code> with the principal (estimate) and the interest (what it slows down).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 7 cont.: TECHNICAL DEBT CODE -->
+<section class="slide" data-title="Technical debt in C++">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Legacy, integration, technical debt</p>
+    <h2 class="mb-3">Worked example: copy-pasted validation becomes debt</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-cpp">// Sprint 1: quick and it works
+void RegistrationService::registerStudent(const Student&amp; s,
+                                          const Event&amp; e) {
+    if (s.email().find('@') == std::string::npos) {
+        throw std::invalid_argument("invalid email");
+    }
+    // ... register the student for e
+}
+
+// Sprint 2: copy, paste, adjust a little
+void ClubService::addMember(const Student&amp; s, Club&amp; c) {
+    if (s.email().find('@') == std::string::npos ||
+        s.email().size() &gt; 100) {
+        throw std::invalid_argument("bad email");
+    }
+    // ... add s to c
+}
+// The two rules have already drifted apart: only one checks length.
+// Sprint 3: "accept institute addresses only" must be found and
+// changed in every copy. Miss one and the rule is half enforced.</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-cpp">// Repay: one rule, one place, one test
+namespace clubhub {
+
+[[nodiscard]] bool isValidEmail(std::string_view email) {
+    const auto at = email.find('@');
+    return at != std::string_view::npos &amp;&amp; at &gt; 0
+        &amp;&amp; at + 1 &lt; email.size() &amp;&amp; email.size() &lt;= 100;
+}
+
+void requireValidEmail(std::string_view email) {
+    if (!isValidEmail(email)) {
+        throw std::invalid_argument("invalid email");
+    }
+}
+
+}  // namespace clubhub
+// both services now call requireValidEmail(s.email())</code></pre>
+        <table class="table table-sm table-bordered small mt-3 mb-0">
+          <thead class="table-active"><tr><th>Per rule change</th><th>2 copies</th><th>1 function</th></tr></thead>
+          <tbody>
+            <tr><td>Places to edit</td><td>2 (if you find them)</td><td>1</td></tr>
+            <tr><td>Tests to update</td><td>2 sets, often none</td><td>1 set</td></tr>
+            <tr><td>Risk of a half-applied rule</td><td>high</td><td>none</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 8: FAILURE CASES TABLE -->
+<section class="slide" data-title="Four software failures" data-topic="Case studies of software failures (Therac-25, Ariane 5, Knight Capital, a recent outage)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Case studies of software failures</p>
+    <h2 class="mb-3">Four failures, four lessons</h2>
+    <table class="table table-sm table-bordered small mb-3">
+      <thead class="table-active"><tr><th style="width:12%">Case</th><th style="width:28%">What happened</th><th style="width:26%">Root cause</th><th style="width:12%">Essential difficulty</th><th style="width:22%">Practice that would have helped</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Therac-25</strong><br>1985-1987<br>radiation therapy</td><td>At least six patients received massive radiation overdoses; several died. The machine showed a cryptic "Malfunction" message and operators could simply continue.</td><td>A race condition when an operator edited the treatment quickly; hardware interlocks of earlier models had been removed and their job left to software reused from those models.</td><td>Complexity, invisibility</td><td>Independent safety analysis, hardware interlocks for hazards, concurrency testing, incident reporting and investigation (Chapters 03, 09).</td></tr>
+        <tr><td><strong>Ariane 5</strong><br>flight 501, 1996<br>rocket</td><td>About 37 seconds after lift-off the launcher veered off course and self-destructed on its maiden flight.</td><td>Inertial reference software reused from Ariane 4 converted a 64-bit float to a 16-bit integer; Ariane 5's larger values overflowed and both units shut down.</td><td>Conformity, changeability</td><td>Re-validate reused code against the new requirements, test with realistic flight data, handle conversion errors (Chapters 05, 09).</td></tr>
+        <tr><td><strong>Knight Capital</strong><br>1 August 2012<br>stock trading</td><td>In about 45 minutes the firm's trading system sent millions of unintended orders and lost about 440 million US dollars.</td><td>New code was deployed manually to 8 servers and missed one; a reused feature flag woke up old, dead code on that server.</td><td>Changeability, invisibility</td><td>Automated, verified deployment, removing dead code, never reusing flags, a tested kill switch (Chapters 08, 10).</td></tr>
+        <tr><td><strong>CrowdStrike</strong><br>19 July 2024<br>security software</td><td>A faulty content update to a Windows security agent crashed about 8.5 million computers; airlines, hospitals and banks stopped for hours to days.</td><td>A configuration file with an unexpected number of fields caused an out-of-bounds memory read in a kernel driver; the update went to all customers at once.</td><td>Complexity, conformity</td><td>Validate every input (even your own config), staged rollouts to a small group first, automatic rollback (Chapters 08, 09).</td></tr>
+      </tbody>
+    </table>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The pattern repeats: <strong>reused or changed code</strong> meets <strong>a situation nobody re-checked</strong>, and <strong>nothing stops the damage</strong> from spreading.</div></div>
+      <div class="col-md-6"><div class="alert alert-secondary small mb-0"><i class="bi bi-book"></i> Facts as widely reported by the official inquiry (Ariane 5), the regulator (Knight Capital: US SEC) and the vendor's own review (CrowdStrike); Therac-25 after Leveson and Turner (1993).</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 8 cont.: ARIANE 5 -->
+<section class="slide" data-title="Ariane 5 in C++">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Case studies of software failures</p>
+    <h2 class="mb-3">Ariane 5: from reused code to explosion, and the same bug in C++</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+<pre class="mermaid">
+flowchart TD
+  A["Ariane 4 alignment code reused&lt;br/&gt;still running after lift-off"] --> B["Ariane 5 flies faster:&lt;br/&gt;horizontal values much larger"]
+  B --> C["64-bit float to 16-bit&lt;br/&gt;signed integer overflows"]
+  C --> D["Unhandled Operand Error:&lt;br/&gt;backup and main unit shut down"]
+  D --> E["Diagnostic data read&lt;br/&gt;as flight data"]
+  E --> F["Full nozzle deflection at about 37 s:&lt;br/&gt;break-up and self-destruct"]
+</pre>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;limits&gt;
+#include &lt;optional&gt;
+
+// Ariane 4 assumption: the horizontal bias always fits in 16 bits
+std::int16_t toBias(double horizontalBias) {
+    // unchecked narrowing: undefined behaviour when out of range
+    return static_cast&lt;std::int16_t&gt;(horizontalBias);
+}
+// toBias(40000.0): 40000 is outside [-32768, 32767].
+// One MSVC x64 build printed -25536; another compiler may do anything.
+
+// Checked version: the caller must decide what to do
+std::optional&lt;std::int16_t&gt; toBiasChecked(double v) {
+    using L = std::numeric_limits&lt;std::int16_t&gt;;
+    if (!(v &gt;= L::min() &amp;&amp; v &lt;= L::max())) {
+        return std::nullopt;   // also rejects NaN
+    }
+    return static_cast&lt;std::int16_t&gt;(v);
+}</code></pre>
+        <div class="alert alert-warning small mt-3 mb-0"><i class="bi bi-exclamation-triangle"></i> The Ada code on Ariane did detect the overflow and raised an exception, but nobody handled it, because the analysis for Ariane 4 had shown the value could never be that large. The requirement changed; the code and its assumptions did not. <span class="text-secondary">(Ariane 501 Inquiry Board report, 1996)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 9: SWEBOK -->
+<section class="slide" data-title="SWEBOK knowledge areas" data-topic="The SWEBOK knowledge areas as a map of the discipline and of this course">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · SWEBOK knowledge areas</p>
+    <h2 class="mb-3">SWEBOK Guide v4.0: a map of the discipline and of this course</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+<pre class="mermaid">
+mindmap
+  root((SWEBOK Guide v4.0))
+    Build the product
+      Requirements · Ch 05
+      Architecture · Ch 02
+      Design · Ch 06
+      Models and methods · Ch 06
+      Construction · C++ labs
+      Testing · Ch 09
+    Run and evolve it
+      Operations · Ch 08
+      Maintenance · Ch 10
+      Configuration management · Ch 08
+    Organise the work
+      Process · Ch 04
+      Management · Ch 07
+      Quality · Ch 09
+      Economics · Ch 01
+    Act responsibly
+      Security · Ch 02, 03
+      Professional practice · Ch 03
+    Foundations
+      Computing, mathematical and engineering · prerequisites
+</pre>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small">
+          <li>The <strong>Software Engineering Body of Knowledge</strong> (IEEE Computer Society) describes what a software engineer with a few years of experience is expected to know.</li>
+          <li><strong>Version 4.0 (2024)</strong> has 18 knowledge areas: 15 engineering areas plus 3 foundations. New since v3: Software Architecture, Software Engineering Operations and Software Security.</li>
+          <li>This course touches every engineering area once, at survey level. The Software Engineering and IT Project Management courses go deeper into construction, design, management and economics.</li>
+          <li>Use the map when a topic feels isolated: it tells you where it belongs and which chapter treats it.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 10: ROLES -->
+<section class="slide" data-title="Roles in a software team" data-topic="Roles in a software team: developer, tester, business analyst, product owner, UX designer, DevOps engineer">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Roles in a software team</p>
+    <h2 class="mb-3">Roles in a software team: who does what around the product</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="The product increment in the centre, surrounded by product owner, business analyst, UX designer, scrum master, developer, tester and DevOps engineer; client and users on the left">
+          <line x1="95" y1="76" x2="248" y2="130" class="f-line"/>
+          <line x1="320" y1="66" x2="320" y2="110" class="f-line"/>
+          <line x1="545" y1="76" x2="392" y2="130" class="f-line"/>
+          <line x1="140" y1="150" x2="230" y2="150" class="f-line f-dash"/>
+          <line x1="500" y1="150" x2="410" y2="150" class="f-line"/>
+          <line x1="95" y1="224" x2="248" y2="170" class="f-line"/>
+          <line x1="320" y1="234" x2="320" y2="190" class="f-line"/>
+          <line x1="545" y1="224" x2="392" y2="170" class="f-line"/>
+          <ellipse cx="320" cy="150" rx="90" ry="40" class="f-pri"/>
+          <text x="320" y="146" text-anchor="middle" class="f-txt-b">ITC Club Hub</text>
+          <text x="320" y="164" text-anchor="middle" class="f-mut">product increment</text>
+          <rect x="20" y="20" width="150" height="56" rx="10" class="f-warn"/><text x="95" y="44" text-anchor="middle" class="f-txt-b">Product Owner</text><text x="95" y="62" text-anchor="middle" class="f-mut">what, in which order</text>
+          <rect x="245" y="10" width="150" height="56" rx="10" class="f-info"/><text x="320" y="34" text-anchor="middle" class="f-txt-b">Business analyst</text><text x="320" y="52" text-anchor="middle" class="f-mut">requirements, rules</text>
+          <rect x="470" y="20" width="150" height="56" rx="10" class="f-info"/><text x="545" y="44" text-anchor="middle" class="f-txt-b">UX designer</text><text x="545" y="62" text-anchor="middle" class="f-mut">flows, screens, usability</text>
+          <rect x="10" y="122" width="130" height="56" rx="10" class="f-box2"/><text x="75" y="146" text-anchor="middle" class="f-txt-b">Client, users</text><text x="75" y="164" text-anchor="middle" class="f-mut">needs, feedback</text>
+          <rect x="500" y="122" width="130" height="56" rx="10" class="f-warn"/><text x="565" y="146" text-anchor="middle" class="f-txt-b">Scrum Master</text><text x="565" y="164" text-anchor="middle" class="f-mut">process, blockers</text>
+          <rect x="20" y="224" width="150" height="56" rx="10" class="f-suc"/><text x="95" y="248" text-anchor="middle" class="f-txt-b">Developer</text><text x="95" y="266" text-anchor="middle" class="f-mut">design, code, unit tests</text>
+          <rect x="245" y="234" width="150" height="56" rx="10" class="f-suc"/><text x="320" y="258" text-anchor="middle" class="f-txt-b">Tester</text><text x="320" y="276" text-anchor="middle" class="f-mut">test design, defects</text>
+          <rect x="470" y="224" width="150" height="56" rx="10" class="f-suc"/><text x="545" y="248" text-anchor="middle" class="f-txt-b">DevOps engineer</text><text x="545" y="266" text-anchor="middle" class="f-mut">build, CI, deploy, run</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Role</th><th>Main output</th><th>Ch.</th></tr></thead>
+          <tbody>
+            <tr><td>Product Owner</td><td>Ordered product backlog, acceptance decisions</td><td>07</td></tr>
+            <tr><td>Business analyst</td><td>Requirements, business rules, SRS</td><td>05</td></tr>
+            <tr><td>UX designer</td><td>User flows, wireframes, usability checks</td><td>02</td></tr>
+            <tr><td>Developer</td><td>Design, code, unit tests, reviews</td><td>06</td></tr>
+            <tr><td>Tester</td><td>Test cases, defect reports, quality view</td><td>09</td></tr>
+            <tr><td>DevOps engineer</td><td>Build, CI/CD pipeline, monitoring</td><td>08</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> A role is a <strong>responsibility</strong>, not a person. In a Club Hub team of 5, everyone develops, one student is Product Owner, the Scrum Master rotates each sprint, and the other roles are shared hats.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 10 cont.: TEAM CHARTER -->
+<section class="slide" data-title="Team charter example">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Roles in a software team</p>
+    <h2 class="mb-3">Worked example: a team charter makes roles and agreements explicit</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Team charter · Angkor Coders (v1.0, 2026-10-02)
+
+## Members and roles
+| Member     | Role (Sprint 1) | Also covers          | GitHub      |
+|------------|-----------------|----------------------|-------------|
+| Chan Dara  | Product Owner   | business analysis    | @chandara   |
+| Sok Sokha  | Scrum Master    | testing              | @soksokha   |
+| Heng Vanna | Developer       | DevOps: build, CI    | @hvanna     |
+| Keo Malis  | Developer       | UX sketches          | @keomalis   |
+| Lim Piseth | Developer       | testing              | @lpiseth    |
+
+## Working agreements
+- Stand-up Mon/Wed/Fri 12:30, 10 minutes, same channel.
+- Every change goes through a pull request with one review.
+- Done = it builds, tests pass, README updated.
+
+## Communication channels
+- Chat: team group. Work items: GitHub Issues. Files: the repo.
+
+## Decision rules
+- Product questions: the Product Owner decides after listening.
+- Technical questions: consensus in 24 h, else majority vote.
+- Every decision goes into lab01/decisions.md with a date.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>team charter</strong> is a one-page agreement written by the team for the team: who is in it, who plays which role, how it works, talks and decides.</li>
+          <li>It answers the questions that otherwise cause conflict in week 10: "who was supposed to review this?", "why did you merge without asking?", "who decided that?".</li>
+          <li>Decision rules matter most: without them a team of 5 either argues forever or lets the loudest person decide.</li>
+          <li>It is a living document: revise it after each sprint retrospective and bump the version.</li>
+        </ul>
+        <div class="alert alert-success small mb-0"><i class="bi bi-flask"></i> Lab-01 Task 1: your team writes <code>lab01/team-charter.md</code> with exactly these sections.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Putting it together</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Version control from day one</h6>
+        <p class="card-text small mb-0">Every change, by every member, in Git with a clear message. It manages changeability and makes individual work visible.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Find defects where they are cheap</h6>
+        <p class="card-text small mb-0">Review requirements and designs before coding; write acceptance criteria. A sentence fixed in week 5 saves a release in week 12.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Let types and tests guard the rules</h6>
+        <p class="card-text small mb-0">Units in <code>std::chrono</code> types, checked conversions, <code>std::optional</code> for "no value", and one unit test per business rule.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Keep teams small, interfaces clear</h6>
+        <p class="card-text small mb-0">Cut communication paths with modules, a written charter and one contact per external party (the Product Owner for the client).</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Borrow technical debt on purpose</h6>
+        <p class="card-text small mb-0">Record every shortcut as a <code>tech-debt</code> issue and repay a little each sprint, before the interest dominates.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Re-check assumptions when reusing</h6>
+        <p class="card-text small mb-0">Reused code carries the assumptions of its old context (Ariane 5, Therac-25). Re-validate it against the new requirements and data.</p></div></div></div>
+    </div>
+    <div class="alert alert-danger small mt-3 mb-0"><i class="bi bi-x-octagon"></i> <strong>Common mistakes:</strong> coding before the problem is understood · "it works on my machine" as the test · one member doing all commits · adding people late instead of cutting scope · treating a new tool as a silver bullet · deploying by hand to "just one more server".</div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-01" data-topic="Lab-01">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Software engineering is a systematic, disciplined, quantifiable approach to developing, operating and maintaining software.</li><li class="list-group-item">A product costs about 9 times a program: it must be general, tested, documented and fit into a larger system.</li><li class="list-group-item">The term was popularised at the 1968 NATO conference as the answer to the software crisis.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Brooks's essential difficulties (complexity, conformity, changeability, invisibility) can be managed, never removed.</li><li class="list-group-item">Communication paths grow as n(n-1)/2: 10 for 5 people, 45 for 10, 1 225 for 50.</li><li class="list-group-item">The later a defect is found, the more it costs; find it early and keep late change cheap.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Reliability, security and safety are expectations, not extras; never trust input.</li><li class="list-group-item">Technical debt is borrowed time: record it, and repay it before the interest dominates.</li><li class="list-group-item">Failures (Therac-25, Ariane 5, Knight Capital, CrowdStrike) come from unchecked assumptions; roles and SWEBOK show who guards against them.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-01.html"><i class="bi bi-flask"></i> Open Lab-01: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../02-TypesOfApplications/Chapter-02.html">02 · Types of Applications</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/cmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/gherkin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 01';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'According to Brooks, turning a program into a programming systems product costs roughly how much more effort?',
+      a: ['The same effort', 'About twice', 'About three times', 'About nine times'], c: 3,
+      why: 'Making it a product (general, tested, documented) triples the effort and making it fit a system triples it again: 3 x 3 = 9.' },
+    { q: 'Which of these is an accidental difficulty rather than one of Brooks\'s four essential difficulties?',
+      a: ['Complexity', 'Conformity', 'Slow compilers and poor tools', 'Invisibility'], c: 2,
+      why: 'Slow tools are accidents of how we write software today and better tools remove them; the other three belong to the problem itself.' },
+    { q: 'Where was the term "software engineering" popularised as an answer to the software crisis?',
+      a: ['At the 1968 NATO conference in Garmisch', 'In the Agile Manifesto of 2001', 'In the first SWEBOK Guide', 'In the Ariane 5 inquiry report'], c: 0,
+      why: 'The 1968 NATO conference deliberately used the title "Software Engineering" to call for an engineering discipline for software.' },
+    { q: 'A team grows from 5 to 10 members. Using n(n-1)/2, how do the communication paths change?',
+      a: ['From 10 to 20', 'From 10 to 45', 'From 25 to 100', 'From 5 to 10'], c: 1,
+      why: '5 x 4 / 2 = 10 and 10 x 9 / 2 = 45: doubling the team multiplies the paths by 4.5.' },
+    { q: 'int timeUntilStart(...) used to return hours; a teammate changes it to return minutes, and the caller still checks "&lt; 24". Which change lets the compiler protect the caller?',
+      a: ['Add a comment saying the unit is now minutes', 'Return std::chrono::minutes and compare with 24h', 'Rename the variable in the caller', 'Return a double instead of an int'], c: 1,
+      why: 'With std::chrono types the unit is part of the type, so comparing with 24h converts correctly and a raw int no longer compiles.' },
+    { q: 'Why is it cheaper to find a misunderstood requirement in a review than after release?',
+      a: ['Reviews need no people', 'After release, design, code, tests, data and user habits built on it must be found and redone', 'Requirements may not change after coding starts', 'Released software cannot be changed at all'], c: 1,
+      why: 'The cost-of-change curve rises because more and more work is built on the wrong decision the later it is found.' },
+    { q: 'A service promises 99.9 % availability. About how much downtime per year does that allow?',
+      a: ['52.6 minutes', '8.76 hours', '3.65 days', '87.6 hours'], c: 1,
+      why: '0.1 % of 8 760 hours per year is 8.76 hours.' },
+    { q: 'The same email check is copy-pasted into registerStudent and addMember. In the technical debt metaphor, what is the interest?',
+      a: ['The time it took to write the first copy', 'The extra effort and risk on every later rule change, which must be made in every copy', 'The licence cost of the compiler', 'The memory used by the duplicated code'], c: 1,
+      why: 'Interest is what each later change pays while the shortcut stays; repaying the principal means extracting one isValidEmail function.' },
+    { q: 'What does static_cast&lt;std::int16_t&gt;(40000.0) have in common with the Ariane 5 failure?',
+      a: ['Nothing, 40000 fits in 16 bits', 'The value is outside [-32768, 32767], so the conversion overflows, like the horizontal bias did', 'It is slow, and Ariane 5 failed because of timing', 'It only drops the fractional part, which is harmless'], c: 1,
+      why: 'A 16-bit signed integer holds -32768 to 32767; converting a larger double is undefined behaviour in C++ and raised an unhandled Operand Error on Ariane 5.' },
+    { q: 'In an ITC Club Hub team, who represents the client and decides the order of the product backlog?',
+      a: ['The Scrum Master', 'The Product Owner', 'The tester', 'The DevOps engineer'], c: 1,
+      why: 'The Product Owner liaises with the client and orders the backlog; the Scrum Master looks after the process.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Introduction to Software Engineering course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/introduction-to-software-engineering/", "folders": ["01-SoftwareDevelopmentChallenges","02-TypesOfApplications","03-SoftwareEngineeringEthics","04-SoftwareDevelopmentProcesses","05-RequirementEngineering","06-UnifiedModelingLanguage","07-AgileSoftwareDevelopment","08-DevOpsPractices","09-TestingAndQualityAssurance","10-MaintenanceAndEvolution","11-EmergingTrends"], "open": ["/courses/introduction-to-software-engineering/01-SoftwareDevelopmentChallenges/Lab-01.html","/courses/introduction-to-software-engineering/02-TypesOfApplications/Lab-02.html","/courses/introduction-to-software-engineering/03-SoftwareEngineeringEthics/Lab-03.html","/courses/introduction-to-software-engineering/04-SoftwareDevelopmentProcesses/Lab-04.html","/courses/introduction-to-software-engineering/05-RequirementEngineering/Lab-05.html"], "hidden": ["/courses/introduction-to-software-engineering/06-UnifiedModelingLanguage/Lab-06.html","/courses/introduction-to-software-engineering/07-AgileSoftwareDevelopment/Lab-07.html","/courses/introduction-to-software-engineering/08-DevOpsPractices/Lab-08.html","/courses/introduction-to-software-engineering/09-TestingAndQualityAssurance/Lab-09.html","/courses/introduction-to-software-engineering/10-MaintenanceAndEvolution/Lab-10.html","/courses/introduction-to-software-engineering/11-EmergingTrends/Lab-11.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

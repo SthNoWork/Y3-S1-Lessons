@@ -1,0 +1,19 @@
+{
+  "title": "Introduction To Software Engineering: Midterm Shortcut (Exam Focus)",
+  "blueprint": "**Shortcut Guide (`Note.md`):** all **40 chapter quiz MCQs** (teacher-picked, inside the slides) plus the **Core** short-answer cards for Chapters 1 to 4.",
+  "links": [
+    { "label": "Course Overview", "path": "../overview.md" },
+    { "label": "Midterm: Full Guide", "path": "midterm-full.json" },
+    { "label": "Full Quiz Guide", "path": "../quiz.json" }
+  ],
+  "source": "../questions.json",
+  "filter": {
+    "week": [1, 2, 3, 4],
+    "any": [
+      { "bank": "quiz" },
+      { "bank": "study", "tag": ["core"] }
+    ]
+  },
+  "showRememberList": false,
+  "showCallouts": true
+}

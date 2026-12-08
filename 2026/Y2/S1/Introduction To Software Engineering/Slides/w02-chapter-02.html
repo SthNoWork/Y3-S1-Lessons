@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 02 · Types of Applications</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 02 · Types of Applications  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../01-SoftwareDevelopmentChallenges/Chapter-01.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 01</a>
+  <a href="Lab-02.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-02</a>
+  <span>Chapter 02 · Types of Applications</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Introduction to Software Engineering · Chapter 02</p>
+    <h1 class="display-3 fw-bold mb-3">Types of Applications</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Different kinds of software face different constraints. This chapter classifies applications and shows how the type of an application drives its architecture, its quality attributes and how it is delivered.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">ISO/IEC 25010:2023</span>
+      <span class="badge text-bg-primary fs-6">SWEBOK Guide v4.0</span>
+      <span class="badge text-bg-secondary fs-6">C++20 · HTTP · Mermaid</span>
+      <span class="badge text-bg-success fs-6">Case study: ITC Club Hub</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA (keep verbatim: filled from data-topic attributes by JS) -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Why the type of application matters">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">One problem, several kinds of users: why the type of application matters</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>In Lab-01 your team wrote the problem statement for <strong>ITC Club Hub</strong> and listed its stakeholders. Before we write requirements (Chapter 05) we must decide <em>what kind of software</em> it is.</li>
+          <li>Students use phones anywhere on campus; organisers check people in at the door of a room with weak Wi-Fi; administrators prepare reports on a desktop.</li>
+          <li>The <strong>type of application</strong> decides three things early: where the code runs (architecture), which qualities matter most (availability, speed, security...), and how the software reaches users (browser, app store, installer).</li>
+          <li>Changing the type late is expensive: it is close to a rewrite of the user-facing part.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> SWEBOK Guide v4.0 treats this under <em>Software Architecture</em> and <em>Software Quality</em>: architecture decisions are driven by quality requirements, not only by features.</div>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 245" role="img" aria-label="Three user groups (students on phones, organisers at the door, administrators on desktops) use one Club Hub core; the type of application answers three questions: where code runs, which qualities matter, how it is delivered">
+          <rect x="10" y="20" width="160" height="52" rx="10" class="f-info"/><text x="90" y="42" text-anchor="middle" class="f-txt-b">Students</text><text x="90" y="60" text-anchor="middle" class="f-mut">phones, anywhere</text>
+          <rect x="10" y="96" width="160" height="52" rx="10" class="f-warn"/><text x="90" y="118" text-anchor="middle" class="f-txt-b">Organisers</text><text x="90" y="136" text-anchor="middle" class="f-mut">door phone, poor Wi-Fi</text>
+          <rect x="10" y="172" width="160" height="52" rx="10" class="f-box2"/><text x="90" y="194" text-anchor="middle" class="f-txt-b">Administrators</text><text x="90" y="212" text-anchor="middle" class="f-mut">desktop browser, office</text>
+          <rect x="235" y="85" width="160" height="74" rx="12" class="f-pri"/><text x="315" y="115" text-anchor="middle" class="f-txt-b">ITC Club Hub</text><text x="315" y="134" text-anchor="middle" class="f-mut">one core: clubs, events,</text><text x="315" y="148" text-anchor="middle" class="f-mut">registrations, check-in</text>
+          <line x1="170" y1="46" x2="231" y2="108" class="f-line" marker-end="url(#arr)"/>
+          <line x1="170" y1="122" x2="231" y2="122" class="f-line" marker-end="url(#arr)"/>
+          <line x1="170" y1="198" x2="231" y2="136" class="f-line" marker-end="url(#arr)"/>
+          <rect x="450" y="20" width="182" height="52" rx="10" class="f-suc"/><text x="541" y="42" text-anchor="middle" class="f-txt-b">Where does code run?</text><text x="541" y="60" text-anchor="middle" class="f-mut">architecture, tiers</text>
+          <rect x="450" y="96" width="182" height="52" rx="10" class="f-suc"/><text x="541" y="118" text-anchor="middle" class="f-txt-b">Which qualities matter?</text><text x="541" y="136" text-anchor="middle" class="f-mut">availability, speed, security</text>
+          <rect x="450" y="172" width="182" height="52" rx="10" class="f-suc"/><text x="541" y="194" text-anchor="middle" class="f-txt-b">How is it delivered?</text><text x="541" y="212" text-anchor="middle" class="f-mut">browser, app store, installer</text>
+          <line x1="395" y1="108" x2="446" y2="46" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="395" y1="122" x2="446" y2="122" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="395" y1="136" x2="446" y2="198" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="420" y="238" text-anchor="middle" class="f-mut">the application type answers all three questions</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: SYSTEM VS APPLICATION SOFTWARE -->
+<section class="slide" data-title="System software vs application software" data-topic="System software versus application software">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">System software versus application software: the software stack</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>System software</strong> runs and manages the computer itself and offers services to other programs: firmware, the operating system kernel, device drivers, runtimes, compilers and utilities.</li>
+          <li><strong>Application software</strong> helps a person or an organisation do a task: chat, learning, banking, games, Club Hub.</li>
+          <li>Each layer only talks to the layer below through a defined interface: an application calls the OS through <em>system calls</em> (open a file, send a packet); the OS talks to hardware through drivers.</li>
+          <li>System software must be fast, small and extremely reliable, because every application above it depends on it. That is why it is mostly written in C, C++ and, more and more, Rust.</li>
+        </ul>
+        <div class="alert alert-secondary small mb-0"><i class="bi bi-cpu"></i> <strong>Firmware</strong> is software stored in a device's non-volatile memory (UEFI in a PC, the code in a washing machine or an ABS unit). It is the first code to run when power is applied.</div>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 290" role="img" aria-label="Software stack from bottom to top: hardware, firmware, operating system kernel with device drivers, runtimes and libraries, applications. Everything from firmware to runtimes is system software; the top layer is application software">
+          <rect x="160" y="12" width="468" height="46" rx="8" class="f-suc"/><text x="394" y="32" text-anchor="middle" class="f-txt-b">Applications</text><text x="394" y="49" text-anchor="middle" class="f-mut">Club Hub, Telegram, Moodle, a game, a word processor</text>
+          <rect x="160" y="66" width="468" height="46" rx="8" class="f-info"/><text x="394" y="86" text-anchor="middle" class="f-txt-b">Runtimes, libraries and utilities</text><text x="394" y="103" text-anchor="middle" class="f-mut">C++ standard library, JVM, browser engine, compilers, shell</text>
+          <rect x="160" y="120" width="306" height="46" rx="8" class="f-pri"/><text x="313" y="140" text-anchor="middle" class="f-txt-b">Operating system kernel</text><text x="313" y="157" text-anchor="middle" class="f-mut">processes, memory, files, network, security</text>
+          <rect x="474" y="120" width="154" height="46" rx="8" class="f-pri"/><text x="551" y="140" text-anchor="middle" class="f-txt-b">Device drivers</text><text x="551" y="157" text-anchor="middle" class="f-mut">Wi-Fi, GPU, printer</text>
+          <rect x="160" y="174" width="468" height="46" rx="8" class="f-warn"/><text x="394" y="194" text-anchor="middle" class="f-txt-b">Firmware</text><text x="394" y="211" text-anchor="middle" class="f-mut">UEFI or BIOS, SSD controller, microcontroller code</text>
+          <rect x="160" y="228" width="468" height="46" rx="8" class="f-box2"/><text x="394" y="248" text-anchor="middle" class="f-txt-b">Hardware</text><text x="394" y="265" text-anchor="middle" class="f-mut">CPU, memory, storage, sensors, network card</text>
+          <line x1="146" y1="14" x2="146" y2="56" class="f-line-s"/>
+          <text x="136" y="32" text-anchor="end" class="f-txt-b">Application</text><text x="136" y="49" text-anchor="end" class="f-txt-b">software</text>
+          <line x1="146" y1="68" x2="146" y2="218" class="f-line-p"/>
+          <text x="136" y="138" text-anchor="end" class="f-txt-b">System</text><text x="136" y="155" text-anchor="end" class="f-txt-b">software</text>
+          <text x="136" y="255" text-anchor="end" class="f-mut">not software</text>
+          <text x="20" y="190" class="f-mut">system calls go</text><text x="20" y="204" class="f-mut">down; results</text><text x="20" y="218" class="f-mut">come back up</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1 cont.: WHERE C++ IS USED -->
+<section class="slide" data-title="Where C++ is used">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Worked example: where C++ is used, and where other languages win</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Domain</th><th>Typical languages</th><th>Why that choice</th></tr></thead>
+          <tbody>
+            <tr class="table-success"><td>Embedded and firmware</td><td>C, C++, Rust</td><td>No OS or a tiny one, kilobytes of RAM, direct access to hardware registers, predictable timing.</td></tr>
+            <tr class="table-success"><td>Games and game engines</td><td>C++ (Unreal Engine), C# for Unity scripts</td><td>A frame must be ready every 16.7 ms; no garbage-collector pauses; control over memory layout.</td></tr>
+            <tr class="table-success"><td>Systems software</td><td>C, C++, Rust</td><td>Browsers, databases, compilers and OS components need speed and control of every byte.</td></tr>
+            <tr class="table-success"><td>Performance-critical libraries</td><td>C++ core, Python bindings</td><td>Machine-learning and image libraries run C++ underneath while users write Python on top.</td></tr>
+            <tr><td>Web front ends</td><td>JavaScript, TypeScript</td><td>The browser runs JavaScript; C++ only through WebAssembly for special cases.</td></tr>
+            <tr><td>Enterprise back ends</td><td>Java, C#, Go, Python</td><td>Big frameworks, fast development, memory safety through garbage collection.</td></tr>
+            <tr><td>Mobile apps</td><td>Kotlin, Swift, Dart</td><td>The platform SDKs and UI toolkits are built for these languages.</td></tr>
+            <tr><td>Data analysis and AI</td><td>Python, SQL, R</td><td>Productivity and libraries matter more than raw speed of your own code.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>C++ is chosen when you need <strong>zero-overhead abstractions</strong>, <strong>predictable timing</strong> and <strong>direct hardware access</strong>.</li>
+          <li>The price: memory safety is the programmer's job (use RAII, <code>std::vector</code>, <code>std::string</code>, smart pointers, no raw <code>new</code>/<code>delete</code>), builds are slower, and there are fewer ready-made web and mobile frameworks.</li>
+          <li>Most real products mix languages: a C++ engine with a scripting language on top, or a Java back end calling a C++ library.</li>
+        </ul>
+        <div class="alert alert-info small mb-2"><i class="bi bi-lightbulb"></i> <strong>Club Hub in this course:</strong> we implement the <em>core</em> (domain model and business rules) in C++20 with a command-line front end, and <em>model</em> the web and mobile front ends. A production team would probably pick a web stack for the front ends; the Software Engineering course builds one in Java.</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> "Which language is best?" has no answer without an application type and its quality attributes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: DESKTOP / WEB / MOBILE -->
+<section class="slide" data-title="Desktop, web and mobile" data-topic="Desktop, web (multi-page and single-page) and mobile (native, cross-platform, progressive web app) applications">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Desktop, web and mobile applications: where does the code run?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Desktop application</strong>: installed on the user's computer; interface, logic and often the data all run locally. Works offline and uses the full hardware. Updates need an installer or an update service. Examples: VS Code, a spreadsheet, most PC games.</li>
+          <li><strong>Web application</strong>: runs in a browser; nothing to install. The server holds the logic and the shared data, so one deployment updates every user at once. Needs a network. Examples: Moodle, web mail.</li>
+          <li><strong>Mobile application</strong>: installed on a phone, usually from an app store. Uses the camera, GPS and push notifications, keeps a local cache, and talks to a back-end API over a network that comes and goes. Examples: Telegram, a banking app.</li>
+          <li>Many products are all three at once, sharing one back end: Telegram has desktop, web and mobile clients.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Three columns. Desktop: user's PC runs interface, logic and data; an optional server gives updates. Web: the browser only shows pages; the web server runs logic and database over HTTPS. Mobile: the phone runs a native interface with local cache, camera and push; a back-end API holds shared data, connected by JSON over HTTPS that is sometimes offline">
+          <text x="110" y="20" text-anchor="middle" class="f-txt-b">Desktop</text>
+          <text x="320" y="20" text-anchor="middle" class="f-txt-b">Web</text>
+          <text x="530" y="20" text-anchor="middle" class="f-txt-b">Mobile</text>
+          <rect x="15" y="32" width="190" height="112" rx="10" class="f-suc"/>
+          <text x="110" y="54" text-anchor="middle" class="f-txt-s">User's PC (Windows, macOS)</text>
+          <text x="110" y="80" text-anchor="middle" class="f-txt-b">UI + logic + data</text>
+          <text x="110" y="102" text-anchor="middle" class="f-mut">installed program (.exe, .app)</text>
+          <text x="110" y="120" text-anchor="middle" class="f-mut">works offline, full hardware</text>
+          <rect x="225" y="32" width="190" height="112" rx="10" class="f-box2"/>
+          <text x="320" y="54" text-anchor="middle" class="f-txt-s">Browser on any device</text>
+          <text x="320" y="80" text-anchor="middle" class="f-txt-b">UI only</text>
+          <text x="320" y="102" text-anchor="middle" class="f-mut">HTML, CSS, JavaScript</text>
+          <text x="320" y="120" text-anchor="middle" class="f-mut">nothing to install</text>
+          <rect x="435" y="32" width="190" height="112" rx="10" class="f-suc"/>
+          <text x="530" y="54" text-anchor="middle" class="f-txt-s">Phone (Android, iOS)</text>
+          <text x="530" y="80" text-anchor="middle" class="f-txt-b">UI + local cache</text>
+          <text x="530" y="102" text-anchor="middle" class="f-mut">camera, GPS, push messages</text>
+          <text x="530" y="120" text-anchor="middle" class="f-mut">installed from an app store</text>
+          <line x1="110" y1="146" x2="110" y2="200" class="f-line f-dash" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="118" y="178" class="f-txt-s">updates, sync</text>
+          <line x1="320" y1="146" x2="320" y2="200" class="f-line-p" marker-start="url(#arr-p)" marker-end="url(#arr-p)"/>
+          <text x="328" y="170" class="f-txt-s">HTTPS: every</text><text x="328" y="184" class="f-txt-s">click, every page</text>
+          <line x1="530" y1="146" x2="530" y2="200" class="f-line-p f-dash" marker-start="url(#arr-p)" marker-end="url(#arr-p)"/>
+          <text x="538" y="170" class="f-txt-s">JSON over HTTPS,</text><text x="538" y="184" class="f-txt-s">sometimes offline</text>
+          <rect x="15" y="204" width="190" height="62" rx="10" class="f-box2"/>
+          <text x="110" y="230" text-anchor="middle" class="f-txt-b">Optional server</text><text x="110" y="250" text-anchor="middle" class="f-mut">updates, licences, cloud sync</text>
+          <rect x="225" y="204" width="190" height="62" rx="10" class="f-suc"/>
+          <text x="320" y="230" text-anchor="middle" class="f-txt-b">Web server</text><text x="320" y="250" text-anchor="middle" class="f-mut">logic + database, one deployment</text>
+          <rect x="435" y="204" width="190" height="62" rx="10" class="f-pri"/>
+          <text x="530" y="230" text-anchor="middle" class="f-txt-b">Back-end API</text><text x="530" y="250" text-anchor="middle" class="f-mut">logic + shared data</text>
+          <rect x="190" y="280" width="14" height="12" rx="2" class="f-suc"/><text x="210" y="290" class="f-mut">green: where most of the code runs</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2 cont.: MPA vs SPA -->
+<section class="slide dense" data-title="Multi-page vs single-page web apps">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Web applications: multi-page (MPA) versus single-page (SPA)</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+sequenceDiagram
+  actor S as Student
+  participant B as Browser
+  participant W as Web server
+  Note over S,W: Multi-page app: every action loads a whole new page
+  S->>B: click Events
+  B->>W: GET /events
+  W-->>B: 200 full HTML page
+  S->>B: click Register
+  B->>W: POST /events/E001/registrations
+  W-->>B: 303 redirect, then a full HTML page
+  Note over S,W: Single-page app: load the app once, then exchange data
+  B->>W: GET /app
+  W-->>B: 200 app shell: HTML + JavaScript bundle
+  S->>B: click Register
+  B->>W: POST /api/registrations with JSON
+  W-->>B: 201 JSON: status Registered
+  B->>B: JavaScript updates only the button
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th></th><th>MPA</th><th>SPA</th></tr></thead>
+          <tbody>
+            <tr><td>Server returns</td><td>HTML pages</td><td>JSON data (after the first load)</td></tr>
+            <tr><td>First load</td><td>fast, small</td><td>slower: JavaScript bundle</td></tr>
+            <tr><td>Next clicks</td><td>full reload</td><td>instant, partial update</td></tr>
+            <tr><td>Search engines</td><td>easy to index</td><td>needs server-side rendering</td></tr>
+            <tr><td>Offline</td><td>no</td><td>possible (see PWA)</td></tr>
+            <tr><td>Complexity</td><td>mostly on the server</td><td>much logic in the browser</td></tr>
+            <tr><td>Examples</td><td>news sites, Moodle pages</td><td>web mail, Google Maps</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> An SPA and a mobile app can call the <strong>same JSON API</strong>. That is one reason teams separate the back end from every front end.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 2 cont.: CONSOLE VS HTTP -->
+<section class="slide dense" data-title="Console program vs HTTP exchange">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Worked example: the same idea as a console program and as an HTTP exchange</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <p class="small mb-1"><strong>Console program</strong>: one process, one user, output is text for a human.</p>
+<pre><code class="language-cpp">// list_events.cpp: the whole application runs in one process
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct EventRow {
+    std::string title;
+    std::string start;
+    int seatsLeft;
+};
+
+int main() {
+    const std::vector&lt;EventRow&gt; events{
+        {"Robotics Workshop", "2026-10-14 14:00", 12},
+        {"Debate Night", "2026-10-16 18:00", 0},
+    };
+    for (const auto&amp; e : events) {
+        std::cout &lt;&lt; e.start &lt;&lt; "  " &lt;&lt; e.title &lt;&lt; "  ("
+                  &lt;&lt; e.seatsLeft &lt;&lt; " seats left)\n";
+    }
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">$ ./list_events
+2026-10-14 14:00  Robotics Workshop  (12 seats left)
+2026-10-16 18:00  Debate Night  (0 seats left)</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <p class="small mb-1"><strong>Web or mobile</strong>: a client sends a request over the network; the server answers with data.</p>
+<pre><code class="language-plaintext">GET /api/events?from=2026-10-01 HTTP/1.1
+Host: clubhub.example.edu
+Accept: application/json
+User-Agent: Mozilla/5.0 (Linux; Android 15; Mobile)
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: max-age=60
+
+[
+  {"id": "E001", "title": "Robotics Workshop",
+   "start": "2026-10-14T14:00+07:00", "seatsLeft": 12},
+  {"id": "E002", "title": "Debate Night",
+   "start": "2026-10-16T18:00+07:00", "seatsLeft": 0}
+]</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li>The loop moved to the <strong>server</strong>; the output became <strong>data</strong> (JSON), and each client decides how to display it.</li>
+          <li>The network adds new concerns: latency, failures and retries, many users at once, HTTPS, authentication, versioning of the API.</li>
+          <li>Status codes carry meaning: <code>200</code> OK, <code>201</code> created, <code>400</code> bad input, <code>404</code> not found, <code>503</code> server unavailable.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 2 cont.: NATIVE / CROSS-PLATFORM / PWA -->
+<section class="slide dense" data-title="Native, cross-platform and PWA">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Mobile applications: native, cross-platform or progressive web app</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="Native: separate Kotlin and Swift code on the Android and iOS SDKs. Cross-platform: one Dart or JavaScript codebase through a framework engine to both phones. PWA: one web codebase with a service worker running in the browser engine on any device">
+          <text x="110" y="18" text-anchor="middle" class="f-txt-b">Native</text>
+          <text x="320" y="18" text-anchor="middle" class="f-txt-b">Cross-platform</text>
+          <text x="530" y="18" text-anchor="middle" class="f-txt-b">Progressive web app</text>
+          <rect x="15" y="30" width="90" height="42" rx="8" class="f-pri"/><text x="60" y="56" text-anchor="middle" class="f-txt-s">Kotlin code</text>
+          <rect x="115" y="30" width="90" height="42" rx="8" class="f-pri"/><text x="160" y="56" text-anchor="middle" class="f-txt-s">Swift code</text>
+          <rect x="15" y="96" width="90" height="36" rx="8" class="f-box2"/><text x="60" y="119" text-anchor="middle" class="f-txt-s">Android SDK</text>
+          <rect x="115" y="96" width="90" height="36" rx="8" class="f-box2"/><text x="160" y="119" text-anchor="middle" class="f-txt-s">iOS SDK</text>
+          <rect x="15" y="156" width="90" height="36" rx="8" class="f-suc"/><text x="60" y="179" text-anchor="middle" class="f-txt-s">Android phone</text>
+          <rect x="115" y="156" width="90" height="36" rx="8" class="f-suc"/><text x="160" y="179" text-anchor="middle" class="f-txt-s">iPhone</text>
+          <line x1="60" y1="72" x2="60" y2="93" class="f-line" marker-end="url(#arr)"/><line x1="160" y1="72" x2="160" y2="93" class="f-line" marker-end="url(#arr)"/>
+          <line x1="60" y1="132" x2="60" y2="153" class="f-line" marker-end="url(#arr)"/><line x1="160" y1="132" x2="160" y2="153" class="f-line" marker-end="url(#arr)"/>
+          <rect x="225" y="30" width="190" height="42" rx="8" class="f-pri"/><text x="320" y="56" text-anchor="middle" class="f-txt-s">one Dart or JavaScript codebase</text>
+          <rect x="225" y="96" width="190" height="36" rx="8" class="f-info"/><text x="320" y="119" text-anchor="middle" class="f-txt-s">engine: Flutter, React Native</text>
+          <rect x="225" y="156" width="90" height="36" rx="8" class="f-suc"/><text x="270" y="179" text-anchor="middle" class="f-txt-s">Android phone</text>
+          <rect x="325" y="156" width="90" height="36" rx="8" class="f-suc"/><text x="370" y="179" text-anchor="middle" class="f-txt-s">iPhone</text>
+          <line x1="320" y1="72" x2="320" y2="93" class="f-line" marker-end="url(#arr)"/>
+          <line x1="300" y1="132" x2="272" y2="153" class="f-line" marker-end="url(#arr)"/><line x1="340" y1="132" x2="368" y2="153" class="f-line" marker-end="url(#arr)"/>
+          <rect x="435" y="30" width="190" height="42" rx="8" class="f-pri"/><text x="530" y="48" text-anchor="middle" class="f-txt-s">one web codebase: HTML, CSS,</text><text x="530" y="63" text-anchor="middle" class="f-txt-s">JavaScript + service worker</text>
+          <rect x="435" y="96" width="190" height="36" rx="8" class="f-info"/><text x="530" y="119" text-anchor="middle" class="f-txt-s">browser engine</text>
+          <rect x="435" y="156" width="190" height="36" rx="8" class="f-suc"/><text x="530" y="179" text-anchor="middle" class="f-txt-s">any device with a browser</text>
+          <line x1="530" y1="72" x2="530" y2="93" class="f-line" marker-end="url(#arr)"/><line x1="530" y1="132" x2="530" y2="153" class="f-line" marker-end="url(#arr)"/>
+          <text x="110" y="216" text-anchor="middle" class="f-mut">2 codebases, 2 store releases</text>
+          <text x="110" y="232" text-anchor="middle" class="f-mut">full device access, best speed</text>
+          <text x="320" y="216" text-anchor="middle" class="f-mut">1 codebase, 2 store releases</text>
+          <text x="320" y="232" text-anchor="middle" class="f-mut">near-native, plugins for devices</text>
+          <text x="530" y="216" text-anchor="middle" class="f-mut">1 codebase, no store needed</text>
+          <text x="530" y="232" text-anchor="middle" class="f-mut">install from a link, offline cache</text>
+          <text x="320" y="262" text-anchor="middle" class="f-mut">cost and reach improve to the right; device access and platform feel improve to the left</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th></th><th>Native</th><th>Cross-platform</th><th>PWA</th></tr></thead>
+          <tbody>
+            <tr><td>Languages</td><td>Kotlin (Android), Swift (iOS)</td><td>Dart (Flutter), JS/TS (React Native), C# (.NET MAUI)</td><td>HTML, CSS, JS/TS</td></tr>
+            <tr><td>Distribution</td><td>app stores, review</td><td>app stores, review</td><td>a URL, "Add to home screen"</td></tr>
+            <tr><td>Device access</td><td>everything</td><td>most, via plugins</td><td>camera, location, Web Push; less on iOS</td></tr>
+            <tr><td>Offline</td><td>local database</td><td>local database</td><td>service worker cache + IndexedDB</td></tr>
+            <tr><td>Updates</td><td>store release, users update</td><td>store release</td><td>instant on next load</td></tr>
+            <tr><td>Team skills</td><td>two specialists</td><td>one framework</td><td>web developers</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> A <strong>progressive web app</strong> is a web app with a <em>manifest</em> (name, icon: installable) and a <em>service worker</em> (a script that intercepts network requests, so the app can answer from a cache when offline). It is served over HTTPS.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 2 cont.: CLUB HUB COMPARISON -->
+<section class="slide dense" data-title="Club Hub: native, PWA or responsive web">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Worked example: Club Hub as a native app, a PWA or a responsive web app</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Criterion (weight)</th><th>Native apps (Android + iOS)</th><th>PWA</th><th>Responsive web app</th></tr></thead>
+          <tbody>
+            <tr><td>Cost for a 5-person team, one semester (3)</td><td>3 front ends: 2 apps + web admin. <strong>1</strong></td><td>1 codebase + offline work. <strong>4</strong></td><td>1 codebase. <strong>5</strong></td></tr>
+            <tr><td>Reach: every student, no install (3)</td><td>only those who install. <strong>3</strong></td><td>a link in the club chat, installable. <strong>5</strong></td><td>a link, any browser. <strong>5</strong></td></tr>
+            <tr><td>Offline check-in at the door (2)</td><td>local database. <strong>5</strong></td><td>service worker + IndexedDB queue. <strong>4</strong></td><td>needs a connection. <strong>1</strong></td></tr>
+            <tr><td>Event reminders (1)</td><td>push notifications. <strong>5</strong></td><td>Web Push; on iOS only when installed. <strong>3</strong></td><td>e-mail only. <strong>2</strong></td></tr>
+            <tr><td>QR scanning with the camera (1)</td><td>full camera API. <strong>5</strong></td><td>camera in the browser. <strong>4</strong></td><td>camera in the browser, online only. <strong>3</strong></td></tr>
+            <tr class="fw-semibold"><td>Weighted total (max 50)</td><td>3 + 9 + 10 + 5 + 5 = <strong>32</strong></td><td class="table-success">12 + 15 + 8 + 3 + 4 = <strong>42</strong></td><td>15 + 15 + 2 + 2 + 3 = <strong>37</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Scores 1 (poor) to 5 (excellent), multiplied by the weight. Weights come from the stakeholders: here reach and cost matter most.</p>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>The PWA wins <em>with these weights</em>. If the club office required reminders that always arrive on iPhones, native would gain; if the venues had good Wi-Fi, the plain responsive web app would be enough.</li>
+          <li>One application does not have to be one type: administrators can use the <strong>same web app</strong> on a desktop browser with a wider layout.</li>
+          <li>Whatever the front end, the <strong>core rules</strong> (capacity, no double registration, 24-hour cancellation) live in one place behind an API. In this course that core is your C++ code.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> A weighted matrix supports a decision; it does not make it. Always check the winner against the one criterion that would be a deal-breaker (here: check-in must work without Wi-Fi).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 3: ENTERPRISE -->
+<section class="slide" data-title="Enterprise systems" data-topic="Enterprise systems: ERP, CRM, information systems">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Enterprise systems: ERP, CRM and information systems</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>An <strong>information system</strong> is people, processes, data and software that together support an organisation, for example a university's student information system.</li>
+          <li><strong>ERP</strong> (enterprise resource planning) is a suite of integrated modules (finance, HR and payroll, procurement, inventory) that share <em>one database</em>, so a purchase immediately appears in the accounts. Examples: SAP S/4HANA, Odoo.</li>
+          <li><strong>CRM</strong> (customer relationship management) tracks leads, customers, sales and support tickets. Example: Salesforce.</li>
+          <li>Typical traits: hundreds of users with roles and permissions, audit trails, a life of 10 to 20 years, and more <em>integration</em> and <em>configuration</em> work than new code.</li>
+          <li>Dominant qualities: security, data integrity, interoperability, maintainability.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-building"></i> Club Hub is small, but it already has the enterprise shape: it reads the <strong>ITC student directory</strong> and sends mail through an <strong>e-mail service</strong>. You will draw these in the Lab-02 context diagram.</div>
+      </div>
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart TD
+  WEB[Online shop] -- orders via API --> CRM[CRM: customers, sales, support]
+  CRM -- confirmed order --> INV
+  CRM -- customer master data --> FIN
+  subgraph ERP[ERP suite: one shared database]
+    INV[Procurement and inventory] -- goods delivered, invoice --> FIN[Finance and accounting]
+    HR[HR and payroll] -- salary costs --> FIN
+  end
+  HR -- staff accounts --> IAM[Directory and single sign-on]
+  FIN -- nightly export --> BI[(Data warehouse and dashboards)]
+  INV -- stock levels --> BI
+</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 4: EMBEDDED CONTROL LOOP -->
+<section class="slide dense" data-title="Embedded and real-time control loop" data-topic="Embedded, real-time and Internet of Things systems">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Embedded and real-time systems: sense, decide, act before the deadline</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Control loop of an anti-lock braking system: wheel-speed sensor feeds the ECU controller, which drives the brake valve, which acts on the wheel, which is measured again by the sensor. Below, a timeline with a 5 millisecond period: three executions finish in time, the fourth overruns the next tick and misses its deadline">
+          <rect x="20" y="30" width="160" height="56" rx="10" class="f-info"/><text x="100" y="54" text-anchor="middle" class="f-txt-b">Wheel-speed sensor</text><text x="100" y="72" text-anchor="middle" class="f-mut">sense</text>
+          <rect x="240" y="30" width="160" height="56" rx="10" class="f-pri"/><text x="320" y="54" text-anchor="middle" class="f-txt-b">ECU controller</text><text x="320" y="72" text-anchor="middle" class="f-mut">decide: slip &gt; 20 %?</text>
+          <rect x="460" y="30" width="160" height="56" rx="10" class="f-warn"/><text x="540" y="54" text-anchor="middle" class="f-txt-b">Brake valve</text><text x="540" y="72" text-anchor="middle" class="f-mut">act: hold or release</text>
+          <line x1="180" y1="58" x2="236" y2="58" class="f-line" marker-end="url(#arr)"/>
+          <line x1="400" y1="58" x2="456" y2="58" class="f-line" marker-end="url(#arr)"/>
+          <rect x="240" y="116" width="160" height="46" rx="10" class="f-box2"/><text x="320" y="136" text-anchor="middle" class="f-txt-b">Wheel and brake</text><text x="320" y="152" text-anchor="middle" class="f-mut">the physical process</text>
+          <path d="M540 86 V139 H404" class="f-line" marker-end="url(#arr)"/>
+          <path d="M240 139 H100 V90" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="192" text-anchor="middle" class="f-txt-s">period 5 ms: the whole loop must finish before the next tick</text>
+          <line x1="40" y1="266" x2="615" y2="266" class="f-line" marker-end="url(#arr)"/>
+          <line x1="40" y1="206" x2="40" y2="266" class="f-line f-dash"/><line x1="175" y1="206" x2="175" y2="266" class="f-line f-dash"/><line x1="310" y1="206" x2="310" y2="266" class="f-line f-dash"/><line x1="445" y1="206" x2="445" y2="266" class="f-line-d f-dash"/><line x1="580" y1="206" x2="580" y2="266" class="f-line-d f-dash"/>
+          <rect x="40" y="236" width="70" height="24" rx="4" class="f-suc"/><rect x="175" y="236" width="80" height="24" rx="4" class="f-suc"/><rect x="310" y="236" width="75" height="24" rx="4" class="f-suc"/>
+          <rect x="445" y="236" width="160" height="24" rx="4" class="f-dan"/>
+          <text x="75" y="252" text-anchor="middle" class="f-txt-s">run</text><text x="215" y="252" text-anchor="middle" class="f-txt-s">run</text><text x="347" y="252" text-anchor="middle" class="f-txt-s">run</text><text x="525" y="252" text-anchor="middle" class="f-txt-s">overrun</text>
+          <text x="580" y="224" text-anchor="middle" class="f-txt-s">deadline missed</text>
+          <text x="40" y="284" text-anchor="middle" class="f-mut">0 ms</text><text x="175" y="284" text-anchor="middle" class="f-mut">5</text><text x="310" y="284" text-anchor="middle" class="f-mut">10</text><text x="445" y="284" text-anchor="middle" class="f-mut">15</text><text x="580" y="284" text-anchor="middle" class="f-mut">20</text>
+        </svg>
+        <div class="alert alert-danger small mt-2 mb-0"><i class="bi bi-exclamation-octagon"></i> In a <strong>real-time system</strong> correctness depends on the result <em>and</em> on the time it is delivered. A braking decision that arrives late is a wrong decision.</div>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-cpp">#include &lt;chrono&gt;
+#include &lt;thread&gt;
+
+using namespace std::chrono_literals;
+using Clock = std::chrono::steady_clock;
+
+// Sense, decide, act: once every 5 ms, forever
+void controlLoop(const WheelSensor&amp; sensor, BrakeValve&amp; valve,
+                 FaultLog&amp; log) {
+    constexpr auto period = 5ms;
+    auto deadline = Clock::now() + period;
+    for (;;) {
+        const double slip = sensor.slipRatio();
+        // wheel about to lock: release pressure briefly
+        valve.set(slip &gt; 0.20 ? Valve::Release : Valve::Hold);
+        if (Clock::now() &gt; deadline) {
+            // a late answer is a wrong answer
+            log.deadlineMissed();
+        }
+        std::this_thread::sleep_until(deadline);
+        deadline += period;
+    }
+}</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li><code>steady_clock</code> never jumps (unlike the wall clock), so it is the right clock for periods and deadlines.</li>
+          <li>An <strong>embedded system</strong> is a computer inside a larger device with one dedicated job, little memory and often no screen. Real ECUs run this loop on a real-time OS or bare metal, not on <code>std::thread</code>; the idea is the same.</li>
+          <li>No heap allocation, no exceptions and no unbounded loops inside the period: timing must be predictable.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 4 cont.: REAL-TIME CLASSES AND IOT -->
+<section class="slide" data-title="Hard and soft real-time, IoT">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Hard, firm and soft real-time, and the Internet of Things</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Kind</th><th>A missed deadline means</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr class="table-danger"><td>Hard real-time</td><td>system failure, possibly harm</td><td>ABS brakes, airbag, pacemaker</td></tr>
+            <tr class="table-warning"><td>Firm real-time</td><td>the late result is useless, but no harm</td><td>a sensor sample, a video frame in a live call</td></tr>
+            <tr><td>Soft real-time</td><td>quality drops gradually</td><td>music streaming buffer, a game at 50 instead of 60 fps</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>The <strong>Internet of Things</strong> (IoT) connects embedded devices to the network so that their data reaches cloud services and apps: smart meters, room sensors, parking sensors.</li>
+          <li>New concerns appear: battery life, unreliable radio links, remote firmware updates (OTA, over the air) and security of thousands of devices that nobody patches by hand.</li>
+          <li>Dominant qualities: safety, reliability, timing, energy efficiency, security.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 230" role="img" aria-label="IoT architecture: sensors and devices send data over radio to an edge gateway, which forwards it with MQTT over TLS to a cloud platform, which serves a dashboard or app over HTTPS; commands and firmware updates flow back from the cloud to the devices">
+          <rect x="10" y="50" width="130" height="70" rx="10" class="f-info"/><text x="75" y="76" text-anchor="middle" class="f-txt-b">Devices</text><text x="75" y="94" text-anchor="middle" class="f-mut">sensors, actuators</text><text x="75" y="108" text-anchor="middle" class="f-mut">C or C++ firmware</text>
+          <rect x="180" y="50" width="120" height="70" rx="10" class="f-warn"/><text x="240" y="76" text-anchor="middle" class="f-txt-b">Edge gateway</text><text x="240" y="94" text-anchor="middle" class="f-mut">filter, aggregate,</text><text x="240" y="108" text-anchor="middle" class="f-mut">buffer when offline</text>
+          <rect x="340" y="50" width="140" height="70" rx="10" class="f-pri"/><text x="410" y="76" text-anchor="middle" class="f-txt-b">Cloud platform</text><text x="410" y="94" text-anchor="middle" class="f-mut">ingest, store,</text><text x="410" y="108" text-anchor="middle" class="f-mut">rules, alerts</text>
+          <rect x="520" y="50" width="110" height="70" rx="10" class="f-suc"/><text x="575" y="76" text-anchor="middle" class="f-txt-b">Dashboard</text><text x="575" y="94" text-anchor="middle" class="f-mut">web or</text><text x="575" y="108" text-anchor="middle" class="f-mut">mobile app</text>
+          <line x1="140" y1="85" x2="176" y2="85" class="f-line" marker-end="url(#arr)"/>
+          <line x1="300" y1="85" x2="336" y2="85" class="f-line" marker-end="url(#arr)"/>
+          <line x1="480" y1="85" x2="516" y2="85" class="f-line" marker-end="url(#arr)"/>
+          <text x="158" y="28" text-anchor="middle" class="f-txt-s">radio</text><text x="158" y="42" text-anchor="middle" class="f-mut">BLE, LoRa</text>
+          <text x="320" y="40" text-anchor="middle" class="f-txt-s">MQTT, TLS</text>
+          <text x="500" y="40" text-anchor="middle" class="f-txt-s">HTTPS</text>
+          <path d="M410 120 V170 H75 V124" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="242" y="188" text-anchor="middle" class="f-txt-s">commands and firmware updates (OTA) flow back</text>
+          <text x="320" y="220" text-anchor="middle" class="f-mut">one IoT product is really three applications: embedded firmware, a cloud back end and a user app</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 5: CLOUD -->
+<section class="slide" data-title="Cloud service models" data-topic="Cloud applications and software as a service">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Cloud applications and software as a service: who manages what?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 340" role="img" aria-label="Responsibility stack for on-premises, IaaS, PaaS and SaaS across nine layers from application down to networking: on-premises you manage all nine; IaaS you manage application, data, runtime, middleware and operating system; PaaS you manage application and data; SaaS the provider manages everything">
+          <text x="178" y="22" text-anchor="middle" class="f-txt-b">On-premises</text>
+          <text x="308" y="22" text-anchor="middle" class="f-txt-b">IaaS</text>
+          <text x="438" y="22" text-anchor="middle" class="f-txt-b">PaaS</text>
+          <text x="568" y="22" text-anchor="middle" class="f-txt-b">SaaS</text>
+          <text x="110" y="51" text-anchor="end" class="f-txt-s">Application</text>
+          <rect x="118" y="34" width="120" height="26" rx="5" class="f-pri"/><text x="178" y="51" text-anchor="middle" class="f-mut">you</text>
+          <rect x="248" y="34" width="120" height="26" rx="5" class="f-pri"/><text x="308" y="51" text-anchor="middle" class="f-mut">you</text>
+          <rect x="378" y="34" width="120" height="26" rx="5" class="f-pri"/><text x="438" y="51" text-anchor="middle" class="f-mut">you</text>
+          <rect x="508" y="34" width="120" height="26" rx="5" class="f-suc"/><text x="568" y="51" text-anchor="middle" class="f-mut">provider</text>
+          <text x="110" y="81" text-anchor="end" class="f-txt-s">Data</text>
+          <rect x="118" y="64" width="120" height="26" rx="5" class="f-pri"/><text x="178" y="81" text-anchor="middle" class="f-mut">you</text>
+          <rect x="248" y="64" width="120" height="26" rx="5" class="f-pri"/><text x="308" y="81" text-anchor="middle" class="f-mut">you</text>
+          <rect x="378" y="64" width="120" height="26" rx="5" class="f-pri"/><text x="438" y="81" text-anchor="middle" class="f-mut">you</text>
+          <rect x="508" y="64" width="120" height="26" rx="5" class="f-suc"/><text x="568" y="81" text-anchor="middle" class="f-mut">provider</text>
+          <text x="110" y="111" text-anchor="end" class="f-txt-s">Runtime</text>
+          <rect x="118" y="94" width="120" height="26" rx="5" class="f-pri"/><text x="178" y="111" text-anchor="middle" class="f-mut">you</text>
+          <rect x="248" y="94" width="120" height="26" rx="5" class="f-pri"/><text x="308" y="111" text-anchor="middle" class="f-mut">you</text>
+          <rect x="378" y="94" width="120" height="26" rx="5" class="f-suc"/><text x="438" y="111" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="508" y="94" width="120" height="26" rx="5" class="f-suc"/><text x="568" y="111" text-anchor="middle" class="f-mut">provider</text>
+          <text x="110" y="141" text-anchor="end" class="f-txt-s">Middleware</text>
+          <rect x="118" y="124" width="120" height="26" rx="5" class="f-pri"/><text x="178" y="141" text-anchor="middle" class="f-mut">you</text>
+          <rect x="248" y="124" width="120" height="26" rx="5" class="f-pri"/><text x="308" y="141" text-anchor="middle" class="f-mut">you</text>
+          <rect x="378" y="124" width="120" height="26" rx="5" class="f-suc"/><text x="438" y="141" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="508" y="124" width="120" height="26" rx="5" class="f-suc"/><text x="568" y="141" text-anchor="middle" class="f-mut">provider</text>
+          <text x="110" y="171" text-anchor="end" class="f-txt-s">Operating system</text>
+          <rect x="118" y="154" width="120" height="26" rx="5" class="f-pri"/><text x="178" y="171" text-anchor="middle" class="f-mut">you</text>
+          <rect x="248" y="154" width="120" height="26" rx="5" class="f-pri"/><text x="308" y="171" text-anchor="middle" class="f-mut">you</text>
+          <rect x="378" y="154" width="120" height="26" rx="5" class="f-suc"/><text x="438" y="171" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="508" y="154" width="120" height="26" rx="5" class="f-suc"/><text x="568" y="171" text-anchor="middle" class="f-mut">provider</text>
+          <text x="110" y="201" text-anchor="end" class="f-txt-s">Virtualisation</text>
+          <rect x="118" y="184" width="120" height="26" rx="5" class="f-pri"/><text x="178" y="201" text-anchor="middle" class="f-mut">you</text>
+          <rect x="248" y="184" width="120" height="26" rx="5" class="f-suc"/><text x="308" y="201" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="378" y="184" width="120" height="26" rx="5" class="f-suc"/><text x="438" y="201" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="508" y="184" width="120" height="26" rx="5" class="f-suc"/><text x="568" y="201" text-anchor="middle" class="f-mut">provider</text>
+          <text x="110" y="231" text-anchor="end" class="f-txt-s">Servers</text>
+          <rect x="118" y="214" width="120" height="26" rx="5" class="f-pri"/><text x="178" y="231" text-anchor="middle" class="f-mut">you</text>
+          <rect x="248" y="214" width="120" height="26" rx="5" class="f-suc"/><text x="308" y="231" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="378" y="214" width="120" height="26" rx="5" class="f-suc"/><text x="438" y="231" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="508" y="214" width="120" height="26" rx="5" class="f-suc"/><text x="568" y="231" text-anchor="middle" class="f-mut">provider</text>
+          <text x="110" y="261" text-anchor="end" class="f-txt-s">Storage</text>
+          <rect x="118" y="244" width="120" height="26" rx="5" class="f-pri"/><text x="178" y="261" text-anchor="middle" class="f-mut">you</text>
+          <rect x="248" y="244" width="120" height="26" rx="5" class="f-suc"/><text x="308" y="261" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="378" y="244" width="120" height="26" rx="5" class="f-suc"/><text x="438" y="261" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="508" y="244" width="120" height="26" rx="5" class="f-suc"/><text x="568" y="261" text-anchor="middle" class="f-mut">provider</text>
+          <text x="110" y="291" text-anchor="end" class="f-txt-s">Networking</text>
+          <rect x="118" y="274" width="120" height="26" rx="5" class="f-pri"/><text x="178" y="291" text-anchor="middle" class="f-mut">you</text>
+          <rect x="248" y="274" width="120" height="26" rx="5" class="f-suc"/><text x="308" y="291" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="378" y="274" width="120" height="26" rx="5" class="f-suc"/><text x="438" y="291" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="508" y="274" width="120" height="26" rx="5" class="f-suc"/><text x="568" y="291" text-anchor="middle" class="f-mut">provider</text>
+          <rect x="170" y="312" width="16" height="12" rx="2" class="f-pri"/><text x="192" y="323" class="f-txt-s">you manage</text>
+          <rect x="330" y="312" width="16" height="12" rx="2" class="f-suc"/><text x="352" y="323" class="f-txt-s">the provider manages</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Model</th><th>You rent</th><th>Examples</th></tr></thead>
+          <tbody>
+            <tr><td><strong>IaaS</strong> infrastructure</td><td>virtual machines, disks, networks</td><td>AWS EC2, Azure Virtual Machines, a VPS</td></tr>
+            <tr><td><strong>PaaS</strong> platform</td><td>a place to run your code</td><td>Azure App Service, Google App Engine, Heroku</td></tr>
+            <tr><td><strong>SaaS</strong> software</td><td>a finished application</td><td>Gmail, Microsoft 365, Zoom, Salesforce</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small">
+          <li>A <strong>cloud application</strong> runs on rented, elastic infrastructure: capacity grows and shrinks with demand, and you pay for what you use.</li>
+          <li><strong>SaaS</strong> products are <em>multi-tenant</em> (one installation serves many customer organisations, each isolated), paid by subscription and updated continuously.</li>
+          <li>Short calculation (illustrative prices): a small VM at 0.02 USD per hour runs 730 hours a month: 0.02 &times; 730 = <strong>14.60 USD per month</strong>, with no hardware to buy.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> In every model <strong>you</strong> still own your data, user accounts and configuration. A leaked password is never the provider's fault.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 6: DATA AND AI -->
+<section class="slide" data-title="Data-intensive and AI-enabled applications" data-topic="Data-intensive and AI-enabled applications, and games">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Data-intensive and AI-enabled applications</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart TD
+  A[Sources: apps, sensors, logs] --> B[Ingest: batch or stream]
+  B --> C[(Storage: database, data lake)]
+  C --> D[Process: clean, join, aggregate]
+  D --> H[Reports and dashboards]
+  D --> E[Train and evaluate a model]
+  E --> F[Serve the model behind an API]
+  F --> G[App feature: search, recommendation, chat]
+  G -. usage data .-> A
+  F -. monitor accuracy and drift .-> E
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>data-intensive</strong> application is limited by the amount, speed or variety of its data rather than by CPU: a bank ledger, a video platform's view counts, a university's exam results over 20 years.</li>
+          <li>An <strong>AI-enabled</strong> application has behaviour <em>learned from data</em> instead of written as rules. Its output is probabilistic, so it needs evaluation data, monitoring after release and a fallback when the model is wrong.</li>
+          <li>Dominant qualities: scalability, data quality, privacy, explainability, cost of computing.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> A possible Club Hub extension: "recommend events based on the clubs a student attended". It needs attendance history, which is personal data: Chapter 03 asks whether you may use it.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 6 cont.: GAMES -->
+<section class="slide" data-title="Games and the frame budget">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Games: a soft real-time application built around a loop</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-cpp">#include &lt;chrono&gt;
+
+using namespace std::chrono_literals;
+using Clock = std::chrono::steady_clock;
+
+// Classic game loop: fixed-step simulation, render as often as possible
+void run(Game&amp; game) {
+    constexpr std::chrono::milliseconds step = 16ms;
+    auto previous = Clock::now();
+    Clock::duration lag{};
+    while (game.running()) {
+        const auto now = Clock::now();
+        lag += now - previous;
+        previous = now;
+        game.processInput();
+        while (lag &gt;= step) {
+            // physics and rules advance in 16 ms steps
+            game.update(step);
+            lag -= step;
+        }
+        // drawing must also fit in the frame budget
+        game.render();
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Target</th><th>Frame budget = 1000 ms / fps</th></tr></thead>
+          <tbody>
+            <tr><td>30 fps (console, older phones)</td><td>1000 / 30 = 33.3 ms</td></tr>
+            <tr><td>60 fps (typical)</td><td>1000 / 60 = <strong>16.7 ms</strong></td></tr>
+            <tr><td>144 fps (gaming monitor)</td><td>1000 / 144 = 6.9 ms</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small">
+          <li>Input, game rules, physics, audio and drawing must all fit in the budget, every frame. Missing it causes stutter, not a crash: <strong>soft real-time</strong>.</li>
+          <li>Engines such as Unreal Engine are written in C++; gameplay is often scripted in a higher-level language on top.</li>
+          <li>Dominant qualities: performance, usability (fun), portability across PC, consoles and phones; for online games also availability and cheat-resistant security.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 7: CLIENT-SERVER AND 3-TIER -->
+<section class="slide" data-title="Client-server and three-tier" data-topic="Client-server and multi-tier architecture basics">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Client-server and multi-tier architecture basics</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Client-server</strong>: many clients send requests; one shared server answers. Clients start the conversation; the server owns the shared data. Web, mobile and most enterprise systems work this way.</li>
+          <li><strong>Three-tier</strong> splits the server side further:
+            <ul>
+              <li><strong>presentation</strong>: shows data and collects input (browser page, mobile screen, CLI);</li>
+              <li><strong>application (logic)</strong>: business rules and workflows;</li>
+              <li><strong>data</strong>: stores and retrieves data (database, files).</li>
+            </ul>
+          </li>
+          <li>Each tier talks only to its neighbour. You can replace the presentation (add a mobile app) or the data store (CSV to a database) without touching the rules.</li>
+          <li><em>Tier</em> usually means a separately deployed part (another machine or process); <em>layer</em> means a logical part of the code. A C++ program can have three layers in one process.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 290" role="img" aria-label="Left: client-server, three clients (phone, laptop, tablet) connect to one server. Right: three tiers stacked: presentation tier (browser, app, CLI), application tier (RegistrationService, API), data tier (database or CSV files), with HTTPS and JSON between presentation and logic, and queries or file access between logic and data">
+          <text x="125" y="18" text-anchor="middle" class="f-txt-b">Client-server</text>
+          <rect x="10" y="40" width="90" height="40" rx="8" class="f-info"/><text x="55" y="65" text-anchor="middle" class="f-txt-s">Phone</text>
+          <rect x="10" y="110" width="90" height="40" rx="8" class="f-info"/><text x="55" y="135" text-anchor="middle" class="f-txt-s">Laptop</text>
+          <rect x="10" y="180" width="90" height="40" rx="8" class="f-info"/><text x="55" y="205" text-anchor="middle" class="f-txt-s">Tablet</text>
+          <rect x="150" y="100" width="95" height="60" rx="10" class="f-pri"/><text x="197" y="126" text-anchor="middle" class="f-txt-b">Server</text><text x="197" y="144" text-anchor="middle" class="f-mut">shared data</text>
+          <line x1="100" y1="60" x2="146" y2="112" class="f-line" marker-end="url(#arr)"/>
+          <line x1="100" y1="130" x2="146" y2="130" class="f-line" marker-end="url(#arr)"/>
+          <line x1="100" y1="200" x2="146" y2="148" class="f-line" marker-end="url(#arr)"/>
+          <text x="125" y="248" text-anchor="middle" class="f-mut">clients request, the server responds</text>
+          <line x1="270" y1="10" x2="270" y2="280" class="f-line f-dash"/>
+          <text x="410" y="18" text-anchor="middle" class="f-txt-b">Three-tier: ITC Club Hub</text>
+          <rect x="295" y="30" width="230" height="62" rx="10" class="f-info"/><text x="410" y="54" text-anchor="middle" class="f-txt-b">Presentation tier</text><text x="410" y="74" text-anchor="middle" class="f-mut">PWA pages, admin web page, C++ CLI</text>
+          <rect x="295" y="122" width="230" height="62" rx="10" class="f-pri"/><text x="410" y="146" text-anchor="middle" class="f-txt-b">Application (logic) tier</text><text x="410" y="166" text-anchor="middle" class="f-mut">RegistrationService: capacity, 24 h rule</text>
+          <rect x="295" y="214" width="230" height="62" rx="10" class="f-suc"/><text x="410" y="238" text-anchor="middle" class="f-txt-b">Data tier</text><text x="410" y="258" text-anchor="middle" class="f-mut">database, or CSV files in this course</text>
+          <line x1="410" y1="92" x2="410" y2="118" class="f-line" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <line x1="410" y1="184" x2="410" y2="210" class="f-line" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="540" y="104" class="f-txt-s">HTTPS + JSON</text><text x="540" y="118" class="f-mut">or function calls</text>
+          <text x="540" y="196" class="f-txt-s">SQL queries</text><text x="540" y="210" class="f-mut">or file reads</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 7 cont.: CORE VS INTERFACE IN C++ -->
+<section class="slide" data-title="Three layers in C++">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Three layers in C++: keep the core free of input and output</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-cpp">// includes and the Event struct omitted
+namespace clubhub {
+
+// ---- data layer: an interface; CSV today, a database later
+class EventRepository {
+public:
+    virtual ~EventRepository() = default;
+    virtual std::vector&lt;Event&gt; findAll() const = 0;
+};
+
+// ---- logic layer: business rules, no console, no files
+class EventService {
+public:
+    explicit EventService(const EventRepository&amp; repo) : repo_{repo} {}
+    std::vector&lt;Event&gt; upcoming(TimePoint now) const {
+        std::vector&lt;Event&gt; result;
+        for (const auto&amp; e : repo_.findAll()) {
+            if (e.start &gt; now) result.push_back(e);
+        }
+        return result;
+    }
+private:
+    const EventRepository&amp; repo_;
+};
+
+} // namespace clubhub
+
+// ---- presentation layer: today a console, later a web or mobile UI
+void printUpcoming(const clubhub::EventService&amp; service,
+                   clubhub::TimePoint now) {
+    for (const auto&amp; e : service.upcoming(now)) {
+        std::cout &lt;&lt; e.title &lt;&lt; '\n';
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><code>EventService</code> never prints and never opens a file. The same class can serve the CLI, an HTTP handler that returns JSON, or a unit test.</li>
+          <li><code>EventRepository</code> is an <em>interface</em> (a class with pure virtual functions). A CSV-backed version and a database-backed version can be swapped without changing the rules.</li>
+          <li>The presentation function only formats what the service returns.</li>
+          <li>Folder convention for Club Hub: <code>include/clubhub/</code> for the core headers, <code>src/</code> for their implementation, <code>src/cli/</code> for the console front end.</li>
+        </ul>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> Test for a clean core: could you delete <code>src/cli/</code> and still compile and test every business rule? In Lab-02 Task 5 you build exactly this split.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 8: QUALITY ATTRIBUTES TABLE -->
+<section class="slide" data-title="Quality attributes by application type" data-topic="Quality attributes by application type: performance, availability, security, usability, portability">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Quality attributes by application type</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2 text-center">
+          <thead class="table-active"><tr><th class="text-start">Application type</th><th>Performance</th><th>Availability</th><th>Security</th><th>Usability</th><th>Portability</th></tr></thead>
+          <tbody>
+            <tr><td class="text-start">Desktop tool</td><td>M</td><td>L</td><td>M</td><td class="table-danger">H</td><td>M</td></tr>
+            <tr><td class="text-start">Public web app</td><td>M</td><td class="table-danger">H</td><td class="table-danger">H</td><td class="table-danger">H</td><td class="table-danger">H</td></tr>
+            <tr><td class="text-start">Mobile app</td><td>M</td><td>M</td><td class="table-danger">H</td><td class="table-danger">H</td><td class="table-danger">H</td></tr>
+            <tr><td class="text-start">Enterprise (ERP, CRM)</td><td>M</td><td class="table-danger">H</td><td class="table-danger">H</td><td>M</td><td>L</td></tr>
+            <tr><td class="text-start">Embedded real-time</td><td class="table-danger">H</td><td class="table-danger">H</td><td>M</td><td>L</td><td>L</td></tr>
+            <tr><td class="text-start">Cloud SaaS</td><td>M</td><td class="table-danger">H</td><td class="table-danger">H</td><td class="table-danger">H</td><td>M</td></tr>
+            <tr><td class="text-start">Game</td><td class="table-danger">H</td><td>M</td><td>M</td><td class="table-danger">H</td><td class="table-danger">H</td></tr>
+            <tr><td class="text-start">AI-enabled</td><td>M</td><td>M</td><td class="table-danger">H</td><td>M</td><td>L</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">H = usually decisive, M = matters, L = rarely the driver. Typical values; a specific product can differ (an online bank's mobile app has H availability).</p>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>quality attribute</strong> is a measurable property of the system (how fast, how often up, how secure, how easy), as opposed to a function (what it does).</li>
+          <li><strong>Performance</strong>: response time and throughput. <strong>Availability</strong>: share of time the system is usable. <strong>Security</strong>: confidentiality, integrity, who may do what. <strong>Usability</strong>: how easily users reach their goal. <strong>Portability</strong>: how easily it runs on other platforms.</li>
+          <li>Qualities trade off: offline caching helps availability but makes security and consistency harder.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-journal-bookmark"></i> ISO/IEC 25010:2023 is the standard quality model. Its 2023 edition names usability <em>interaction capability</em>, names portability <em>flexibility</em>, and adds <em>safety</em>. Chapter 09 uses it for quality assurance.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 8 cont.: QUADRANT -->
+<section class="slide" data-title="Timing vs availability demands">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Two demands side by side: timing and availability</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+quadrantChart
+  title Quality demands by application type
+  x-axis Low timing demand --> High timing demand
+  y-axis Low availability demand --> High availability demand
+  quadrant-1 Critical and fast
+  quadrant-2 Always on
+  quadrant-3 Best effort
+  quadrant-4 Fast but tolerant
+  ABS controller: [0.93, 0.93]
+  Online banking: [0.55, 0.88]
+  ERP: [0.35, 0.75]
+  Moodle: [0.3, 0.62]
+  Club Hub check-in: [0.62, 0.55]
+  Mobile game: [0.82, 0.3]
+  Text editor: [0.2, 0.15]
+  Batch analytics: [0.3, 0.35]
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>Placing products on two axes makes a discussion concrete: "is our check-in really as critical as online banking?"</li>
+          <li><strong>Club Hub check-in</strong> sits in the middle: a queue at the door is annoying, not dangerous, but it happens at a known peak moment (the start of an event).</li>
+          <li>Moodle needs high availability during exam weeks but little timing precision; a mobile game needs smooth frames but may be offline for maintenance.</li>
+          <li>Positions are judgements, not measurements. The next slide turns a judgement into a <strong>testable</strong> statement.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 8 cont.: QUALITY ATTRIBUTE SCENARIOS -->
+<section class="slide dense" data-title="Quality attribute scenarios for Club Hub">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-2">Worked example: quality attribute scenarios for Club Hub</h2>
+    <svg class="fig mb-2" viewBox="0 0 640 150" style="max-height:24vh" role="img" aria-label="Six-part quality attribute scenario: a source generates a stimulus, which arrives at an artifact inside an environment; the artifact produces a response, which is checked with a response measure">
+      <rect x="8" y="30" width="92" height="46" rx="8" class="f-box2"/><text x="54" y="58" text-anchor="middle" class="f-txt-b">Source</text>
+      <rect x="120" y="30" width="100" height="46" rx="8" class="f-warn"/><text x="170" y="58" text-anchor="middle" class="f-txt-b">Stimulus</text>
+      <rect x="240" y="8" width="160" height="92" rx="10" class="f-box"/><text x="320" y="24" text-anchor="middle" class="f-mut">Environment</text>
+      <rect x="258" y="34" width="124" height="46" rx="8" class="f-pri"/><text x="320" y="62" text-anchor="middle" class="f-txt-b">Artifact</text>
+      <rect x="420" y="30" width="92" height="46" rx="8" class="f-info"/><text x="466" y="58" text-anchor="middle" class="f-txt-b">Response</text>
+      <rect x="532" y="30" width="100" height="46" rx="8" class="f-suc"/><text x="582" y="52" text-anchor="middle" class="f-txt-b">Response</text><text x="582" y="68" text-anchor="middle" class="f-txt-b">measure</text>
+      <line x1="100" y1="53" x2="116" y2="53" class="f-line" marker-end="url(#arr)"/>
+      <line x1="220" y1="57" x2="254" y2="57" class="f-line" marker-end="url(#arr)"/>
+      <line x1="382" y1="57" x2="416" y2="57" class="f-line" marker-end="url(#arr)"/>
+      <line x1="512" y1="53" x2="528" y2="53" class="f-line" marker-end="url(#arr)"/>
+      <text x="54" y="122" text-anchor="middle" class="f-mut">who or what</text>
+      <text x="170" y="122" text-anchor="middle" class="f-mut">the event that happens</text>
+      <text x="320" y="122" text-anchor="middle" class="f-mut">which part, under which conditions</text>
+      <text x="466" y="122" text-anchor="middle" class="f-mut">what it does</text>
+      <text x="582" y="122" text-anchor="middle" class="f-mut">how we test it</text>
+      <text x="320" y="144" text-anchor="middle" class="f-mut">Bass, Clements and Kazman, Software Architecture in Practice</text>
+    </svg>
+    <div class="row g-3">
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">QAS-01  Availability of registration
+Source       hosting fault (crash, restart of the VM)
+Stimulus     the Club Hub API process stops unexpectedly
+Environment  semester, Friday 18:00, registration peak
+Artifact     Club Hub API and its data store
+Response     failure detected, process restarted automatically;
+             clients show "try again in a minute";
+             no confirmed registration is lost
+Measure      service back within 5 minutes; monthly
+             availability &gt;= 99.5 % (30 d x 24 h x 0.5 %
+             = 3.6 h downtime allowed); 0 lost records</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">QAS-02  Performance of check-in at the door
+Source       organiser at the entrance
+Stimulus     scans a student's QR code to check in
+Environment  peak: 200 students arrive in 10 minutes,
+             one door, venue Wi-Fi at 1 Mbps
+Artifact     check-in (RegistrationService::checkIn)
+Response     status becomes CheckedIn, green tick shown,
+             duplicate scans are rejected with the reason
+Measure      95 % of check-ins confirmed within 1 s;
+             throughput &gt;= 20 per minute per door
+             (200 / 10 min = 20/min, one every 3 s)</code></pre>
+      </div>
+    </div>
+    <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> "The system shall be fast and always available" is not a requirement: it has no measure and cannot be tested. Every scenario needs a number.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 9: PLATFORM CONSTRAINTS -->
+<section class="slide" data-title="Platform constraints" data-topic="Platform constraints: browsers, app stores, devices, connectivity">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Platform constraints: browsers, app stores, devices, connectivity</h2>
+    <svg class="fig mb-3" viewBox="0 0 640 175" style="max-height:30vh" role="img" aria-label="Path from your code to the user: distribution (app store review or a URL), browser or OS, device, network, server; each step adds constraints">
+      <rect x="5" y="20" width="110" height="46" rx="8" class="f-pri"/><text x="60" y="48" text-anchor="middle" class="f-txt-b">Your code</text>
+      <rect x="132" y="20" width="110" height="46" rx="8" class="f-warn"/><text x="187" y="48" text-anchor="middle" class="f-txt-b">Distribution</text>
+      <rect x="259" y="20" width="110" height="46" rx="8" class="f-info"/><text x="314" y="48" text-anchor="middle" class="f-txt-b">Browser / OS</text>
+      <rect x="386" y="20" width="110" height="46" rx="8" class="f-box2"/><text x="441" y="48" text-anchor="middle" class="f-txt-b">Device</text>
+      <rect x="513" y="20" width="120" height="46" rx="8" class="f-dan"/><text x="573" y="48" text-anchor="middle" class="f-txt-b">Network</text>
+      <line x1="115" y1="43" x2="128" y2="43" class="f-line" marker-end="url(#arr)"/>
+      <line x1="242" y1="43" x2="255" y2="43" class="f-line" marker-end="url(#arr)"/>
+      <line x1="369" y1="43" x2="382" y2="43" class="f-line" marker-end="url(#arr)"/>
+      <line x1="496" y1="43" x2="509" y2="43" class="f-line" marker-end="url(#arr)"/>
+      <text x="187" y="88" text-anchor="middle" class="f-mut">store review: days</text><text x="187" y="104" text-anchor="middle" class="f-mut">store fees and rules</text><text x="187" y="120" text-anchor="middle" class="f-mut">privacy labels</text>
+      <text x="314" y="88" text-anchor="middle" class="f-mut">Chrome, Safari, Firefox</text><text x="314" y="104" text-anchor="middle" class="f-mut">feature support differs</text><text x="314" y="120" text-anchor="middle" class="f-mut">OS versions in use</text>
+      <text x="441" y="88" text-anchor="middle" class="f-mut">360 px wide screens</text><text x="441" y="104" text-anchor="middle" class="f-mut">2 GB RAM, slow CPU</text><text x="441" y="120" text-anchor="middle" class="f-mut">battery, storage full</text>
+      <text x="573" y="88" text-anchor="middle" class="f-mut">300 ms latency</text><text x="573" y="104" text-anchor="middle" class="f-mut">1 to 10 Mbps, data cost</text><text x="573" y="120" text-anchor="middle" class="f-mut">no signal in the hall</text>
+      <text x="60" y="88" text-anchor="middle" class="f-mut">what you control</text>
+      <text x="320" y="160" text-anchor="middle" class="f-mut">everything to the right of your code is outside your control, so it becomes a constraint</text>
+    </svg>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Constraint</th><th>What it means for design</th></tr></thead>
+          <tbody>
+            <tr><td>Browsers</td><td>Test on at least two engines (Chromium and Safari's WebKit); check a feature is supported before using it; storage can be evicted.</td></tr>
+            <tr><td>App stores</td><td>Review before every release, store fees on sales, rules on payments and privacy; a critical fix can wait days.</td></tr>
+            <tr><td>Devices</td><td>Design for the smallest, slowest phone your users own; touch targets, not mouse hover; many OS versions at once.</td></tr>
+            <tr><td>Connectivity</td><td>Assume slow, expensive and sometimes absent: small pages, caching, retries, an offline mode where it matters.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <div class="card"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-calculator"></i> Short calculation: page weight</h6>
+          <p class="mb-1">Time &asymp; size in bits / bandwidth.</p>
+          <p class="mb-1">A 3 MB page on a 2 Mbps link: 3 &times; 8 / 2 = <strong>12 s</strong>. Most users leave before that.</p>
+          <p class="mb-0">Trimmed to 600 KB (compressed images, no unused libraries): 0.6 &times; 8 / 2 = <strong>2.4 s</strong>.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 10: DECISION FLOW -->
+<section class="slide" data-title="Choosing an application type" data-topic="Choosing an application type for a problem">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Choosing an application type for a problem</h2>
+    <div class="row g-3">
+      <div class="col-12">
+<pre class="mermaid">
+flowchart LR
+  A([New problem]) --> B{Hardware control&lt;br/&gt;or hard deadlines?}
+  B -- yes --> EMB[Embedded, real-time:&lt;br/&gt;C or C++ on a device]
+  B -- no --> BUY{SaaS or ERP&lt;br/&gt;already does it?}
+  BUY -- yes --> CFG[Buy, configure,&lt;br/&gt;integrate]
+  BUY -- no --> U{Where are&lt;br/&gt;the users?}
+  U -- one person,&lt;br/&gt;heavy local work --> DT[Desktop app]
+  U -- many people,&lt;br/&gt;many devices --> D{Camera, push&lt;br/&gt;or offline?}
+  D -- every day --> N[Native or&lt;br/&gt;cross-platform]
+  D -- sometimes --> P[PWA]
+  D -- no --> W[Responsive&lt;br/&gt;web app]
+  N --> API[Shared back end:&lt;br/&gt;three tiers]
+  P --> API
+  W --> API
+</pre>
+      </div>
+      <div class="col-lg-4">
+        <ol class="step-list small mb-0">
+          <li><strong>Users and context</strong>: who, where, on which devices, how often? (Your Lab-01 stakeholder list.)</li>
+          <li><strong>Hard constraints</strong>: hardware control, deadlines, offline, regulations, budget, team skills, semester length.</li>
+          <li><strong>Buy or build</strong>: an existing SaaS may already solve 80 % of the problem.</li>
+        </ol>
+      </div>
+      <div class="col-lg-4">
+        <ol class="step-list small mb-0" start="4">
+          <li><strong>Dominant quality attributes</strong>: write the top three as scenarios with measures.</li>
+          <li><strong>Compare two or three options</strong> with a weighted matrix and check deal-breakers.</li>
+          <li><strong>Record the decision</strong>: context, options, decision, consequences. Revisit it when the context changes.</li>
+        </ol>
+      </div>
+      <div class="col-lg-4">
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> A product often combines types: an IoT device + cloud + mobile app, or a PWA for students + the same web app on desktop for admins.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. TOPIC 10 cont.: DECISION RECORD -->
+<section class="slide" data-title="A decision record">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Worked example: an architecture decision record for a campus shuttle tracker</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">ADR-001  Application types for the ITC shuttle tracker
+Status   Accepted, 2026-10-02        Deciders: whole team, client
+
+Context  Students want to see where the campus shuttle is and when it
+         arrives. Buses have no computer today. Most students have
+         Android phones; mobile data is limited; the budget is small.
+Options  A. GPS module on each bus (embedded) + native Android app
+         B. GPS module on each bus + PWA + small cloud back end
+         C. Drivers share location from their own phones + web page
+Decision B. The GPS unit (C++ firmware) sends a position every 10 s
+         over mobile data; students open a PWA from a QR code at
+         each stop; no install and no store review needed.
+Consequences
+  + one web codebase for Android and iPhone; updates are instant
+  + bus position does not depend on the driver's phone
+  - firmware must be updated over the air (OTA), a new skill
+  - no background push on iPhones unless the PWA is installed
+Rejected A: two front ends later for iPhone, store releases.
+         C: privacy of drivers' phones, stops when the battery dies.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>An <strong>architecture decision record</strong> (ADR) is a short text file kept in the repository, one per important decision, numbered and never deleted (a later ADR can supersede it).</li>
+          <li>The valuable part is the <em>context</em> and the <em>rejected options</em>: a new team member learns <em>why</em>, not just <em>what</em>.</li>
+          <li>Notice the combination of types: <strong>embedded</strong> firmware, a <strong>cloud</strong> back end, a <strong>PWA</strong> front end.</li>
+          <li>Consequences list both benefits (+) and costs (-). A decision with no costs has not been thought through.</li>
+        </ul>
+        <div class="alert alert-success small mb-0"><i class="bi bi-journal-check"></i> In Lab-02 Task 2 your team writes the same kind of record for ITC Club Hub, for three user groups at once.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. BEST PRACTICES / MISTAKES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Best practices and common mistakes</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-success"></i> Start from users and context</h6>
+        <p class="card-text small mb-0">Decide the type from who uses the system, where, on which devices and with what connection. Not from the technology the team wants to try.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-success"></i> Write qualities with numbers</h6>
+        <p class="card-text small mb-0">Use six-part scenarios with a response measure. "Fast" and "secure" cannot be tested; "95 % within 1 s at 20 check-ins per minute" can.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-success"></i> Keep rules in the core</h6>
+        <p class="card-text small mb-0">Business rules belong in the logic tier, not in the page or the app screen. Then a second front end costs a front end, not a second copy of the rules.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Mistake: "we need an app"</h6>
+        <p class="card-text small mb-0">Building two native apps by default, for users who would have opened a link once a week. Compare native, cross-platform, PWA and web first.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Mistake: testing on your own laptop only</h6>
+        <p class="card-text small mb-0">Fast Wi-Fi and a large screen hide the real constraints. Test on a cheap phone, a slow network and at least two browsers.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Mistake: undocumented decisions</h6>
+        <p class="card-text small mb-0">Six months later nobody remembers why the team chose a PWA. An ADR with rejected options takes 20 minutes and saves weeks of re-arguing.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== QUIZ (keep verbatim; questions live in the JS array below) -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-02" data-topic="Lab-02">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">System software (firmware, OS, drivers, runtimes) runs the machine; application software serves a user's task.</li>
+        <li class="list-group-item">Desktop, web and mobile applications differ in where the code runs and how it is delivered and updated.</li>
+        <li class="list-group-item">An SPA loads once and exchanges JSON; an MPA reloads pages. A PWA adds a manifest and a service worker: installable, works offline.</li>
+      </ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">Enterprise systems (ERP, CRM) integrate finance, HR and customers around shared data; integration and a long life dominate.</li>
+        <li class="list-group-item">In embedded real-time systems a late answer is a wrong answer; C and C++ dominate there, in games and in performance libraries.</li>
+        <li class="list-group-item">IaaS, PaaS and SaaS differ in which layers of the stack you manage and which the provider manages.</li>
+      </ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">Client-server and three-tier split presentation, logic and data; keep business rules in the core, never only in the UI.</li>
+        <li class="list-group-item">Quality attributes depend on the type; write them as six-part scenarios with a measurable response.</li>
+        <li class="list-group-item">Choose a type from users, devices, connectivity, qualities and constraints, and record the decision with its rejected options.</li>
+      </ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-02.html"><i class="bi bi-flask"></i> Open Lab-02: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../03-SoftwareEngineeringEthics/Chapter-03.html">03 · Software Engineering Ethics</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/cmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/gherkin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 02';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'Which of these is <em>system</em> software?',
+      a: ['Telegram', 'The driver for a laptop Wi-Fi card', 'Moodle', 'A spreadsheet file with exam marks'], c: 1,
+      why: 'Drivers let the operating system control hardware; they serve other programs, not a user task.' },
+    { q: 'In a single-page application, after the first load, what does the server usually return when a student clicks Register?',
+      a: ['A complete new HTML page', 'The whole JavaScript bundle again', 'JSON data that the JavaScript uses to update part of the page', 'Nothing: SPAs never contact the server'], c: 2,
+      why: 'An SPA loads the app shell once and then exchanges data (usually JSON) with an API.' },
+    { q: 'Which technology lets a progressive web app keep working when the venue Wi-Fi drops?',
+      a: ['An app store licence', 'A service worker with a cache and IndexedDB', 'Cookies', 'A larger JavaScript bundle'], c: 1,
+      why: 'The service worker intercepts requests and can answer from a cache; IndexedDB stores queued data locally.' },
+    { q: 'A suite in which finance, HR and procurement modules share one database is called:',
+      a: ['CRM', 'ERP', 'IDE', 'IoT'], c: 1,
+      why: 'Enterprise resource planning integrates internal business functions around shared data; CRM focuses on customers.' },
+    { q: 'A function runs <code>sensor.slipRatio()</code>, sets a brake valve, and calls <code>log.deadlineMissed()</code> when <code>Clock::now() &gt; deadline</code>, every 5 ms. What kind of application is it?',
+      a: ['A soft real-time game', 'A batch data pipeline', 'A hard real-time embedded controller', 'A multi-page web application'], c: 2,
+      why: 'It controls hardware in a periodic loop where a missed deadline is a failure: hard real-time, embedded.' },
+    { q: 'In the PaaS model, what does <em>your team</em> still manage?',
+      a: ['The physical servers', 'Operating system patches', 'The virtualisation layer', 'The application code and its data'], c: 3,
+      why: 'PaaS gives you a platform to run code; the provider runs everything from the runtime down.' },
+    { q: 'In a three-tier Club Hub, where must the rule "capacity cannot be exceeded" be enforced?',
+      a: ['In the application (logic) tier', 'Only in the mobile screen', 'Only in the browser JavaScript', 'In the network router'], c: 0,
+      why: 'Rules live in the logic tier so every front end obeys them; UI checks are only a convenience.' },
+    { q: 'In a quality attribute scenario, "95 % of check-ins confirmed within 1 s" is the:',
+      a: ['Stimulus', 'Environment', 'Response measure', 'Source'], c: 2,
+      why: 'The response measure is the number that makes the scenario testable.' },
+    { q: 'Club Hub must be available 99.5 % of a 30-day month. How much downtime is allowed?',
+      a: ['36 minutes', '3.6 hours', '7.2 hours', '5 hours'], c: 1,
+      why: '30 x 24 h = 720 h, and 0.5 % of 720 h = 3.6 h.' },
+    { q: 'A 3 MB page is downloaded over a 2 Mbps mobile link. Roughly how long does the transfer take?',
+      a: ['1.5 s', '6 s', '12 s', '24 s'], c: 2,
+      why: '3 MB = 24 megabits; 24 / 2 Mbps = 12 s.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Introduction to Software Engineering course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/introduction-to-software-engineering/", "folders": ["01-SoftwareDevelopmentChallenges","02-TypesOfApplications","03-SoftwareEngineeringEthics","04-SoftwareDevelopmentProcesses","05-RequirementEngineering","06-UnifiedModelingLanguage","07-AgileSoftwareDevelopment","08-DevOpsPractices","09-TestingAndQualityAssurance","10-MaintenanceAndEvolution","11-EmergingTrends"], "open": ["/courses/introduction-to-software-engineering/01-SoftwareDevelopmentChallenges/Lab-01.html","/courses/introduction-to-software-engineering/02-TypesOfApplications/Lab-02.html","/courses/introduction-to-software-engineering/03-SoftwareEngineeringEthics/Lab-03.html","/courses/introduction-to-software-engineering/04-SoftwareDevelopmentProcesses/Lab-04.html","/courses/introduction-to-software-engineering/05-RequirementEngineering/Lab-05.html"], "hidden": ["/courses/introduction-to-software-engineering/06-UnifiedModelingLanguage/Lab-06.html","/courses/introduction-to-software-engineering/07-AgileSoftwareDevelopment/Lab-07.html","/courses/introduction-to-software-engineering/08-DevOpsPractices/Lab-08.html","/courses/introduction-to-software-engineering/09-TestingAndQualityAssurance/Lab-09.html","/courses/introduction-to-software-engineering/10-MaintenanceAndEvolution/Lab-10.html","/courses/introduction-to-software-engineering/11-EmergingTrends/Lab-11.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

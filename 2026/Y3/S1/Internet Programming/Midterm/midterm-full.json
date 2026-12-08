@@ -1,0 +1,7 @@
+{
+  "title": "Internet Programming: Midterm Full Prep (Weeks 1 to 8)",
+  "source": "../questions.json",
+  "filter": { "week": [1, 2, 3, 4, 5, 6, 7, 8], "bank": ["study", "remember"] },
+  "showRememberList": true,
+  "showCallouts": true
+}

@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 03 · Software Engineering Ethics</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 03 · Software Engineering Ethics  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../02-TypesOfApplications/Chapter-02.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 02</a>
+  <a href="Lab-03.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-03</a>
+  <span>Chapter 03 · Software Engineering Ethics</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Introduction to Software Engineering · Chapter 03</p>
+    <h1 class="display-3 fw-bold mb-3">Software Engineering Ethics</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Software engineers make decisions that affect users, clients and society. This chapter introduces professional codes of ethics and the legal and social obligations (privacy, licences, accessibility, security) that shape everyday engineering choices, applied to ITC Club Hub.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">ACM/IEEE-CS SE Code 5.2 · ACM Code 2018</span>
+      <span class="badge text-bg-secondary fs-6">GDPR principles · WCAG 2.2</span>
+      <span class="badge text-bg-secondary fs-6">MIT · Apache 2.0 · GPL-3.0</span>
+      <span class="badge text-bg-secondary fs-6">C++20 · ITC Club Hub</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Ethics in everyday decisions">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Ethics is not a separate phase: it hides inside ordinary tickets</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>A normal Club Hub task</th><th>The ethical question inside it</th><th>Who is affected</th><th>Topic</th></tr></thead>
+          <tbody>
+            <tr><td>Add a phone field to registration</td><td>Do we need it? Is it optional? Who will see it?</td><td>Students</td><td>Privacy</td></tr>
+            <tr><td>Export attendance to CSV</td><td>May a sponsor receive it? Can the file run formulas?</td><td>Students, club</td><td>Privacy, security</td></tr>
+            <tr><td>Copy a date-parsing function from GitHub</td><td>What does its licence ask of us?</td><td>Original author, team</td><td>Licences</td></tr>
+            <tr><td>Show "full" events in red</td><td>Can a colour-blind student read the status?</td><td>Students with disabilities</td><td>Accessibility</td></tr>
+            <tr><td>Recommend events to students</td><td>Is the ranking fair and explainable?</td><td>New and part-time students</td><td>AI and data</td></tr>
+            <tr><td>Demo on Friday with a known bug</td><td>Do we tell the client?</td><td>Client, team, users</td><td>Code of ethics</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <div class="alert alert-info small"><i class="bi bi-book"></i> <strong>Ethics</strong>: reasoned principles for deciding what is right when choices affect other people. <strong>Professional ethics</strong>: the obligations a profession accepts in return for the trust society gives it. SWEBOK Guide v4.0 places both in the knowledge area <em>Software Engineering Professional Practice</em>.</div>
+        <ul class="step-list small mb-0">
+          <li>Most ethical problems in software are not dramatic: they are small defaults, missing checks and silent shortcuts that add up.</li>
+          <li>Codes of ethics, laws and standards (GDPR, WCAG 2.2, open-source licences) give you shared vocabulary so that "this feels wrong" becomes "this breaks principle 1.03".</li>
+          <li>Today every rule is applied to <strong>ITC Club Hub</strong>, the system your team builds this semester.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: STAKEHOLDERS -->
+<section class="slide" data-title="Who a decision affects" data-topic="Why ethics matters in software engineering; professional responsibility">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Why ethics matters</p>
+    <h2 class="mb-3">One decision, many people: the stakeholders of a software choice</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Stakeholder diagram: the engineer's decision to store phone numbers sits in the centre, connected to user, client, colleagues and profession circles, all inside a larger ellipse labelled public and society">
+          <ellipse cx="320" cy="152" rx="312" ry="144" class="f-info f-dash"/>
+          <text x="320" y="28" text-anchor="middle" class="f-txt-b">Public and society</text>
+          <text x="320" y="44" text-anchor="middle" class="f-mut">safety, trust in software, law, inclusion</text>
+          <line x1="265" y1="145" x2="195" y2="120" class="f-line f-dash"/>
+          <line x1="375" y1="145" x2="445" y2="120" class="f-line f-dash"/>
+          <line x1="265" y1="184" x2="205" y2="204" class="f-line f-dash"/>
+          <line x1="375" y1="184" x2="435" y2="204" class="f-line f-dash"/>
+          <circle cx="150" cy="104" r="48" class="f-suc"/>
+          <text x="150" y="100" text-anchor="middle" class="f-txt-b">User</text>
+          <text x="150" y="116" text-anchor="middle" class="f-mut">privacy, access</text>
+          <circle cx="490" cy="104" r="48" class="f-warn"/>
+          <text x="490" y="100" text-anchor="middle" class="f-txt-b">Client</text>
+          <text x="490" y="116" text-anchor="middle" class="f-mut">club, institute</text>
+          <circle cx="160" cy="220" r="48" class="f-box2"/>
+          <text x="160" y="216" text-anchor="middle" class="f-txt-b">Colleagues</text>
+          <text x="160" y="232" text-anchor="middle" class="f-mut">team, maintainers</text>
+          <circle cx="480" cy="220" r="48" class="f-dan"/>
+          <text x="480" y="216" text-anchor="middle" class="f-txt-b">Profession</text>
+          <text x="480" y="232" text-anchor="middle" class="f-mut">reputation of IT</text>
+          <circle cx="320" cy="165" r="58" class="f-pri"/>
+          <text x="320" y="156" text-anchor="middle" class="f-txt-b">Your decision</text>
+          <text x="320" y="174" text-anchor="middle" class="f-txt-s">store students'</text>
+          <text x="320" y="189" text-anchor="middle" class="f-txt-s">phone numbers?</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>User</strong> (students): lose control of their number, receive spam, may be harassed if a list leaks.</li>
+          <li><strong>Client</strong> (the club, the institute): liable and embarrassed after a leak; loses members' trust.</li>
+          <li><strong>Colleagues</strong>: must secure, back up and one day delete data they never needed.</li>
+          <li><strong>Profession</strong>: every leak makes people trust "IT people" a little less.</li>
+          <li><strong>Public</strong>: data habits of small apps shape what society accepts as normal.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Software scales harm: one careless default in a form is copied to every one of the 2000+ students who register.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. PROFESSIONAL RESPONSIBILITY -->
+<section class="slide" data-title="Professional responsibility">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Why ethics matters</p>
+    <h2 class="mb-3">Professional responsibility: legal is the floor, not the ceiling</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <p class="small mb-2">A <strong>profession</strong> has specialised knowledge that the public cannot check for itself, so it promises to use that knowledge responsibly. For a software engineer that means:</p>
+        <ul class="step-list small">
+          <li><strong>Competence</strong>: accept only work you can do or can learn in time; say so when you cannot.</li>
+          <li><strong>Due care</strong>: test, review and think about misuse before you ship.</li>
+          <li><strong>Honesty</strong>: report bugs, risks and delays, even when the news is unwelcome.</li>
+          <li><strong>Accountability</strong>: your name is on the commit; "the client asked for it" is not a defence for harm.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Law changes slowly and differs by country; ethics asks what is right <em>here and now</em>. Aim for the green quadrant.</div>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Two by two grid comparing legality and ethics with one Club Hub example per quadrant">
+          <text x="207" y="18" text-anchor="middle" class="f-txt-b">Against the law</text>
+          <text x="492" y="18" text-anchor="middle" class="f-txt-b">Within the law</text>
+          <text x="30" y="90" text-anchor="middle" class="f-txt-b" transform="rotate(-90 30 90)">Ethical</text>
+          <text x="30" y="220" text-anchor="middle" class="f-txt-b" transform="rotate(-90 30 220)">Unethical</text>
+          <rect x="65" y="28" width="284" height="122" rx="10" class="f-info"/>
+          <text x="207" y="60" text-anchor="middle" class="f-txt-b">Illegal but well-meant</text>
+          <text x="207" y="84" text-anchor="middle" class="f-txt-s">probing the institute server for bugs</text>
+          <text x="207" y="100" text-anchor="middle" class="f-txt-s">without permission "to help"</text>
+          <text x="207" y="124" text-anchor="middle" class="f-mut">still wrong: ask for permission first</text>
+          <rect x="351" y="28" width="284" height="122" rx="10" class="f-suc"/>
+          <text x="492" y="60" text-anchor="middle" class="f-txt-b">Legal and ethical: the target</text>
+          <text x="492" y="84" text-anchor="middle" class="f-txt-s">SMS reminders only after the student</text>
+          <text x="492" y="100" text-anchor="middle" class="f-txt-s">opts in; phone field is optional</text>
+          <text x="492" y="124" text-anchor="middle" class="f-mut">respects users and the client</text>
+          <rect x="65" y="156" width="284" height="122" rx="10" class="f-dan"/>
+          <text x="207" y="188" text-anchor="middle" class="f-txt-b">Illegal and unethical</text>
+          <text x="207" y="212" text-anchor="middle" class="f-txt-s">selling members' phone numbers</text>
+          <text x="207" y="228" text-anchor="middle" class="f-txt-s">to an advertiser</text>
+          <text x="207" y="252" text-anchor="middle" class="f-mut">breaks data-protection rules and trust</text>
+          <rect x="351" y="156" width="284" height="122" rx="10" class="f-warn"/>
+          <text x="492" y="188" text-anchor="middle" class="f-txt-b">Legal, still unethical</text>
+          <text x="492" y="212" text-anchor="middle" class="f-txt-s">a pre-ticked "share my data with</text>
+          <text x="492" y="228" text-anchor="middle" class="f-txt-s">sponsors" box where no law forbids it</text>
+          <text x="492" y="252" text-anchor="middle" class="f-mut">deceives the people you serve</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: SE CODE MINDMAP -->
+<section class="slide" data-title="The eight principles" data-topic="The ACM/IEEE-CS Software Engineering Code of Ethics: its eight principles">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · ACM/IEEE-CS SE Code of Ethics</p>
+    <h2 class="mb-3">The Software Engineering Code: eight principles <span class="badge text-bg-secondary">version 5.2, 1999</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+mindmap
+  root((SE Code<br/>8 principles))
+    Public
+      act in the public interest
+    Client and employer
+      serve them, within the public interest
+    Product
+      highest professional standards
+    Judgment
+      integrity and independence
+    Management
+      ethical leadership of projects
+    Profession
+      integrity and reputation
+    Colleagues
+      fair and supportive
+    Self
+      lifelong learning
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>Written by a joint task force of the <strong>ACM</strong> and the <strong>IEEE Computer Society</strong>; it is the code aimed specifically at people who build software.</li>
+          <li>A <strong>short version</strong> states the eight principles; the <strong>full version</strong> adds about 80 numbered clauses, cited like <em>1.03</em> (principle 1, clause 3).</li>
+          <li>The principles are ordered: when obligations conflict, the <strong>public interest</strong> comes first. Serving your client never justifies harming the public.</li>
+          <li>The code is a guide for judgment, not an algorithm: it tells you what to weigh, you still have to decide.</li>
+        </ul>
+        <div class="alert alert-secondary small mb-0"><i class="bi bi-quote"></i> Source: ACM/IEEE-CS Software Engineering Code of Ethics and Professional Practice, version 5.2. Wording on this slide is paraphrased.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. SE CODE APPLIED -->
+<section class="slide" data-title="The code applied to Club Hub">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · ACM/IEEE-CS SE Code of Ethics</p>
+    <h2 class="mb-3">Worked example: what each principle means for your Club Hub team</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>#</th><th>Principle</th><th>In one line (paraphrased)</th><th>Concrete Club Hub behaviour</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Public</td><td>Act consistently with the public interest</td><td>Event capacity matches the room's real safety limit, not what the club wishes</td></tr>
+            <tr><td>2</td><td>Client and employer</td><td>Serve them well, as long as the public is not harmed</td><td>Keep a club's member list confidential; warn the Product Owner early when a deadline slips</td></tr>
+            <tr><td>3</td><td>Product</td><td>Meet the highest professional standards you can</td><td>Unit-test the 24-hour cancellation rule; never hide a known defect</td></tr>
+            <tr><td>4</td><td>Judgment</td><td>Keep integrity and independence</td><td>Do not approve a pull request you did not read or run</td></tr>
+            <tr><td>5</td><td>Management</td><td>Lead development ethically</td><td>The Scrum Master gives realistic estimates and never asks the team to hide bugs</td></tr>
+            <tr><td>6</td><td>Profession</td><td>Advance the integrity and reputation of the profession</td><td>Respect licences: credit GoogleTest; never paste code of unknown origin</td></tr>
+            <tr><td>7</td><td>Colleagues</td><td>Be fair to and supportive of colleagues</td><td>Review code, not people; credit teammates' commits in the report</td></tr>
+            <tr><td>8</td><td>Self</td><td>Keep learning; practise ethically</td><td>Read WCAG 2.2 before designing the web UI</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-4">
+        <div class="alert alert-warning small"><i class="bi bi-signpost-split"></i> <strong>Conflict example.</strong> The club (client, principle 2) wants 80 seats for a talk in a room that holds 50. Principle 1 wins: the system enforces 50 and offers a waiting list.</div>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> When you cite the code in a lab, name the principle and explain the link to your decision in one sentence: "Principle 3 Product: we add a test for the duplicate-registration rule because a double booking blocks another student."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 3: ACM CODE -->
+<section class="slide" data-title="ACM Code structure" data-topic="The ACM Code of Ethics and Professional Conduct">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · ACM Code of Ethics and Professional Conduct (2018)</p>
+    <h2 class="mb-3">The ACM Code: four sections, for every computing professional</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Section</th><th>Items</th><th>What it covers (paraphrased)</th><th>Club Hub example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1 General ethical principles</strong></td><td>1.1 to 1.7</td><td>Contribute to society and human well-being; avoid harm; be honest and trustworthy; be fair and do not discriminate; respect the work behind ideas and software; respect privacy; honour confidentiality</td><td>1.6: collect only what the inventory justifies; 1.4: the web UI must work for blind students too</td></tr>
+            <tr><td><strong>2 Professional responsibilities</strong></td><td>2.1 to 2.9</td><td>Quality of work and process; competence; knowing the rules that apply; professional review; evaluating risks; working within competence; public awareness; authorised access only; systems that are robustly and usably secure</td><td>2.4: every change goes through a pull request review; 2.9: passwords hashed, CSV exports safe</td></tr>
+            <tr><td><strong>3 Professional leadership</strong></td><td>3.1 to 3.7</td><td>Public good as the central concern; social responsibility; quality of working life; policies that reflect the code; helping others grow; care when changing or retiring systems; special care for infrastructure</td><td>3.6: when Club Hub replaces the paper sign-up sheet, migrate and then destroy old lists</td></tr>
+            <tr><td><strong>4 Compliance with the code</strong></td><td>4.1 to 4.2</td><td>Uphold and promote the code; treat violations as incompatible with ACM membership</td><td>Raise a concern in the retrospective instead of staying silent</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-4">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th></th><th>SE Code</th><th>ACM Code</th></tr></thead>
+          <tbody>
+            <tr><td>Audience</td><td>Software engineers</td><td>All computing professionals</td></tr>
+            <tr><td>Version</td><td>5.2 (1999)</td><td>2018 update</td></tr>
+            <tr><td>Shape</td><td>8 principles, ~80 clauses</td><td>4 sections, 25 items</td></tr>
+            <tr><td>Newer topics</td><td>Quality, management</td><td>Discrimination, security, infrastructure</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The two codes agree on the core: <strong>public good first, avoid harm, be honest, respect privacy, do competent work</strong>. Use whichever gives the sharper sentence for your case.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 4: DATA LIFECYCLE -->
+<section class="slide" data-title="Personal data lifecycle" data-topic="Privacy and data protection: data minimisation, consent, retention (Cambodian regulations and GDPR as an international reference)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Privacy and data protection</p>
+    <h2 class="mb-3">Personal data has a lifecycle, and every step carries an obligation</h2>
+<pre class="mermaid">
+flowchart LR
+  C["<b>1 Collect</b><br/>only fields in the inventory<br/>notice shown at the form<br/>consent for optional data"]
+  S["<b>2 Store</b><br/>access control per role<br/>no personal data in logs<br/>protected backups"]
+  U["<b>3 Use</b><br/>only for the stated purpose<br/>organisers see own events"]
+  SH["<b>4 Share</b><br/>no sale, no sponsor export<br/>aggregates for reports"]
+  D["<b>5 Delete</b><br/>when retention ends<br/>or the student asks"]
+  C --> S --> U --> SH --> D
+  R(["Student rights at any time: see, correct, export, delete"]) -.-> S
+  R -.-> U
+</pre>
+    <div class="row g-3 mt-1">
+      <div class="col-md-4"><div class="alert alert-info small mb-0"><strong>Personal data</strong>: any information about an identifiable person. In Club Hub: student ID, name, email, phone, club membership, attendance records.</div></div>
+      <div class="col-md-4"><div class="alert alert-secondary small mb-0"><strong>Data minimisation</strong>: collect and keep only what is necessary for a stated purpose. The safest data is the data you never stored.</div></div>
+      <div class="col-md-4"><div class="alert alert-warning small mb-0"><strong>Retention</strong>: a written limit on how long each field is kept, followed by real deletion (including exports and backups).</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. GDPR AND CAMBODIA -->
+<section class="slide dense" data-title="GDPR principles and Cambodia">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Privacy and data protection</p>
+    <h2 class="mb-3">The legal landscape: Cambodia is evolving, GDPR is the reference</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>GDPR principle (Art. 5)</th><th>Meaning for Club Hub</th></tr></thead>
+          <tbody>
+            <tr><td>Lawfulness, fairness, transparency</td><td>A plain-language notice at registration; no hidden uses</td></tr>
+            <tr><td>Purpose limitation</td><td>Emails collected for reminders are not reused for sponsor marketing</td></tr>
+            <tr><td>Data minimisation</td><td>No date of birth, no home address, phone only if SMS is wanted</td></tr>
+            <tr><td>Accuracy</td><td>Students can correct their name and email themselves</td></tr>
+            <tr><td>Storage limitation</td><td>Identified attendance kept 12 months, then aggregated</td></tr>
+            <tr><td>Integrity and confidentiality</td><td>Role-based access, protected files, redacted logs</td></tr>
+            <tr><td>Accountability</td><td>A written data inventory and retention rules in the repository</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Lawful bases (Art. 6) include consent, contract, legal obligation, vital interests, public task and legitimate interests. <strong>Valid consent</strong> is freely given, specific, informed and unambiguous (an active choice, never a pre-ticked box) and as easy to withdraw as to give. Source: Regulation (EU) 2016/679 (GDPR).</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="card mb-3"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-geo-alt"></i> Cambodia</h6>
+          <ul class="mb-0 ps-3">
+            <li>The data-protection landscape is <strong>evolving</strong>.</li>
+            <li>The <strong>Law on Electronic Commerce (2019)</strong> contains provisions on protecting personal data held in electronic form, which covers a system like Club Hub.</li>
+            <li>A dedicated, comprehensive personal data protection law has been in preparation.</li>
+            <li>The institute's own rules on student records also apply.</li>
+          </ul>
+        </div></div>
+        <div class="card mb-3"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-globe"></i> Why GDPR as the reference?</h6>
+          <p class="mb-0">It is the most widely copied model: many newer national laws reuse its principles. It binds organisations serving people in the EU; here we use it as a <strong>design standard</strong>: if Club Hub meets GDPR principles, it is well placed for whatever Cambodian law requires.</p>
+        </div></div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-person-video3"></i> <strong>Lecturer note:</strong> check the current status of a dedicated Cambodian personal data protection law before this class and update this slide if it has been adopted.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. DATA INVENTORY -->
+<section class="slide" data-title="Club Hub data inventory">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Privacy and data protection</p>
+    <h2 class="mb-3">Worked example: a data inventory for ITC Club Hub</h2>
+    <table class="table table-sm table-bordered small mb-3">
+      <thead class="table-active"><tr><th>Field</th><th>Purpose</th><th>Legal basis / consent</th><th>Retention</th><th>Who can see it</th></tr></thead>
+      <tbody>
+        <tr><td><code>studentId</code></td><td>Identify the student; block double registration</td><td>Necessary for the service</td><td>While the account is active, deleted 6 months after graduation</td><td>The student; admins; organisers see it <strong>masked</strong> (<code>e2******7</code>)</td></tr>
+        <tr><td><code>name</code></td><td>Check-in list at the door</td><td>Necessary for the service</td><td>As <code>studentId</code></td><td>The student; organisers of events the student registered for; admins</td></tr>
+        <tr><td><code>email</code></td><td>Login; reminders</td><td>Necessary for login; <strong>reminders by opt-in consent</strong></td><td>As <code>studentId</code></td><td>The student; admins. Not organisers</td></tr>
+        <tr class="table-warning"><td><code>phone</code> (optional)</td><td>SMS reminder, only if chosen</td><td><strong>Consent</strong>, withdrawable at any time</td><td>Deleted at once when consent is withdrawn</td><td>Nobody on screen; used only by the reminder sender</td></tr>
+        <tr><td><code>clubMemberships</code></td><td>Show "my clubs"; leaders manage members</td><td>Necessary for the service</td><td>Until the student leaves the club, + 30 days</td><td>The student; leaders of that club; admins</td></tr>
+        <tr><td><code>attendance</code></td><td>Check-in; monthly activity report</td><td>Legitimate interest of the institute (documented)</td><td>Identified 12 months, then aggregated to counts</td><td>Organisers (own events only); admins see <strong>aggregates</strong></td></tr>
+        <tr class="table-danger"><td><s>dateOfBirth</s>, <s>address</s>, <s>photo</s></td><td>No purpose found</td><td>None</td><td>Not collected</td><td>Nobody</td></tr>
+      </tbody>
+    </table>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Build the inventory <strong>before</strong> you design the <code>Student</code> class: every member variable must have a row, and every row needs a purpose. A field without a purpose is deleted.</div></div>
+      <div class="col-md-6"><div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> The inventory covers copies too: CSV files, exports, backups, log files and test fixtures. Test data uses invented names, never real students.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. PRIVACY BY DESIGN -->
+<section class="slide" data-title="Privacy by design">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Privacy and data protection</p>
+    <h2 class="mb-3">Privacy by design: build it in, do not bolt it on</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Seven privacy by design principles arranged around a central box, each with a Club Hub example">
+          <line x1="320" y1="118" x2="81" y2="78" class="f-line f-dash"/>
+          <line x1="320" y1="118" x2="239" y2="78" class="f-line f-dash"/>
+          <line x1="320" y1="118" x2="397" y2="78" class="f-line f-dash"/>
+          <line x1="320" y1="118" x2="555" y2="78" class="f-line f-dash"/>
+          <line x1="320" y1="182" x2="115" y2="222" class="f-line f-dash"/>
+          <line x1="320" y1="182" x2="320" y2="222" class="f-line f-dash"/>
+          <line x1="320" y1="182" x2="525" y2="222" class="f-line f-dash"/>
+          <rect x="8" y="12" width="146" height="66" rx="8" class="f-box"/>
+          <text x="81" y="32" text-anchor="middle" class="f-txt" style="font-weight:600">1 Proactive</text>
+          <text x="81" y="50" text-anchor="middle" class="f-mut">prevent, do not repair</text>
+          <text x="81" y="65" text-anchor="middle" class="f-mut">review the form first</text>
+          <rect x="166" y="12" width="146" height="66" rx="8" class="f-suc"/>
+          <text x="239" y="32" text-anchor="middle" class="f-txt" style="font-weight:600">2 Private by default</text>
+          <text x="239" y="50" text-anchor="middle" class="f-mut">reminders stay off until</text>
+          <text x="239" y="65" text-anchor="middle" class="f-mut">the student opts in</text>
+          <rect x="324" y="12" width="146" height="66" rx="8" class="f-box"/>
+          <text x="397" y="32" text-anchor="middle" class="f-txt" style="font-weight:600">3 Embedded</text>
+          <text x="397" y="50" text-anchor="middle" class="f-mut">consent is its own step,</text>
+          <text x="397" y="65" text-anchor="middle" class="f-mut">not a hidden setting</text>
+          <rect x="482" y="12" width="146" height="66" rx="8" class="f-box"/>
+          <text x="555" y="32" text-anchor="middle" class="f-txt" style="font-weight:600">4 Full functionality</text>
+          <text x="555" y="50" text-anchor="middle" class="f-mut">check-in works without</text>
+          <text x="555" y="65" text-anchor="middle" class="f-mut">any phone number</text>
+          <rect x="230" y="118" width="180" height="64" rx="10" class="f-pri"/>
+          <text x="320" y="146" text-anchor="middle" class="f-txt-b">Privacy by Design</text>
+          <text x="320" y="165" text-anchor="middle" class="f-mut">7 principles · GDPR Art. 25</text>
+          <rect x="20" y="222" width="190" height="66" rx="8" class="f-box"/>
+          <text x="115" y="242" text-anchor="middle" class="f-txt" style="font-weight:600">5 End-to-end security</text>
+          <text x="115" y="260" text-anchor="middle" class="f-mut">protected from collection</text>
+          <text x="115" y="275" text-anchor="middle" class="f-mut">to verified deletion</text>
+          <rect x="225" y="222" width="190" height="66" rx="8" class="f-box"/>
+          <text x="320" y="242" text-anchor="middle" class="f-txt" style="font-weight:600">6 Visibility, transparency</text>
+          <text x="320" y="260" text-anchor="middle" class="f-mut">plain-language notice and</text>
+          <text x="320" y="275" text-anchor="middle" class="f-mut">published retention rules</text>
+          <rect x="430" y="222" width="190" height="66" rx="8" class="f-suc"/>
+          <text x="525" y="242" text-anchor="middle" class="f-txt" style="font-weight:600">7 Respect for the user</text>
+          <text x="525" y="260" text-anchor="middle" class="f-mut">students can see, export,</text>
+          <text x="525" y="275" text-anchor="middle" class="f-mut">correct and delete their data</text>
+        </svg>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small">
+          <li>The seven principles come from Ann Cavoukian (Privacy by Design, 2009). GDPR Art. 25 turned the idea into a legal duty: <em>data protection by design and by default</em>.</li>
+          <li><strong>By default</strong> is the most powerful: most users never change settings, so the default <em>is</em> the policy.</li>
+          <li><strong>Positive-sum</strong> (principle 4): privacy and features are not a trade-off; the check-in feature works perfectly without phone numbers.</li>
+        </ul>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> In code: optional data is <code>std::optional</code>, consent flags start as <code>false</code>, and logging functions only accept redacted text.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. C++ DATA MINIMISATION -->
+<section class="slide dense" data-title="Data minimisation in C++">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Privacy and data protection</p>
+    <h2 class="mb-3">Data minimisation in code: store less, log nothing personal</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-cpp">// include/clubhub/Student.h (excerpt)
+namespace clubhub {
+
+// Only the fields that the data inventory allows
+struct Student {
+    std::string id;      // institute ID, e.g. "e20230417"
+    std::string name;
+    std::string email;
+    // present only if the student opted in to SMS
+    std::optional&lt;std::string&gt; phone;
+};
+
+// "e20230417" -&gt; "e2******7": recognisable, not reusable
+inline std::string maskId(std::string_view id) {
+    std::string out{id};
+    if (out.size() &lt;= 3) return std::string(out.size(), '*');
+    for (std::size_t i = 2; i + 1 &lt; out.size(); ++i)
+        out[i] = '*';
+    return out;
+}
+
+// The ONLY form of a Student that may reach a log file
+inline std::string redacted(const Student&amp; s) {
+    return "Student{id=" + maskId(s.id) + "}";
+}
+}  // namespace clubhub</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-cpp">// Monthly report row: a pseudonym, no name, no phone
+struct AttendanceRow {
+    std::size_t studentKey;   // keyed hash of the ID
+    std::string eventId;
+};
+
+// Demo only: std::hash is NOT a cryptographic hash.
+// Production: HMAC-SHA-256 from a crypto library.
+inline std::size_t pseudonym(std::string_view id,
+                             std::string_view secret) {
+    std::string key{secret};
+    key += id;
+    return std::hash&lt;std::string&gt;{}(key);
+}
+
+// BAD: name and phone end up in a shared log file
+// log &lt;&lt; "registered " &lt;&lt; s.name &lt;&lt; " " &lt;&lt; *s.phone;
+
+// GOOD: masked ID and the event, nothing else
+log &lt;&lt; "registered " &lt;&lt; redacted(s) &lt;&lt; " for E-017\n";</code></pre>
+<pre class="mt-2"><code class="language-plaintext">registered Student{id=e2******7} for E-017</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> The admin report counts attendance per club with <code>AttendanceRow</code>: it needs to know that the <em>same</em> student came twice, not <em>who</em> the student is. Keep the secret out of Git (environment variable or local config file).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. PRIVACY NOTICE AND CONSENT -->
+<section class="slide dense" data-title="Privacy notice and consent">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Privacy and data protection</p>
+    <h2 class="mb-3">Worked example: a privacy notice in plain language, and a fair consent step</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># How ITC Club Hub uses your data (v1.0, September 2026)
+
+**Who we are.** Club Hub is run by the ITC student clubs office.
+Contact: clubhub-privacy@itc.example (reply within 7 days).
+
+**What we collect and why.**
+- Student ID and name: to register you and check you in.
+- Email: to log you in. Reminders only if you switch them on.
+- Phone (optional): only for SMS reminders you ask for.
+- Attendance: to run events and a monthly report per club.
+
+**Who sees it.** Organisers see your name and a masked ID for
+events you registered for. We never sell or give your data to
+sponsors or advertisers.
+
+**How long.** Attendance with your name: 12 months, then only
+counts remain. Account: until 6 months after you graduate.
+
+**Your choices.** See, correct, download or delete your data
+at any time in *My profile*. Withdraw SMS consent in one click.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <div class="card mb-3"><div class="card-header small fw-semibold">Registration screen: consent step (mock-up)</div><div class="card-body small">
+          <p class="mb-2">Your ID, name and email are needed to use Club Hub. <a href="#" onclick="return false">Read how we use them</a>.</p>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="mockEmail" disabled><label class="form-check-label" for="mockEmail">Email me a reminder 24 hours before my events</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="mockSms" disabled><label class="form-check-label" for="mockSms">Also send SMS reminders (you will be asked for a phone number)</label></div>
+          <p class="text-secondary mt-2 mb-0">Both boxes start unticked. "Create account" works with neither ticked.</p>
+        </div></div>
+        <ul class="step-list small mb-0">
+          <li><strong>Layered</strong>: a one-line summary on the form, the full notice one click away.</li>
+          <li><strong>Separate</strong>: one checkbox per purpose; no "I agree to everything".</li>
+          <li><strong>Not a condition</strong>: optional consent never blocks registration.</li>
+          <li><strong>Readable</strong>: short sentences, "we" and "you", no legal jargon; offer a Khmer version.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 5: LICENCE SPECTRUM -->
+<section class="slide" data-title="Open-source licence spectrum" data-topic="Intellectual property, copyright and open-source licences (MIT, Apache 2.0, GPL)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Intellectual property and licences</p>
+    <h2 class="mb-3">Copyright is automatic; a licence is the permission you give or receive</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-4">
+        <ul class="step-list small">
+          <li><strong>Copyright</strong> protects the expression (the code you wrote) from the moment you write it; no registration needed. Ideas and algorithms are not covered.</li>
+          <li><strong>No licence = no permission.</strong> Public code on GitHub without a LICENSE file may be read, but not legally copied into your project.</li>
+          <li>An <strong>open-source licence</strong> grants everyone the right to use, modify and share, under conditions.</li>
+          <li><strong>Permissive</strong>: few conditions (keep the notice). <strong>Copyleft</strong>: derived works must stay open under the same licence.</li>
+          <li>Other IP: <strong>trademarks</strong> (names, logos), <strong>patents</strong> (inventions), <strong>trade secrets</strong>.</li>
+        </ul>
+      </div>
+      <div class="col-lg-8">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Licence spectrum from public domain through permissive and weak copyleft to strong and network copyleft, with the obligations of each">
+          <text x="20" y="20" class="f-mut">fewer conditions on whoever reuses the code</text>
+          <text x="620" y="20" text-anchor="end" class="f-mut">more freedoms guaranteed to end users</text>
+          <line x1="24" y1="32" x2="616" y2="32" class="f-line" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <rect x="20" y="46" width="100" height="72" rx="8" class="f-box2"/>
+          <text x="70" y="72" text-anchor="middle" class="f-txt" style="font-weight:600">Public domain</text>
+          <text x="70" y="92" text-anchor="middle" class="f-txt-s">CC0</text>
+          <text x="70" y="106" text-anchor="middle" class="f-txt-s">Unlicense</text>
+          <rect x="125" y="46" width="140" height="72" rx="8" class="f-suc"/>
+          <text x="195" y="72" text-anchor="middle" class="f-txt" style="font-weight:600">Permissive</text>
+          <text x="195" y="92" text-anchor="middle" class="f-txt-s">MIT · BSD-3-Clause</text>
+          <text x="195" y="106" text-anchor="middle" class="f-txt-s">Apache-2.0</text>
+          <rect x="270" y="46" width="120" height="72" rx="8" class="f-info"/>
+          <text x="330" y="72" text-anchor="middle" class="f-txt" style="font-weight:600">Weak copyleft</text>
+          <text x="330" y="92" text-anchor="middle" class="f-txt-s">LGPL-3.0</text>
+          <text x="330" y="106" text-anchor="middle" class="f-txt-s">MPL-2.0</text>
+          <rect x="395" y="46" width="110" height="72" rx="8" class="f-warn"/>
+          <text x="450" y="72" text-anchor="middle" class="f-txt" style="font-weight:600">Strong copyleft</text>
+          <text x="450" y="92" text-anchor="middle" class="f-txt-s">GPL-3.0</text>
+          <text x="450" y="106" text-anchor="middle" class="f-txt-s">GPL-2.0</text>
+          <rect x="510" y="46" width="110" height="72" rx="8" class="f-dan"/>
+          <text x="565" y="72" text-anchor="middle" class="f-txt" style="font-weight:600">Network</text>
+          <text x="565" y="92" text-anchor="middle" class="f-txt-s">AGPL-3.0</text>
+          <text x="70" y="142" text-anchor="middle" class="f-txt-s">no conditions</text>
+          <text x="195" y="142" text-anchor="middle" class="f-txt-s">keep copyright and</text>
+          <text x="195" y="157" text-anchor="middle" class="f-txt-s">licence text; Apache also:</text>
+          <text x="195" y="172" text-anchor="middle" class="f-txt-s">NOTICE file, patent grant,</text>
+          <text x="195" y="187" text-anchor="middle" class="f-txt-s">mark changed files</text>
+          <text x="330" y="142" text-anchor="middle" class="f-txt-s">share changes to the</text>
+          <text x="330" y="157" text-anchor="middle" class="f-txt-s">library itself; your</text>
+          <text x="330" y="172" text-anchor="middle" class="f-txt-s">own code may stay</text>
+          <text x="330" y="187" text-anchor="middle" class="f-txt-s">closed</text>
+          <text x="450" y="142" text-anchor="middle" class="f-txt-s">a distributed</text>
+          <text x="450" y="157" text-anchor="middle" class="f-txt-s">derived program is</text>
+          <text x="450" y="172" text-anchor="middle" class="f-txt-s">GPL as a whole, with</text>
+          <text x="450" y="187" text-anchor="middle" class="f-txt-s">source for users</text>
+          <text x="565" y="142" text-anchor="middle" class="f-txt-s">like GPL, also when</text>
+          <text x="565" y="157" text-anchor="middle" class="f-txt-s">users only reach</text>
+          <text x="565" y="172" text-anchor="middle" class="f-txt-s">the software over</text>
+          <text x="565" y="187" text-anchor="middle" class="f-txt-s">a network</text>
+          <rect x="20" y="214" width="600" height="74" rx="8" class="f-box"/>
+          <text x="320" y="238" text-anchor="middle" class="f-txt">Known examples: SQLite is public domain · GoogleTest is BSD-3-Clause</text>
+          <text x="320" y="258" text-anchor="middle" class="f-txt">Kubernetes is Apache-2.0 · the Linux kernel is GPL-2.0</text>
+          <text x="320" y="278" text-anchor="middle" class="f-mut">Identifiers are SPDX licence IDs (spdx.org/licenses)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. LICENCE COMPARISON + HEADERS -->
+<section class="slide dense" data-title="MIT, Apache 2.0, GPL-3.0">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Intellectual property and licences</p>
+    <h2 class="mb-3">What a licence allows and requires, and how to apply it to a repository</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th></th><th>MIT</th><th>Apache 2.0</th><th>GPL-3.0</th></tr></thead>
+          <tbody>
+            <tr><td>Commercial use, modify, distribute</td><td>yes</td><td>yes</td><td>yes</td></tr>
+            <tr><td>Explicit patent grant</td><td>no</td><td>yes</td><td>yes</td></tr>
+            <tr><td>Keep copyright and licence text</td><td>yes</td><td>yes (+ NOTICE file)</td><td>yes</td></tr>
+            <tr><td>State changes in modified files</td><td>no</td><td>yes</td><td>yes</td></tr>
+            <tr><td>Release source of derived work when distributed</td><td>no</td><td>no</td><td><strong>yes, same licence</strong></td></tr>
+            <tr><td>Can be combined into closed-source products</td><td>yes</td><td>yes</td><td>no</td></tr>
+            <tr><td>Warranty or liability</td><td colspan="3">none: "as is" in all three</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-2"><i class="bi bi-lightbulb"></i> <strong>Choosing.</strong> MIT: simplest, maximum reuse. Apache 2.0: like MIT plus patent protection, common in companies. GPL-3.0: you want every improvement to stay open.</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Compatibility runs one way: MIT and Apache-2.0 code may go <em>into</em> a GPL-3.0 project, but GPL code may not go into an MIT or closed project.</div>
+      </div>
+      <div class="col-lg-6">
+<p class="small text-secondary mb-1">The first two lines of every source file, for example <code>src/RegistrationService.cpp</code>:</p>
+<pre><code class="language-cpp">// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Team Mekong, ITC Club Hub contributors</code></pre>
+<pre class="mt-2"><code class="language-markdown"># Third-party notices
+
+ITC Club Hub uses the following components.
+
+| Component  | Version | Licence      | Used for | Shipped? |
+|------------|---------|--------------|----------|----------|
+| GoogleTest | 1.15.2  | BSD-3-Clause | tests    | no       |
+
+## GoogleTest
+Copyright 2008, Google Inc. All rights reserved.
+Source: https://github.com/google/googletest
+Full licence text: see licenses/googletest-LICENSE.txt</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Repository files: <code>LICENSE</code> (full text of the chosen licence, at the root), the SPDX header in each source file, and <code>THIRD_PARTY_NOTICES.md</code> listing every dependency. GitHub detects <code>LICENSE</code> and shows the licence on the repository page.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 6: POUR -->
+<section class="slide" data-title="Accessibility: POUR" data-topic="Accessibility and inclusive design (WCAG 2.2)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Accessibility and inclusive design</p>
+    <h2 class="mb-3">WCAG 2.2: four principles, three conformance levels</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Temple diagram: a roof labelled accessible Club Hub rests on four pillars perceivable, operable, understandable and robust, standing on a WCAG 2.2 base">
+          <polygon points="20,72 320,8 620,72" class="f-pri"/>
+          <text x="320" y="58" text-anchor="middle" class="f-txt-b">Accessible ITC Club Hub</text>
+          <rect x="30" y="82" width="130" height="158" rx="6" class="f-box"/>
+          <text x="95" y="106" text-anchor="middle" class="f-txt-b">Perceivable</text>
+          <text x="95" y="124" text-anchor="middle" class="f-mut">can be seen or heard</text>
+          <text x="95" y="152" text-anchor="middle" class="f-txt-s">alt text on posters</text>
+          <text x="95" y="172" text-anchor="middle" class="f-txt-s">4.5:1 text contrast</text>
+          <text x="95" y="192" text-anchor="middle" class="f-txt-s">status in words,</text>
+          <text x="95" y="208" text-anchor="middle" class="f-txt-s">not only colour</text>
+          <rect x="180" y="82" width="130" height="158" rx="6" class="f-box"/>
+          <text x="245" y="106" text-anchor="middle" class="f-txt-b">Operable</text>
+          <text x="245" y="124" text-anchor="middle" class="f-mut">can be used</text>
+          <text x="245" y="152" text-anchor="middle" class="f-txt-s">everything by keyboard</text>
+          <text x="245" y="172" text-anchor="middle" class="f-txt-s">visible focus</text>
+          <text x="245" y="192" text-anchor="middle" class="f-txt-s">targets at least</text>
+          <text x="245" y="208" text-anchor="middle" class="f-txt-s">24 × 24 CSS px</text>
+          <rect x="330" y="82" width="130" height="158" rx="6" class="f-box"/>
+          <text x="395" y="106" text-anchor="middle" class="f-txt-b">Understandable</text>
+          <text x="395" y="124" text-anchor="middle" class="f-mut">makes sense</text>
+          <text x="395" y="152" text-anchor="middle" class="f-txt-s">a label on every field</text>
+          <text x="395" y="172" text-anchor="middle" class="f-txt-s">errors say how to fix</text>
+          <text x="395" y="192" text-anchor="middle" class="f-txt-s">same navigation</text>
+          <text x="395" y="208" text-anchor="middle" class="f-txt-s">on every page</text>
+          <rect x="480" y="82" width="130" height="158" rx="6" class="f-box"/>
+          <text x="545" y="106" text-anchor="middle" class="f-txt-b">Robust</text>
+          <text x="545" y="124" text-anchor="middle" class="f-mut">works with assistive tech</text>
+          <text x="545" y="152" text-anchor="middle" class="f-txt-s">semantic HTML</text>
+          <text x="545" y="172" text-anchor="middle" class="f-txt-s">ARIA only if needed</text>
+          <text x="545" y="192" text-anchor="middle" class="f-txt-s">tested with a</text>
+          <text x="545" y="208" text-anchor="middle" class="f-txt-s">screen reader</text>
+          <rect x="20" y="248" width="600" height="42" rx="6" class="f-box2"/>
+          <text x="320" y="274" text-anchor="middle" class="f-txt">WCAG 2.2 success criteria at levels A, AA (the Club Hub target) and AAA</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Accessibility</strong>: people with disabilities (vision, hearing, motor, cognitive) can use the product. <strong>Inclusive design</strong> widens this to age, language, slow networks and old phones.</li>
+          <li>WCAG 2.2 (W3C, 2023) groups testable <strong>success criteria</strong> under the four <strong>POUR</strong> principles. Level <strong>AA</strong> is the usual legal and contractual target.</li>
+          <li>New in 2.2, for example: <em>2.4.11 Focus Not Obscured</em>, <em>2.5.8 Target Size (Minimum)</em>, <em>3.3.8 Accessible Authentication</em> (no memory puzzles at login).</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The "curb-cut effect": captions, contrast and clear errors help everyone, including a student reading Club Hub on a phone in bright sun.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. A11Y CHECKLIST -->
+<section class="slide dense" data-title="Accessibility checklist">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Accessibility and inclusive design</p>
+    <h2 class="mb-3">Worked example: accessibility checklist for the CLI and the planned web UI</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Check</th><th>C++ command-line front end</th><th>Planned web / mobile UI</th><th>WCAG 2.2</th></tr></thead>
+          <tbody>
+            <tr><td>Colour is never the only signal</td><td>Status as a word: <code>[FULL]</code>, <code>[CANCELLED]</code>; honour <code>NO_COLOR</code></td><td>Icon + text for status; links underlined</td><td>1.4.1 (A)</td></tr>
+            <tr><td>Contrast</td><td>Use the terminal's default colours; no dark blue on black</td><td>Text 4.5:1, large text and UI parts 3:1</td><td>1.4.3, 1.4.11 (AA)</td></tr>
+            <tr><td>Keyboard</td><td>Menus accept typed numbers or commands, not only arrow keys</td><td>Tab order follows layout; visible focus not hidden under a sticky header</td><td>2.1.1 (A), 2.4.7, 2.4.11 (AA)</td></tr>
+            <tr><td>Labels and instructions</td><td>Prompts give the format: <code>Date (YYYY-MM-DD):</code></td><td>Every input has a <code>&lt;label&gt;</code>; required fields marked in text</td><td>1.3.1, 3.3.2 (A)</td></tr>
+            <tr><td>Clear errors</td><td>Say what failed, why, and what to do next; non-zero exit code</td><td>Error next to the field, with a suggestion</td><td>3.3.1 (A), 3.3.3 (AA)</td></tr>
+            <tr><td>Target size</td><td>not applicable</td><td>Buttons at least 24 × 24 CSS px</td><td>2.5.8 (AA)</td></tr>
+            <tr><td>Login</td><td>Allow pasting the password</td><td>Password managers work; no puzzle</td><td>3.3.8 (AA)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-cpp">// The word carries the meaning; colour repeats it
+std::string_view statusLabel(RegistrationStatus s) {
+    switch (s) {
+    case RegistrationStatus::Registered:
+        return "REGISTERED";
+    case RegistrationStatus::Waitlisted:
+        return "WAITLISTED";
+    case RegistrationStatus::Cancelled:
+        return "CANCELLED";
+    case RegistrationStatus::CheckedIn:
+        return "CHECKED IN";
+    }
+    return "UNKNOWN";
+}
+
+// no-color.org: any NO_COLOR value disables colour
+bool colourEnabled(bool noColorFlag) {
+    return !noColorFlag &amp;&amp;
+           std::getenv("NO_COLOR") == nullptr;
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">Error: cannot register for "Git Workshop" (E-017):
+the event is full (40 of 40 seats).
+Next step: clubhub waitlist E-017</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 7: DISCLOSURE TIMELINE -->
+<section class="slide" data-title="Responsible disclosure" data-topic="Security responsibilities and responsible disclosure">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Security responsibilities</p>
+    <h2 class="mb-3">Responsible (coordinated) disclosure: fix first, then tell the world</h2>
+<div class="mx-auto" style="max-width:54rem">
+<pre class="mermaid">
+timeline
+  title Coordinated disclosure, typical 90-day window
+  Day 0 : Flaw found : Private report to the security contact
+  Day 1 to 3 : Owner acknowledges : Triage and severity rating
+  Day 7 to 60 : Fix developed and tested : CVE ID reserved
+  Day 60 to 90 : Patch released : Users update
+  Day 90 : Public advisory : Reporter credited
+</pre>
+</div>
+    <div class="row g-3 mt-1">
+      <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-search"></i> As a finder</h6>
+        <p class="mb-0">Report privately to the owner with steps to reproduce. Access or copy no more data than needed to show the flaw. Do not publish before the agreed date.</p></div></div></div>
+      <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-building"></i> As an owner</h6>
+        <p class="mb-0">Publish a contact in <code>SECURITY.md</code>, acknowledge quickly, fix, credit the reporter, and never threaten people who report in good faith.</p></div></div></div>
+      <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-hourglass-split"></i> Deadlines and CVE</h6>
+        <p class="mb-0">90 days is a widely used default (for example Google Project Zero); flaws already exploited get shorter deadlines. A <strong>CVE</strong> ID names one vulnerability so everyone talks about the same bug.</p></div></div></div>
+      <div class="col-md-6 col-xl-3"><div class="alert alert-danger small h-100 mb-0"><i class="bi bi-shield-exclamation"></i> Testing a system you do not own without written permission is unauthorised access (ACM Code 2.8), even with good intentions. Responsibility starts with your own code: <em>robustly and usably secure</em> (ACM 2.9).</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. SECURITY IN CLUB HUB -->
+<section class="slide dense" data-title="Security duties in Club Hub">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Security responsibilities</p>
+    <h2 class="mb-3">Security is part of the job: three duties in Club Hub's code and repository</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-cpp">// Attendance export: cells that start with = + - @ tab
+// or CR run as formulas when an organiser opens the file
+// in a spreadsheet (CSV injection). Neutralise them.
+std::string csvCell(std::string_view raw) {
+    constexpr std::string_view risky{"=+-@\t\r"};
+    std::string out = "\"";
+    if (!raw.empty() &amp;&amp;
+        risky.find(raw.front()) != std::string_view::npos)
+        out += '\'';
+    for (char c : raw) {
+        // RFC 4180: a quote inside a field is doubled
+        if (c == '"') out += '"';
+        out += c;
+    }
+    return out + '"';
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">csvCell("Git Workshop")      -&gt; "Git Workshop"
+csvCell("=HYPERLINK(\"x\")") -&gt; "'=HYPERLINK(""x"")"</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-markdown"># Security policy (SECURITY.md)
+
+## Reporting a vulnerability
+Please do not open a public issue. Email
+clubhub-security@itc.example with steps to reproduce.
+We reply within 3 working days and aim to fix
+within 30 days. We credit reporters who wish it.
+
+## Scope
+The C++ core and CLI in this repository. Do not test
+against real student data or systems you do not own.</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-0">
+          <thead class="table-active"><tr><th>Duty</th><th>Club Hub practice</th></tr></thead>
+          <tbody>
+            <tr><td>Validate all input</td><td>Reject malformed IDs and dates; escape CSV output</td></tr>
+            <tr><td>Protect secrets</td><td>No passwords or keys in Git; <code>.gitignore</code> the local config</td></tr>
+            <tr><td>Keep dependencies current</td><td>Pin GoogleTest to a release; update when advisories appear</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 8: BIAS AND TRANSPARENCY -->
+<section class="slide" data-title="Bias and transparency" data-topic="Ethics of AI and data: bias, transparency, dark patterns">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Ethics of AI and data</p>
+    <h2 class="mb-3">Bias and transparency: a harmless-looking recommender can lock students out</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Feedback loop: attendance history trains a model that ranks events, the top events are shown, students attend what they see, which feeds the history again; a warning box lists bias risks">
+          <rect x="30" y="26" width="190" height="58" rx="10" class="f-box"/>
+          <text x="125" y="52" text-anchor="middle" class="f-txt-b">Attendance history</text>
+          <text x="125" y="70" text-anchor="middle" class="f-mut">who came to what</text>
+          <rect x="420" y="26" width="190" height="58" rx="10" class="f-pri"/>
+          <text x="515" y="52" text-anchor="middle" class="f-txt-b">Model ranks events</text>
+          <text x="515" y="70" text-anchor="middle" class="f-mut">score per student</text>
+          <rect x="420" y="214" width="190" height="58" rx="10" class="f-box"/>
+          <text x="515" y="240" text-anchor="middle" class="f-txt-b">Top 5 shown</text>
+          <text x="515" y="258" text-anchor="middle" class="f-mut">others hidden below</text>
+          <rect x="30" y="214" width="190" height="58" rx="10" class="f-box"/>
+          <text x="125" y="240" text-anchor="middle" class="f-txt-b">Student attends</text>
+          <text x="125" y="258" text-anchor="middle" class="f-mut">what was shown</text>
+          <line x1="220" y1="55" x2="416" y2="55" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="318" y="46" text-anchor="middle" class="f-txt-s">learns from the past</text>
+          <line x1="515" y1="84" x2="515" y2="210" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="420" y1="243" x2="224" y2="243" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="318" y="234" text-anchor="middle" class="f-txt-s">narrowed choice</text>
+          <line x1="125" y1="214" x2="125" y2="88" class="f-line-p" marker-end="url(#arr-p)"/>
+          <rect x="175" y="104" width="290" height="92" rx="10" class="f-dan"/>
+          <text x="320" y="126" text-anchor="middle" class="f-txt-b">Feedback loop and bias risks</text>
+          <text x="320" y="146" text-anchor="middle" class="f-txt-s">new students have no history: they see only</text>
+          <text x="320" y="161" text-anchor="middle" class="f-txt-s">"popular" events; students who work or live far</text>
+          <text x="320" y="176" text-anchor="middle" class="f-txt-s">attend less, so they are shown even less</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Bias</strong>: systematic unfairness to a group. It enters through <em>data</em> (who is missing), <em>design</em> (what is optimised) and <em>feedback</em> (outputs become new inputs).</li>
+          <li><strong>Transparency</strong>: people can tell that a system decides, and why. Club Hub: a "Why am I seeing this?" line on each recommended event.</li>
+          <li><strong>Contestability and choice</strong>: a switch to "show all events by date" and an opt-out of profiling.</li>
+          <li>Ask before building: does this need personal data at all? A "most popular this week" list may be enough.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The lab challenge asks your team for a go/no-go decision on exactly this feature.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. DARK PATTERNS -->
+<section class="slide dense" data-title="Dark patterns gallery">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Ethics of AI and data</p>
+    <h2 class="mb-3">Dark (deceptive) patterns: interfaces that trick users against their interest</h2>
+    <table class="table table-sm table-bordered small mb-3">
+      <thead class="table-active"><tr><th>Pattern</th><th>What it does</th><th>Club Hub temptation</th><th>Fair alternative</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Pre-ticked consent</strong></td><td>Assumes "yes" unless the user notices</td><td>"Share my profile with sponsors" ticked by default</td><td>Unticked, separate box; not needed to register</td></tr>
+        <tr><td><strong>Confirmshaming</strong></td><td>Guilt-trips the "no" option</td><td>"No thanks, I don't care about my club"</td><td>Neutral: "Not now"</td></tr>
+        <tr><td><strong>Roach motel</strong></td><td>Easy to get in, hard to get out</td><td>One-click sign-up, deleting the account needs an email to an admin</td><td>"Delete my account" in <em>My profile</em>, same effort as sign-up</td></tr>
+        <tr><td><strong>Nagging</strong></td><td>Repeats a request until the user gives in</td><td>A phone-number pop-up on every login</td><td>Ask once; "Don't ask again" is respected</td></tr>
+        <tr><td><strong>Fake urgency or scarcity</strong></td><td>Invents pressure</td><td>"Only 2 seats left!" when 30 are free</td><td>Show the real count: "12 of 40 seats left"</td></tr>
+        <tr><td><strong>Disguised ads</strong></td><td>Advertising dressed as content</td><td>A sponsor promotion styled as a club event</td><td>Clearly labelled "Sponsored"</td></tr>
+        <tr><td><strong>Trick questions</strong></td><td>Confusing wording, double negatives</td><td>"Untick to not stop receiving reminders"</td><td>Plain positive wording: "Send me reminders"</td></tr>
+      </tbody>
+    </table>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="alert alert-secondary small mb-0"><i class="bi bi-book"></i> The term "dark patterns" was coined by UX designer Harry Brignull in 2010; many regulators now say "deceptive patterns". Under GDPR, consent obtained through such tricks is not valid consent.</div></div>
+      <div class="col-md-6"><div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Dark patterns usually improve a metric (sign-ups, consent rate) for a sprint and destroy trust for years. SE Code principle 1 and ACM 1.3 (be honest) rule them out.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 9: CASE STUDIES -->
+<section class="slide dense" data-title="Three case studies" data-topic="Case studies: Therac-25, the Volkswagen emissions software, Cambridge Analytica">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Case studies</p>
+    <h2 class="mb-3">Three failures, three violated principles</h2>
+    <div class="row g-3">
+      <div class="col-lg-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-radioactive text-danger"></i> Therac-25 (1985 to 1987)</h6>
+        <p>A computer-controlled radiation therapy machine gave massive overdoses in six known accidents in Canada and the United States; several patients died. The new model had dropped the hardware safety interlocks of its predecessors and trusted software reused from them. A race condition, triggered when a fast operator edited the treatment settings, let the beam fire in the wrong mode. Error messages such as "MALFUNCTION 54" were cryptic, and early reports from hospitals were dismissed.</p>
+        <p class="mb-2"><span class="badge text-bg-danger">Principle 3 Product</span> <span class="badge text-bg-danger">Principle 1 Public</span></p>
+        <p class="text-secondary mb-0">Lesson: safety-critical software needs independent safeguards, testing of timing, and honest follow-up of incident reports. (Leveson and Turner, 1993)</p>
+      </div></div></div>
+      <div class="col-lg-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-car-front text-warning"></i> Volkswagen emissions software (2015)</h6>
+        <p>US regulators revealed that diesel cars sold from 2009 contained engine-control software that recognised the conditions of an official emissions test and switched on full exhaust treatment only then. On the road, nitrogen-oxide emissions were many times the legal limit. About 11 million cars worldwide were affected; the company paid tens of billions of dollars in fines, recalls and settlements, and an engineer was sentenced to prison in the US.</p>
+        <p class="mb-2"><span class="badge text-bg-warning">Principle 1 Public</span> <span class="badge text-bg-warning">Principle 4 Judgment</span></p>
+        <p class="text-secondary mb-0">Lesson: "my manager asked for it" does not transfer responsibility. Engineers wrote and maintained code whose only purpose was to deceive.</p>
+      </div></div></div>
+      <div class="col-lg-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-people text-info"></i> Cambridge Analytica (revealed 2018)</h6>
+        <p>A personality-quiz app on Facebook collected data from the roughly 270,000 people who used it and, through the platform's friends feature, from their friends: up to 87 million people in total, almost none of whom had consented. The data was passed to the political consultancy Cambridge Analytica and used to profile voters for targeted political advertising. In 2019 the US Federal Trade Commission fined Facebook 5 billion dollars.</p>
+        <p class="mb-2"><span class="badge text-bg-info">Principle 1 Public</span> <span class="badge text-bg-info">ACM 1.6 Respect privacy</span></p>
+        <p class="text-secondary mb-0">Lesson: purpose limitation and consent matter; an API that exposes friends' data is an ethical design decision.</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. TOPIC 10: DECISION FRAMEWORK -->
+<section class="slide" data-title="Ethical decision-making" data-topic="A framework for ethical decision-making and whistleblowing">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Ethical decision-making and whistleblowing</p>
+    <h2 class="mb-3">A seven-step framework, with an escalation path</h2>
+<pre class="mermaid">
+flowchart LR
+  B[1 Establish<br/>the facts] --> C[2 Stakeholders<br/>and harms]
+  C --> D[3 Codes, law,<br/>policy]
+  D --> E[4 At least<br/>three options]
+  E --> F[5 Test: harm, rights,<br/>fairness, publicity]
+  F --> G{Resolved in<br/>the team?}
+  G -- yes --> H[6 Decide, act,<br/>document]
+  H --> L[7 Reflect and<br/>improve]
+  G -- no --> I[Escalate: supervisor,<br/>then institute channel]
+  I --> J{Serious risk,<br/>still ignored?}
+  J -- no --> M[Keep records,<br/>follow up internally]
+  J -- yes --> K[External report:<br/>whistleblowing]
+</pre>
+    <div class="row g-3 mt-1">
+      <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-newspaper"></i> Publicity test</h6>
+        <p class="mb-0">Would you be comfortable if the decision were on the front page, or explained face to face to the student it affects?</p></div></div></div>
+      <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-signpost-split"></i> Third option</h6>
+        <p class="mb-0">It is rarely just "obey or refuse". Look for the option that meets the legitimate need without the harm.</p></div></div></div>
+      <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-megaphone"></i> Whistleblowing</h6>
+        <p class="mb-0">Reporting serious wrongdoing to someone who can act. Internal channels first, dated written records, facts not rumours, and no leaking of personal data while doing it.</p></div></div></div>
+      <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-journal-check"></i> SE Code 6.12 and 6.13</h6>
+        <p class="mb-0">Paraphrased: first raise a concern with the people involved; report a significant violation to the appropriate authorities when that is impossible, counter-productive or dangerous.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. CASE ANALYSIS -->
+<section class="slide dense" data-title="Case analysis: phone export">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Ethical decision-making and whistleblowing</p>
+    <h2 class="mb-3">Worked case: "Export all members' phone numbers for our sponsor"</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Step</th><th>Analysis</th></tr></thead>
+          <tbody>
+            <tr><td>1 Facts</td><td>The Robotics Club president asks the developer on duty for a CSV of all 120 members' phone numbers so that a phone-shop sponsor can send them offers. 35 members gave a number, for SMS reminders only.</td></tr>
+            <tr><td>2 Stakeholders</td><td>Members (spam, loss of control), president and club (sponsor money, reputation), sponsor, institute (liability), developer (responsibility).</td></tr>
+            <tr><td>3 Codes and rules</td><td>SE Code 1 Public and 2 Client (serve the client only within the public interest); ACM 1.6 Respect privacy; GDPR principle <em>purpose limitation</em>: numbers were collected for reminders, not marketing; our own privacy notice says "never given to sponsors".</td></tr>
+            <tr><td>4 Options</td><td>(a) export as asked · (b) refuse and stop there · (c) the club sends the sponsor's offer itself in the newsletter, members contact the sponsor if interested · (d) new opt-in "sponsor offers" box, export only those who tick it</td></tr>
+            <tr><td>5 Tests</td><td>(a) fails harm, rights and publicity tests; breaks our notice. (b) protects members but ignores the club's legitimate need. (c) and (d) meet the need without harm; (d) needs a notice update and a new consent.</td></tr>
+            <tr><td>6 Decide, act</td><td>Decline (a) politely in writing, citing the privacy notice; propose (c) now and (d) as a backlog item for the Product Owner. Record the decision in <code>docs/decisions/0003-sponsor-export.md</code>.</td></tr>
+            <tr><td>7 Reflect</td><td>Add "no bulk export of contact data" to the admin role design; add a test that the CSV export never contains a phone column.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-4">
+        <div class="alert alert-success small"><i class="bi bi-check2-circle"></i> <strong>Reply to the president</strong> (draft): "We can't export members' phone numbers: they were given only for reminders, and our privacy notice promises they never go to sponsors. We can put the sponsor's offer in your next club newsletter today, and we'll add an opt-in 'sponsor offers' option in the next sprint."</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> If the president insists or asks an admin to do it quietly, escalate: the teaching assistant (acting client) first, then the clubs office. Do not export "just this once".</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Best practices / common mistakes</p>
+    <h2 class="mb-3">Habits of an ethical engineering team</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Inventory before code</h6>
+        <p class="card-text small mb-0">Every stored field has a purpose, a legal basis, a retention limit and a reader list. <span class="text-danger">Mistake:</span> "let's collect it, it might be useful later".</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Private by default</h6>
+        <p class="card-text small mb-0">Optional features start off; consent boxes start unticked. <span class="text-danger">Mistake:</span> pre-ticked boxes and "agree to all" buttons.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Redact every log</h6>
+        <p class="card-text small mb-0">Only <code>redacted()</code> output reaches logs; test data is invented. <span class="text-danger">Mistake:</span> printing a whole <code>Student</code> while debugging and committing the log.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Licence on day one</h6>
+        <p class="card-text small mb-0"><code>LICENSE</code>, SPDX headers and a third-party notice from the first commit. <span class="text-danger">Mistake:</span> copying Stack Overflow or GitHub code without checking its licence.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Accessible from the first mock-up</h6>
+        <p class="card-text small mb-0">Words plus colour, labels, keyboard paths, 4.5:1 contrast. <span class="text-danger">Mistake:</span> "we'll add accessibility at the end": it is then a redesign.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Speak up, in writing</h6>
+        <p class="card-text small mb-0">Raise concerns early, use the seven steps, record decisions. <span class="text-danger">Mistake:</span> staying silent about a known bug before a demo, or leaking data to "prove a point".</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-03" data-topic="Lab-03">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Software decisions affect users, clients, colleagues, the profession and the public; legal is the floor, not the ceiling.</li><li class="list-group-item">The SE Code has eight principles; the public interest comes first when obligations conflict.</li><li class="list-group-item">The ACM Code (2018) adds explicit duties on discrimination, privacy and robust, usable security.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A data inventory gives every field a purpose, a basis, a retention limit and a reader list; minimise, redact logs, delete on time.</li><li class="list-group-item">Cambodia's rules are evolving (E-Commerce Law 2019); GDPR principles are the design reference; consent is active, specific and withdrawable.</li><li class="list-group-item">No licence means no permission; MIT and Apache 2.0 are permissive, GPL-3.0 is copyleft; ship LICENSE, SPDX headers and third-party notices.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">WCAG 2.2 POUR, level AA: words not only colour, 4.5:1 contrast, keyboard access, labels and helpful errors, also in the CLI.</li><li class="list-group-item">Report vulnerabilities privately and coordinate disclosure; avoid bias feedback loops and dark patterns.</li><li class="list-group-item">Use the seven decision steps, look for the third option, escalate internally first, and write the decision down.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-03.html"><i class="bi bi-flask"></i> Open Lab-03: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../04-SoftwareDevelopmentProcesses/Chapter-04.html">04 · Software Development Processes</a></p>
+  </div>
+</section>
+
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/cmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/gherkin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 03';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'The club wants 80 seats for a talk in a room whose safety limit is 50. Which principle of the ACM/IEEE-CS SE Code settles the conflict?',
+      a: ['Principle 2 Client and employer: the club is the client', 'Principle 1 Public: the public interest comes first', 'Principle 7 Colleagues: ask the team to vote', 'Principle 8 Self: the engineer decides alone'], c: 1,
+      why: 'The principles are ordered: serving the client never justifies putting the public at risk.' },
+    { q: 'Which of these is NOT one of the eight principles of the SE Code?',
+      a: ['Product', 'Judgment', 'Profit', 'Self'], c: 2,
+      why: 'The eight are Public, Client and employer, Product, Judgment, Management, Profession, Colleagues and Self.' },
+    { q: 'A teammate writes <code>log &lt;&lt; "registered " &lt;&lt; s.name &lt;&lt; " " &lt;&lt; *s.phone;</code>. What is the best fix?',
+      a: ['Nothing: logs are private to the team', 'Log <code>redacted(s)</code> and the event ID instead', 'Encrypt the log file and keep the line', 'Print the same line to the console instead of the log'], c: 1,
+      why: 'Logs are copied and read widely, so they must never contain personal data; a masked ID is enough to trace a problem.' },
+    { q: 'What does data minimisation mean for the Club Hub registration form?',
+      a: ['Compress the CSV files to save disk space', 'Collect only fields needed for a stated purpose, such as no date of birth', 'Store all fields but hide them from organisers', 'Delete the whole database at the end of each semester'], c: 1,
+      why: 'Minimisation limits collection and storage to what a stated purpose really needs.' },
+    { q: 'Which statement about the Cambodian legal situation matches this chapter?',
+      a: ['Cambodia has no rule that touches personal data', 'The Law on Electronic Commerce (2019) contains data-protection provisions and the landscape is evolving', 'Cambodia applies GDPR directly as national law', 'Only paper records are covered by Cambodian law'], c: 1,
+      why: 'The 2019 e-commerce law protects personal data held electronically; a dedicated law is in preparation, so we design to GDPR principles.' },
+    { q: 'Your team wants anyone, including companies, to reuse the Club Hub core freely, with an explicit patent grant. Which licence fits best?',
+      a: ['GPL-3.0', 'No licence at all', 'Apache 2.0', 'AGPL-3.0'], c: 2,
+      why: 'Apache 2.0 is permissive like MIT and adds an explicit patent grant.' },
+    { q: 'Normal-size body text in the planned web UI has a contrast ratio of 3.2:1 against its background. Does it meet WCAG 2.2 level AA?',
+      a: ['Yes, 3:1 is enough for all text', 'No, normal text needs at least 4.5:1', 'Yes, contrast is only a level AAA criterion', 'It depends only on the font family'], c: 1,
+      why: 'Success criterion 1.4.3 (AA) requires 4.5:1 for normal text; 3:1 applies to large text and UI components.' },
+    { q: 'While using the institute\'s registration website you notice that changing a number in the URL shows another student\'s record. What should you do?',
+      a: ['Download a few records as proof and post them online', 'Report it privately to the site owner with steps to reproduce, and access nothing more', 'Keep testing other URLs to measure the damage', 'Ignore it, it is not your system'], c: 1,
+      why: 'Responsible disclosure means a private report, minimal access and no publication before a fix.' },
+    { q: 'A sign-up screen shows "Share my profile with sponsors" already ticked. Which dark pattern is this?',
+      a: ['Confirmshaming', 'Roach motel', 'Pre-ticked consent', 'Disguised ads'], c: 2,
+      why: 'A pre-ticked box assumes a yes the user never gave; it is not valid consent under GDPR.' },
+    { q: 'Engine software that switched on full emission controls only when it detected an official test is the core of which case?',
+      a: ['Therac-25', 'Volkswagen emissions software', 'Cambridge Analytica', 'Ariane 5'], c: 1,
+      why: 'Volkswagen\'s defeat device deceived regulators and the public, violating principles 1 Public and 4 Judgment.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Introduction to Software Engineering course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/introduction-to-software-engineering/", "folders": ["01-SoftwareDevelopmentChallenges","02-TypesOfApplications","03-SoftwareEngineeringEthics","04-SoftwareDevelopmentProcesses","05-RequirementEngineering","06-UnifiedModelingLanguage","07-AgileSoftwareDevelopment","08-DevOpsPractices","09-TestingAndQualityAssurance","10-MaintenanceAndEvolution","11-EmergingTrends"], "open": ["/courses/introduction-to-software-engineering/01-SoftwareDevelopmentChallenges/Lab-01.html","/courses/introduction-to-software-engineering/02-TypesOfApplications/Lab-02.html","/courses/introduction-to-software-engineering/03-SoftwareEngineeringEthics/Lab-03.html","/courses/introduction-to-software-engineering/04-SoftwareDevelopmentProcesses/Lab-04.html","/courses/introduction-to-software-engineering/05-RequirementEngineering/Lab-05.html"], "hidden": ["/courses/introduction-to-software-engineering/06-UnifiedModelingLanguage/Lab-06.html","/courses/introduction-to-software-engineering/07-AgileSoftwareDevelopment/Lab-07.html","/courses/introduction-to-software-engineering/08-DevOpsPractices/Lab-08.html","/courses/introduction-to-software-engineering/09-TestingAndQualityAssurance/Lab-09.html","/courses/introduction-to-software-engineering/10-MaintenanceAndEvolution/Lab-10.html","/courses/introduction-to-software-engineering/11-EmergingTrends/Lab-11.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

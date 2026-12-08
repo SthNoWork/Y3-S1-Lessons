@@ -95,23 +95,76 @@ const topEntries = fs.readdirSync(root, { withFileTypes: true })
   .sort((a, b) => natSort(a.name, b.name));
 
 const subjects = [];
-for (const dirEntry of topEntries) {
-  const subjectRoot = path.join(root, dirEntry.name);
+const subjectMarkerDirs = new Set([
+  'slides', 'midterm', 'final', 'extra', 'quiz', 'quizes', 'practical', 'practicals', '_components'
+]);
+
+function buildSubject(subjectRoot, name, ancestors) {
   const groupMap = new Map();
   const assets = [];
   walkSubject(subjectRoot, subjectRoot, groupMap, assets);
-  if (groupMap.size === 0) continue;
+  if (groupMap.size === 0) return;
 
   const groups = Array.from(groupMap.entries())
     .sort((a, b) => (rankGroup(a[0]) - rankGroup(b[0])) || natSort(a[0], b[0]))
-    .map(([name, files]) => ({
-      name,
+    .map(([gName, files]) => ({
+      name: gName,
       files: files.sort((a, b) => (rankFile(a.name) - rankFile(b.name)) || natSort(a.title, b.title))
     }));
 
   assets.sort(natSort);
-  subjects.push({ name: dirEntry.name, groups, assets });
+  const year = ancestors[0] && /^\d{4}$/.test(ancestors[0]) ? ancestors[0] : '';
+  const term = ancestors.slice(1).join(' / ');
+  const entry = {
+    name,
+    path: [...ancestors, name].join('/'),
+    folders: ancestors
+  };
+  if (year) entry.year = year;
+  if (term) entry.term = term;
+  entry.groups = groups;
+  entry.assets = assets;
+  subjects.push(entry);
 }
+
+function isSubjectDir(dir) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const e of entries) {
+    if (e.name.startsWith('.')) continue;
+    if (e.isDirectory() && subjectMarkerDirs.has(e.name.toLowerCase())) return true;
+    if (e.isFile() && /\.(md|pdf|json|pptx|html)$/i.test(e.name) && !hiddenFiles.has(e.name.toLowerCase())) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function discoverSubjects(dir, ancestors) {
+  const dirs = fs.readdirSync(dir, { withFileTypes: true })
+    .filter(e => e.isDirectory() && !e.name.startsWith('.') && !e.name.startsWith('_') && !skipRootDirs.has(e.name))
+    .sort((a, b) => {
+      if (ancestors.length === 0) {
+        const ay = /^\d{4}$/.test(a.name) ? 0 : 1;
+        const by = /^\d{4}$/.test(b.name) ? 0 : 1;
+        if (ay !== by) return ay - by;
+        if (ay === 0) return natSort(b.name, a.name);
+      }
+      return natSort(a.name, b.name);
+    });
+
+  for (const d of dirs) {
+    const full = path.join(dir, d.name);
+    if (ancestors.length > 0 && isSubjectDir(full)) {
+      buildSubject(full, d.name, ancestors);
+    } else if (ancestors.length === 0 && !/^\d{4}$/.test(d.name) && isSubjectDir(full)) {
+      buildSubject(full, d.name, []);
+    } else {
+      discoverSubjects(full, [...ancestors, d.name]);
+    }
+  }
+}
+
+discoverSubjects(root, []);
 
 const manifest = {
   generatedAt: new Date().toISOString(),

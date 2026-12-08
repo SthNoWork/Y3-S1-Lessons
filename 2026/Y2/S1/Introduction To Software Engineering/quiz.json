@@ -1,0 +1,7 @@
+{
+  "title": "Introduction To Software Engineering: Chapter Quizzes",
+  "source": "questions.json",
+  "filter": { "bank": "quiz" },
+  "showRememberList": false,
+  "showCallouts": false
+}

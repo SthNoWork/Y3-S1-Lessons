@@ -419,6 +419,60 @@
       color: #f5b942;
     }
 
+    .sidebar-space-title {
+      font: 700 11px "Space Grotesk", sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 8px 4px;
+    }
+
+    .sidebar-space-title.is-second {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-space-empty {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 2px 8px 8px;
+      line-height: 1.4;
+    }
+
+    .tree-folder-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+
+    .tree-folder-btn:hover { background: var(--surface); }
+    .tree-level-2 > .tree-folder-btn,
+    .tree-level-3 > .tree-folder-btn { font-size: 12px; color: var(--muted); }
+    .tree-level-1 > .tree-folder-body { padding-left: 6px; }
+    .tree-level-2 > .tree-folder-body,
+    .tree-level-3 > .tree-folder-body { padding-left: 6px; border-left: 1px solid var(--border); margin-left: 8px; }
+
+    .grid-heading {
+      grid-column: 1 / -1;
+      font: 700 13px "Space Grotesk", sans-serif;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      padding-top: 6px;
+    }
+
     .group-label {
       font-size: 12px;
       font-weight: 600;
@@ -1415,7 +1469,12 @@
 
     #pdfPane { display: none; flex-direction: column; width: 100%; height: 100%; }
     #pdfPane.active { display: flex; }
-    .pdf-frame { flex: 1; width: 100%; height: 100%; border: none; background: var(--bg); }
+    .pdf-frame { flex: 1; width: 100%; height: 100%; border: none; background: var(--bg); min-height: 0; }
+    .html-slide-bar {
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+      padding: 6px 12px; border-bottom: 1px solid var(--border); background: var(--surface);
+    }
+    .html-slide-counter { min-width: 84px; text-align: center; font: 600 13px "IBM Plex Mono", monospace; color: var(--muted); }
 
     #syncPane { display: none; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
     #syncPane.active { display: flex; }
@@ -1649,6 +1708,14 @@
           </aside>
         </div>
         <div class="view-pane" id="pdfPane">
+          <div class="html-slide-bar" id="htmlSlideBar" style="display:none;">
+            <button class="ctrl-btn" id="htmlFirstBtn" type="button" title="First slide (Home)">⏮</button>
+            <button class="ctrl-btn" id="htmlPrevBtn" type="button" title="Previous slide (←)">◀ Prev</button>
+            <span class="html-slide-counter" id="htmlSlideCounter">Slide 1</span>
+            <button class="ctrl-btn" id="htmlNextBtn" type="button" title="Next slide (→)">Next ▶</button>
+            <button class="ctrl-btn" id="htmlLastBtn" type="button" title="Last slide (End)">⏭</button>
+            <button class="ctrl-btn" id="htmlOverviewBtn" type="button" title="Slide list">Slides list</button>
+          </div>
           <iframe class="pdf-frame" id="pdfFrame" title="PDF Slide Viewer"></iframe>
         </div>
         <div class="view-pane" id="syncPane">
@@ -2028,6 +2095,7 @@
       if (!Array.isArray(data.tree)) return null;
 
       const subjectMap = new Map();
+      const subjectMeta = new Map();
       const assets = [];
       for (const item of data.tree) {
         if (item.type !== 'blob') continue;
@@ -2040,12 +2108,22 @@
           continue;
         }
         if (!/\.(md|pdf|json|pptx|html)$/i.test(item.path)) continue;
-        const subjectName = segs[0];
+        const nestedYear = /^\d{4}$/.test(segs[0]);
+        const nestedTerm = nestedYear && /^Y\d+$/i.test(segs[1] || '') && segs.length >= 5;
+        const depth = nestedTerm ? 4 : (nestedYear && segs.length >= 4 ? 3 : 1);
+        const subjectName = segs[depth - 1];
+        const subjectPath = segs.slice(0, depth).join('/');
+        const folders = segs.slice(0, depth - 1);
         const fileName = segs[segs.length - 1];
         if (['note.md', 'node.md', 'teachersnode.md'].includes(fileName.toLowerCase())) continue;
-        const groupName = segs.length > 2 ? segs.slice(1, -1).join(' / ') : 'Course';
-        if (!subjectMap.has(subjectName)) subjectMap.set(subjectName, new Map());
-        const groupMap = subjectMap.get(subjectName);
+        const groupName = segs.length > depth + 1 ? segs.slice(depth, -1).join(' / ') : 'Course';
+        if (!subjectMap.has(subjectPath)) {
+          subjectMap.set(subjectPath, new Map());
+          subjectMeta.set(subjectPath, folders.length
+            ? { name: subjectName, path: subjectPath, folders, year: folders[0] || '', term: folders.slice(1).join(' / ') }
+            : { name: subjectName, path: subjectPath, folders: [] });
+        }
+        const groupMap = subjectMap.get(subjectPath);
         if (!groupMap.has(groupName)) groupMap.set(groupName, []);
         const type = /\.pdf$/i.test(fileName) ? 'pdf' : (/\.html$/i.test(fileName) ? 'html' : (/\.pptx$/i.test(fileName) ? 'pptx' : (/\.json$/i.test(fileName) ? 'json' : 'md')));
         groupMap.get(groupName).push({
@@ -2059,8 +2137,8 @@
       const natSort = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
       const subjects = Array.from(subjectMap.entries())
         .sort((a, b) => natSort(a[0], b[0]))
-        .map(([name, groupMap]) => ({
-          name,
+        .map(([sKey, groupMap]) => ({
+          ...subjectMeta.get(sKey),
           groups: Array.from(groupMap.entries())
             .sort((a, b) => (rankGroup(a[0]) - rankGroup(b[0])) || natSort(a[0], b[0]))
             .map(([gName, files]) => ({
@@ -2075,7 +2153,8 @@
     function normalizeManifest(data) {
       const assets = new Set(Array.isArray(data.assets) ? data.assets : []);
       const subjects = (data.subjects || []).map(subj => {
-        const prefix = subj.name + '/';
+        const subjPath = String(subj.path || subj.name).replace(/^\/+|\/+$/g, '');
+        const prefix = subjPath + '/';
         const groups = (subj.groups || []).map(grp => ({
           ...grp,
           files: (grp.files || []).map(f => {
@@ -2088,7 +2167,8 @@
           const rel = String(a || '').replace(/^\/+/, '');
           assets.add(rel.startsWith(prefix) ? rel : (prefix + rel));
         }
-        return { ...subj, groups };
+        const folders = Array.isArray(subj.folders) ? subj.folders : (subj.year ? [subj.year, ...(subj.term ? subj.term.split(/\s*\/\s*/) : [])] : []);
+        return { ...subj, path: subjPath, folders, year: subj.year || '', term: subj.term || '', groups };
       });
       return { ...data, subjects, assets: Array.from(assets).sort() };
     }
@@ -2122,7 +2202,7 @@
       for (const subj of manifestData.subjects) {
         for (const grp of subj.groups) {
           for (const f of grp.files) {
-            list.push({ ...f, subject: subj.name, group: grp.name });
+            list.push({ ...f, subject: subj.name, group: grp.name, folders: subj.folders || [], year: subj.year || '', term: subj.term || '' });
           }
         }
       }
@@ -2146,6 +2226,37 @@
       try { localStorage.setItem('study-fav-subjects', JSON.stringify(Array.from(favoriteSubjects))); } catch (e) {}
     }
 
+    const collapsedFolders = new Set((() => {
+      try { return JSON.parse(localStorage.getItem('study-collapsed-folders') || '[]'); } catch (e) { return []; }
+    })());
+
+    function saveCollapsedFolders() {
+      try { localStorage.setItem('study-collapsed-folders', JSON.stringify(Array.from(collapsedFolders))); } catch (e) {}
+    }
+
+    function makeTreeFolder(label, key, level, forceOpen) {
+      const wrap = document.createElement('div');
+      wrap.className = 'tree-folder tree-level-' + level;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tree-folder-btn';
+      const body = document.createElement('div');
+      body.className = 'tree-folder-body';
+      const collapsed = !forceOpen && collapsedFolders.has(key);
+      btn.innerHTML = `<span>${escapeHtml(label)}</span><span>${collapsed ? '▸' : '▾'}</span>`;
+      if (collapsed) body.style.display = 'none';
+      btn.addEventListener('click', () => {
+        const hidden = body.style.display === 'none';
+        body.style.display = hidden ? 'block' : 'none';
+        btn.lastElementChild.textContent = hidden ? '▾' : '▸';
+        if (hidden) collapsedFolders.delete(key); else collapsedFolders.add(key);
+        saveCollapsedFolders();
+      });
+      wrap.appendChild(btn);
+      wrap.appendChild(body);
+      return { wrap, body };
+    }
+
     function renderSidebarAndGrid(filterText = '') {
       const q = filterText.trim().toLowerCase();
       sidebarTree.innerHTML = '';
@@ -2153,13 +2264,7 @@
 
       let matchedSubjects = 0;
 
-      const orderedSubjects = [...manifestData.subjects].sort((a, b) => {
-        const af = favoriteSubjects.has(a.name) ? 0 : 1;
-        const bf = favoriteSubjects.has(b.name) ? 0 : 1;
-        return af - bf;
-      });
-
-      for (const subj of orderedSubjects) {
+      const buildSubjectView = (subj) => {
         const subjMatch = subj.name.toLowerCase().includes(q);
         const filteredGroups = [];
 
@@ -2173,8 +2278,7 @@
           }
         }
 
-        if (filteredGroups.length === 0) continue;
-        matchedSubjects++;
+        if (filteredGroups.length === 0) return null;
 
         const isCollapsed = !q && collapsedSubjects.has(subj.name);
         const isFav = favoriteSubjects.has(subj.name);
@@ -2218,7 +2322,9 @@
         const card = document.createElement('div');
         card.className = 'subject-card';
         const fileTotal = filteredGroups.reduce((n, g) => n + g.files.length, 0);
-        card.innerHTML = `<h2><span>${escapeHtml(subj.name)}</span><span class="fmt-tag">${fileTotal} files</span></h2>`;
+        const folderLabel = (subj.folders && subj.folders.length) ? subj.folders.join(' · ') : (subj.year ? subj.year + (subj.term ? ' · ' + subj.term : '') : '');
+        const metaTag = folderLabel ? `<span class="fmt-tag">${escapeHtml(folderLabel)}</span>` : '';
+        card.innerHTML = `<h2><span>${escapeHtml(subj.name)}</span><span class="fmt-tag">${fileTotal} files</span>${metaTag}</h2>`;
 
         for (const grp of filteredGroups) {
           const gLabel = document.createElement('div');
@@ -2238,7 +2344,7 @@
               btn.type = 'button';
               btn.className = 'file-item' + (isActive ? ' active' : '');
               btn.innerHTML = `<span class="file-name">${escapeHtml(f.title)}</span><span class="fmt-tag fmt-${f.type}">${f.type}</span>`;
-              btn.addEventListener('click', () => openFile({ ...f, subject: subj.name, group: grp.name }));
+              btn.addEventListener('click', () => openFile({ ...f, subject: subj.name, group: grp.name, folders: subj.folders || [], year: subj.year || '', term: subj.term || '' }));
               return btn;
             };
             groupContainer.appendChild(makeItem());
@@ -2248,8 +2354,81 @@
 
         subjBlock.appendChild(subjHead);
         subjBlock.appendChild(groupContainer);
-        sidebarTree.appendChild(subjBlock);
-        subjectGrid.appendChild(card);
+        return { block: subjBlock, card };
+      };
+
+      const starred = [];
+      const rest = [];
+      for (const subj of manifestData.subjects) {
+        const view = buildSubjectView(subj);
+        if (!view) continue;
+        matchedSubjects++;
+        (favoriteSubjects.has(subj.name) ? starred : rest).push({ subj, ...view });
+      }
+
+      const termLabel = (subj) => (subj.folders && subj.folders.length) ? subj.folders.join(' · ') : (subj.year ? (subj.year + (subj.term ? ' · ' + subj.term : '')) : 'Other');
+      const addGridHeading = (text) => {
+        const h = document.createElement('div');
+        h.className = 'grid-heading';
+        h.textContent = text;
+        subjectGrid.appendChild(h);
+      };
+      const addSideHeading = (text, extraClass) => {
+        const h = document.createElement('div');
+        h.className = 'sidebar-space-title' + (extraClass ? ' ' + extraClass : '');
+        h.textContent = text;
+        sidebarTree.appendChild(h);
+      };
+
+      /* Space 1: Currently Studying (starred subjects) */
+      if (starred.length > 0 || (!q && manifestData.subjects.length > 0)) {
+        addSideHeading('★ Currently Studying');
+        if (starred.length === 0) {
+          const hint = document.createElement('div');
+          hint.className = 'sidebar-space-empty';
+          hint.textContent = 'Nothing starred yet. Click ☆ on a subject below to pin it here.';
+          sidebarTree.appendChild(hint);
+        }
+        for (const item of starred) sidebarTree.appendChild(item.block);
+      }
+      if (starred.length > 0) {
+        addGridHeading('★ Currently Studying');
+        for (const item of starred) subjectGrid.appendChild(item.card);
+      }
+
+      /* Space 2: Recursive Folder Tree (2026 -> Y2/Y3 -> S1 -> Subjects) */
+      if (rest.length > 0) {
+        if (starred.length > 0 || !q) addSideHeading('All Subjects', 'is-second');
+        const rootNode = { children: new Map(), items: [] };
+        const gridGroups = new Map();
+        for (const item of rest) {
+          const folders = Array.isArray(item.subj.folders) && item.subj.folders.length
+            ? item.subj.folders
+            : (item.subj.year ? [item.subj.year, ...(item.subj.term ? [item.subj.term] : [])] : []);
+          let node = rootNode;
+          for (const seg of folders) {
+            if (!node.children.has(seg)) node.children.set(seg, { children: new Map(), items: [] });
+            node = node.children.get(seg);
+          }
+          node.items.push(item);
+          const gKey = folders.join(' · ') || 'Other';
+          if (!gridGroups.has(gKey)) gridGroups.set(gKey, []);
+          gridGroups.get(gKey).push(item);
+        }
+        const renderTreeNode = (node, container, prefix, depth) => {
+          for (const item of node.items) container.appendChild(item.block);
+          for (const [name, child] of node.children) {
+            const key = prefix ? prefix + '/' + name : name;
+            const folder = makeTreeFolder(name, 'f:' + key, depth, !!q);
+            container.appendChild(folder.wrap);
+            renderTreeNode(child, folder.body, key, depth + 1);
+          }
+        };
+        renderTreeNode(rootNode, sidebarTree, '', 1);
+        for (const [gLabel, items] of gridGroups) {
+          addGridHeading(gLabel);
+          for (const item of items) subjectGrid.appendChild(item.card);
+        }
       }
 
       if (matchedSubjects === 0) {
@@ -4390,7 +4569,9 @@
       const reqId = ++openFileSeq;
       activeFile = file;
       updateSlideSyncButton();
-      breadcrumb.innerHTML = `${escapeHtml(file.subject)} / ${escapeHtml(file.group)} / <strong>${escapeHtml(file.title)}</strong>`;
+      const foldersArr = Array.isArray(file.folders) && file.folders.length ? file.folders : (file.year ? [file.year, ...(file.term ? [file.term] : [])] : []);
+      const crumbParts = [...foldersArr, file.subject, file.group].filter(Boolean).map(escapeHtml);
+      breadcrumb.innerHTML = `${crumbParts.join(' / ')} / <strong>${escapeHtml(file.title)}</strong>`;
       const encodedUrl = './' + encodePath(file.path);
       const isPdf = file.type === 'pdf' || /\.pdf$/i.test(file.path);
       const isHtml = file.type === 'html' || /\.html$/i.test(file.path);
@@ -4416,6 +4597,8 @@
       if (isPdf || isHtml) {
         rawMarkdown = '';
         mdOutline.classList.add('hidden');
+        htmlSlideBar.style.display = isHtml ? 'flex' : 'none';
+        htmlSlideCounter.textContent = 'Slide 1';
         pdfFrame.src = encodedUrl;
         showPane(pdfPane);
         return;
@@ -4468,6 +4651,78 @@
 
     searchInput.addEventListener('input', () => {
       renderSidebarAndGrid(searchInput.value);
+    });
+
+    /* --- HTML slide deck controls (iframe) --- */
+    const htmlSlideBar = document.getElementById('htmlSlideBar');
+    const htmlSlideCounter = document.getElementById('htmlSlideCounter');
+
+    function htmlDeckStep(kind) {
+      let w;
+      try { w = pdfFrame.contentWindow; } catch (e) { return; }
+      if (!w) return;
+      try {
+        const d = w.document;
+        const ids = { next: 'btnNext', prev: 'btnPrev', first: 'btnFirst', last: 'btnLast', overview: 'btnOverview' };
+        const btn = d.getElementById(ids[kind]);
+        const slides = Array.from(d.querySelectorAll('.slide'));
+        const hasEngine = !!btn && slides.some(s => s.classList.contains('active'));
+        if (hasEngine) {
+          if (!btn.disabled) btn.click();
+        } else if (slides.length && kind !== 'overview') {
+          let cur = slides.findIndex(s => s.classList.contains('active'));
+          if (cur < 0) cur = 0;
+          const target = kind === 'next' ? cur + 1 : kind === 'prev' ? cur - 1 : kind === 'first' ? 0 : slides.length - 1;
+          const n = Math.max(0, Math.min(slides.length - 1, target));
+          slides.forEach((s, i) => s.classList.toggle('active', i === n));
+          const counter = d.getElementById('counter');
+          if (counter) counter.textContent = (n + 1) + ' / ' + slides.length;
+        }
+        w.focus();
+      } catch (e) {}
+    }
+
+    function isHtmlDeckVisible() {
+      return pdfPane.classList.contains('active') && activeFile && (activeFile.type === 'html' || /\.html$/i.test(activeFile.path));
+    }
+
+    document.getElementById('htmlFirstBtn').addEventListener('click', () => htmlDeckStep('first'));
+    document.getElementById('htmlPrevBtn').addEventListener('click', () => htmlDeckStep('prev'));
+    document.getElementById('htmlNextBtn').addEventListener('click', () => htmlDeckStep('next'));
+    document.getElementById('htmlLastBtn').addEventListener('click', () => htmlDeckStep('last'));
+    document.getElementById('htmlOverviewBtn').addEventListener('click', () => htmlDeckStep('overview'));
+
+    pdfFrame.addEventListener('load', () => {
+      if (!isHtmlDeckVisible()) return;
+      try { pdfFrame.contentWindow.focus(); } catch (e) {}
+    });
+
+    setInterval(() => {
+      if (!isHtmlDeckVisible()) return;
+      try {
+        const c = pdfFrame.contentWindow.document.getElementById('counter');
+        if (c && c.textContent.trim()) htmlSlideCounter.textContent = 'Slide ' + c.textContent.trim();
+      } catch (e) {}
+    }, 400);
+
+    syncHtmlFrame.addEventListener('load', () => {
+      try { syncHtmlFrame.contentWindow.location.hash = '#' + syncState.pageNum; } catch (e) {}
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (isHtmlDeckVisible() && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const map = {
+          ArrowRight: 'next', ArrowDown: 'next', PageDown: 'next', ' ': 'next',
+          ArrowLeft: 'prev', ArrowUp: 'prev', PageUp: 'prev', Home: 'first', End: 'last'
+        };
+        if (map[e.key]) {
+          e.preventDefault();
+          htmlDeckStep(map[e.key]);
+          return;
+        }
+      }
     });
 
     document.addEventListener('keydown', (e) => {

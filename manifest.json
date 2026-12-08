@@ -1,8 +1,116 @@
 {
-  "generatedAt": "2026-12-08T03:31:01.033Z",
+  "generatedAt": "2026-12-08T14:01:58.675Z",
   "subjects": [
     {
+      "name": "Introduction To Software Engineering",
+      "path": "2026/Y2/S1/Introduction To Software Engineering",
+      "folders": [
+        "2026",
+        "Y2",
+        "S1"
+      ],
+      "year": "2026",
+      "term": "Y2 / S1",
+      "groups": [
+        {
+          "name": "Course",
+          "files": [
+            {
+              "title": "Course Overview",
+              "name": "overview.md",
+              "path": "overview.md",
+              "type": "md"
+            },
+            {
+              "title": "Study Guide",
+              "name": "study.json",
+              "path": "study.json",
+              "type": "json"
+            },
+            {
+              "title": "Quiz Guide",
+              "name": "quiz.json",
+              "path": "quiz.json",
+              "type": "json"
+            },
+            {
+              "title": "What To Remember",
+              "name": "what-to-remember.json",
+              "path": "what-to-remember.json",
+              "type": "json"
+            },
+            {
+              "title": "All Questions",
+              "name": "questions.json",
+              "path": "questions.json",
+              "type": "json"
+            }
+          ]
+        },
+        {
+          "name": "Midterm",
+          "files": [
+            {
+              "title": "Midterm — Full Guide",
+              "name": "midterm-full.json",
+              "path": "Midterm/midterm-full.json",
+              "type": "json"
+            },
+            {
+              "title": "Midterm — Shortcut",
+              "name": "midterm-shortcut.json",
+              "path": "Midterm/midterm-shortcut.json",
+              "type": "json"
+            }
+          ]
+        },
+        {
+          "name": "Slides",
+          "files": [
+            {
+              "title": "Week 01 Chapter 01",
+              "name": "w01-chapter-01.html",
+              "path": "Slides/w01-chapter-01.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 02 Chapter 02",
+              "name": "w02-chapter-02.html",
+              "path": "Slides/w02-chapter-02.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 03 Chapter 03",
+              "name": "w03-chapter-03.html",
+              "path": "Slides/w03-chapter-03.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 04 Chapter 04",
+              "name": "w04-chapter-04.html",
+              "path": "Slides/w04-chapter-04.html",
+              "type": "html"
+            }
+          ]
+        }
+      ],
+      "assets": [
+        "_components/app-types-layers.md",
+        "_components/brooks-scale-debt.md",
+        "_components/ethics-pour-privacy.md",
+        "_components/sdlc-models-overview.md"
+      ]
+    },
+    {
       "name": "Internet Programming",
+      "path": "2026/Y3/S1/Internet Programming",
+      "folders": [
+        "2026",
+        "Y3",
+        "S1"
+      ],
+      "year": "2026",
+      "term": "Y3 / S1",
       "groups": [
         {
           "name": "Course",
@@ -113,6 +221,14 @@
     },
     {
       "name": "IT Project Management",
+      "path": "2026/Y3/S1/IT Project Management",
+      "folders": [
+        "2026",
+        "Y3",
+        "S1"
+      ],
+      "year": "2026",
+      "term": "Y3 / S1",
       "groups": [
         {
           "name": "Course",
@@ -198,6 +314,14 @@
     },
     {
       "name": "Network System Design",
+      "path": "2026/Y3/S1/Network System Design",
+      "folders": [
+        "2026",
+        "Y3",
+        "S1"
+      ],
+      "year": "2026",
+      "term": "Y3 / S1",
       "groups": [
         {
           "name": "Course",
@@ -320,6 +444,14 @@
     },
     {
       "name": "Software Engineering Concepts",
+      "path": "2026/Y3/S1/Software Engineering Concepts",
+      "folders": [
+        "2026",
+        "Y3",
+        "S1"
+      ],
+      "year": "2026",
+      "term": "Y3 / S1",
       "groups": [
         {
           "name": "Course",
@@ -424,6 +556,14 @@
     },
     {
       "name": "Software System Architecture",
+      "path": "2026/Y3/S1/Software System Architecture",
+      "folders": [
+        "2026",
+        "Y3",
+        "S1"
+      ],
+      "year": "2026",
+      "term": "Y3 / S1",
       "groups": [
         {
           "name": "Course",

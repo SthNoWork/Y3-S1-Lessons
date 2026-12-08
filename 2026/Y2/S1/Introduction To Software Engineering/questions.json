@@ -1,0 +1,2631 @@
+{
+  "title": "Introduction to Software Engineering: Question Bank",
+  "sections": [
+    {
+      "week": 1,
+      "title": "Chapter 1: Software Development Challenges",
+      "rememberSlide": "Slide 25",
+      "remember": [
+        "Software engineering is a systematic, disciplined, quantifiable approach to developing, operating and maintaining software.",
+        "A software product costs about 9x a program (3x to make it general, tested, documented; 3x again to fit a larger system).",
+        "Brooks: complexity, conformity, changeability and invisibility are essential difficulties; slow tools are accidental ones. No silver bullet.",
+        "Communication paths grow as n(n-1)/2: 10 for 5 people, 45 for 10, 1 225 for 50.",
+        "The later a defect is found, the more it costs; unchecked assumptions caused Therac-25, Ariane 5, Knight Capital and CrowdStrike."
+      ]
+    },
+    {
+      "week": 2,
+      "title": "Chapter 2: Types of Applications",
+      "rememberSlide": "Slide 27",
+      "remember": [
+        "System software runs the machine (firmware, OS, drivers); application software serves a user task.",
+        "An SPA loads once and exchanges JSON; an MPA reloads full pages; a PWA adds a manifest and a service worker.",
+        "In real-time systems a late answer is a wrong answer; IaaS, PaaS and SaaS differ in who manages which layer.",
+        "Three-tier = presentation, logic, data; keep business rules in the core, never only in the UI.",
+        "Write quality attributes as six-part scenarios with a measurable response; record the choice in an ADR."
+      ]
+    },
+    {
+      "week": 3,
+      "title": "Chapter 3: Software Engineering Ethics",
+      "rememberSlide": "Slide 28",
+      "remember": [
+        "Legal is the floor, not the ceiling; the SE Code has 8 principles and the public interest comes first.",
+        "Data inventory: every field needs a purpose, legal basis, retention limit and reader list; minimise, redact logs.",
+        "GDPR is the design reference (Cambodia is evolving); consent must be active, specific, unticked by default and withdrawable.",
+        "No licence = no permission; MIT and Apache 2.0 are permissive, GPL-3.0 is copyleft.",
+        "WCAG 2.2 POUR, level AA; report vulnerabilities privately; use the 7-step framework and escalate internally first."
+      ]
+    },
+    {
+      "week": 4,
+      "title": "Chapter 4: Software Development Processes",
+      "rememberSlide": "Slide 27",
+      "remember": [
+        "Every process has four activities: specification, design and implementation, validation, evolution.",
+        "Waterfall suits stable requirements; the V-model pairs each design level with a test level (traceability).",
+        "Incremental = add finished slices; iterative = refine the whole; spiral = tackle the biggest risk each loop.",
+        "RUP phases: Inception, Elaboration, Construction, Transition; CMMI has 5 maturity levels.",
+        "Choose a process with explicit criteria, tailor it with written reasons, and reuse mature components with pinned versions."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "study-ch1-q1",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        3
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Course"
+      ],
+      "question": "What does this course build toward, and what is ITC Club Hub?",
+      "answer": "The course moves from \"my program works\" to \"our product works for everyone\": building software that others depend on, with a team, over years. Teams of 4 to 5 analyse and model **ITC Club Hub**, an application for student clubs, and implement its core in `C++20`."
+    },
+    {
+      "id": "study-ch1-q2",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        4
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Definition"
+      ],
+      "question": "Define software engineering and explain the difference between a program and a software product.",
+      "answer": "**Software engineering** is a systematic, disciplined, quantifiable approach to the development, operation and maintenance of software (IEEE). A program is written by its author for its author; a product is used by people who did not write it, on machines the author never saw, for years."
+    },
+    {
+      "id": "study-ch1-q3",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        4
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Brooks 9x rule"
+      ],
+      "question": "According to Brooks, how much more effort does a software product cost than a program, and why?",
+      "answer": "About **9 times**. Making a program general, tested and documented triples the effort ($3\\times$), and making it fit into a larger system triples it again ($3\\times3=9$)."
+    },
+    {
+      "id": "study-ch1-q4",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        5
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "C++ example"
+      ],
+      "question": "List four differences between a throwaway program and a product, using the `seatsLeft` example.",
+      "answer": "A product has many users, validates input with clear errors, lives for years with many releases, and is proven by automated tests. `seatsLeft` throws on negative counts, returns `max(0, capacity - registered)` and has a `TEST` for it, which is the Brooks $\\times3$ in miniature."
+    },
+    {
+      "id": "study-ch1-q5",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "History"
+      ],
+      "question": "What was the software crisis and what was decided at the 1968 NATO conference?",
+      "answer": "In the 1960s computers allowed huge systems, and projects were late, over budget and unreliable: the **software crisis**. The 1968 NATO conference in Garmisch deliberately chose the title **\"Software Engineering\"** to call for an engineering discipline for software."
+    },
+    {
+      "id": "study-ch1-q6",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Brooks"
+      ],
+      "question": "Name Brooks's four essential difficulties and explain \"no silver bullet\".",
+      "answer": "**Complexity, conformity, changeability, invisibility.** The hard part of software is the essence (concepts and relations), not the accidents of writing it down, so no single tool can make it ten times easier.",
+      "components": [
+        "brooks-scale-debt.md"
+      ]
+    },
+    {
+      "id": "study-ch1-q7",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        8
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "C++ example"
+      ],
+      "question": "Why does changing `timeUntilStart` from hours to minutes silently break `cancel`, and how does `std::chrono` fix it?",
+      "answer": "The signature is the same (`int`), so the compiler cannot warn, and `< 24` now means 24 minutes instead of 24 hours. Returning `std::chrono::minutes` and comparing with `24h` makes the unit part of the type; a unit test on the rule is the second safety net."
+    },
+    {
+      "id": "study-ch1-q8",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        9
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Formula"
+      ],
+      "question": "How many communication paths does a team of n people have? Compute for n = 5 and n = 10.",
+      "answer": "Paths $=n(n-1)/2$. For 5 people: $5\\times4/2=10$; for 10 people: $10\\times9/2=45$, so doubling the team multiplies the paths by 4.5. Brooks's law: adding people to a late project makes it later.",
+      "components": [
+        "brooks-scale-debt.md"
+      ]
+    },
+    {
+      "id": "study-ch1-q9",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        10
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Scale"
+      ],
+      "question": "How do practices change as a team grows from solo to an organisation, and how do large organisations cut paths?",
+      "answer": "Solo needs version control; a team of 4-9 needs a charter, backlog, code review and CI; teams of teams need architecture with clear module boundaries; organisations need standards and platforms. Large organisations **cut paths** with small teams that talk through well-defined interfaces, in code and in the organisation."
+    },
+    {
+      "id": "study-ch1-q10",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        11
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Cost of change"
+      ],
+      "question": "Why does the cost-of-change curve rise, and what is the Club Hub ratio?",
+      "answer": "Everything built on a wrong decision (design, code, tests, data, user habits) must be found and redone. The misunderstood 24 h rule costs $0.5$ h in a review but $8.0$ h after release: $8.0/0.5=16\\times$."
+    },
+    {
+      "id": "study-ch1-q11",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        12
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Change requests"
+      ],
+      "question": "Why do requirements change, and how should a team handle a change request?",
+      "answer": "Users learn what they want, the environment changes, misunderstandings surface and priorities shift. A change request goes through **impact analysis** (stories, code, tests) and the Product Owner and client accept, defer or reject it, so unmanaged change becomes visible."
+    },
+    {
+      "id": "study-ch1-q12",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        13
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Availability"
+      ],
+      "question": "How much downtime per year does 99.9 % availability allow?",
+      "answer": "One year is $365\\times24=8760$ h, so $0.001\\times8760=8.76$ hours. Other values: 99 % = 3.65 days, 99.99 % = 52.6 minutes, 99.999 % = 5.26 minutes."
+    },
+    {
+      "id": "study-ch1-q13",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        14
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "C++ example"
+      ],
+      "question": "How does `parseCapacity` show \"never trust input\", and why avoid `stoi` and `atoi`?",
+      "answer": "`parseCapacity` uses `std::from_chars`, checks that the whole text was consumed, enforces `1..500` and returns `std::optional` (no value) for anything else. `stoi(\"30abc\")` returns 30 and `atoi` returns 0 for garbage, so both hide bad data."
+    },
+    {
+      "id": "study-ch1-q14",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        15
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Legacy"
+      ],
+      "question": "What is a legacy system and how do you defend against integration failures?",
+      "answer": "A legacy system still does valuable work but is hard to change (old technology, no documentation, authors gone) and cannot simply be switched off. Defend with an **adapter** per external system, validated input and a written interface agreement with an owner and a version."
+    },
+    {
+      "id": "study-ch1-q15",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Technical debt"
+      ],
+      "question": "Define technical debt, its principal and its interest.",
+      "answer": "Technical debt is the future cost of a quick-and-dirty solution chosen today. The **principal** is the work to clean it up and the **interest** is the extra effort every later change pays while it stays; record it as a `tech-debt` issue."
+    },
+    {
+      "id": "study-ch1-q16",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        17
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "C++ example"
+      ],
+      "question": "How does copy-pasted email validation become debt, and how is it repaid?",
+      "answer": "The two copies already drifted (only one checks length), so a rule change must be made in every copy. Repay by extracting one `isValidEmail` / `requireValidEmail` function with one test, called by both services."
+    },
+    {
+      "id": "study-ch1-q17",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Failures"
+      ],
+      "question": "What caused Therac-25, Ariane 5, Knight Capital and CrowdStrike, and what pattern repeats?",
+      "answer": "Therac-25 had a race condition and removed hardware interlocks; Ariane 5 reused code whose 64-bit float to 16-bit integer conversion overflowed. Knight Capital missed one server in a manual deploy and woke old code; CrowdStrike pushed an unexpected config field to everyone at once. The pattern: reused or changed code meets a situation nobody re-checked."
+    },
+    {
+      "id": "study-ch1-q18",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        19
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "C++ example"
+      ],
+      "question": "How is the Ariane 5 conversion bug reproduced in C++ and how does `toBiasChecked` prevent it?",
+      "answer": "`static_cast<std::int16_t>(40000.0)` is outside $[-32768, 32767]$, which is undefined behaviour. `toBiasChecked` tests the range first (also rejecting NaN) and returns `std::optional`, so the caller must decide what to do."
+    },
+    {
+      "id": "study-ch1-q19",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        20
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "SWEBOK"
+      ],
+      "question": "What is SWEBOK Guide v4.0 and what is new compared with v3?",
+      "answer": "It is the IEEE Computer Society map of what a software engineer should know: 18 knowledge areas (15 engineering plus 3 foundations). New since v3: Software Architecture, Software Engineering Operations and Software Security."
+    },
+    {
+      "id": "study-ch1-q20",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        21
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Roles"
+      ],
+      "question": "Name the six team roles and what each mainly produces.",
+      "answer": "**Product Owner** (ordered backlog, acceptance), **business analyst** (requirements, SRS), **UX designer** (flows, wireframes), **developer** (design, code, unit tests), **tester** (test cases, defect reports), **DevOps** (build, CI/CD, monitoring). A role is a responsibility, not a person."
+    },
+    {
+      "id": "study-ch1-q21",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        22
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Team charter"
+      ],
+      "question": "What does a team charter contain and why does it matter?",
+      "answer": "It is a one-page agreement with members and roles, working agreements, communication channels and decision rules. It prevents week-10 conflicts (\"who reviews this?\", \"who decided that?\"), and decision rules matter most."
+    },
+    {
+      "id": "study-ch1-q22",
+      "bank": "study",
+      "week": 1,
+      "slides": [
+        23
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Best practices"
+      ],
+      "question": "List the best practices and the common mistakes from the Chapter 1 wrap-up.",
+      "answer": "Practices: Git from day one, find defects early, let types and tests guard rules, small teams with clear interfaces, borrow debt on purpose, re-check assumptions when reusing. Mistakes: coding before understanding, \"works on my machine\", one person committing everything, adding people late, treating a tool as a silver bullet, hand deployments."
+    },
+    {
+      "id": "study-ch2-q1",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        3
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Introduction"
+      ],
+      "question": "Why does the type of application matter, and what does it decide early?",
+      "answer": "It decides where the code runs (architecture), which qualities matter most, and how the software reaches users (browser, app store, installer). Changing the type late is close to a rewrite of the user-facing part."
+    },
+    {
+      "id": "study-ch2-q2",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        4
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "System vs application"
+      ],
+      "question": "Distinguish system software from application software and explain firmware.",
+      "answer": "**System software** runs and manages the computer (firmware, kernel, drivers, runtimes, compilers); **application software** helps a person do a task. **Firmware** is code in non-volatile device memory that runs first when power is applied; each layer talks to the one below through a defined interface."
+    },
+    {
+      "id": "study-ch2-q3",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        5
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Where C++ is used"
+      ],
+      "question": "When is C++ chosen, and what is its price?",
+      "answer": "C++ is chosen for zero-overhead abstractions, predictable timing and direct hardware access (embedded, games, systems software, performance libraries). The price is manual memory safety, slower builds and fewer web and mobile frameworks; \"which language is best?\" has no answer without an application type."
+    },
+    {
+      "id": "study-ch2-q4",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Desktop, web, mobile"
+      ],
+      "question": "Compare desktop, web and mobile applications by where the code runs.",
+      "answer": "**Desktop:** installed, runs locally, works offline, updates via an installer. **Web:** runs in a browser, the server holds logic and data, one deployment updates everyone, needs a network. **Mobile:** installed from a store, uses camera/GPS/push and talks to a back-end API."
+    },
+    {
+      "id": "study-ch2-q5",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "MPA vs SPA"
+      ],
+      "question": "Compare a multi-page app (MPA) with a single-page app (SPA).",
+      "answer": "An MPA returns full HTML pages and reloads on every click (easy SEO, simple client). An SPA loads an app shell once and then exchanges JSON, updating only part of the page (instant clicks, but a bigger first load and SEO needs server-side rendering)."
+    },
+    {
+      "id": "study-ch2-q6",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        8
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Console vs HTTP"
+      ],
+      "question": "What changes when a console program becomes an HTTP exchange?",
+      "answer": "The loop moves to the server and the output becomes data (JSON) that each client displays its own way. The network adds latency, failures, many users, HTTPS, authentication and API versioning; status codes carry meaning (200, 201, 400, 404, 503)."
+    },
+    {
+      "id": "study-ch2-q7",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Mobile types"
+      ],
+      "question": "Compare native, cross-platform and PWA mobile apps, and define a PWA.",
+      "answer": "Native (Kotlin/Swift) has full device access but needs two specialists and store releases; cross-platform (Flutter, React Native) shares code; a PWA is a web app with a **manifest** (installable) and a **service worker** (offline cache) served over HTTPS."
+    },
+    {
+      "id": "study-ch2-q8",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        10
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Weighted matrix"
+      ],
+      "question": "In the Club Hub weighted matrix, which option wins and what check should follow?",
+      "answer": "The PWA wins with $12+15+8+3+4=42$ of 50 (native 32, responsive web 37). A matrix supports a decision but does not make it: check the winner against any deal-breaker, here that check-in must work without Wi-Fi."
+    },
+    {
+      "id": "study-ch2-q9",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        11
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Enterprise"
+      ],
+      "question": "What are ERP, CRM and an information system, and what qualities dominate enterprise systems?",
+      "answer": "**ERP** is integrated modules (finance, HR, procurement, inventory) sharing one database; **CRM** tracks leads, customers and support; an information system is people, processes, data and software. Dominant qualities: security, data integrity, interoperability, maintainability."
+    },
+    {
+      "id": "study-ch2-q10",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        12
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Real-time"
+      ],
+      "question": "What is a real-time system and why use `steady_clock` in a control loop?",
+      "answer": "In a real-time system correctness depends on the result and on when it arrives, so a late braking decision is a wrong one. `steady_clock` never jumps (unlike the wall clock), and the loop avoids heap allocation, exceptions and unbounded loops so timing stays predictable."
+    },
+    {
+      "id": "study-ch2-q11",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        13
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Hard/firm/soft"
+      ],
+      "question": "Distinguish hard, firm and soft real-time with an example each, and say what IoT adds.",
+      "answer": "**Hard** = a missed deadline is system failure (ABS, airbag, pacemaker); **firm** = a late result is useless but harmless (a sensor sample); **soft** = quality drops gradually (streaming, a game at 50 fps). **IoT** adds battery life, unreliable radio, OTA updates and security of thousands of devices."
+    },
+    {
+      "id": "study-ch2-q12",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        14
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Cloud models"
+      ],
+      "question": "Compare IaaS, PaaS and SaaS, and compute the monthly cost of a VM at 0.02 USD per hour.",
+      "answer": "**IaaS** rents infrastructure (AWS EC2), **PaaS** a platform to run code (Heroku), **SaaS** a finished application (Gmail). A VM costs $0.02\\times730=14.60$ USD per month; in every model you still own your data, accounts and configuration."
+    },
+    {
+      "id": "study-ch2-q13",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        15
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Data & AI"
+      ],
+      "question": "What are data-intensive and AI-enabled applications, and what must an AI feature have?",
+      "answer": "A data-intensive app is limited by the amount, speed or variety of data rather than CPU. An AI-enabled app has behaviour learned from data with probabilistic output, so it needs evaluation data, monitoring after release and a fallback when the model is wrong."
+    },
+    {
+      "id": "study-ch2-q14",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        16
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Frame budget"
+      ],
+      "question": "What is the frame budget at 30, 60 and 144 fps, and why is a game soft real-time?",
+      "answer": "Budget $=1000\\,\\text{ms}/\\text{fps}$: $33.3$ ms at 30 fps, $16.7$ ms at 60 fps, $6.9$ ms at 144 fps. Input, rules, physics, audio and drawing must fit every frame; missing it causes stutter, not a crash, so it is soft real-time."
+    },
+    {
+      "id": "study-ch2-q15",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Client-server, 3-tier"
+      ],
+      "question": "Explain client-server and three-tier architecture, and tier versus layer.",
+      "answer": "In client-server many clients send requests and one shared server owns the data. Three-tier splits **presentation**, **application (logic)** and **data**; each tier talks only to its neighbour. A **tier** is separately deployed; a **layer** is a logical part of the code.",
+      "components": [
+        "app-types-layers.md"
+      ]
+    },
+    {
+      "id": "study-ch2-q16",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        18
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Three layers in C++"
+      ],
+      "question": "Why must `EventService` never print or open a file?",
+      "answer": "So the same class can serve the CLI, an HTTP handler or a unit test. `EventRepository` is an interface (CSV or database behind it) and the presentation function only formats results; test: could you delete `src/cli/` and still test every rule?",
+      "components": [
+        "app-types-layers.md"
+      ]
+    },
+    {
+      "id": "study-ch2-q17",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        19
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Quality attributes"
+      ],
+      "question": "What is a quality attribute and how do they trade off across application types?",
+      "answer": "A measurable property (performance, availability, security, usability, portability) as opposed to a function. They trade off (offline caching helps availability but hurts consistency and security) and differ by type: embedded real-time needs performance and availability, public web needs availability, security and usability."
+    },
+    {
+      "id": "study-ch2-q18",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        20
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Timing vs availability"
+      ],
+      "question": "How are application types positioned on timing versus availability demand?",
+      "answer": "ABS controllers are high on both, online banking has high availability, Moodle needs availability in exam weeks, a mobile game needs smooth frames but may go offline. Club Hub check-in sits in the middle: annoying, not dangerous, with a known peak at event start."
+    },
+    {
+      "id": "study-ch2-q19",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        21
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Quality scenarios"
+      ],
+      "question": "What are the six parts of a quality attribute scenario and why is \"fast and available\" not a requirement?",
+      "answer": "Source, stimulus, environment, artifact, response and **measure**. \"Fast and always available\" has no measure and cannot be tested; QAS-01 says back within 5 minutes and monthly availability $\\ge99.5\\%$ ($30\\times24\\times0.005=3.6$ h downtime)."
+    },
+    {
+      "id": "study-ch2-q20",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        22
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Platform constraints"
+      ],
+      "question": "Name the four platform constraints and compute the load time of a 3 MB page on a 2 Mbps link.",
+      "answer": "Browsers, app stores, devices and connectivity. Time $\\approx$ size in bits / bandwidth: $3\\times8/2=12$ s, while trimmed to 600 KB it is $0.6\\times8/2=2.4$ s."
+    },
+    {
+      "id": "study-ch2-q21",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        23
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Choosing a type"
+      ],
+      "question": "List the steps to choose an application type for a problem.",
+      "answer": "Identify users and context, list hard constraints (hardware, deadlines, offline, budget, skills), decide buy versus build, write the top three quality attributes as scenarios, compare two or three options with a weighted matrix plus deal-breakers, and record the decision."
+    },
+    {
+      "id": "study-ch2-q22",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "ADR"
+      ],
+      "question": "What is an architecture decision record (ADR) and what is its most valuable part?",
+      "answer": "A short numbered text file in the repository, one per important decision, never deleted. The valuable parts are the **context** and the **rejected options**; consequences list both benefits (+) and costs (-), and a decision with no costs was not thought through."
+    },
+    {
+      "id": "study-ch2-q23",
+      "bank": "study",
+      "week": 2,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Best practices"
+      ],
+      "question": "List the best practices and mistakes from the Chapter 2 wrap-up.",
+      "answer": "Start from users and context, write qualities with numbers, keep rules in the core. Mistakes: \"we need an app\" (two native apps by default), testing only on your own laptop, and undocumented decisions."
+    },
+    {
+      "id": "study-ch3-q1",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        3
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Introduction"
+      ],
+      "question": "Why is ethics hidden inside ordinary tickets, and what is professional ethics?",
+      "answer": "Ordinary tasks (add a phone field, export CSV, copy a function, colour a status) carry ethical questions about privacy, licences and accessibility. **Professional ethics** is the set of obligations a profession accepts in return for society's trust (SWEBOK: Professional Practice)."
+    },
+    {
+      "id": "study-ch3-q2",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        4
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Stakeholders"
+      ],
+      "question": "Who is affected by a software decision and why does software scale harm?",
+      "answer": "Users, the client, colleagues, the profession and the public. One careless default in a form is copied to every one of the 2000+ students who register."
+    },
+    {
+      "id": "study-ch3-q3",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Responsibility"
+      ],
+      "question": "What does \"legal is the floor, not the ceiling\" mean, and what four duties does a professional accept?",
+      "answer": "Law changes slowly and differs by country, while ethics asks what is right here and now. Duties: **competence, due care, honesty, accountability** (\"the client asked for it\" is not a defence for harm)."
+    },
+    {
+      "id": "study-ch3-q4",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "SE Code"
+      ],
+      "question": "Name the eight principles of the ACM/IEEE-CS Software Engineering Code and state which comes first.",
+      "answer": "**Public, Client and employer, Product, Judgment, Management, Profession, Colleagues, Self.** When obligations conflict the public interest comes first; the code (version 5.2, 1999) is a guide for judgment, not an algorithm."
+    },
+    {
+      "id": "study-ch3-q5",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        7
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Code applied"
+      ],
+      "question": "A club wants 80 seats in a room that holds 50. Which principle wins and what does the system do?",
+      "answer": "Principle 1 (Public) wins over principle 2 (Client): the system enforces 50 and offers a waiting list. When citing the code in a lab, name the principle and explain the link in one sentence."
+    },
+    {
+      "id": "study-ch3-q6",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        8
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "ACM Code"
+      ],
+      "question": "What are the four sections of the ACM Code (2018) and how does it differ from the SE Code?",
+      "answer": "1 General ethical principles, 2 Professional responsibilities, 3 Professional leadership, 4 Compliance. It targets all computing professionals (4 sections, 25 items) and adds discrimination, security and infrastructure; both agree on public good first, avoid harm, honesty, privacy and competence."
+    },
+    {
+      "id": "study-ch3-q7",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Data lifecycle"
+      ],
+      "question": "List the five steps of the personal data lifecycle, and define personal data, data minimisation and retention.",
+      "answer": "**Collect, Store, Use, Share, Delete**, with student rights (see, correct, export, delete) throughout. Personal data is any information about an identifiable person; minimisation means collecting only what a stated purpose needs; retention is a written time limit followed by real deletion.",
+      "components": [
+        "ethics-pour-privacy.md"
+      ]
+    },
+    {
+      "id": "study-ch3-q8",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        10
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "GDPR"
+      ],
+      "question": "Name the GDPR principles (Art. 5), what valid consent is, and why GDPR is used as the reference in Cambodia.",
+      "answer": "Lawfulness/fairness/transparency, purpose limitation, data minimisation, accuracy, storage limitation, integrity and confidentiality, accountability. Valid consent is freely given, specific, informed, unambiguous (never pre-ticked) and as easy to withdraw as to give; Cambodia's rules are evolving (E-Commerce Law 2019), so GDPR is the design standard."
+    },
+    {
+      "id": "study-ch3-q9",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        11
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Data inventory"
+      ],
+      "question": "What is in a data inventory and what happens to a field without a purpose?",
+      "answer": "Each field has a purpose, legal basis or consent, retention and who can see it (e.g. `phone` is optional, consent-based and withdrawable). A field without a purpose is deleted; the inventory covers copies too (exports, backups, logs, test fixtures)."
+    },
+    {
+      "id": "study-ch3-q10",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        12
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Privacy by design"
+      ],
+      "question": "What is privacy by design and why is \"by default\" the most powerful part?",
+      "answer": "The seven principles of Cavoukian (2009), made a legal duty by GDPR Art. 25 (data protection by design and by default). Most users never change settings, so the default is the policy; in code, optional data is `std::optional` and consent flags start `false`."
+    },
+    {
+      "id": "study-ch3-q11",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        13
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Minimisation in C++"
+      ],
+      "question": "How do `maskId`, `redacted` and `pseudonym` support data minimisation?",
+      "answer": "`maskId` turns `e20230417` into `e2******7`; `redacted(Student)` is the only form allowed in logs; `pseudonym` gives reports a keyed hash instead of a name (production: HMAC-SHA-256, secret outside Git). Never log a whole `Student`."
+    },
+    {
+      "id": "study-ch3-q12",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        14
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Privacy notice"
+      ],
+      "question": "What makes a privacy notice and consent step fair?",
+      "answer": "**Layered** (one-line summary on the form, full notice one click away), **separate** (one checkbox per purpose), **not a condition** (optional consent never blocks registration), **readable** (plain \"we/you\" language, a Khmer version). Both boxes start unticked."
+    },
+    {
+      "id": "study-ch3-q13",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        15
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Copyright"
+      ],
+      "question": "What does copyright protect, and what does \"no licence\" mean?",
+      "answer": "Copyright protects the expression (code), automatically, not ideas or algorithms. **No licence = no permission**: public GitHub code without a `LICENSE` may be read but not legally copied. Permissive licences need little; copyleft requires derived works to stay open.",
+      "components": []
+    },
+    {
+      "id": "study-ch3-q14",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Licences"
+      ],
+      "question": "Compare MIT, Apache 2.0 and GPL-3.0.",
+      "answer": "**MIT** is simplest with maximum reuse, **Apache 2.0** adds an explicit patent grant, and **GPL-3.0** is copyleft (derived works stay under the same licence, no closed products). MIT/Apache code may go into GPL, never the reverse; ship `LICENSE`, SPDX headers and `THIRD_PARTY_NOTICES.md`."
+    },
+    {
+      "id": "study-ch3-q15",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "WCAG POUR"
+      ],
+      "question": "What are the four POUR principles and the usual target level of WCAG 2.2?",
+      "answer": "**Perceivable, Operable, Understandable, Robust.** Level **AA** is the usual legal and contractual target; new in 2.2 are Focus Not Obscured, Target Size (Minimum) and Accessible Authentication. The curb-cut effect: accessibility helps everyone."
+    },
+    {
+      "id": "study-ch3-q16",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        18
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Accessibility checklist"
+      ],
+      "question": "Give accessible practices for the CLI and the web UI.",
+      "answer": "Colour is never the only signal (use words like `[FULL]`, honour `NO_COLOR`), contrast 4.5:1, keyboard access, labels and format hints, clear errors that say what failed and what to do next, targets at least 24x24 px, allow pasting passwords."
+    },
+    {
+      "id": "study-ch3-q17",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        19
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Disclosure"
+      ],
+      "question": "Describe responsible (coordinated) disclosure and the typical window.",
+      "answer": "Report privately to the owner with steps to reproduce, access no more data than needed, and do not publish before the agreed date. The common window is **90 days**; owners publish `SECURITY.md`, fix, credit the reporter and a CVE ID names the flaw. Testing systems you do not own is unauthorised access (ACM 2.8)."
+    },
+    {
+      "id": "study-ch3-q18",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        20
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Security duties"
+      ],
+      "question": "What are three security duties in the Club Hub code and repository?",
+      "answer": "**Validate all input** (escape CSV cells starting with `= + - @`, which would run as formulas), **protect secrets** (none in Git, `.gitignore` the config), **keep dependencies current** (pin GoogleTest, update on advisories)."
+    },
+    {
+      "id": "study-ch3-q19",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        21
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Bias"
+      ],
+      "question": "How does bias enter a recommender and what mitigations apply?",
+      "answer": "Through data (who is missing), design (what is optimised) and feedback loops. Mitigate with transparency (\"Why am I seeing this?\"), contestability (show all events by date, opt out of profiling), and ask first whether personal data is needed at all."
+    },
+    {
+      "id": "study-ch3-q20",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        22
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Dark patterns"
+      ],
+      "question": "Name four dark patterns and a fair alternative for each.",
+      "answer": "Pre-ticked consent (use an unticked separate box), confirmshaming (neutral \"Not now\"), roach motel (delete account as easy as sign-up), fake urgency (show the real seat count). Under GDPR, consent obtained by such tricks is not valid."
+    },
+    {
+      "id": "study-ch3-q21",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        23
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Case studies"
+      ],
+      "question": "Which principle did Therac-25, Volkswagen and Cambridge Analytica violate and what is the lesson of each?",
+      "answer": "Therac-25 (Product, Public): safety-critical software needs independent safeguards and honest incident follow-up. Volkswagen (Public, Judgment): \"my manager asked for it\" does not transfer responsibility. Cambridge Analytica (Public, ACM 1.6): purpose limitation and consent matter."
+    },
+    {
+      "id": "study-ch3-q22",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Decision framework"
+      ],
+      "question": "List the seven steps of the ethical decision framework and when whistleblowing applies.",
+      "answer": "1 Establish facts, 2 stakeholders and harms, 3 codes/law/policy, 4 at least three options, 5 test (harm, rights, fairness, publicity), 6 decide, act, document, 7 reflect. Escalate internally first; report externally (whistleblowing) only for a serious risk that is still ignored, with records and no leaked personal data.",
+      "components": []
+    },
+    {
+      "id": "study-ch3-q23",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Case: phone export"
+      ],
+      "question": "The club president asks for all members' phone numbers for a sponsor. What do you do?",
+      "answer": "Decline in writing: the numbers were collected only for reminders and the privacy notice says they never go to sponsors (purpose limitation, ACM 1.6). Offer alternatives (the club sends the offer in its newsletter, or a new opt-in \"sponsor offers\" box) and escalate if pressured; never export \"just this once\"."
+    },
+    {
+      "id": "study-ch3-q24",
+      "bank": "study",
+      "week": 3,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Best practices"
+      ],
+      "question": "List the habits of an ethical engineering team.",
+      "answer": "Inventory before code, private by default, redact every log, licence on day one, accessible from the first mock-up, speak up in writing. Mistakes: \"collect it, it might be useful\", pre-ticked boxes, logging whole objects, unchecked copied code, \"accessibility at the end\"."
+    },
+    {
+      "id": "study-ch4-q1",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        3
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Introduction"
+      ],
+      "question": "Define a software process and a process model.",
+      "answer": "A **process** is the structured set of activities a team follows (who does what, when, producing which artifact). A **process model** (waterfall, V, spiral, Scrum) is a simplified reusable description that a team adapts; there is no best process for every project."
+    },
+    {
+      "id": "study-ch4-q2",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        4
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Four activities"
+      ],
+      "question": "Name the four fundamental activities every process contains.",
+      "answer": "**Specification, design and implementation, validation, evolution.** Process models differ only in how they order and repeat these four activities.",
+      "components": [
+        "sdlc-models-overview.md"
+      ]
+    },
+    {
+      "id": "study-ch4-q3",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        5
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Club Hub activities"
+      ],
+      "question": "Why is \"the four activities are four phases done once\" a misconception?",
+      "answer": "They overlap and repeat: validation of Sprint 1 already triggers evolution (a waiting-list change request) in week 11. For each activity name the person, the week and the file, or it probably will not happen."
+    },
+    {
+      "id": "study-ch4-q4",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        6
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "ISO 12207"
+      ],
+      "question": "What does ISO/IEC/IEEE 12207 define and what does it not define?",
+      "answer": "It defines 30 processes in four groups (agreement, organizational project-enabling, technical management, technical) and the vocabulary life cycle, process, activity, task, work product. It says what processes exist, not in which order: the order comes from the life cycle model you choose."
+    },
+    {
+      "id": "study-ch4-q5",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Plan-driven vs agile"
+      ],
+      "question": "Which factors favour plan-driven and which favour agile development?",
+      "answer": "Plan-driven: stable requirements, safety/regulation, client at milestones, large distributed team, fixed scope and price. Agile: unclear changing requirements, time to market, weekly client, small co-located team, fixed time with flexible scope. Most real projects are hybrids."
+    },
+    {
+      "id": "study-ch4-q6",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Waterfall"
+      ],
+      "question": "Describe the waterfall model with its strengths and weaknesses.",
+      "answer": "Phases in sequence (requirements, design, implementation and unit testing, integration and system testing, operation) with signed-off documents. Strengths: easy planning, strong documentation, fixed-scope contracts. Weaknesses: the client sees software only at the end, change is painful and integration problems appear late."
+    },
+    {
+      "id": "study-ch4-q7",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "V-model"
+      ],
+      "question": "Explain the V-model, verification versus validation, and where it is used.",
+      "answer": "It is the waterfall folded in the middle: each design level defines the tests of its mirror level before code exists. **Verification** asks \"did we build the product right (spec)?\", **validation** \"did we build the right product (user)?\"; used in safety-critical, regulated domains for traceability."
+    },
+    {
+      "id": "study-ch4-q8",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        10
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "V-model mapping"
+      ],
+      "question": "How is REQ-07 \"a full event rejects registration\" traced through the V-model test levels?",
+      "answer": "Requirement -> acceptance test AT-07 (31st student sees \"Event full\"); system spec -> system test ST-07; architecture -> integration test IT-07; module design -> unit test UT-07 (GoogleTest with in-memory fakes). The shared number is traceability, and tests are planned on the way down."
+    },
+    {
+      "id": "study-ch4-q9",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        11
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Incremental"
+      ],
+      "question": "What is incremental delivery and when does the first software arrive in a 12-week plan with 3 increments?",
+      "answer": "The system grows in complete slices, most valuable first, each a mini-waterfall (requirements, design, code, test). With 3 increments of 4 weeks the first working software arrives after 4 weeks instead of 12; risk is the architecture must allow growth."
+    },
+    {
+      "id": "study-ch4-q10",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        12
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Iterative"
+      ],
+      "question": "Distinguish incremental from iterative development.",
+      "answer": "**Incremental** adds finished pieces, each complete when delivered, and attacks time to value. **Iterative** repeats the cycle on the same functionality, improving it with feedback from deliberately rough early versions, and attacks uncertainty. In practice they are combined (Scrum)."
+    },
+    {
+      "id": "study-ch4-q11",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        13
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Three processes"
+      ],
+      "question": "When does the client first see \"register for an event\" in waterfall, incremental and iterative?",
+      "answer": "Waterfall: end of week 13 (1 week to react); incremental: end of week 12 (2 weeks); iterative: end of week 10, rough (4 weeks). The earlier the first working version, the cheaper each surprise."
+    },
+    {
+      "id": "study-ch4-q12",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        14
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Prototyping"
+      ],
+      "question": "Distinguish throwaway from evolutionary prototypes and name the classic trap.",
+      "answer": "**Throwaway:** built only to learn, hard-coded data, no tests, discarded after the session. **Evolutionary:** production quality from the start, grown into the product (essentially iterative development). Trap: the client likes the demo and asks to ship it, so decide the prototype type first."
+    },
+    {
+      "id": "study-ch4-q13",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        15
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "C++ prototype"
+      ],
+      "question": "What does the 15-line throwaway prototype lack and why is that fine?",
+      "answer": "It has hard-coded strings, a faked `if (choice == 1)` rule, no `Event` class, validation, error handling or tests. That is fine for a 10-minute client session (20 minutes to build) and unacceptable for the product; keep it in `prototype/`, outside the CMake build, and delete it."
+    },
+    {
+      "id": "study-ch4-q14",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Spiral"
+      ],
+      "question": "What is the spiral model and what is its key quadrant?",
+      "answer": "Boehm (1988): the project runs loops, each through four quadrants, starting from the biggest risk. The key quadrant is **risk analysis** (\"what could make us fail?\"), resolved first often with a prototype; the review at each loop end is a go/no-go decision, and it is a meta-model."
+    },
+    {
+      "id": "study-ch4-q15",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        17
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "RUP"
+      ],
+      "question": "What are the two dimensions of the Rational Unified Process?",
+      "answer": "Phases in time and disciplines of work (the \"hump chart\"). It is iterative and use-case driven; every phase has iterations producing an executable release, and all disciplines happen in every phase, only their weight changes."
+    },
+    {
+      "id": "study-ch4-q16",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "RUP phases"
+      ],
+      "question": "Name the four RUP phases, their milestones and the Club Hub equivalent.",
+      "answer": "**Inception** (LCO, weeks 1-4), **Elaboration** (LCA, stable executable architecture, weeks 5-8), **Construction** (IOC, beta, weeks 9-12), **Transition** (PR, product release, weeks 13-14)."
+    },
+    {
+      "id": "study-ch4-q17",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        19
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Reuse"
+      ],
+      "question": "Describe reuse-based and component-based development with benefits and costs.",
+      "answer": "Search before you write: component analysis, requirements modification, system design with reuse, integration and validation. Components talk only through interfaces (`EventRepository` with CSV or JSON behind it). Benefits: faster tested code; costs: learning, dependency updates, licence obligations, less control."
+    },
+    {
+      "id": "study-ch4-q18",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        20
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Make or reuse"
+      ],
+      "question": "In Club Hub, what is reused, built, and deferred, and why pin versions?",
+      "answer": "Reuse GoogleTest (tests), rapidcsv (CSV parsing) and `std::chrono` (dates); build the registration rules (unique value) and a 50-line CLI menu; defer SMTP e-mail. Always pin a version (`GIT_TAG main` makes tomorrow's build differ from today's)."
+    },
+    {
+      "id": "study-ch4-q19",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        21
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "CMMI"
+      ],
+      "question": "What is CMMI and what are its five maturity levels?",
+      "answer": "Capability Maturity Model Integration (V3.0, 2023) groups practice areas into levels: **1 Initial, 2 Managed, 3 Defined, 4 Quantitatively managed, 5 Optimizing**. Each level builds on the previous; it says what good practice looks like, not how, and works with waterfall or Scrum."
+    },
+    {
+      "id": "study-ch4-q20",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        22
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Process improvement"
+      ],
+      "question": "Describe the improvement loop in a student team.",
+      "answer": "**Measure** (4 of 9 PRs merged without review), **analyse** (reviews were forgotten), **change** (protect `main`, require one approval), **check** (Sprint 2 shows 0 unreviewed merges). A team cannot be \"CMMI level 3\" in one semester but can adopt single practices."
+    },
+    {
+      "id": "study-ch4-q21",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        23
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Choosing a process"
+      ],
+      "question": "How do you choose a process for a project?",
+      "answer": "Ask: safety-critical (V-model/waterfall)? stable needs (waterfall or incremental if early value)? high risk (spiral with prototypes)? client weekly (Scrum)? else hybrid. Score options against explicit criteria and record a process decision record (context, options, decision, consequences).",
+      "components": [
+        "sdlc-models-overview.md"
+      ]
+    },
+    {
+      "id": "study-ch4-q22",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "practical",
+        "formula"
+      ],
+      "meta": [
+        "Tailoring"
+      ],
+      "question": "What is tailoring and how many stories fit one sprint for 5 students over 2 weeks at 6 h per week?",
+      "answer": "Adapting a model (activities, artifacts, roles, cadence) with a written reason for each change, keeping the essentials (Sprint, Product Owner, reviews, Definition of Done). Capacity $=5\\times6\\times2=60$ h, minus 20 % for events $=48$ h, at about 4 h per story is about **12 stories**, not 25."
+    },
+    {
+      "id": "study-ch4-q23",
+      "bank": "study",
+      "week": 4,
+      "slides": [
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Best practices"
+      ],
+      "question": "List the common mistakes from the Chapter 4 wrap-up.",
+      "answer": "\"Waterfall in disguise\" (all testing in the last sprint), prototype becomes product, \"agile means no documents\" (it values working software more, not documents never), and unwritten tailoring. Practices: choose with criteria, working software early, test levels mirror design, reuse with care."
+    },
+    {
+      "id": "quiz-ch1-q1",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 1 Quiz"
+      ],
+      "question": "According to Brooks, turning a program into a programming systems product costs roughly how much more effort?",
+      "choices": [
+        "a. The same effort",
+        "b. About twice",
+        "c. About three times",
+        "d. About nine times"
+      ],
+      "answer": "**Answer:** **d.** About nine times\n\n**Explanation:** Making it a product (general, tested, documented) triples the effort and making it fit a system triples it again: 3 x 3 = 9."
+    },
+    {
+      "id": "quiz-ch1-q2",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 1 Quiz"
+      ],
+      "question": "Which of these is an accidental difficulty rather than one of Brooks's four essential difficulties?",
+      "choices": [
+        "a. Complexity",
+        "b. Conformity",
+        "c. Slow compilers and poor tools",
+        "d. Invisibility"
+      ],
+      "answer": "**Answer:** **c.** Slow compilers and poor tools\n\n**Explanation:** Slow tools are accidents of how we write software today and better tools remove them; the other three belong to the problem itself."
+    },
+    {
+      "id": "quiz-ch1-q3",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 1 Quiz"
+      ],
+      "question": "Where was the term \"software engineering\" popularised as an answer to the software crisis?",
+      "choices": [
+        "a. At the 1968 NATO conference in Garmisch",
+        "b. In the Agile Manifesto of 2001",
+        "c. In the first SWEBOK Guide",
+        "d. In the Ariane 5 inquiry report"
+      ],
+      "answer": "**Answer:** **a.** At the 1968 NATO conference in Garmisch\n\n**Explanation:** The 1968 NATO conference deliberately used the title \"Software Engineering\" to call for an engineering discipline for software."
+    },
+    {
+      "id": "quiz-ch1-q4",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 1 Quiz"
+      ],
+      "question": "A team grows from 5 to 10 members. Using n(n-1)/2, how do the communication paths change?",
+      "choices": [
+        "a. From 10 to 20",
+        "b. From 10 to 45",
+        "c. From 25 to 100",
+        "d. From 5 to 10"
+      ],
+      "answer": "**Answer:** **b.** From 10 to 45\n\n**Explanation:** 5 x 4 / 2 = 10 and 10 x 9 / 2 = 45: doubling the team multiplies the paths by 4.5."
+    },
+    {
+      "id": "quiz-ch1-q5",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 1 Quiz"
+      ],
+      "question": "int `timeUntilStart`(...) used to return hours; a teammate changes it to return minutes, and the caller still checks \"< 24\". Which change lets the compiler protect the caller?",
+      "choices": [
+        "a. Add a comment saying the unit is now minutes",
+        "b. Return `std::chrono::minutes` and compare with 24h",
+        "c. Rename the variable in the caller",
+        "d. Return a double instead of an int"
+      ],
+      "answer": "**Answer:** **b.** Return `std::chrono::minutes` and compare with 24h\n\n**Explanation:** With std::chrono types the unit is part of the type, so comparing with 24h converts correctly and a raw int no longer compiles."
+    },
+    {
+      "id": "quiz-ch1-q6",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 1 Quiz"
+      ],
+      "question": "Why is it cheaper to find a misunderstood requirement in a review than after release?",
+      "choices": [
+        "a. Reviews need no people",
+        "b. After release, design, code, tests, data and user habits built on it must be found and redone",
+        "c. Requirements may not change after coding starts",
+        "d. Released software cannot be changed at all"
+      ],
+      "answer": "**Answer:** **b.** After release, design, code, tests, data and user habits built on it must be found and redone\n\n**Explanation:** The cost-of-change curve rises because more and more work is built on the wrong decision the later it is found."
+    },
+    {
+      "id": "quiz-ch1-q7",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 1 Quiz"
+      ],
+      "question": "A service promises 99.9 % availability. About how much downtime per year does that allow?",
+      "choices": [
+        "a. 52.6 minutes",
+        "b. 8.76 hours",
+        "c. 3.65 days",
+        "d. 87.6 hours"
+      ],
+      "answer": "**Answer:** **b.** 8.76 hours\n\n**Explanation:** 0.1 % of 8 760 hours per year is 8.76 hours."
+    },
+    {
+      "id": "quiz-ch1-q8",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 1 Quiz"
+      ],
+      "question": "The same email check is copy-pasted into registerStudent and addMember. In the technical debt metaphor, what is the interest?",
+      "choices": [
+        "a. The time it took to write the first copy",
+        "b. The extra effort and risk on every later rule change, which must be made in every copy",
+        "c. The licence cost of the compiler",
+        "d. The memory used by the duplicated code"
+      ],
+      "answer": "**Answer:** **b.** The extra effort and risk on every later rule change, which must be made in every copy\n\n**Explanation:** Interest is what each later change pays while the shortcut stays; repaying the principal means extracting one isValidEmail function."
+    },
+    {
+      "id": "quiz-ch1-q9",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 1 Quiz"
+      ],
+      "question": "What does `static_cast<std::int16_t>(40000.0)` have in common with the Ariane 5 failure?",
+      "choices": [
+        "a. Nothing, 40000 fits in 16 bits",
+        "b. The value is outside [-32768, 32767], so the conversion overflows, like the horizontal bias did",
+        "c. It is slow, and Ariane 5 failed because of timing",
+        "d. It only drops the fractional part, which is harmless"
+      ],
+      "answer": "**Answer:** **b.** The value is outside [-32768, 32767], so the conversion overflows, like the horizontal bias did\n\n**Explanation:** A 16-bit signed integer holds -32768 to 32767; converting a larger double is undefined behaviour in C++ and raised an unhandled Operand Error on Ariane 5."
+    },
+    {
+      "id": "quiz-ch1-q10",
+      "bank": "quiz",
+      "week": 1,
+      "slides": [
+        24
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 1 Quiz"
+      ],
+      "question": "In an ITC Club Hub team, who represents the client and decides the order of the product backlog?",
+      "choices": [
+        "a. The Scrum Master",
+        "b. The Product Owner",
+        "c. The tester",
+        "d. The DevOps engineer"
+      ],
+      "answer": "**Answer:** **b.** The Product Owner\n\n**Explanation:** The Product Owner liaises with the client and orders the backlog; the Scrum Master looks after the process."
+    },
+    {
+      "id": "quiz-ch2-q1",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 2 Quiz"
+      ],
+      "question": "Which of these is *system* software?",
+      "choices": [
+        "a. Telegram",
+        "b. The driver for a laptop Wi-Fi card",
+        "c. Moodle",
+        "d. A spreadsheet file with exam marks"
+      ],
+      "answer": "**Answer:** **b.** The driver for a laptop Wi-Fi card\n\n**Explanation:** Drivers let the operating system control hardware; they serve other programs, not a user task."
+    },
+    {
+      "id": "quiz-ch2-q2",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 2 Quiz"
+      ],
+      "question": "In a single-page application, after the first load, what does the server usually return when a student clicks Register?",
+      "choices": [
+        "a. A complete new HTML page",
+        "b. The whole JavaScript bundle again",
+        "c. JSON data that the JavaScript uses to update part of the page",
+        "d. Nothing: SPAs never contact the server"
+      ],
+      "answer": "**Answer:** **c.** JSON data that the JavaScript uses to update part of the page\n\n**Explanation:** An SPA loads the app shell once and then exchanges data (usually JSON) with an API."
+    },
+    {
+      "id": "quiz-ch2-q3",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 2 Quiz"
+      ],
+      "question": "Which technology lets a progressive web app keep working when the venue Wi-Fi drops?",
+      "choices": [
+        "a. An app store licence",
+        "b. A service worker with a cache and IndexedDB",
+        "c. Cookies",
+        "d. A larger JavaScript bundle"
+      ],
+      "answer": "**Answer:** **b.** A service worker with a cache and IndexedDB\n\n**Explanation:** The service worker intercepts requests and can answer from a cache; IndexedDB stores queued data locally."
+    },
+    {
+      "id": "quiz-ch2-q4",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 2 Quiz"
+      ],
+      "question": "A suite in which finance, HR and procurement modules share one database is called:",
+      "choices": [
+        "a. CRM",
+        "b. ERP",
+        "c. IDE",
+        "d. IoT"
+      ],
+      "answer": "**Answer:** **b.** ERP\n\n**Explanation:** Enterprise resource planning integrates internal business functions around shared data; CRM focuses on customers."
+    },
+    {
+      "id": "quiz-ch2-q5",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 2 Quiz"
+      ],
+      "question": "A function runs `sensor.slipRatio()`, sets a brake valve, and calls `log.deadlineMissed()` when `Clock::now() > deadline`, every 5 ms. What kind of application is it?",
+      "choices": [
+        "a. A soft real-time game",
+        "b. A batch data pipeline",
+        "c. A hard real-time embedded controller",
+        "d. A multi-page web application"
+      ],
+      "answer": "**Answer:** **c.** A hard real-time embedded controller\n\n**Explanation:** It controls hardware in a periodic loop where a missed deadline is a failure: hard real-time, embedded."
+    },
+    {
+      "id": "quiz-ch2-q6",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 2 Quiz"
+      ],
+      "question": "In the PaaS model, what does *your team* still manage?",
+      "choices": [
+        "a. The physical servers",
+        "b. Operating system patches",
+        "c. The virtualisation layer",
+        "d. The application code and its data"
+      ],
+      "answer": "**Answer:** **d.** The application code and its data\n\n**Explanation:** PaaS gives you a platform to run code; the provider runs everything from the runtime down."
+    },
+    {
+      "id": "quiz-ch2-q7",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 2 Quiz"
+      ],
+      "question": "In a three-tier Club Hub, where must the rule \"capacity cannot be exceeded\" be enforced?",
+      "choices": [
+        "a. In the application (logic) tier",
+        "b. Only in the mobile screen",
+        "c. Only in the browser JavaScript",
+        "d. In the network router"
+      ],
+      "answer": "**Answer:** **a.** In the application (logic) tier\n\n**Explanation:** Rules live in the logic tier so every front end obeys them; UI checks are only a convenience."
+    },
+    {
+      "id": "quiz-ch2-q8",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 2 Quiz"
+      ],
+      "question": "In a quality attribute scenario, \"95 % of check-ins confirmed within 1 s\" is the:",
+      "choices": [
+        "a. Stimulus",
+        "b. Environment",
+        "c. Response measure",
+        "d. Source"
+      ],
+      "answer": "**Answer:** **c.** Response measure\n\n**Explanation:** The response measure is the number that makes the scenario testable."
+    },
+    {
+      "id": "quiz-ch2-q9",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 2 Quiz"
+      ],
+      "question": "Club Hub must be available 99.5 % of a 30-day month. How much downtime is allowed?",
+      "choices": [
+        "a. 36 minutes",
+        "b. 3.6 hours",
+        "c. 7.2 hours",
+        "d. 5 hours"
+      ],
+      "answer": "**Answer:** **b.** 3.6 hours\n\n**Explanation:** 30 x 24 h = 720 h, and 0.5 % of 720 h = 3.6 h."
+    },
+    {
+      "id": "quiz-ch2-q10",
+      "bank": "quiz",
+      "week": 2,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 2 Quiz"
+      ],
+      "question": "A 3 MB page is downloaded over a 2 Mbps mobile link. Roughly how long does the transfer take?",
+      "choices": [
+        "a. 1.5 s",
+        "b. 6 s",
+        "c. 12 s",
+        "d. 24 s"
+      ],
+      "answer": "**Answer:** **c.** 12 s\n\n**Explanation:** 3 MB = 24 megabits; 24 / 2 Mbps = 12 s."
+    },
+    {
+      "id": "quiz-ch3-q1",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 3 Quiz"
+      ],
+      "question": "The club wants 80 seats for a talk in a room whose safety limit is 50. Which principle of the ACM/IEEE-CS SE Code settles the conflict?",
+      "choices": [
+        "a. Principle 2 Client and employer: the club is the client",
+        "b. Principle 1 Public: the public interest comes first",
+        "c. Principle 7 Colleagues: ask the team to vote",
+        "d. Principle 8 Self: the engineer decides alone"
+      ],
+      "answer": "**Answer:** **b.** Principle 1 Public: the public interest comes first\n\n**Explanation:** The principles are ordered: serving the client never justifies putting the public at risk."
+    },
+    {
+      "id": "quiz-ch3-q2",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 3 Quiz"
+      ],
+      "question": "Which of these is NOT one of the eight principles of the SE Code?",
+      "choices": [
+        "a. Product",
+        "b. Judgment",
+        "c. Profit",
+        "d. Self"
+      ],
+      "answer": "**Answer:** **c.** Profit\n\n**Explanation:** The eight are Public, Client and employer, Product, Judgment, Management, Profession, Colleagues and Self."
+    },
+    {
+      "id": "quiz-ch3-q3",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 3 Quiz"
+      ],
+      "question": "A teammate writes `log << \"registered \" << s.name << \" \" << *s.phone;`. What is the best fix?",
+      "choices": [
+        "a. Nothing: logs are private to the team",
+        "b. Log `redacted(s)` and the event ID instead",
+        "c. Encrypt the log file and keep the line",
+        "d. Print the same line to the console instead of the log"
+      ],
+      "answer": "**Answer:** **b.** Log `redacted(s)` and the event ID instead\n\n**Explanation:** Logs are copied and read widely, so they must never contain personal data; a masked ID is enough to trace a problem."
+    },
+    {
+      "id": "quiz-ch3-q4",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 3 Quiz"
+      ],
+      "question": "What does data minimisation mean for the Club Hub registration form?",
+      "choices": [
+        "a. Compress the CSV files to save disk space",
+        "b. Collect only fields needed for a stated purpose, such as no date of birth",
+        "c. Store all fields but hide them from organisers",
+        "d. Delete the whole database at the end of each semester"
+      ],
+      "answer": "**Answer:** **b.** Collect only fields needed for a stated purpose, such as no date of birth\n\n**Explanation:** Minimisation limits collection and storage to what a stated purpose really needs."
+    },
+    {
+      "id": "quiz-ch3-q5",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 3 Quiz"
+      ],
+      "question": "Which statement about the Cambodian legal situation matches this chapter?",
+      "choices": [
+        "a. Cambodia has no rule that touches personal data",
+        "b. The Law on Electronic Commerce (2019) contains data-protection provisions and the landscape is evolving",
+        "c. Cambodia applies GDPR directly as national law",
+        "d. Only paper records are covered by Cambodian law"
+      ],
+      "answer": "**Answer:** **b.** The Law on Electronic Commerce (2019) contains data-protection provisions and the landscape is evolving\n\n**Explanation:** The 2019 e-commerce law protects personal data held electronically; a dedicated law is in preparation, so we design to GDPR principles."
+    },
+    {
+      "id": "quiz-ch3-q6",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 3 Quiz"
+      ],
+      "question": "Your team wants anyone, including companies, to reuse the Club Hub core freely, with an explicit patent grant. Which licence fits best?",
+      "choices": [
+        "a. GPL-3.0",
+        "b. No licence at all",
+        "c. Apache 2.0",
+        "d. AGPL-3.0"
+      ],
+      "answer": "**Answer:** **c.** Apache 2.0\n\n**Explanation:** Apache 2.0 is permissive like MIT and adds an explicit patent grant."
+    },
+    {
+      "id": "quiz-ch3-q7",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 3 Quiz"
+      ],
+      "question": "Normal-size body text in the planned web UI has a contrast ratio of 3.2:1 against its background. Does it meet WCAG 2.2 level AA?",
+      "choices": [
+        "a. Yes, 3:1 is enough for all text",
+        "b. No, normal text needs at least 4.5:1",
+        "c. Yes, contrast is only a level AAA criterion",
+        "d. It depends only on the font family"
+      ],
+      "answer": "**Answer:** **b.** No, normal text needs at least 4.5:1\n\n**Explanation:** Success criterion 1.4.3 (AA) requires 4.5:1 for normal text; 3:1 applies to large text and UI components."
+    },
+    {
+      "id": "quiz-ch3-q8",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 3 Quiz"
+      ],
+      "question": "While using the institute's registration website you notice that changing a number in the URL shows another student's record. What should you do?",
+      "choices": [
+        "a. Download a few records as proof and post them online",
+        "b. Report it privately to the site owner with steps to reproduce, and access nothing more",
+        "c. Keep testing other URLs to measure the damage",
+        "d. Ignore it, it is not your system"
+      ],
+      "answer": "**Answer:** **b.** Report it privately to the site owner with steps to reproduce, and access nothing more\n\n**Explanation:** Responsible disclosure means a private report, minimal access and no publication before a fix."
+    },
+    {
+      "id": "quiz-ch3-q9",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 3 Quiz"
+      ],
+      "question": "A sign-up screen shows \"Share my profile with sponsors\" already ticked. Which dark pattern is this?",
+      "choices": [
+        "a. Confirmshaming",
+        "b. Roach motel",
+        "c. Pre-ticked consent",
+        "d. Disguised ads"
+      ],
+      "answer": "**Answer:** **c.** Pre-ticked consent\n\n**Explanation:** A pre-ticked box assumes a yes the user never gave; it is not valid consent under GDPR."
+    },
+    {
+      "id": "quiz-ch3-q10",
+      "bank": "quiz",
+      "week": 3,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 3 Quiz"
+      ],
+      "question": "Engine software that switched on full emission controls only when it detected an official test is the core of which case?",
+      "choices": [
+        "a. Therac-25",
+        "b. Volkswagen emissions software",
+        "c. Cambridge Analytica",
+        "d. Ariane 5"
+      ],
+      "answer": "**Answer:** **b.** Volkswagen emissions software\n\n**Explanation:** Volkswagen's defeat device deceived regulators and the public, violating principles 1 Public and 4 Judgment."
+    },
+    {
+      "id": "quiz-ch4-q1",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 4 Quiz"
+      ],
+      "question": "Which of these is **not** one of the four fundamental software process activities?",
+      "choices": [
+        "a. Specification",
+        "b. Validation",
+        "c. Evolution",
+        "d. Marketing"
+      ],
+      "answer": "**Answer:** **d.** Marketing\n\n**Explanation:** The four fundamental activities are specification, design and implementation, validation and evolution; marketing is a business activity."
+    },
+    {
+      "id": "quiz-ch4-q2",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 4 Quiz"
+      ],
+      "question": "In ISO/IEC/IEEE 12207:2017, configuration management belongs to which process group?",
+      "choices": [
+        "a. Agreement processes",
+        "b. Organizational project-enabling processes",
+        "c. Technical management processes",
+        "d. Technical processes"
+      ],
+      "answer": "**Answer:** **c.** Technical management processes\n\n**Explanation:** Configuration management sits with project planning, risk management and quality assurance in the technical management group."
+    },
+    {
+      "id": "quiz-ch4-q3",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 4 Quiz"
+      ],
+      "question": "The GoogleTest case `RejectsWhenEventIsFull` checks one member function of `RegistrationService` with in-memory fakes. Which left-side V-model artifact does it verify?",
+      "choices": [
+        "a. Requirements",
+        "b. System specification",
+        "c. Architecture design",
+        "d. Module design"
+      ],
+      "answer": "**Answer:** **d.** Module design\n\n**Explanation:** A unit test of one class in isolation mirrors the module (detailed) design level of the V."
+    },
+    {
+      "id": "quiz-ch4-q4",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 4 Quiz"
+      ],
+      "question": "Club Hub is built in 3 increments of 4 weeks each (12 weeks in total). With waterfall, working software appears at the end of week 12. With incremental delivery, when does the client first get working software?",
+      "choices": [
+        "a. End of week 1",
+        "b. End of week 4",
+        "c. End of week 8",
+        "d. End of week 12"
+      ],
+      "answer": "**Answer:** **b.** End of week 4\n\n**Explanation:** The first increment is finished and released after its 4 weeks."
+    },
+    {
+      "id": "quiz-ch4-q5",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 4 Quiz"
+      ],
+      "question": "In weeks 9 and 10 a team shows a registration flow that works end to end but ignores capacity and cancellation rules; in weeks 11 and 12 they add the rules to the same flow after client feedback. Which approach is this?",
+      "choices": [
+        "a. Waterfall",
+        "b. Iterative development",
+        "c. Throwaway prototyping",
+        "d. Reuse-based development"
+      ],
+      "answer": "**Answer:** **b.** Iterative development\n\n**Explanation:** The same functionality is revisited and refined using feedback, which is iterative development."
+    },
+    {
+      "id": "quiz-ch4-q6",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 4 Quiz"
+      ],
+      "question": "After the client session, what should happen to the 15-line C++ CLI mock with hard-coded events?",
+      "choices": [
+        "a. Refactor it into the product",
+        "b. Delete it and write the lessons into the requirements",
+        "c. Ship it as release 1",
+        "d. Add it to the CMake build so CI compiles it"
+      ],
+      "answer": "**Answer:** **b.** Delete it and write the lessons into the requirements\n\n**Explanation:** A throwaway prototype exists only to learn; its code has no tests or structure and is discarded."
+    },
+    {
+      "id": "quiz-ch4-q7",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 4 Quiz"
+      ],
+      "question": "What distinguishes the spiral model from the other process models?",
+      "choices": [
+        "a. A fixed sequence of phases with sign-off",
+        "b. An explicit risk analysis in every loop decides what to do next",
+        "c. Time-boxed two-week sprints",
+        "d. Building the system from off-the-shelf components"
+      ],
+      "answer": "**Answer:** **b.** An explicit risk analysis in every loop decides what to do next\n\n**Explanation:** Boehm's spiral is risk-driven: each loop evaluates alternatives and resolves the biggest risk, often with a prototype."
+    },
+    {
+      "id": "quiz-ch4-q8",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 4 Quiz"
+      ],
+      "question": "Which RUP phase has as its main goal a stable, executable architecture with the main risks removed?",
+      "choices": [
+        "a. Inception",
+        "b. Elaboration",
+        "c. Construction",
+        "d. Transition"
+      ],
+      "answer": "**Answer:** **b.** Elaboration\n\n**Explanation:** Elaboration ends with the Lifecycle Architecture (LCA) milestone."
+    },
+    {
+      "id": "quiz-ch4-q9",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 4 Quiz"
+      ],
+      "question": "Each Club Hub team plans and tracks its own work with a backlog and a board, but every team works differently and there is no shared standard process. Which CMMI maturity level fits best?",
+      "choices": [
+        "a. Level 1 · Initial",
+        "b. Level 2 · Managed",
+        "c. Level 3 · Defined",
+        "d. Level 4 · Quantitatively managed"
+      ],
+      "answer": "**Answer:** **b.** Level 2 · Managed\n\n**Explanation:** Projects are planned and tracked (level 2), but without an organisation-wide standard process level 3 is not reached."
+    },
+    {
+      "id": "quiz-ch4-q10",
+      "bank": "quiz",
+      "week": 4,
+      "slides": [
+        26
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 4 Quiz"
+      ],
+      "question": "In a make-or-reuse analysis, which Club Hub component should the team **build** rather than reuse?",
+      "choices": [
+        "a. A unit-testing framework",
+        "b. A CSV parser",
+        "c. The rule that a student cannot register twice for the same event",
+        "d. Date and time arithmetic for the 24-hour rule"
+      ],
+      "answer": "**Answer:** **c.** The rule that a student cannot register twice for the same event\n\n**Explanation:** Business rules are unique to Club Hub; testing, CSV parsing and std::chrono are mature reusable components."
+    },
+    {
+      "id": "rem-ch1-1",
+      "bank": "remember",
+      "week": 1,
+      "slides": [
+        4,
+        7
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Define software engineering, and list Brooks's four essential difficulties.",
+      "answer": "A systematic, disciplined, quantifiable approach to developing, operating and maintaining software. **Complexity, conformity, changeability, invisibility.**"
+    },
+    {
+      "id": "rem-ch1-2",
+      "bank": "remember",
+      "week": 1,
+      "slides": [
+        9,
+        13
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Formulas to remember from Chapter 1?",
+      "answer": "Paths $=n(n-1)/2$; product $\\approx9\\times$ program; 99.9 % availability $=8.76$ h downtime per year."
+    },
+    {
+      "id": "rem-ch2-1",
+      "bank": "remember",
+      "week": 2,
+      "slides": [
+        4,
+        7,
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "System vs application software, MPA vs SPA, and what makes a PWA?",
+      "answer": "System software runs the machine; application software serves a user task. An MPA reloads pages, an SPA exchanges JSON. A PWA = **manifest + service worker + HTTPS**."
+    },
+    {
+      "id": "rem-ch2-2",
+      "bank": "remember",
+      "week": 2,
+      "slides": [
+        14,
+        17,
+        21
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "IaaS/PaaS/SaaS, the three tiers, and the parts of a quality scenario?",
+      "answer": "Rent infrastructure / platform / finished software. **Presentation, logic, data.** Source, stimulus, environment, artifact, response, **measure**."
+    },
+    {
+      "id": "rem-ch3-1",
+      "bank": "remember",
+      "week": 3,
+      "slides": [
+        6,
+        10
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "The SE Code principles and the GDPR consent rule?",
+      "answer": "**Public, Client, Product, Judgment, Management, Profession, Colleagues, Self** (public first). Consent is active, specific, informed, unticked by default and withdrawable."
+    },
+    {
+      "id": "rem-ch3-2",
+      "bank": "remember",
+      "week": 3,
+      "slides": [
+        16,
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "MIT vs Apache vs GPL, and WCAG POUR?",
+      "answer": "MIT and Apache are permissive (Apache adds a patent grant); GPL-3.0 is copyleft. **Perceivable, Operable, Understandable, Robust**, level AA."
+    },
+    {
+      "id": "rem-ch4-1",
+      "bank": "remember",
+      "week": 4,
+      "slides": [
+        4,
+        18,
+        21
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "The four activities, four RUP phases and five CMMI levels?",
+      "answer": "Specification, design and implementation, validation, evolution. Inception, Elaboration, Construction, Transition. Initial, Managed, Defined, Quantitatively managed, Optimizing."
+    },
+    {
+      "id": "rem-ch4-2",
+      "bank": "remember",
+      "week": 4,
+      "slides": [
+        8,
+        9,
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Waterfall vs V-model vs spiral in one line each?",
+      "answer": "Waterfall: sequential phases for stable requirements. V-model: each design level has a mirror test level (traceability). Spiral: each loop starts from the biggest risk."
+    }
+  ]
+}

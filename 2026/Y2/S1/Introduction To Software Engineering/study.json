@@ -1,0 +1,7 @@
+{
+  "title": "Introduction To Software Engineering: Slide Study Guide",
+  "source": "questions.json",
+  "filter": { "bank": "study" },
+  "showRememberList": false,
+  "showCallouts": false
+}
