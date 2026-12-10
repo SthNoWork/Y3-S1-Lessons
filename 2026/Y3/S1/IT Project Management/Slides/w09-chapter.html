@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 09 · Risk Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 09 · Risk Management  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../08-HumanResourceManagement/Chapter-08.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 08</a>
+  <a href="Lab-09.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-09</a>
+  <span>Chapter 09 · Risk Management</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">IT Project Management · Chapter 09</p>
+    <h1 class="display-3 fw-bold mb-3">Risk Management</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Risk management identifies what might go wrong or right, analyses the likelihood and impact, and plans responses before the risks occur.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">PMBOK Guide 7th ed.</span>
+      <span class="badge text-bg-secondary fs-6">ISO 31000:2018</span>
+      <span class="badge text-bg-secondary fs-6">Case study: Realtime Quiz</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Why manage risk">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Why manage risk: uncertainty falls, the cost of surprises rises</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>Chapters 04-08 produced a scope, a schedule, a budget, a quality plan and a team for the <strong>Realtime Quiz</strong> project. Every one of those plans rests on assumptions that may turn out false.</li>
+          <li>The Realtime Quiz plan already lists seven risks (newer Spring Boot, scoring races, campus proxy, memory growth, Khmer fonts, scope creep). This chapter gives you the method to find the rest, rank them and decide what to do <em>before</em> week 14.</li>
+          <li><strong>PMBOK Guide 7th ed.</strong> makes "optimise risk responses" a principle and "uncertainty" a performance domain; <strong>ISO 31000:2018</strong> defines risk as the effect of uncertainty on objectives.</li>
+          <li>Risk management is cheap early and expensive late: a two-day spike in week 5 costs less than a failed pilot in week 14.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Over the 14 project weeks the uncertainty curve falls while the cost of a change or a surprise rises; milestones at week 1, week 9 MVP and week 14 pilot">
+          <line x1="60" y1="250" x2="620" y2="250" class="f-line" marker-end="url(#arr)"/>
+          <line x1="60" y1="250" x2="60" y2="30" class="f-line" marker-end="url(#arr)"/>
+          <text x="340" y="278" text-anchor="middle" class="f-txt-s">project time (weeks 1 to 14)</text>
+          <path d="M60 60 C 200 70, 320 150, 600 235" class="f-line-p"/>
+          <text x="150" y="52" class="f-txt-b" style="fill:var(--bs-primary)">uncertainty about scope, technology, people</text>
+          <path d="M60 235 C 300 225, 450 150, 600 45" class="f-line-d"/>
+          <text x="330" y="112" class="f-txt-b" style="fill:var(--bs-danger)">cost of a change or a surprise</text>
+          <line x1="90" y1="250" x2="90" y2="70" class="f-line f-dash"/><text x="90" y="62" text-anchor="middle" class="f-mut">week 1: charter</text>
+          <line x1="400" y1="250" x2="400" y2="70" class="f-line f-dash"/><text x="400" y="62" text-anchor="middle" class="f-mut">week 9: MVP checkpoint</text>
+          <line x1="590" y1="250" x2="590" y2="70" class="f-line f-dash"/><text x="575" y="62" text-anchor="middle" class="f-mut">week 14: pilot</text>
+          <rect x="120" y="150" width="150" height="40" rx="8" class="f-suc"/>
+          <text x="195" y="167" text-anchor="middle" class="f-txt-s">identify and respond here</text>
+          <text x="195" y="182" text-anchor="middle" class="f-mut">cheap, many options</text>
+          <rect x="440" y="180" width="150" height="40" rx="8" class="f-dan"/>
+          <text x="515" y="197" text-anchor="middle" class="f-txt-s">discover it here</text>
+          <text x="515" y="212" text-anchor="middle" class="f-mut">expensive, few options</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: RISK, UNCERTAINTY, ISSUES, ASSUMPTIONS -->
+<section class="slide" data-title="Risk, issue, assumption, uncertainty" data-topic="Risk, uncertainty, issues and assumptions; threats and opportunities">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Risk, uncertainty, issue and assumption are four different things</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Risk</strong>: an uncertain future event or condition that, if it occurs, has a positive or negative effect on at least one objective (PMBOK Guide). It has a <em>probability</em> and an <em>impact</em>.</li>
+          <li><strong>Issue</strong>: something that has already happened and needs action now. Probability is 100%; it goes in the issue log, not the risk register.</li>
+          <li><strong>Assumption</strong>: a statement taken as true without proof ("campus Wi-Fi allows WebSocket"). Every unverified assumption hides a risk.</li>
+          <li><strong>Uncertainty</strong>: lack of knowledge. Known unknowns become risks; unknown unknowns are covered by the management reserve.</li>
+          <li>ISO 31000: risk is the <em>effect of uncertainty on objectives</em>, so an objective must be named for a risk to exist.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Timeline from past to future: an assumption in the past becomes a risk in the future, which becomes an issue when it occurs now; unknown unknowns sit beyond the horizon">
+          <line x1="30" y1="200" x2="620" y2="200" class="f-line" marker-end="url(#arr)"/>
+          <text x="60" y="222" text-anchor="middle" class="f-mut">planning (past)</text>
+          <text x="320" y="222" text-anchor="middle" class="f-mut">now</text>
+          <text x="560" y="222" text-anchor="middle" class="f-mut">future</text>
+          <line x1="320" y1="60" x2="320" y2="200" class="f-line-p f-dash"/>
+          <rect x="30" y="80" width="170" height="70" rx="10" class="f-box2 f-dash"/>
+          <text x="115" y="102" text-anchor="middle" class="f-txt-b">Assumption</text>
+          <text x="115" y="120" text-anchor="middle" class="f-txt-s">"campus Wi-Fi allows /ws"</text>
+          <text x="115" y="136" text-anchor="middle" class="f-mut">believed true, not verified</text>
+          <rect x="400" y="80" width="200" height="70" rx="10" class="f-warn"/>
+          <text x="500" y="102" text-anchor="middle" class="f-txt-b">Risk (threat)</text>
+          <text x="500" y="120" text-anchor="middle" class="f-txt-s">proxy may block WebSocket</text>
+          <text x="500" y="136" text-anchor="middle" class="f-mut">P = 60%, impact = pilot fails</text>
+          <rect x="240" y="80" width="160" height="70" rx="10" class="f-dan" transform="translate(0,0)"/>
+          <text x="320" y="102" text-anchor="middle" class="f-txt-b">Issue</text>
+          <text x="320" y="120" text-anchor="middle" class="f-txt-s">12 students cannot connect</text>
+          <text x="320" y="136" text-anchor="middle" class="f-mut">it happened: act now</text>
+          <path d="M200 100 C 240 40, 380 40, 440 78" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="320" y="48" text-anchor="middle" class="f-txt-s">if the assumption is false, it is a risk</text>
+          <path d="M440 150 C 420 185, 380 185, 360 152" class="f-line-d" marker-end="url(#arr-d)"/>
+          <text x="405" y="182" text-anchor="middle" class="f-txt-s" style="fill:var(--bs-danger)">occurs</text>
+          <ellipse cx="560" cy="255" rx="70" ry="24" class="f-box f-dash"/>
+          <text x="560" y="252" text-anchor="middle" class="f-txt-s">Uncertainty</text>
+          <text x="560" y="266" text-anchor="middle" class="f-mut">unknown unknowns</text>
+          <rect x="400" y="230" width="0" height="0"/>
+          <text x="115" y="255" text-anchor="middle" class="f-txt-s">assumption log (Lab-01)</text>
+          <text x="320" y="255" text-anchor="middle" class="f-txt-s">issue log</text>
+          <text x="500" y="176" text-anchor="middle" class="f-txt-s">risk register (Lab-09)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1 cont.: THREATS, OPPORTUNITIES, RISK STATEMENTS -->
+<section class="slide" data-title="Threats, opportunities, risk statements">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Threats and opportunities, written as cause, event and effect</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th></th><th>Threat</th><th>Opportunity</th></tr></thead>
+          <tbody>
+            <tr><td>Effect</td><td>Negative on scope, time, cost or quality</td><td>Positive: faster, cheaper, better, more adoption</td></tr>
+            <tr><td>Example</td><td>Campus proxy blocks WebSocket</td><td>Reuse the SE-course code base and tests</td></tr>
+            <tr><td>Response families</td><td>Avoid, mitigate, transfer, accept, escalate</td><td>Exploit, enhance, share, accept, escalate</td></tr>
+            <tr><td>Reserve</td><td>Adds to the contingency</td><td>Reduces it (only if realistic)</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> A good risk statement separates the <strong>cause</strong> (a fact today), the <strong>event</strong> (uncertain) and the <strong>effect</strong> (on an objective). "Wi-Fi" is not a risk; the sentence on the right is.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Risk statement template
+  Because &lt;cause, a fact&gt;, &lt;event&gt; may occur,
+  which would &lt;effect on scope / time / cost / quality&gt;.
+
+R02  Because the campus proxy inspects HTTP upgrades (fact),
+     the WebSocket handshake on /ws may be blocked in the lab
+     room (event), so students cannot join the week-14 pilot
+     and the go-live objective is missed (effect).
+
+R03  Because mid-semester exams fall in weeks 7-8 (fact),
+     team capacity may drop from 40 to 10 hours per week,
+     which would delay phases 3-4 by up to two weeks.
+
+O01  Because the same four students build Realtime Quiz in the
+     Software Engineering course (fact), the CI pipeline and
+     45 tests may be reused (event), saving about 40 hours.
+
+Not a risk:  "Wi-Fi"            (a topic, no event, no effect)
+Not a risk:  "the build is red"  (already true: an issue)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: RISK MANAGEMENT PLAN AND PROCESS -->
+<section class="slide" data-title="Risk management process" data-topic="Risk management plan: roles, categories, risk breakdown structure, thresholds">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">The risk management process is a loop, not a one-off workshop</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  P[Plan risk<br>management] --> I[Identify<br>risks]
+  I --> Q[Qualitative<br>analysis]
+  Q --> N[Quantitative<br>analysis]
+  N --> R[Plan<br>responses]
+  R --> M[Monitor<br>risks]
+  M -->|new or changed risks| I
+  M -->|implement responses| R
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Step</th><th>Output</th><th>Realtime Quiz</th></tr></thead>
+          <tbody>
+            <tr><td>Plan</td><td>Risk management plan</td><td>Scales, roles, thresholds, cadence</td></tr>
+            <tr><td>Identify</td><td>Risk register (rows)</td><td>20+ risks, RBS category each</td></tr>
+            <tr><td>Qualitative</td><td>P, I, score, rank</td><td>Top 10 above threshold 12</td></tr>
+            <tr><td>Quantitative</td><td>EMV, reserve, tree, Monte Carlo</td><td>Reserve 64 h, P80 date</td></tr>
+            <tr><td>Respond</td><td>Strategy, actions, owner, trigger</td><td>Plans for the top 10</td></tr>
+            <tr><td>Monitor</td><td>Risk report, re-assessment</td><td>Every sprint review</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> The <strong>plan</strong> step decides <em>how</em> risk will be managed (roles, scales, thresholds, cadence) before any risk is listed. Without agreed scales, one student's "high" is another's "medium". PMBOK Guide 7th ed., Process Groups Practice Guide.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2 cont.: RBS -->
+<section class="slide" data-title="Risk breakdown structure">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Risk breakdown structure: categories that make identification systematic</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+mindmap
+  root((Realtime Quiz<br>RBS))
+    Technical
+      Novel technology
+        Spring Boot 4, Security 7
+      Integration
+        WebSocket, SockJS, proxy
+      Performance
+        2000 connections target
+      Security
+        JWT secret, roles
+      Data
+        Flyway, backups
+    External
+      Hosting: Linode VPS
+      Campus network
+      Sponsor and users
+    Organisational
+      Availability: exams
+      Skills
+      Funding: 175 USD cash
+    Project management
+      Estimating
+      Scope control
+      Communication
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>The <strong>RBS</strong> is to risks what the WBS is to work: a hierarchy of <em>sources</em> of risk. Level 1 categories, level 2 sub-sources, leaves are prompts ("what could go wrong with backups?").</li>
+          <li>Each register row gets one RBS category, so you can see at a glance where the project is exposed (Realtime Quiz: 6 of 10 threats are technical).</li>
+          <li><strong>Roles</strong> in the plan: the sponsor sets the risk appetite and owns the management reserve; the PM owns the register and the contingency reserve; each risk has one <strong>risk owner</strong> who watches the trigger and runs the response.</li>
+          <li>A category with no risks is a warning sign that the team did not look, not that nothing can go wrong there.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Mermaid <code>mindmap</code> is enough for the RBS in Lab-09; draw.io is fine too.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 2 cont.: PLAN EXCERPT -->
+<section class="slide" data-title="Plan excerpt: scales and thresholds">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Worked example: the Realtime Quiz risk management plan (excerpt)</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown">## 3. Probability scale
+| Level | Name      | Probability | Guide                          |
+|-------|-----------|-------------|--------------------------------|
+| 1     | Very low  | under 10%   | would surprise everyone        |
+| 2     | Low       | 10 to 30%   | has happened to other teams    |
+| 3     | Medium    | 30 to 50%   | as likely as not               |
+| 4     | High      | 50 to 70%   | expected unless we act         |
+| 5     | Very high | over 70%    | almost certain                 |
+
+## 4. Impact scale (effort / schedule / pilot quality)
+| Level | Effort lost | Schedule slip | Pilot on 2026-12-18      |
+|-------|-------------|---------------|--------------------------|
+| 1     | under 4 h   | under 1 day   | not noticeable           |
+| 2     | 4 to 16 h   | 1 to 3 days   | minor glitches           |
+| 3     | 16 to 40 h  | about 1 week  | one feature missing      |
+| 4     | 40 to 80 h  | 2 weeks       | pilot degraded           |
+| 5     | over 80 h   | over 2 weeks  | pilot cancelled          |
+
+## 5. Thresholds (score = P x I)
+- 12 to 25  High:   response plan and owner mandatory, sponsor informed
+- 6 to 10   Medium: owner monitors; plan only if cheaper than the EMV
+- 1 to 5    Low:    watch list, re-checked every sprint review
+- Overall tolerance: sum of open threat scores under 60 by week 10</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Risk appetite</strong> (sponsor): how much uncertainty the Head of IT accepts for the pilot. Here: "a degraded pilot is acceptable, a cancelled one is not".</li>
+          <li><strong>Risk threshold</strong>: the measurable line where a risk needs a response (score 12) or escalation (any impact-5 risk).</li>
+          <li>The scales are <strong>project specific</strong>: an impact of 80 hours is "very high" for a 588-hour project and negligible for a bank.</li>
+          <li>Also in the plan: categories (the RBS), roles, review cadence (every sprint review, plus a risk workshop at the MVP checkpoint in week 9), and the reserve rules from Lab-06.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Write the impact scale in units the team can check (hours, days, pilot outcome), not adjectives only.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 3: IDENTIFYING RISKS -->
+<section class="slide" data-title="Identification techniques" data-topic="Identifying risks: brainstorming, checklists, interviews, SWOT, assumption analysis">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Identifying risks: use several techniques, because each one misses something</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Technique</th><th>How</th><th>Finds</th><th>Misses</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Brainstorming</strong></td><td>Whole team, one RBS branch at a time, no debate, 20 minutes</td><td>Many candidates fast</td><td>Quiet voices, technical depth</td></tr>
+            <tr><td><strong>Checklist</strong></td><td>Standard list of IT risks (novelty, integration, vendor, staff) ticked against the project</td><td>The classic risks</td><td>Anything new to this project</td></tr>
+            <tr><td><strong>Interviews</strong></td><td>15 minutes each with the sponsor, campus IT, a student from last year</td><td>Outside knowledge (proxy rules, exam dates)</td><td>Costs time</td></tr>
+            <tr><td><strong>SWOT</strong></td><td>Strengths and weaknesses inside, opportunities and threats outside</td><td>Opportunities, organisational risks</td><td>Technical detail</td></tr>
+            <tr><td><strong>Assumption analysis</strong></td><td>Take the assumption log of Lab-01; for each ask "what if false?"</td><td>Hidden risks in the plans</td><td>Risks nobody assumed about</td></tr>
+            <tr><td><strong>Document review</strong></td><td>Read the WBS, schedule, budget and the Realtime Quiz plan's own risk table</td><td>Risks already known</td><td>Nothing new</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <p class="small mb-2"><strong>SWOT of the Realtime Quiz project</strong> (internal rows, external columns):</p>
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+          <tbody><tr>
+            <td>Same team builds the product in the SE course; CI and 45 tests exist; sponsor is the Head of IT</td>
+            <td>4 part-time students; no ops experience; single VPS; exams in weeks 7-8</td>
+          </tr></tbody>
+          <thead class="table-active"><tr><th>Opportunities</th><th>Threats</th></tr></thead>
+          <tbody><tr>
+            <td>Other courses want live quizzes (O02); free student hosting credits; reuse of SE code (O01)</td>
+            <td>Campus proxy (R02); Linode outage (R05); Spring Boot 4 newer than tutorials (R07); scope creep (R06)</td>
+          </tr></tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Output of this step is a <strong>list of risk statements with an RBS category and a proposed owner</strong>. Do not score yet: scoring during brainstorming kills the flow.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 3 cont.: REGISTER -->
+<section class="slide dense" data-title="Risk register: 12 rows">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Worked example: the Realtime Quiz risk register after identification</h2>
+    <table class="table table-sm table-bordered small mb-2">
+      <thead class="table-active"><tr><th>Id</th><th>RBS category</th><th>Cause (fact)</th><th>Event (uncertain)</th><th>Effect (objective)</th><th>Owner</th></tr></thead>
+      <tbody>
+        <tr><td>R01</td><td>Technical / performance</td><td>Simple in-memory broker, one instance</td><td>Broadcast latency over 1 s with 50 phones</td><td>Leaderboard out of sync, pilot degraded</td><td>Dara (backend)</td></tr>
+        <tr><td>R02</td><td>External / campus network</td><td>Campus proxy inspects HTTP upgrades</td><td>WebSocket handshake on /ws blocked in the lab room</td><td>Students cannot join, pilot fails</td><td>Bopha (DevOps)</td></tr>
+        <tr><td>R03</td><td>Organisational / availability</td><td>Mid-semester exams in weeks 7-8</td><td>Capacity drops from 40 to 10 h per week</td><td>Phases 3-4 slip up to 2 weeks</td><td>Lecturer (PM)</td></tr>
+        <tr><td>R04</td><td>Technical / security</td><td>Secret once placed in application.yml</td><td>APP_JWT_SECRET pushed to the public GitHub repo</td><td>Forged instructor tokens, results tampered</td><td>Dara (backend)</td></tr>
+        <tr><td>R05</td><td>External / hosting</td><td>Single Linode VPS, no failover</td><td>Outage during the pilot session</td><td>Pilot cancelled or rescheduled</td><td>Bopha (DevOps)</td></tr>
+        <tr><td>R06</td><td>PM / scope</td><td>Sponsor and team like the "Could" features</td><td>Chat and media started before the MVP demo</td><td>MVP checkpoint (week 9) missed</td><td>Lecturer (PM)</td></tr>
+        <tr><td>R07</td><td>Technical / novel technology</td><td>Spring Boot 4 and Security 7 newer than tutorials</td><td>Team follows Boot 3 guides, security config fails</td><td>One week lost in phase 1</td><td>Dara (backend)</td></tr>
+        <tr><td>R08</td><td>Technical / data</td><td>No automated database backup</td><td>Docker volume lost on a VPS rebuild</td><td>All quizzes and results lost</td><td>Bopha (DevOps)</td></tr>
+        <tr><td>R09</td><td>Technical / data</td><td>Flyway migrations differ per vendor</td><td>V3 migration fails on PostgreSQL in production</td><td>Deployment delayed 2 days</td><td>Vireak (QA)</td></tr>
+        <tr><td>R10</td><td>Technical / performance</td><td>Load test used 100 simulated clients on a LAN</td><td>50 real phones answer within the same second</td><td>Slow answers, timeouts on pilot day</td><td>Vireak (QA)</td></tr>
+        <tr class="table-success"><td>O01</td><td>Organisational / skills</td><td>Same students build the app in the SE course</td><td>Code, tests and CI reused from SE labs</td><td>About 40 h saved</td><td>Lecturer (PM)</td></tr>
+        <tr class="table-success"><td>O02</td><td>External / sponsor</td><td>Head of IT wants live quizzes in other courses</td><td>Department adopts the platform after the pilot</td><td>Year-2 hosting funded, more users</td><td>Lecturer (PM)</td></tr>
+      </tbody>
+    </table>
+    <p class="small text-secondary mb-0">Team from Lab-08: Dara (backend lead), Sok (frontend lead), Bopha (DevOps and database), Vireak (QA and documentation), the supervising lecturer as project manager. Columns P, I, score and response are added in the next steps.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 4: IT-SPECIFIC RISK SOURCES -->
+<section class="slide" data-title="IT-specific risk sources" data-topic="IT-specific risk sources: technology novelty, integration, security, vendors, staff turnover">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Where IT projects get hurt: novelty, integration, security, vendors, people</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Source</th><th>Typical event</th><th>Realtime Quiz</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Technology novelty</strong></td><td>Framework version newer than the team's experience or the tutorials</td><td>Spring Boot 4.1, Spring Security 7 (R07)</td></tr>
+            <tr><td><strong>Integration</strong></td><td>Two parts work alone, fail together (proxy, browser, broker)</td><td>WebSocket through Caddy and the campus proxy (R02)</td></tr>
+            <tr><td><strong>Performance</strong></td><td>Works with 5 users, not with 50 at the same second</td><td>Simple broker, 2000-connection target (R01, R10)</td></tr>
+            <tr><td><strong>Security</strong></td><td>Leaked secret, missing role check, injection</td><td>APP_JWT_SECRET in git (R04)</td></tr>
+            <tr><td><strong>Vendors and hosting</strong></td><td>Outage, price change, API deprecation</td><td>Linode VPS at gicitc.com (R05)</td></tr>
+            <tr><td><strong>Staff turnover</strong> and availability</td><td>Key person leaves or is unavailable; knowledge in one head</td><td>Exams (R03); only Dara knows the STOMP code</td></tr>
+            <tr><td><strong>Requirements and scope</strong></td><td>Late changes, "Could" features pulled forward</td><td>Chat and media before MVP (R06)</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-exclamation-triangle"></i> Two IT patterns to remember: <strong>novelty x coupling</strong> (a new component that everything depends on is the riskiest place in the architecture) and <strong>the last 10%</strong> (integration, deployment and load are discovered late unless you test them early).</div>
+      </div>
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Components of the Realtime Quiz architecture placed on two axes, technology novelty and coupling to the rest of the system; WebSocket and STOMP sit in the high-high corner">
+          <line x1="70" y1="260" x2="620" y2="260" class="f-line" marker-end="url(#arr)"/>
+          <line x1="70" y1="260" x2="70" y2="20" class="f-line" marker-end="url(#arr)"/>
+          <text x="345" y="286" text-anchor="middle" class="f-txt-s">technology novelty for this team</text>
+          <text x="22" y="140" text-anchor="middle" transform="rotate(-90 22 140)" class="f-txt-s">coupling: how much depends on it</text>
+          <rect x="345" y="30" width="270" height="115" rx="10" class="f-dan f-dash"/>
+          <text x="480" y="48" text-anchor="middle" class="f-mut">high novelty, high coupling: spike first</text>
+          <rect x="80" y="200" width="150" height="40" rx="8" class="f-suc"/><text x="155" y="217" text-anchor="middle" class="f-txt-s">Bootstrap pages</text><text x="155" y="232" text-anchor="middle" class="f-mut">known, replaceable</text>
+          <rect x="110" y="110" width="150" height="40" rx="8" class="f-suc"/><text x="185" y="127" text-anchor="middle" class="f-txt-s">JPA + PostgreSQL 17</text><text x="185" y="142" text-anchor="middle" class="f-mut">known, central</text>
+          <rect x="300" y="200" width="160" height="40" rx="8" class="f-warn"/><text x="380" y="217" text-anchor="middle" class="f-txt-s">PDF export, Khmer fonts</text><text x="380" y="232" text-anchor="middle" class="f-mut">new, isolated</text>
+          <rect x="360" y="150" width="170" height="40" rx="8" class="f-warn"/><text x="445" y="167" text-anchor="middle" class="f-txt-s">Spring Security 7, JWT</text><text x="445" y="182" text-anchor="middle" class="f-mut">new, every request</text>
+          <rect x="440" y="60" width="165" height="40" rx="8" class="f-dan"/><text x="522" y="77" text-anchor="middle" class="f-txt-s">WebSocket + STOMP + proxy</text><text x="522" y="92" text-anchor="middle" class="f-mut">new, whole live session</text>
+          <rect x="300" y="100" width="130" height="40" rx="8" class="f-warn"/><text x="365" y="117" text-anchor="middle" class="f-txt-s">Docker, Caddy, Linode</text><text x="365" y="132" text-anchor="middle" class="f-mut">new, whole deploy</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 5: QUALITATIVE ANALYSIS, MATRIX -->
+<section class="slide" data-title="Probability and impact matrix" data-topic="Qualitative analysis: probability and impact matrix, risk scoring, urgency">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Qualitative analysis: place every risk on the probability and impact matrix</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Five by five probability and impact matrix with scores; red cells are high, amber medium, green low; Realtime Quiz risk ids placed in their cells">
+          <text x="360" y="16" text-anchor="middle" class="f-txt-b">Probability x Impact matrix (score = P x I)</text>
+          <text x="92" y="54" text-anchor="end" class="f-txt-s">P5</text>
+          <rect x="100" y="28" width="100" height="44" class="f-suc"/><text x="108" y="44" class="f-txt-b">5</text>
+          <rect x="200" y="28" width="100" height="44" class="f-warn"/><text x="208" y="44" class="f-txt-b">10</text>
+          <rect x="300" y="28" width="100" height="44" class="f-dan"/><text x="308" y="44" class="f-txt-b">15</text>
+          <rect x="400" y="28" width="100" height="44" class="f-dan"/><text x="408" y="44" class="f-txt-b">20</text>
+          <rect x="500" y="28" width="100" height="44" class="f-dan"/><text x="508" y="44" class="f-txt-b">25</text>
+          <text x="92" y="98" text-anchor="end" class="f-txt-s">P4</text>
+          <rect x="100" y="72" width="100" height="44" class="f-suc"/><text x="108" y="88" class="f-txt-b">4</text>
+          <rect x="200" y="72" width="100" height="44" class="f-warn"/><text x="208" y="88" class="f-txt-b">8</text>
+          <rect x="300" y="72" width="100" height="44" class="f-dan"/><text x="308" y="88" class="f-txt-b">12</text><text x="394" y="108" text-anchor="end" class="f-txt-s">R03 R06 O01</text>
+          <rect x="400" y="72" width="100" height="44" class="f-dan"/><text x="408" y="88" class="f-txt-b">16</text><text x="494" y="108" text-anchor="end" class="f-txt-s">R02</text>
+          <rect x="500" y="72" width="100" height="44" class="f-dan"/><text x="508" y="88" class="f-txt-b">20</text>
+          <text x="92" y="142" text-anchor="end" class="f-txt-s">P3</text>
+          <rect x="100" y="116" width="100" height="44" class="f-suc"/><text x="108" y="132" class="f-txt-b">3</text>
+          <rect x="200" y="116" width="100" height="44" class="f-warn"/><text x="208" y="132" class="f-txt-b">6</text><text x="294" y="152" text-anchor="end" class="f-txt-s">R09</text>
+          <rect x="300" y="116" width="100" height="44" class="f-warn"/><text x="308" y="132" class="f-txt-b">9</text><text x="394" y="152" text-anchor="end" class="f-txt-s">R07</text>
+          <rect x="400" y="116" width="100" height="44" class="f-dan"/><text x="408" y="132" class="f-txt-b">12</text><text x="494" y="152" text-anchor="end" class="f-txt-s">R01</text>
+          <rect x="500" y="116" width="100" height="44" class="f-dan"/><text x="508" y="132" class="f-txt-b">15</text>
+          <text x="92" y="186" text-anchor="end" class="f-txt-s">P2</text>
+          <rect x="100" y="160" width="100" height="44" class="f-suc"/><text x="108" y="176" class="f-txt-b">2</text>
+          <rect x="200" y="160" width="100" height="44" class="f-suc"/><text x="208" y="176" class="f-txt-b">4</text>
+          <rect x="300" y="160" width="100" height="44" class="f-warn"/><text x="308" y="176" class="f-txt-b">6</text>
+          <rect x="400" y="160" width="100" height="44" class="f-warn"/><text x="408" y="176" class="f-txt-b">8</text><text x="494" y="196" text-anchor="end" class="f-txt-s">R10 O02</text>
+          <rect x="500" y="160" width="100" height="44" class="f-warn"/><text x="508" y="176" class="f-txt-b">10</text><text x="594" y="196" text-anchor="end" class="f-txt-s">R04 R08</text>
+          <text x="92" y="230" text-anchor="end" class="f-txt-s">P1</text>
+          <rect x="100" y="204" width="100" height="44" class="f-suc"/><text x="108" y="220" class="f-txt-b">1</text>
+          <rect x="200" y="204" width="100" height="44" class="f-suc"/><text x="208" y="220" class="f-txt-b">2</text>
+          <rect x="300" y="204" width="100" height="44" class="f-suc"/><text x="308" y="220" class="f-txt-b">3</text>
+          <rect x="400" y="204" width="100" height="44" class="f-suc"/><text x="408" y="220" class="f-txt-b">4</text>
+          <rect x="500" y="204" width="100" height="44" class="f-suc"/><text x="508" y="220" class="f-txt-b">5</text><text x="594" y="240" text-anchor="end" class="f-txt-s">R05</text>
+          <text x="150" y="264" text-anchor="middle" class="f-txt-s">I1</text>
+          <text x="250" y="264" text-anchor="middle" class="f-txt-s">I2</text>
+          <text x="350" y="264" text-anchor="middle" class="f-txt-s">I3</text>
+          <text x="450" y="264" text-anchor="middle" class="f-txt-s">I4</text>
+          <text x="550" y="264" text-anchor="middle" class="f-txt-s">I5</text>
+          <text x="350" y="280" text-anchor="middle" class="f-mut">Impact: 1 very low (under 4 h) ... 5 very high (pilot cancelled, over 80 h)</text>
+          <text x="14" y="138" text-anchor="middle" transform="rotate(-90 14 138)" class="f-mut">Probability: 1 under 10% ... 5 over 70%</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Qualitative</strong> means ordinal scales (1-5) and quick judgement: cheap, done for every risk, good enough to rank.</li>
+          <li>Score = <strong>P x I</strong>. Red (12-25) needs a response plan, amber (6-10) an owner who watches, green (1-5) a line on the watch list.</li>
+          <li>Rate the impact on the objective that matters most (here: the pilot). An impact-5 risk with P1 (R05, Linode outage) is green by score but still gets a fallback because the plan escalates every impact-5 risk.</li>
+          <li><strong>Urgency</strong> breaks ties: a risk whose trigger can fire next week (R07 in phase 1) beats one whose window is in week 14.</li>
+          <li>Other factors from PMBOK: detectability, proximity, controllability, connectivity to other risks.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 5 cont.: SCORING -->
+<section class="slide" data-title="Scoring and ranking the register">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Worked example: scoring, ranking and urgency for the twelve register rows</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Rank</th><th>Id</th><th>Risk (short)</th><th>P</th><th>I</th><th>Score</th><th>Window</th><th>Level</th></tr></thead>
+          <tbody>
+            <tr class="table-danger"><td>1</td><td>R02</td><td>Campus proxy blocks /ws</td><td>4</td><td>4</td><td>16</td><td>wk 9-14</td><td>High</td></tr>
+            <tr class="table-danger"><td>2</td><td>R03</td><td>Exam weeks cut capacity</td><td>4</td><td>3</td><td>12</td><td>wk 7-8</td><td>High</td></tr>
+            <tr class="table-danger"><td>3</td><td>R06</td><td>Scope creep before MVP</td><td>4</td><td>3</td><td>12</td><td>wk 5-9</td><td>High</td></tr>
+            <tr class="table-danger"><td>4</td><td>R01</td><td>Broker latency at 50 phones</td><td>3</td><td>4</td><td>12</td><td>wk 11-14</td><td>High</td></tr>
+            <tr class="table-warning"><td>5</td><td>R04</td><td>JWT secret leaked</td><td>2</td><td>5</td><td>10</td><td>any</td><td>Medium*</td></tr>
+            <tr class="table-warning"><td>6</td><td>R08</td><td>Data loss, no backup</td><td>2</td><td>5</td><td>10</td><td>wk 10-14</td><td>Medium*</td></tr>
+            <tr class="table-warning"><td>7</td><td>R07</td><td>Spring Security 7 config</td><td>3</td><td>3</td><td>9</td><td>wk 2-3</td><td>Medium</td></tr>
+            <tr class="table-warning"><td>8</td><td>R10</td><td>Pilot-day load pattern</td><td>2</td><td>4</td><td>8</td><td>wk 14</td><td>Medium</td></tr>
+            <tr class="table-warning"><td>9</td><td>R09</td><td>Flyway migration fails</td><td>3</td><td>2</td><td>6</td><td>wk 12</td><td>Medium</td></tr>
+            <tr class="table-success"><td>10</td><td>R05</td><td>Linode outage on pilot day</td><td>1</td><td>5</td><td>5</td><td>wk 14</td><td>Low*</td></tr>
+            <tr><td>-</td><td>O01</td><td>Reuse SE code and tests</td><td>4</td><td>3</td><td>12</td><td>wk 1-4</td><td>Exploit</td></tr>
+            <tr><td>-</td><td>O02</td><td>Department adoption</td><td>2</td><td>4</td><td>8</td><td>after</td><td>Enhance</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">Scoring rule (risk management plan, section 5)
+  score = P x I            P, I in 1..5
+  level = High   if score &gt;= 12
+          Medium if 6 &lt;= score &lt;= 10
+          Low    if score &lt;= 5
+  * any impact 5 is escalated to the sponsor regardless
+
+Ties at 12: R03, R06, R01
+  urgency = how soon the trigger can fire
+  R03 window wk 7-8  -&gt; act first (exam dates are known)
+  R06 window wk 5-9  -&gt; second
+  R01 window wk 11-14 -&gt; third, but the spike is in wk 5
+
+Total open threat score = 16+12+12+12+10+10+9+8+6+5 = 100
+Plan tolerance: under 60 by week 10 -&gt; responses needed
+
+Spreadsheet (risk-register.csv opened in Calc):
+  F2 = D2*E2                 score
+  G2 = IF(F2&gt;=12,"High",IF(F2&gt;=6,"Medium","Low"))
+  sort by F descending, then by window ascending</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 5 cont.: QUADRANT CHART -->
+<section class="slide" data-title="Register as a quadrant chart">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">The same register as a Mermaid quadrant chart (you will draw this in Lab-09)</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+quadrantChart
+  title Realtime Quiz risks: probability vs impact
+  x-axis Low impact --> High impact
+  y-axis Low probability --> High probability
+  quadrant-1 Respond now
+  quadrant-2 Watch, act if cheap
+  quadrant-3 Accept, watch list
+  quadrant-4 Plan a fallback
+  R02 Wi-Fi proxy: [0.80, 0.80]
+  R03 Exam weeks: [0.55, 0.88]
+  R06 Scope creep: [0.62, 0.70]
+  R01 Broker latency: [0.82, 0.55]
+  R07 Security 7: [0.55, 0.52]
+  R09 Migrations: [0.30, 0.58]
+  R04 JWT leak: [0.88, 0.40]
+  R08 Data loss: [0.86, 0.26]
+  R10 Pilot load: [0.72, 0.30]
+  R05 Linode outage: [0.84, 0.10]
+  O01 Reuse SE code: [0.42, 0.78]
+  O02 Adoption: [0.74, 0.40]
+</pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">quadrantChart
+  title Realtime Quiz risks: probability vs impact
+  x-axis Low impact --&gt; High impact
+  y-axis Low probability --&gt; High probability
+  quadrant-1 Respond now
+  quadrant-2 Watch, act if cheap
+  quadrant-3 Accept, watch list
+  quadrant-4 Plan a fallback
+  R02 Wi-Fi proxy: [0.80, 0.80]
+  R03 Exam weeks: [0.55, 0.88]
+  R01 Broker latency: [0.82, 0.55]
+  R05 Linode outage: [0.84, 0.10]
+  O01 Reuse SE code: [0.42, 0.78]
+  ...</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Coordinates are P/5 and I/5, nudged slightly so labels do not overlap. Quadrant 4 (high impact, low probability) is where fallback plans live: R05 has a low score but a ready fallback because its impact is 5.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 6: EMV AND RESERVE -->
+<section class="slide" data-title="Expected monetary value and reserve" data-topic="Quantitative analysis: expected monetary value, decision trees, Monte Carlo simulation">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Quantitative analysis: expected monetary value sizes the contingency reserve</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">EMV = probability x impact (in money or hours)
+Convention from Lab-06: 1 student hour = 5 USD internal rate
+
+R01  Broker latency at 50 phones
+     P = 0.4 (level 3, mid of 30-50%)
+     impact if it occurs = 60 h rework (relay to RabbitMQ)
+     EMV = 0.4 x 60 h = 24 h  = 24 x 5 = 120 USD
+
+R03  Exam weeks cut capacity
+     P = 0.6 (level 4), impact = 40 h of lost work
+     EMV = 0.6 x 40 h = 24 h  = 120 USD
+
+Contingency reserve = sum of EMV(threats) - sum of EMV(opportunities)
+  R02  0.6 x 30 h = 18 h        R04  0.2 x 20 h =  4 h
+  R01  0.4 x 60 h = 24 h        O01 -0.6 x 40 h = -24 h
+  R03  0.6 x 40 h = 24 h
+  R06  0.6 x 30 h = 18 h        threats 88 h, opportunity -24 h
+  ------------------------------------------------------------
+  Reserve = 88 - 24 = 64 h  (11% of the 588 h baseline, 320 USD)</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list">
+          <li><strong>Quantitative</strong> analysis uses numbers (hours, USD, days) instead of 1-5 levels. Do it only for the top risks and for decisions worth the effort.</li>
+          <li><strong>EMV</strong> is the average outcome if the project were run many times. No single run costs exactly 24 h: either R01 happens (60 h) or not (0 h). The reserve is a <em>portfolio</em> bet across all risks.</li>
+          <li>The reserve derived here (64 h) is compared with the percentage reserve assumed in Lab-06 (10% = 56 h). The larger, justified number wins and the budget is updated.</li>
+          <li>Opportunities reduce the reserve only when the response (exploit) is committed; otherwise treat them as 0.</li>
+          <li>Cash reserve is separate: one spare month of Linode (25 USD) for R05.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Do not convert the 1-5 <em>level</em> straight into a probability. Use the midpoint of the level's range (level 3 = 30-50% gives 0.4).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 6 cont.: DECISION TREE -->
+<section class="slide" data-title="Decision tree: build or buy">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Decision tree: build Realtime Quiz or buy a quiz SaaS, with uncertain adoption</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  D{Build or buy?}
+  D -->|Build: cost 3,000| B((chance))
+  D -->|Buy licence: cost 1,200| Y((chance))
+  B -->|adoption high, P 0.6| B1[benefit 7,000]
+  B -->|adoption low, P 0.4| B2[benefit 2,000]
+  Y -->|adoption high, P 0.6| Y1[benefit 4,000]
+  Y -->|adoption low, P 0.4| Y2[benefit 1,500]
+  B1 --> BE[EMV build = 2,000]
+  B2 --> BE
+  Y1 --> YE[EMV buy = 1,800]
+  Y2 --> YE
+  style BE stroke-width:3px
+</pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">Values: department benefit over 2 years,
+USD-equivalent (lecturer hours saved)
+
+EMV(build) = 0.6 x 7,000 + 0.4 x 2,000 - 3,000
+           = 4,200 + 800 - 3,000 = 2,000
+EMV(buy)   = 0.6 x 4,000 + 0.4 x 1,500 - 1,200
+           = 2,400 + 600 - 1,200 = 1,800
+
+Decision: build (higher EMV by 200)
+
+Sensitivity: build wins while
+  5,000p - 1,000 &gt; 2,500p + 300
+  p &gt; 0.52
+So the decision flips if adoption
+probability falls below 52%: a small
+margin. Response: enhance O02 (adoption)
+with a demo to two other lecturers.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 6 cont.: MONTE CARLO -->
+<section class="slide" data-title="Monte Carlo simulation">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Monte Carlo: simulate the schedule 1,000 times and read the P50 and P80 dates</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+xychart-beta
+  title "Simulated finish date of the Realtime Quiz project (1,000 runs)"
+  x-axis ["Dec 10", "Dec 14", "Dec 16", "Dec 18", "Dec 22", "Dec 24", "Dec 28", "Dec 30", "Jan 1"]
+  y-axis "Number of runs" 0 --> 270
+  bar [12, 59, 162, 229, 250, 168, 87, 30, 3]
+</pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">Method (Lab-05 PERT estimates as input)
+1. For each activity take (O, M, P).
+2. Each run: draw a duration between O and P
+   (triangular around M), for every activity.
+3. Add the critical path -&gt; one finish date.
+4. Repeat 1,000 times; count runs per date.
+
+Reading the histogram (bins of 2 working days)
+  planned finish (Lab-05): Fri 2026-12-18, day 70
+  runs finishing by Dec 18: 12+59+162+229 = 462
+  P(on time)  = 46%
+  P50 (500th run) = day 71, Mon Dec 21 (Dec 22 bin)
+  P80 (800th run) = day 74, Thu Dec 24
+  -&gt; promise the pilot for Dec 18 only with a
+     4 working-day schedule reserve, or commit
+     to the P80 date.</code></pre>
+        <p class="small text-secondary mt-2 mb-0">The Lab-09 challenge builds this simulation in a spreadsheet or a short Python script.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 7: RESPONSE STRATEGIES -->
+<section class="slide" data-title="Response strategies" data-topic="Response strategies: avoid, mitigate, transfer, accept; exploit, enhance, share">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Response strategies for threats and for opportunities</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Threat</th><th>Meaning</th><th>Realtime Quiz example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Avoid</strong></td><td>Change the plan so the risk cannot occur (P = 0)</td><td>R06: freeze scope at the MVP checkpoint; no "Could" feature before week 9</td></tr>
+            <tr><td><strong>Mitigate</strong></td><td>Reduce probability or impact</td><td>R02: enable SockJS fallback and test from the lab room in week 9</td></tr>
+            <tr><td><strong>Transfer</strong></td><td>Move the impact to a third party (insurance, contract, SLA)</td><td>R08: managed PostgreSQL backups from the hosting provider (cost 5 USD/month)</td></tr>
+            <tr><td><strong>Accept</strong></td><td>Do nothing now; passive, or active with a contingency</td><td>R09: accept, keep 4 h in reserve for a migration fix</td></tr>
+            <tr><td><strong>Escalate</strong></td><td>Outside the project's authority; hand to the sponsor</td><td>R05: the Head of IT decides whether a second VPS is funded</td></tr>
+          </tbody>
+          <thead class="table-active"><tr><th>Opportunity</th><th>Meaning</th><th>Realtime Quiz example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Exploit</strong></td><td>Make sure it happens (P = 1)</td><td>O01: fork the SE repository on day 1; reuse CI and tests</td></tr>
+            <tr><td><strong>Enhance</strong></td><td>Increase probability or benefit</td><td>O02: invite two other lecturers to the pilot demo</td></tr>
+            <tr><td><strong>Share</strong></td><td>Partner with someone better placed to capture it</td><td>Share the platform with the department in exchange for hosting</td></tr>
+            <tr><td><strong>Accept</strong></td><td>Take it if it comes</td><td>Free student hosting credits</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>Choose the strategy by comparing the <strong>cost of the response</strong> with the <strong>EMV</strong> of the risk: mitigating R02 costs 6 h and removes an 18 h EMV, so it pays.</li>
+          <li>Avoidance is the strongest but usually costs scope or freedom; acceptance is free until the risk occurs.</li>
+          <li>Transfer moves money, not responsibility: the pilot still fails if the provider's backup is empty.</li>
+          <li>A response can create a <strong>secondary risk</strong> (switching to a hotspot introduces a data-cost risk) and leave a <strong>residual risk</strong> (SockJS fallback is slower).</li>
+          <li>Terms: PMBOK Guide 7th ed.; ISO 31000 calls the same activity "risk treatment".</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> One strategy per risk, several <em>actions</em> per strategy. "Mitigate" alone is not a plan: the actions, owner and trigger are.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 8: RESERVES AND TRIGGERS -->
+<section class="slide" data-title="Contingency, fallback, reserves, triggers" data-topic="Contingency plans, fallback plans, reserves and triggers">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Contingency plan, fallback plan, reserves and the trigger that connects them</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <ul class="step-list">
+          <li><strong>Trigger</strong> (warning sign): a measurable condition that tells the owner the risk is about to occur or has occurred. "More than 10% of test clients fail to connect from the lab room."</li>
+          <li><strong>Contingency plan</strong>: prepared actions executed when the trigger fires, paid from the <strong>contingency reserve</strong> that the PM controls.</li>
+          <li><strong>Fallback plan</strong>: what to do if the contingency plan does not work either ("plan C"): run the pilot over the students' mobile data.</li>
+          <li><strong>Contingency reserve</strong> covers known unknowns (identified risks, sized by EMV). <strong>Management reserve</strong> covers unknown unknowns, is owned by the sponsor and is not part of the cost baseline.</li>
+          <li>Using reserve is not failure; using it without a register entry is.</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Stacked bar showing the cost baseline of 588 hours, the contingency reserve of 64 hours controlled by the project manager and the management reserve of 30 hours controlled by the sponsor, adding up to the 682 hour project budget; below, a trigger timeline from warning sign to contingency to fallback">
+          <text x="320" y="20" text-anchor="middle" class="f-txt-b">Realtime Quiz budget in person-hours (Lab-06, updated by Lab-09)</text>
+          <rect x="20" y="40" width="420" height="50" rx="6" class="f-pri"/>
+          <text x="230" y="60" text-anchor="middle" class="f-txt-b">Cost baseline 588 h</text>
+          <text x="230" y="78" text-anchor="middle" class="f-mut">work packages + activity estimates (Lab-05, Lab-06)</text>
+          <rect x="440" y="40" width="120" height="50" rx="6" class="f-warn"/>
+          <text x="500" y="60" text-anchor="middle" class="f-txt-s" style="font-weight:600">Contingency 64 h</text>
+          <text x="500" y="78" text-anchor="middle" class="f-mut">known unknowns, PM</text>
+          <rect x="560" y="40" width="60" height="50" rx="6" class="f-dan"/>
+          <text x="590" y="60" text-anchor="middle" class="f-txt-s">Mgmt 30 h</text>
+          <text x="590" y="78" text-anchor="middle" class="f-mut">sponsor</text>
+          <line x1="20" y1="104" x2="560" y2="104" class="f-line-p"/><text x="290" y="120" text-anchor="middle" class="f-txt-s">performance measurement baseline = 652 h (EVM uses this)</text>
+          <line x1="20" y1="134" x2="620" y2="134" class="f-line"/><text x="320" y="150" text-anchor="middle" class="f-txt-s">project budget = 682 h (+ 175 USD cash + 25 USD cash contingency)</text>
+          <rect x="20" y="190" width="150" height="44" rx="8" class="f-box2"/><text x="95" y="208" text-anchor="middle" class="f-txt-s">Trigger observed</text><text x="95" y="224" text-anchor="middle" class="f-mut">owner watches the metric</text>
+          <rect x="210" y="190" width="170" height="44" rx="8" class="f-warn"/><text x="295" y="208" text-anchor="middle" class="f-txt-s">Contingency plan runs</text><text x="295" y="224" text-anchor="middle" class="f-mut">paid from contingency reserve</text>
+          <rect x="420" y="190" width="200" height="44" rx="8" class="f-dan"/><text x="520" y="208" text-anchor="middle" class="f-txt-s">Fallback plan</text><text x="520" y="224" text-anchor="middle" class="f-mut">if the contingency plan fails</text>
+          <line x1="170" y1="212" x2="206" y2="212" class="f-line" marker-end="url(#arr)"/>
+          <line x1="380" y1="212" x2="416" y2="212" class="f-line-d" marker-end="url(#arr-d)"/>
+          <text x="320" y="270" text-anchor="middle" class="f-mut">R02 example: 10% of lab clients fail to connect -&gt; switch to SockJS XHR fallback -&gt; pilot over mobile data</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 8 cont.: RESPONSE PLAN -->
+<section class="slide" data-title="Response plan worked example">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Worked example: the response plan for R02, campus proxy blocks WebSocket</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown">### R02 · Campus proxy blocks the WebSocket handshake
+- Category: External / campus network      Score: P4 x I4 = 16 (High)
+- Owner: Bopha (DevOps)                    Reviewed: every sprint review
+- Strategy: MITIGATE (reduce P and I), residual risk accepted
+
+Preventive actions (before the trigger)
+1. Enable the SockJS fallback (XHR streaming) in WebSocketConfig  wk 6, 2 h
+2. Ask campus IT to whitelist wss://gicitc.com/ws                 wk 6, 1 h
+3. Connection test from the lab room with 10 phones              wk 9, 3 h
+   Cost of prevention: 6 h  (EMV removed: 0.6 x 30 h = 18 h)
+
+Trigger: more than 10% of the week-9 test clients fail to connect,
+         or the /actuator metric app.ws.connections stays below the
+         number of joined participants for 30 s during the pilot
+
+Contingency plan (when the trigger fires)      reserve: 8 h
+- Force SockJS transport "xhr-streaming" on the play page (1 h)
+- Move the session to the department's guest Wi-Fi (0.5 h)
+
+Fallback plan: students join over mobile data; instructor shares
+the join code on the projector. Secondary risk S02-1: data cost for
+students (Low, accept). Residual risk: 1 s slower updates (accept).</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Field</th><th>Why it must be there</th></tr></thead>
+          <tbody>
+            <tr><td>Owner</td><td>One person watches the trigger; "the team" watches nothing</td></tr>
+            <tr><td>Strategy</td><td>One word from the seven, so the intent is clear</td></tr>
+            <tr><td>Actions, date, cost</td><td>Go into the schedule and budget of Labs 05-06</td></tr>
+            <tr><td>Trigger</td><td>Measurable, so the decision to act is not an argument</td></tr>
+            <tr><td>Contingency + reserve</td><td>Money and time set aside now, not begged for later</td></tr>
+            <tr><td>Fallback</td><td>Plan C for an impact-4 or impact-5 risk</td></tr>
+            <tr><td>Secondary, residual</td><td>New risks created and what remains after the response</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> After planning, re-score: R02 drops to P2 x I3 = 6 (Medium). The register keeps both the original and the residual score.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 9: REGISTER, REPORT, BURNDOWN -->
+<section class="slide" data-title="Risk register and risk report" data-topic="Risk register and risk report; monitoring and re-assessment">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">The risk register is the database; the risk report is the story for the sponsor</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre><code class="language-markdown"># Risk report · Realtime Quiz · sprint 4 review (week 8)
+Overall exposure: open threat score 66 (was 100 in week 1,
+tolerance under 60 by week 10: on track). Reserve used: 12 of 64 h.
+
+Top risks now
+| Id  | Risk                     | Score | Trend | Next action        |
+|-----|--------------------------|-------|-------|--------------------|
+| R02 | Proxy blocks /ws         | 6     | down  | lab-room test wk 9 |
+| R01 | Broker latency           | 12    | flat  | load test wk 11    |
+| R06 | Scope creep              | 6     | down  | scope frozen wk 9  |
+| R11 | Sok unavailable (new)    | 8     | new   | pair on play page  |
+
+Materialised: R03 exam weeks. Capacity fell to 12 h/week in weeks
+7-8; contingency (re-sequenced phase 4 tests) used 12 h of reserve.
+Closed: R07 (Security config done, no issue), R09 (migrations pass).
+Decisions requested: fund a spare Linode month (25 USD) for R05.</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre class="mermaid">
+xychart-beta
+  title "Risk burndown: sum of open threat scores per sprint"
+  x-axis ["S0 wk1", "S1 wk2", "S2 wk4", "S3 wk6", "S4 wk8", "S5 wk10", "S6 wk12", "S7 wk14"]
+  y-axis "Total score" 0 --> 110
+  bar [100, 96, 84, 72, 66, 50, 38, 26]
+  line [100, 96, 84, 72, 66, 50, 38, 26]
+</pre>
+        <p class="small text-secondary mb-0">The register holds every column (id, category, cause, event, effect, owner, P, I, score, strategy, actions, trigger, reserve, status, residual score). The report summarises trend, top risks, materialised and closed risks, reserve use and decisions needed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 9 cont.: MONITORING -->
+<section class="slide" data-title="Monitoring and re-assessment">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Monitoring: risks change state, so the register is reviewed on a cadence</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Identified
+  Identified --> Analysed: P and I scored
+  Analysed --> Planned: strategy, owner, trigger
+  Planned --> Watching: below threshold
+  Planned --> Triggered: trigger fires
+  Triggered --> Closed: contingency done
+  Watching --> Closed: cause expired
+  Watching --> Analysed: re-assess at review
+  Triggered --> Issue: response failed
+  Issue --> Closed: resolved
+  Closed --> [*]
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>When</th><th>Who</th><th>What</th></tr></thead>
+          <tbody>
+            <tr><td>Daily stand-up</td><td>Team</td><td>Any trigger observed? Any new risk?</td></tr>
+            <tr><td>Sprint review (every 2 weeks)</td><td>PM, owners</td><td>Re-score open risks, close expired ones, update the burndown, write the risk report</td></tr>
+            <tr><td>MVP checkpoint (week 9)</td><td>Team, sponsor</td><td>Full re-identification workshop; reserve reconciled with the budget</td></tr>
+            <tr><td>Materialised risk</td><td>Owner, PM</td><td>Risk review meeting within 2 days: what happened, response taken, reserve used, lessons, register update</td></tr>
+            <tr><td>Project close</td><td>PM</td><td>Which risks occurred, which responses worked: lessons learned</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small">
+          <li><strong>Re-assessment</strong> changes P and I as the project learns (after the week-9 test R02 drops from 16 to 6).</li>
+          <li><strong>Risk audits</strong> check the process: are owners watching triggers, is the reserve tracked?</li>
+          <li><strong>Reserve analysis</strong>: reserve remaining vs risk remaining. 52 h left for 66 points of open score is comfortable; 5 h left for 66 points is not.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 10: RISK IN AGILE -->
+<section class="slide" data-title="Spikes and prototypes" data-topic="Risk in agile: spikes, prototypes and short feedback loops as risk reduction">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Risk in agile: a spike buys information before the team commits</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Two timelines of sprint 3: without a spike the team builds on the simple broker and discovers the latency problem in week 11; with a two-day spike in week 5 the broker decision is made early and the risk shrinks">
+          <text x="320" y="18" text-anchor="middle" class="f-txt-b">R01 broker latency: sprint 3 (weeks 5-6) with and without a spike</text>
+          <text x="10" y="70" class="f-txt-s">Without spike</text>
+          <rect x="110" y="50" width="330" height="34" rx="6" class="f-pri"/><text x="275" y="72" text-anchor="middle" class="f-txt-s">build live session on the simple broker (weeks 5-10)</text>
+          <rect x="450" y="50" width="70" height="34" rx="6" class="f-dan"/><text x="485" y="66" text-anchor="middle" class="f-txt-s">load test</text><text x="485" y="79" text-anchor="middle" class="f-mut">week 11: fails</text>
+          <rect x="530" y="50" width="100" height="34" rx="6" class="f-dan"/><text x="580" y="66" text-anchor="middle" class="f-txt-s">60 h rework</text><text x="580" y="79" text-anchor="middle" class="f-mut">weeks 12-13</text>
+          <text x="10" y="150" class="f-txt-s">With spike</text>
+          <rect x="110" y="130" width="60" height="34" rx="6" class="f-warn"/><text x="140" y="146" text-anchor="middle" class="f-txt-s">spike 2 d</text><text x="140" y="159" text-anchor="middle" class="f-mut">week 5</text>
+          <polygon points="180,131 200,147 180,163 160,147" class="f-box2"/><text x="180" y="181" text-anchor="middle" class="f-mut">decide</text>
+          <rect x="210" y="130" width="300" height="34" rx="6" class="f-pri"/><text x="360" y="152" text-anchor="middle" class="f-txt-s">build on the chosen broker (weeks 5-10)</text>
+          <rect x="520" y="130" width="70" height="34" rx="6" class="f-suc"/><text x="555" y="146" text-anchor="middle" class="f-txt-s">load test</text><text x="555" y="159" text-anchor="middle" class="f-mut">week 11: passes</text>
+          <rect x="60" y="205" width="520" height="80" rx="10" class="f-box2"/>
+          <text x="70" y="224" class="f-txt-b">Spike card (time-boxed, 2 days, output is knowledge, not a feature)</text>
+          <text x="70" y="242" class="f-txt-s">Question: does the simple broker keep broadcast latency under 500 ms with 100 clients?</text>
+          <text x="70" y="258" class="f-txt-s">Method: WebSocketStompClient with 100 threads, measure QUESTION_OPENED fan-out on the VPS</text>
+          <text x="70" y="274" class="f-txt-s">Exit: latency chart + decision (keep simple broker / RabbitMQ relay); risk R01 re-scored</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>Agile does not skip risk management; it moves it into the <strong>backlog</strong>: a <strong>spike</strong> is a time-boxed research item whose output is a decision, not shippable code.</li>
+          <li><strong>Prototype</strong> (throw-away or evolutionary): shows the riskiest part of the product early, for example the play page on 10 real phones in week 6.</li>
+          <li><strong>Short feedback loops</strong> (sprint review, CI on every push, demo to the sponsor every two weeks) turn big late surprises into small early ones.</li>
+          <li>Order the backlog by <strong>risk and value</strong>: the Realtime Quiz milestones put the live session core (phase 3) before analytics (phase 5) for that reason.</li>
+          <li>Agile Practice Guide 2017: risk is addressed by iteration, not eliminated by planning.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. TOPIC 10 cont.: PRACTICES -->
+<section class="slide" data-title="Agile practices as risk responses">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Every agile practice is a risk response in disguise</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Practice</th><th>Risk it reduces</th><th>Strategy</th><th>Realtime Quiz</th></tr></thead>
+          <tbody>
+            <tr><td>Spike</td><td>Technology novelty, performance unknowns</td><td>Mitigate (reduce P)</td><td>Broker latency spike in week 5 (R01)</td></tr>
+            <tr><td>Prototype / walking skeleton</td><td>Integration surprises at the end</td><td>Mitigate (reduce I)</td><td>Phase 0: deployed "hello" on the Linode VPS in week 1</td></tr>
+            <tr><td>Sprint review and demo</td><td>Building the wrong thing; sponsor surprise</td><td>Mitigate</td><td>Demo to the Head of IT every two weeks</td></tr>
+            <tr><td>Definition of Done, CI</td><td>Quality debt discovered late</td><td>Mitigate</td><td>45 tests, coverage 80%, CI green before merge</td></tr>
+            <tr><td>Time-boxing and scope freeze</td><td>Scope creep, endless polishing</td><td>Avoid</td><td>MVP checkpoint week 9 (R06)</td></tr>
+            <tr><td>Pair programming, shared ownership</td><td>Key-person dependency</td><td>Mitigate</td><td>Sok pairs with Dara on the STOMP code</td></tr>
+            <tr><td>Feature toggles, small releases</td><td>Big-bang deployment failure</td><td>Mitigate</td><td>Chat behind a toggle; deploy weekly from week 10</td></tr>
+            <tr><td>Retrospective</td><td>Repeating the same mistakes</td><td>Monitor</td><td>Risk review is a standing retrospective item</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-markdown">## Backlog item · SPIKE-03 (sprint 3, 2 days)
+Title: Can the simple broker serve 100 clients?
+Risk: R01 (score 12, High)
+Time box: 2 days (Dara), ends 2026-10-13
+
+Acceptance
+- [ ] 100 STOMP clients connected to the VPS
+- [ ] fan-out latency measured for 10 questions
+- [ ] chart committed to docs/spikes/spike-03.md
+- [ ] decision recorded in the register
+      (keep broker / RabbitMQ relay)
+- [ ] R01 re-scored at the sprint review</code></pre>
+        <div class="alert alert-info small mt-3 mb-0"><i class="bi bi-lightbulb"></i> Scrum Guide 2020 has no "risk register", but the Sprint Review and the ordered Product Backlog are its risk tools. In a hybrid course project you keep both: the register for the sponsor, the backlog for the team.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Write cause, event, effect</h6>
+        <p class="card-text small mb-0">"Wi-Fi" is a topic. "Because the proxy inspects upgrades, /ws may be blocked, so the pilot fails" is a risk you can score and own.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Agree the scales first</h6>
+        <p class="card-text small mb-0">Probability ranges and impact in hours and pilot outcome, written in the plan, before the first risk is scored.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> One owner, one trigger</h6>
+        <p class="card-text small mb-0">Every high risk has a named owner and a measurable trigger. "The team monitors it" means nobody does.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Size the reserve from EMV</h6>
+        <p class="card-text small mb-0">A flat 10% is a guess; 64 h derived from the top risks is an argument the sponsor can accept or challenge.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Attack the high-novelty, high-coupling parts early</h6>
+        <p class="card-text small mb-0">Spike the broker in week 5, deploy to the VPS in week 1, test from the lab room in week 9. Integration and load are never "later" items.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Review on a cadence</h6>
+        <p class="card-text small mb-0">Re-score at every sprint review, run a workshop at the MVP checkpoint, hold a review meeting within two days of a materialised risk.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: issues in the register</h6>
+        <p class="card-text small mb-0">"The build is red" has already happened. It belongs in the issue log with an action, not in the register with a probability.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: write-only register</h6>
+        <p class="card-text small mb-0">A register filled in week 1 and never opened again protects nobody. The burndown chart exposes this immediately.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: threats only</h6>
+        <p class="card-text small mb-0">Reusing the SE code base saves 40 hours if someone exploits it on day 1. Opportunities need owners and actions too.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-09" data-topic="Lab-09">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A risk is an uncertain future event with an effect on an objective; an issue has happened; an assumption is unverified; unknown unknowns are uncertainty.</li><li class="list-group-item">The risk management plan fixes roles, the RBS, the probability and impact scales, thresholds and the review cadence before any risk is scored.</li><li class="list-group-item">Identify with several techniques (brainstorming, checklist, interviews, SWOT, assumption analysis) and write every risk as cause, event, effect.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">IT projects are hurt by novelty, integration, performance, security, vendors and people; novelty x coupling marks the spot to spike first.</li><li class="list-group-item">Qualitative: score = P x I on the 5x5 matrix, rank, break ties by urgency; high risks need a response plan.</li><li class="list-group-item">Quantitative: EMV = P x impact sizes the contingency reserve (64 h for Realtime Quiz); decision trees compare options; Monte Carlo gives P50 and P80 dates.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Threats: avoid, mitigate, transfer, accept, escalate. Opportunities: exploit, enhance, share, accept. Compare response cost with EMV.</li><li class="list-group-item">A response plan has an owner, actions, a measurable trigger, a contingency paid from the PM's reserve and a fallback; the sponsor holds the management reserve.</li><li class="list-group-item">Monitor on a cadence with a risk report and burndown; in agile, spikes, prototypes and short feedback loops are the risk responses.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-09.html"><i class="bi bi-flask"></i> Open Lab-09: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../10-CommunicationManagement/Chapter-10.html">10 · Communication Management</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 09';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'The build has been red since Monday and nobody can deploy. Where does this belong?',
+      a: ['In the risk register with P = 5', 'In the issue log, with an action and an owner', 'In the assumption log', 'In the management reserve'], c: 1,
+      why: 'It has already happened, so it is an issue, not an uncertain future event.' },
+    { q: 'Risk R01 has probability 0.4 and an impact of 60 hours if it occurs. Its EMV is:',
+      a: ['60 h', '24 h', '150 h', '0.4 h'], c: 1,
+      why: 'EMV = P x impact = 0.4 x 60 h = 24 h.' },
+    { q: 'A risk is rated P = 4 and I = 4 on the 1-5 scales, and the plan says 12 or more is High. What follows?',
+      a: ['Score 8, medium: the owner watches it', 'Score 16, high: a response plan and an owner are mandatory', 'Score 16, but only impact-5 risks need a plan', 'Score 4 x 4 = 8, low'], c: 1,
+      why: 'Score = P x I = 16, above the threshold of 12, so a response plan and an owner are mandatory.' },
+    { q: 'The top threats have EMVs of 18, 24, 24, 18 and 4 hours; a committed opportunity has an EMV of -24 hours. The contingency reserve is:',
+      a: ['88 h', '112 h', '64 h', '24 h'], c: 2,
+      why: 'Threats sum to 88 h, minus the 24 h opportunity gives 64 h.' },
+    { q: 'Build costs 3,000 and yields 7,000 with P = 0.6 or 2,000 with P = 0.4. EMV of the build branch is:',
+      a: ['2,000', '5,000', '4,200', '9,000'], c: 0,
+      why: '0.6 x 7,000 + 0.4 x 2,000 - 3,000 = 4,200 + 800 - 3,000 = 2,000.' },
+    { q: 'Paying the hosting provider for managed database backups so that a data loss no longer hits the project is which strategy?',
+      a: ['Avoid', 'Mitigate', 'Transfer', 'Accept'], c: 2,
+      why: 'Transfer moves the impact to a third party for a price; the risk itself still exists.' },
+    { q: 'Which list contains only opportunity response strategies?',
+      a: ['Exploit, enhance, share, accept', 'Avoid, mitigate, transfer, accept', 'Exploit, mitigate, share, escalate', 'Enhance, transfer, accept, avoid'], c: 0,
+      why: 'Exploit, enhance, share and accept (plus escalate) are the opportunity strategies; avoid, mitigate and transfer are for threats.' },
+    { q: 'Who controls the management reserve and what does it cover?',
+      a: ['The PM; identified risks sized by EMV', 'The sponsor; unknown unknowns outside the cost baseline', 'The risk owner; the contingency plan of one risk', 'The team; schedule buffer on the critical path'], c: 1,
+      why: 'The management reserve is held by the sponsor for unknown unknowns; the PM controls the contingency reserve for identified risks.' },
+    { q: 'A Monte Carlo run of the schedule gives a P80 date of 24 December. This means:',
+      a: ['The project will finish on 24 December', '80% of the simulated runs finished on or before 24 December', 'The planned date has an 80% chance', '20% of activities finish after 24 December'], c: 1,
+      why: 'P80 is the date by which 80% of the simulated runs had finished.' },
+    { q: 'In an agile project, what is a spike?',
+      a: ['A sprint with extra hours to catch up', 'A time-boxed investigation whose output is knowledge or a decision, not a feature', 'A high-priority bug fix', 'The peak of the risk burndown chart'], c: 1,
+      why: 'A spike is time-boxed research that reduces uncertainty before the team commits to a design.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the IT Project Management course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/it-project-management/", "folders": ["01-IntroductionToProjectManagement","02-TripleConstraint","03-LifeCycleAndMethodology","04-PlanningAndScopeManagement","05-SchedulingAndTimeManagement","06-CostAndBudgetManagement","07-QualityManagement","08-HumanResourceManagement","09-RiskManagement","10-CommunicationManagement","11-StakeholderManagement","12-ProcurementManagement"], "open": ["/courses/it-project-management/01-IntroductionToProjectManagement/Lab-01.html","/courses/it-project-management/02-TripleConstraint/Lab-02.html","/courses/it-project-management/03-LifeCycleAndMethodology/Lab-03.html"], "hidden": ["/courses/it-project-management/04-PlanningAndScopeManagement/Lab-04.html","/courses/it-project-management/05-SchedulingAndTimeManagement/Lab-05.html","/courses/it-project-management/06-CostAndBudgetManagement/Lab-06.html","/courses/it-project-management/07-QualityManagement/Lab-07.html","/courses/it-project-management/08-HumanResourceManagement/Lab-08.html","/courses/it-project-management/09-RiskManagement/Lab-09.html","/courses/it-project-management/10-CommunicationManagement/Lab-10.html","/courses/it-project-management/11-StakeholderManagement/Lab-11.html","/courses/it-project-management/12-ProcurementManagement/Lab-12.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

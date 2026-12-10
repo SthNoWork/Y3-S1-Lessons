@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 06 · Cost and Budget Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-line-w{ stroke: var(--bs-warning); stroke-width: 2; fill: none; }
+  .f-mutl  { stroke: var(--bs-secondary-color); stroke-width: 1; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 06 · Cost and Budget Management  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../05-SchedulingAndTimeManagement/Chapter-05.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 05</a>
+  <a href="Lab-06.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-06</a>
+  <span>Chapter 06 · Cost and Budget Management</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">IT Project Management · Chapter 06</p>
+    <h1 class="display-3 fw-bold mb-3">Cost and Budget Management</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Cost management estimates, budgets and controls the money the project needs, and connects effort to cost so that decisions can be made in currency.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">PMBOK Guide 7th ed.</span>
+      <span class="badge text-bg-secondary fs-6">Earned value: ANSI/EIA-748 concepts</span>
+      <span class="badge text-bg-secondary fs-6">LibreOffice Calc · ProjectLibre</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="From hours to money">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">From hours to money: the four cost processes</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>Chapter 05 gave every activity a <strong>duration</strong> and a date. This chapter multiplies effort by a <strong>rate</strong>, adds the things you buy, and turns the plan into a <strong>budget</strong> the sponsor can approve.</li>
+          <li>PMBOK Guide 7th ed. (Process Groups Practice Guide) names four processes: <strong>plan</strong> cost management, <strong>estimate</strong> costs, <strong>determine budget</strong>, <strong>control</strong> costs.</li>
+          <li>Money is the common unit: a slipped week, a rented server and a bought licence can all be compared once they are in USD.</li>
+          <li>Case study numbers used all chapter: 4 students at a notional <strong>5 USD/h</strong>, lecturer <strong>20 USD/h</strong>, Linode 4 GB VPS <strong>25 USD/month</strong>, domain <strong>15 USD/year</strong>.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 260" role="img" aria-label="Four cost processes in a chain: plan cost management, estimate costs, determine budget, control costs; inputs from the WBS and schedule feed in, earned value feeds back">
+          <rect x="10" y="80" width="140" height="64" rx="10" class="f-box2"/><text x="80" y="106" text-anchor="middle" class="f-txt-b">Plan cost mgmt</text><text x="80" y="126" text-anchor="middle" class="f-mut">units, rates, thresholds</text>
+          <rect x="170" y="80" width="140" height="64" rx="10" class="f-pri"/><text x="240" y="106" text-anchor="middle" class="f-txt-b">Estimate costs</text><text x="240" y="126" text-anchor="middle" class="f-mut">hours × rate + purchases</text>
+          <rect x="330" y="80" width="140" height="64" rx="10" class="f-warn"/><text x="400" y="106" text-anchor="middle" class="f-txt-b">Determine budget</text><text x="400" y="126" text-anchor="middle" class="f-mut">baseline + reserves</text>
+          <rect x="490" y="80" width="140" height="64" rx="10" class="f-suc"/><text x="560" y="106" text-anchor="middle" class="f-txt-b">Control costs</text><text x="560" y="126" text-anchor="middle" class="f-mut">earned value, forecasts</text>
+          <line x1="150" y1="112" x2="166" y2="112" class="f-line" marker-end="url(#arr)"/>
+          <line x1="310" y1="112" x2="326" y2="112" class="f-line" marker-end="url(#arr)"/>
+          <line x1="470" y1="112" x2="486" y2="112" class="f-line" marker-end="url(#arr)"/>
+          <rect x="170" y="10" width="140" height="40" rx="8" class="f-box"/><text x="240" y="35" text-anchor="middle" class="f-txt-s">WBS (Lab-04), schedule (Lab-05)</text>
+          <line x1="240" y1="50" x2="240" y2="76" class="f-line" marker-end="url(#arr)"/>
+          <rect x="330" y="10" width="140" height="40" rx="8" class="f-box"/><text x="400" y="35" text-anchor="middle" class="f-txt-s">risk register (Lab-09)</text>
+          <line x1="400" y1="50" x2="400" y2="76" class="f-line" marker-end="url(#arr)"/>
+          <path d="M560 144 C 560 215, 240 215, 240 148" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="400" y="200" text-anchor="middle" class="f-txt-s">variances and change requests re-open the estimate</text>
+          <text x="320" y="245" text-anchor="middle" class="f-mut">output of this chapter: a cost baseline in USD that Lab-06 time-phases by week and tracks with EVM</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: COST TYPES -->
+<section class="slide" data-title="Cost types" data-topic="Cost types: direct, indirect, fixed, variable, sunk, opportunity">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Cost types: two questions about every euro or dollar</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th style="width:18%"></th><th>Fixed (does not change with volume of work)</th><th>Variable (grows with hours, users or months)</th></tr></thead>
+          <tbody>
+            <tr><th class="table-active">Direct<br><span class="fw-normal text-secondary">charged to this project only</span></th><td>Domain <code>gicitc.com</code> 15 USD/year · one-off SSL setup · a bought icon pack 45 USD</td><td>Student hours 576 h × 5 USD · lecturer 28 h × 20 USD · VPS 25 USD × months the project runs</td></tr>
+            <tr><th class="table-active">Indirect<br><span class="fw-normal text-secondary">shared with other projects, allocated</span></th><td>Lab room, campus Wi-Fi, GitHub organisation, the lecturer's salary base</td><td>Electricity of the lab, shared CI minutes, a departmental Jira licence billed per seat</td></tr>
+          </tbody>
+        </table>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th style="width:18%">Also</th><th>Meaning</th><th>Realtime Quiz example</th></tr></thead>
+          <tbody>
+            <tr><th>Sunk</th><td>Already spent, cannot be recovered; must <strong>not</strong> influence the decision to continue</td><td>The 1,200 USD of hours used by week 6 when the team asks "should we switch to a SaaS tool?"</td></tr>
+            <tr><th>Opportunity</th><td>Value of the best alternative you give up</td><td>576 student hours could have built the mobile client instead</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Direct or indirect</strong>: can the invoice or timesheet be attributed to this project alone? Indirect costs enter the budget as an <em>overhead rate</em> (for example +15 % on labour) or are left out and stated as an assumption.</li>
+          <li><strong>Fixed or variable</strong>: does the amount move when the project grows by a week or by 100 users? Variable costs are the ones that estimating errors multiply.</li>
+          <li><strong>Sunk</strong> costs are history. The rational question is always "what does it cost <em>from here</em> to finish, and what is it worth?" (PMBOK Guide 7th ed., Measurement performance domain).</li>
+          <li><strong>Opportunity cost</strong> has no invoice but decides trade-offs: the sponsor compares projects by what else the same people could deliver.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> In the labs the students' hours are <em>notional</em> (nobody is paid), but costing them at 5 USD/h makes effort and cash comparable in one number.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1 cont.: SUNK COST DECISION -->
+<section class="slide" data-title="Sunk cost decision">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · worked example</p>
+    <h2 class="mb-3">Worked example: "we already spent 1,200 USD, we cannot stop now"</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Situation, end of week 6: a free SaaS quiz tool appears that covers
+the MVP. Spent so far on Realtime Quiz: 1,200 USD (hours at 5 USD/h).
+
+Option A  continue building        Option B  switch to SaaS
+  cost from here to go-live          cost from here to go-live
+  remaining hours 440 h × 5 = 2,200    migration of 3 quizzes  8 h ×  5 =   40
+  hosting 2 months  2 × 25  =    50    lecturer training       4 h × 20 =   80
+  ---------------------------------    SaaS fee to week 14   2 × 17 × 10 = 340
+  cost to finish            = 2,250    ---------------------------------
+  benefit: own data, exports,          cost to finish             =   460
+  learning outcome of the capstone     benefit: MVP only, no CSV/PDF export
+
+Wrong reasoning: "A has cost 1,200 + 2,250 = 3,450, B only 460 + 1,200 wasted".
+Right reasoning: the 1,200 is spent in BOTH options; compare 2,250 vs 460
+                 against the value of the extra benefits (and the grade).</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>Write the two columns <strong>from today forward</strong>. The past sits above the line in both, so it cancels out.</li>
+          <li>Put non-financial benefits in words under each column. The decision is "is the extra benefit of A worth 2,250 − 460 = 1,790 USD?", not "how do we save the 1,200".</li>
+          <li>Opportunity cost appears here too: the 440 remaining hours are the price of the learning outcome. For a capstone that outcome is the point, so A wins; for a department that only needs quizzes, B wins.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> "Escalation of commitment" is the classic failure: teams keep funding a project because of what it already cost. A cost management plan should name the <em>decision points</em> where the from-here comparison is redone (for Realtime Quiz: the MVP checkpoint in week 7).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: ESTIMATING TECHNIQUES -->
+<section class="slide" data-title="Estimating techniques" data-topic="Estimating techniques: bottom-up, analogous, parametric, function points, story points to cost">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Estimating techniques: four ways to get to a number</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Technique</th><th>How</th><th>Accuracy · cost to produce</th><th>Realtime Quiz</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Analogous</strong> (top-down)</td><td>Scale a similar past project</td><td>low · minutes</td><td>Last year's "Campus Library" web app took 500 h; this one has more real-time work: 500 × 1.2 ≈ 600 h</td></tr>
+            <tr><td><strong>Parametric</strong></td><td>Size unit × historical rate per unit</td><td>medium · hours, needs data</td><td>120 story points × 6 h/point = 720 h</td></tr>
+            <tr><td><strong>Three-point (PERT)</strong></td><td>(O + 4M + P) / 6 per element</td><td>medium, gives a range</td><td>Quiz authoring: O 80, M 96, P 160 → 104 h</td></tr>
+            <tr><td><strong>Bottom-up</strong></td><td>Estimate each work package, roll up the WBS</td><td>high · days, needs a WBS</td><td>10 branches, 576 student hours + 28 lecturer hours + purchases = 3,600 USD</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Function points (IFPUG) count inputs, outputs, inquiries, files and interfaces; the industry converts them with a productivity figure (for example 8 h per FP for a Java web team). Story points are the agile relative-size unit; they become cost only through the team's <em>measured</em> hours per point.</p>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>Use the cheap techniques <strong>early</strong> (charter, business case) and the expensive one <strong>once the WBS exists</strong>. Then compare: if parametric and bottom-up differ by more than 20 %, one of them hides a wrong assumption.</li>
+          <li>Every estimate needs its <strong>basis of estimate</strong>: assumptions (rate, productivity, exclusions), source data and the accuracy range. An unexplained number is a guess.</li>
+          <li>PMBOK Guide 7th ed. lists these under the Planning performance domain; the Agile Practice Guide adds relative sizing (story points, T-shirt sizes).</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Analogous 600 h, parametric 720 h, bottom-up 604 h (576 + 28): three independent routes landing within 20 % is the best evidence a student estimate can offer.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2 cont.: PARAMETRIC + THREE-POINT -->
+<section class="slide" data-title="Parametric and three-point">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · worked examples</p>
+    <h2 class="mb-3">Parametric from story points, three-point for one branch</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">PARAMETRIC (whole product)
+  backlog size          120 story points (product backlog, Lab-03)
+  historical rate       6 h per point  (Software Engineering course
+                        teams, last two semesters: 5.4 to 6.8 h/pt)
+  effort  = 120 pt × 6 h/pt          = 720 h
+  cost    = 720 h × 5 USD/h          = 3,600 USD  (labour only)
+  range   = 120 × 5.4 .. 120 × 6.8   = 648 .. 816 h
+          = 3,240 .. 4,080 USD
+
+  Basis of estimate: points from the refined backlog; rate from
+  two cohorts; excludes lecturer time, hosting and tools.</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">THREE-POINT (WBS 4 Quiz authoring, beta / PERT distribution)
+  O  optimistic   80 h   (entities + API reuse Lab-03 code)
+  M  most likely  96 h   (bottom-up sum of five activities)
+  P  pessimistic 160 h   (validation rules keep changing)
+
+  E  = (O + 4M + P) / 6 = (80 + 384 + 160) / 6 = 624 / 6 = 104 h
+  SD = (P - O) / 6      = 80 / 6                        = 13.3 h
+
+  cost E     = 104 h × 5 USD  = 520 USD
+  cost ±1 SD = (104 ± 13.3) × 5 = 453 .. 587 USD (68 % confidence)
+  cost ±2 SD = (104 ± 26.7) × 5 = 387 .. 653 USD (95 % confidence)
+
+  The bottom-up M gives 480 USD; the 40 USD gap is the first
+  candidate for contingency (slide 13).</code></pre>
+      </div>
+    </div>
+    <div class="row g-4 mt-1">
+      <div class="col-lg-6"><div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Parametric models are only as good as the <strong>rate</strong>. Record hours per point every sprint (Lab-05 velocity) so next semester's rate is yours, not borrowed.</div></div>
+      <div class="col-lg-6"><div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Three-point in a spreadsheet: <code>=(B2+4*C2+D2)/6</code> for E, <code>=(D2-B2)/6</code> for SD. Never add the pessimistic values of every branch: that is not a range, it is a fantasy budget.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 2 cont.: BOTTOM-UP ROLL-UP -->
+<section class="slide" data-title="Bottom-up roll-up">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · worked example</p>
+    <h2 class="mb-3">Bottom-up: estimate the leaves, roll up the WBS</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+mindmap
+  root((Realtime Quiz&lt;br/&gt;3,600 USD))
+    1 Project management · 700
+      1.1 Lecturer 28 h × 20 · 560
+      1.2 Stand-ups 28 h × 5 · 140
+    2 Setup and CI · 120
+    3 Accounts and security · 240
+    4 Quiz authoring · 480
+      4.1 API and entities · 280
+      4.2 Dashboard and editor · 200
+    5 Live session core · 600
+      5.1 WebSocket and registry · 350
+      5.2 Host and play pages · 250
+    6 Scoring and leaderboard · 280
+    7 Analytics and export · 240
+    8 Notifications and polish · 200
+    9 Testing and hardening · 320
+    10 Documentation and pilot · 260
+    11 Non-labour · 160
+      Hosting 4 × 25 · 100
+      Domain · 15
+      Paid tools · 45
+</pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">estimate.csv, branch 4 (rate in D, roll-up formulas on row 7)
+   A      B                       C    D    E          F     G
+1  ID     Activity                Hrs  Rate Labour     Other Total
+2  4.1.1  Quiz/Question entities  16   5    =C2*D2     0     =E2+F2
+3  4.1.2  REST API + validation   24   5    =C3*D3     0     =E3+F3
+4  4.1.3  API tests               16   5    =C4*D4     0     =E4+F4
+5  4.2.1  Instructor dashboard    20   5    =C5*D5     0     =E5+F5
+6  4.2.2  Quiz editor page        20   5    =C6*D6     0     =E6+F6
+7  4      Quiz authoring    =SUM(C2:C6)    =SUM(E2:E6) ...   =SUM(G2:G6)
+   row 7 shows: 96 h, 480 USD</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li>Leaves are the <strong>activities</strong> of Lab-05; each gets hours × rate plus purchases.</li>
+          <li>Parents are <strong>formulas</strong>, never typed numbers, so a changed leaf updates the total.</li>
+          <li>Students 576 h × 5 = 2,880; lecturer 560; non-labour 160; total <strong>3,600 USD</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 3: ACCURACY RANGES -->
+<section class="slide" data-title="Estimate accuracy ranges" data-topic="Estimate accuracy ranges: rough order of magnitude to definitive">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Accuracy ranges: the funnel narrows as you learn</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Funnel of estimate accuracy over the life cycle: rough order of magnitude minus 50 to plus 100 percent at initiation, budgetary minus 15 to plus 30 percent in planning, definitive minus 5 to plus 10 percent in execution, applied to a 3,600 USD estimate">
+          <polygon points="80,40 300,124 520,148 620,148 620,166 520,166 300,178 80,220" class="f-pri"/>
+          <line x1="40" y1="160" x2="630" y2="160" class="f-line f-dash"/>
+          <text x="632" y="164" class="f-mut" text-anchor="end"> </text>
+          <text x="36" y="164" text-anchor="end" class="f-txt-s">3,600</text>
+          <line x1="80" y1="30" x2="80" y2="250" class="f-mutl f-dash"/>
+          <line x1="300" y1="30" x2="300" y2="250" class="f-mutl f-dash"/>
+          <line x1="520" y1="30" x2="520" y2="250" class="f-mutl f-dash"/>
+          <text x="80" y="22" text-anchor="middle" class="f-txt-b">ROM</text>
+          <text x="300" y="22" text-anchor="middle" class="f-txt-b">Budgetary</text>
+          <text x="520" y="22" text-anchor="middle" class="f-txt-b">Definitive</text>
+          <text x="90" y="44" class="f-txt-s">+100 % · 7,200</text>
+          <text x="90" y="232" class="f-txt-s">−50 % · 1,800</text>
+          <text x="308" y="118" class="f-txt-s">+30 % · 4,680</text>
+          <text x="308" y="192" class="f-txt-s">−15 % · 3,060</text>
+          <text x="528" y="142" class="f-txt-s">+10 % · 3,960</text>
+          <text x="528" y="182" class="f-txt-s">−5 % · 3,420</text>
+          <text x="80" y="268" text-anchor="middle" class="f-mut">charter, business case</text>
+          <text x="300" y="268" text-anchor="middle" class="f-mut">scope statement, WBS</text>
+          <text x="520" y="268" text-anchor="middle" class="f-mut">activity list, schedule, quotes</text>
+          <text x="320" y="292" text-anchor="middle" class="f-mut">life cycle → the range is a property of the information available, not of the estimator's skill</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Class</th><th>Range</th><th>Based on</th><th>3,600 USD becomes</th></tr></thead>
+          <tbody>
+            <tr><td>Rough order of magnitude</td><td>−50 % / +100 %</td><td>analogy, expert judgement</td><td>1,800 to 7,200</td></tr>
+            <tr><td>Budgetary (preliminary)</td><td>−15 % / +30 %</td><td>parametric, WBS level 2</td><td>3,060 to 4,680</td></tr>
+            <tr><td>Definitive</td><td>−5 % / +10 %</td><td>bottom-up on activities, quotes</td><td>3,420 to 3,960</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-2">
+          <li>Ranges are asymmetric: things go wrong more often than they go unexpectedly well.</li>
+          <li>Always state the class with the number: "3,600 USD, definitive, −5/+10 %". PMBOK Guide 7th ed. quotes −25/+75 % as a typical ROM; AACE class 5 uses −50/+100 %. Agree the convention in the cost management plan.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> The sponsor remembers the first number. If you say "about 2,000" in week 0, write "ROM, could be 4,000" next to it or you will be defending it in week 10.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 4: COST OF IT PROJECTS -->
+<section class="slide" data-title="Cost of IT projects" data-topic="Cost of IT projects: people, licences, cloud and hosting, hardware, training, maintenance">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Where the money goes in an IT project</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+<pre class="mermaid">
+pie showData title Realtime Quiz estimate, 3,600 USD
+  "Students 576 h × 5" : 2880
+  "Lecturer 28 h × 20" : 560
+  "Hosting 4 × 25" : 100
+  "Paid tools" : 45
+  "Domain" : 15
+</pre>
+      </div>
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Category</th><th>Typical items</th><th>Behaviour</th><th>Realtime Quiz</th></tr></thead>
+          <tbody>
+            <tr><td><strong>People</strong></td><td>developers, testers, PM, contractors</td><td>60 to 80 % of most software projects; variable with duration</td><td>3,440 USD (96 %): the hours dominate</td></tr>
+            <tr><td><strong>Licences</strong></td><td>IDEs, Jira, design tools, per-seat SaaS</td><td>fixed per seat and month; renewals are easy to forget</td><td>0: IntelliJ Community, GitHub Free, draw.io, LibreOffice</td></tr>
+            <tr><td><strong>Cloud and hosting</strong></td><td>VPS, managed database, storage, bandwidth, TLS</td><td>variable with months and load; grows after go-live</td><td>Linode 4 GB 25 USD/month, domain 15 USD/year</td></tr>
+            <tr><td><strong>Hardware</strong></td><td>laptops, servers, network gear</td><td>capital cost, depreciated over years</td><td>students' own laptops: excluded, stated as assumption</td></tr>
+            <tr><td><strong>Training</strong></td><td>courses, books, onboarding time</td><td>often hidden inside "people"</td><td>Spring Boot 4 learning curve, carried as risk R1</td></tr>
+            <tr><td><strong>Maintenance</strong></td><td>bug fixes, upgrades, support, monitoring</td><td>15 to 20 % of build cost per year for years</td><td>≈ 80 h/year after the pilot, see TCO</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> A budget that shows only the build is half a budget. The Realtime Quiz cash spend is tiny (160 USD), but the <em>run</em> cost of 315 USD per year continues after the semester ends: someone must own it.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 4 cont.: CASH BUDGET -->
+<section class="slide" data-title="The cash budget">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · worked example</p>
+    <h2 class="mb-3">The cash budget: the part somebody actually pays</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">cash-budget.csv (non-labour costs, Realtime Quiz, 14 weeks)
+Item                         Unit price  Qty   Total  Note
+Linode Shared 4 GB VPS       25 /month   4     100    weeks 1-14 = 4 bills
+Domain gicitc.com            15 /year    1      15    renew every October
+TLS certificate              0           1       0    Let's Encrypt via Caddy
+Backups (Linode add-on)      5 /month    0       0    declined: nightly pg_dump
+Paid tools (icon set, load   45 one-off  1      45    approved by sponsor
+  test credit)
+GitHub, draw.io, LibreOffice 0           -       0    free tiers
+E-mail for notifications     0           -       0    free tier, 100 mails/day
+-----------------------------------------------------------------------
+Project cash total                             160
+Run cost after go-live (per year)   12 × 25 + 15 = 315</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>Every line carries a <strong>unit price, a quantity and a note</strong> saying where the price came from (the vendor's price page and the date). Prices change; the note lets the next person re-check.</li>
+          <li>Write the <strong>zero lines</strong>. "TLS 0" documents a decision (Let's Encrypt); leaving it out looks like you forgot it.</li>
+          <li>Declined options ("backups add-on: declined") are the cheapest risk documentation you will ever write; they reappear in Lab-09 as risks.</li>
+          <li>Separate <strong>project cost</strong> (until the pilot) from <strong>run cost</strong> (per year). The sponsor approves the first; the department must budget the second.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Cloud bills are variable: a 4 GB VPS fits the 2,000-connection NFR, but a resize to 8 GB doubles the monthly line. Carry that as a risk with a price tag (R4 on slide 13), not as a surprise.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 5: COST BASELINE AND RESERVES -->
+<section class="slide" data-title="Cost baseline and reserves" data-topic="Cost baseline, contingency and management reserves">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Cost baseline: the time-phased budget you will be measured against</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 790 300" role="img" aria-label="Cumulative cost S-curve over 14 weeks rising to 3,600 USD, with a contingency layer to 3,850 forming the cost baseline and a management reserve layer to 4,235 forming the project budget">
+          <line x1="60" y1="270" x2="600" y2="270" class="f-line"/>
+          <line x1="60" y1="270" x2="60" y2="30" class="f-line"/>
+          <text x="330" y="292" text-anchor="middle" class="f-mut">week (0 to 14)</text>
+          <text x="52" y="274" text-anchor="end" class="f-mut">0</text>
+          <text x="52" y="164" text-anchor="end" class="f-mut">2,000</text>
+          <line x1="56" y1="160.9" x2="60" y2="160.9" class="f-line"/>
+          <text x="52" y="78" text-anchor="end" class="f-mut">3,600</text>
+          <rect x="60" y="60" width="532" height="13.6" class="f-warn"/>
+          <rect x="60" y="39" width="532" height="21" class="f-dan"/>
+          <line x1="60" y1="73.6" x2="592" y2="73.6" class="f-line-p f-dash"/>
+          <polyline points="60,270 98,261.8 136,248.2 174,231.8 212,215.5 250,196.4 288,177.3 326,158.2 364,139.1 402,122.7 440,109.1 478,98.2 516,87.3 554,79.1 592,73.6" class="f-line-p"/>
+          <text x="600" y="78" class="f-txt-s">3,600 work packages</text>
+          <text x="600" y="64" class="f-txt-s">3,850 baseline (+250 contingency)</text>
+          <text x="600" y="46" class="f-txt-s">4,235 budget (+385 mgmt reserve)</text>
+          <text x="200" y="130" text-anchor="middle" class="f-txt-s">planned value PV(t):</text>
+          <text x="200" y="146" text-anchor="middle" class="f-txt-s">cumulative budget of work</text>
+          <text x="200" y="162" text-anchor="middle" class="f-txt-s">scheduled to be done by week t</text>
+          <text x="326" y="290" class="f-mut"> </text>
+          <line x1="364" y1="270" x2="364" y2="139.1" class="f-mutl f-dash"/>
+          <text x="364" y="284" text-anchor="middle" class="f-mut">8</text>
+          <text x="372" y="150" class="f-txt-s">PV(8) = 2,400</text>
+          <text x="98" y="284" text-anchor="middle" class="f-mut">1</text>
+          <text x="592" y="284" text-anchor="middle" class="f-mut">14</text>
+          <text x="330" y="22" text-anchor="middle" class="f-mut">S-shape: slow start (setup), steady middle (features), slow end (testing, documentation, pilot)</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-2">
+          <li><strong>Cost estimate</strong> (3,600): the roll-up of all work packages and purchases.</li>
+          <li><strong>Contingency reserve</strong> (250): money for <em>identified</em> risks ("known unknowns"). Owned by the project manager, spent through the change log.</li>
+          <li><strong>Cost baseline</strong> (3,850) = estimate + contingency, <em>time-phased</em>. This is the approved reference for earned value; changing it needs a formal change request.</li>
+          <li><strong>Management reserve</strong> (385): for <em>unidentified</em> risks ("unknown unknowns"). Owned by the sponsor, outside the baseline; releasing it moves money into the baseline.</li>
+          <li><strong>Project budget</strong> (4,235) = baseline + management reserve. Also called the funding requirement.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> PMBOK Guide 7th ed.: the <em>performance measurement baseline</em> (PMB) integrates scope, schedule and cost baselines. Its cost total is the BAC used in earned value: here 3,600 for the work, with contingency tracked separately.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 5 cont.: CONTINGENCY FROM RISKS -->
+<section class="slide" data-title="Contingency from the risk list">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · worked example</p>
+    <h2 class="mb-3">Sizing contingency: the risk-weighted (expected monetary value) approach</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Contingency = Σ (probability × cost impact) over the identified risks
+
+ID  Risk                                    P     Impact (USD)         EMV
+R1  Spring Boot 4 learning curve            50 %  40 h × 5   = 200     100
+R2  WebSocket blocked by campus proxy       30 %  20 h × 5   = 100      30
+R3  Load test fails, rework needed          40 %  30 h × 5   = 150      60
+R4  VPS must grow to 8 GB (+25 USD/month)   40 %  2 mo × 25  =  50      20
+R5  A student drops out, lecturer covers    20 %  10 h × 20  = 200      40
+------------------------------------------------------------------------
+Contingency reserve                                                    250
+
+Cost estimate           3,600
++ contingency         +   250   (6.9 % of the estimate)
+= cost baseline         3,850
++ management reserve  +   385   (10 % of the baseline, sponsor's rule)
+= project budget        4,235 USD
+
+Spreadsheet: EMV in F2 is =D2*E2 ; reserve is =SUM(F2:F6)</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Method</th><th>When</th><th>Realtime Quiz</th></tr></thead>
+          <tbody>
+            <tr><td>Percentage of estimate</td><td>early, no risk list yet</td><td>10 % × 3,600 = 360</td></tr>
+            <tr><td>Risk-weighted (EMV)</td><td>risk register exists</td><td>250 (above)</td></tr>
+            <tr><td>Three-point spread</td><td>PERT estimates exist</td><td>Σ (E − M) × rate over branches, e.g. 8 h × 5 = 40 for WBS 4</td></tr>
+            <tr><td>Monte Carlo</td><td>large projects, tool support</td><td>P80 of the simulated total minus the estimate</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-2">
+          <li>EMV is an <em>average</em>: if R1 happens it costs 200, not 100. The reserve works because not every risk fires; at 250 it covers any two of the five.</li>
+          <li>Re-compute at every risk review: a closed risk releases its EMV back to the sponsor or to another risk.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Padding each activity secretly and adding a reserve on top is <strong>double counting</strong>. Estimates are honest most-likely values; risk money lives in the reserve, visibly.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 6: BUDGET VS FUNDING -->
+<section class="slide" data-title="Budget versus funding" data-topic="Budget versus funding and cash flow over time">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Budget versus funding: the money must arrive before it is spent</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 760 300" role="img" aria-label="The cumulative cost baseline S-curve compared with funding released in three steps: 1,500 at week 0, 1,500 more at week 6 and 1,235 at week 10; the gap between steps and curve is the cash buffer">
+          <line x1="60" y1="270" x2="600" y2="270" class="f-line"/>
+          <line x1="60" y1="270" x2="60" y2="30" class="f-line"/>
+          <text x="330" y="292" text-anchor="middle" class="f-mut">week</text>
+          <text x="52" y="274" text-anchor="end" class="f-mut">0</text>
+          <text x="52" y="192" text-anchor="end" class="f-mut">1,500</text>
+          <text x="52" y="110" text-anchor="end" class="f-mut">3,000</text>
+          <text x="52" y="43" text-anchor="end" class="f-mut">4,235</text>
+          <polyline points="60,188.2 288,188.2 288,106.4 440,106.4 440,39 592,39" class="f-line-s"/>
+          <polyline points="60,270 98,261.8 136,248.2 174,231.8 212,215.5 250,196.4 288,177.3 326,158.2 364,139.1 402,122.7 440,109.1 478,98.2 516,87.3 554,79.1 592,73.6" class="f-line-p"/>
+          <line x1="60" y1="60" x2="592" y2="60" class="f-line-w f-dash"/>
+          <text x="596" y="64" class="f-txt-s">baseline 3,850</text>
+          <text x="596" y="78" class="f-txt-s">work 3,600</text>
+          <text x="100" y="180" class="f-txt-s">tranche 1: 1,500 at kick-off</text>
+          <text x="296" y="98" class="f-txt-s">tranche 2: +1,500 after MVP demo (wk 6)</text>
+          <text x="446" y="31" class="f-txt-s">tranche 3: +1,235 after load test (wk 10)</text>
+          <line x1="250" y1="196.4" x2="250" y2="188.2" class="f-line-d"/>
+          <text x="200" y="232" text-anchor="middle" class="f-txt-s">week 5: spent 1,350 of 1,500</text>
+          <text x="200" y="246" text-anchor="middle" class="f-txt-s">buffer only 150: a late tranche 2 is a risk</text>
+          <text x="330" y="12" text-anchor="middle" class="f-mut">green steps = funding limit, blue curve = planned spend; the curve must stay under the steps</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-2">
+          <li><strong>Budget</strong> is what the work costs over time. <strong>Funding</strong> is when the sponsor makes cash available, usually in <em>steps</em> tied to gates (PRINCE2 7 calls them stage boundaries).</li>
+          <li><strong>Cash flow</strong> is the difference: negative cash flow (spend before funding) kills projects whose budget was perfectly correct.</li>
+          <li>Funding steps are also a control: the sponsor can stop at a gate without losing the whole budget.</li>
+        </ul>
+<pre><code class="language-plaintext">Cash flow by month (Realtime Quiz cash items only)
+Month  Hosting  Domain  Tools  Out   Funded  Balance
+Oct       25      15     45     85    160     +75
+Nov       25       0      0     25      0     +50
+Dec       25       0      0     25      0     +25
+Jan       25       0      0     25      0       0
+Labour is notional here; in a paid team the same
+table shows salaries leaving the account monthly.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 7: EARNED VALUE -->
+<section class="slide" data-title="Earned value: PV, EV, AC" data-topic="Earned value management: PV, EV, AC, SV, CV, SPI, CPI">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Earned value: three curves answer "where are we, really?"</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 760 300" role="img" aria-label="Three cumulative curves up to the status date at week 8: planned value 2,400, actual cost 2,300 and earned value 2,000; the gaps show schedule variance minus 400 and cost variance minus 300; the planned value curve continues dashed to the budget at completion of 3,600 in week 14">
+          <line x1="60" y1="270" x2="600" y2="270" class="f-line"/>
+          <line x1="60" y1="270" x2="60" y2="30" class="f-line"/>
+          <text x="330" y="292" text-anchor="middle" class="f-mut">week</text>
+          <text x="52" y="274" text-anchor="end" class="f-mut">0</text>
+          <text x="52" y="164" text-anchor="end" class="f-mut">2,000</text>
+          <text x="52" y="78" text-anchor="end" class="f-mut">3,600</text>
+          <line x1="60" y1="73.6" x2="592" y2="73.6" class="f-mutl f-dash"/>
+          <text x="596" y="78" class="f-txt-s">BAC 3,600</text>
+          <polyline points="60,270 98,261.8 136,248.2 174,231.8 212,215.5 250,196.4 288,177.3 326,158.2 364,139.1" class="f-line-p"/>
+          <polyline points="364,139.1 402,122.7 440,109.1 478,98.2 516,87.3 554,79.1 592,73.6" class="f-line-p f-dash"/>
+          <polyline points="60,270 98,262.4 136,249.3 174,232.9 212,216 250,197.4 288,178.4 326,160.9 364,144.5" class="f-line-d"/>
+          <polyline points="60,270 98,263.5 136,252 174,237.3 212,223.1 250,207.3 288,190.9 326,176.2 364,160.9" class="f-line-s"/>
+          <line x1="364" y1="270" x2="364" y2="40" class="f-line f-dash"/>
+          <text x="364" y="34" text-anchor="middle" class="f-txt-b">status date: week 8</text>
+          <text x="364" y="284" text-anchor="middle" class="f-mut">8</text>
+          <text x="592" y="284" text-anchor="middle" class="f-mut">14</text>
+          <circle cx="364" cy="139.1" r="4" class="f-pri"/><text x="372" y="134" class="f-txt-s" style="fill:var(--bs-primary)">PV 2,400 planned</text>
+          <circle cx="364" cy="144.5" r="4" class="f-dan"/><text x="372" y="152" class="f-txt-s" style="fill:var(--bs-danger)">AC 2,300 spent</text>
+          <circle cx="364" cy="160.9" r="4" class="f-suc"/><text x="372" y="170" class="f-txt-s" style="fill:var(--bs-success)">EV 2,000 earned</text>
+          <text x="372" y="192" class="f-txt-b">SV = EV − PV = −400</text>
+          <text x="372" y="210" class="f-txt-b">CV = EV − AC = −300</text>
+          <text x="90" y="112" class="f-txt-s">PV: what we planned to have done by now</text>
+          <text x="90" y="128" class="f-txt-s">EV: budget value of what we actually did</text>
+          <text x="90" y="144" class="f-txt-s">AC: what we actually spent</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-2">
+          <li><strong>Planned value (PV)</strong>: the budgeted cost of the work <em>scheduled</em> up to the status date, read from the time-phased baseline. Total PV at the end = <strong>BAC</strong>, budget at completion.</li>
+          <li><strong>Earned value (EV)</strong>: the budgeted cost of the work <em>actually completed</em>. Measured in budget units, not in hours spent: a work package budgeted at 480 USD that is done earns 480, however long it took.</li>
+          <li><strong>Actual cost (AC)</strong>: what the completed work <em>really cost</em>: hours × rate from timesheets plus invoices.</li>
+          <li>Comparing spend with plan alone (AC vs PV: 2,300 vs 2,400, "we are under budget!") is the classic error. EV shows the team is <strong>behind and over</strong> at the same time.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Earned value comes from ANSI/EIA-748, summarised in the PMBOK Guide 7th ed. (Measurement performance domain). It needs three things you already have: a WBS, a time-phased baseline and a rule for measuring progress.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 7 cont.: FORMULAS AND WORKED STATUS -->
+<section class="slide" data-title="EVM formulas and week-8 status">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · worked example</p>
+    <h2 class="mb-3">Variances and indices at week 8, every step shown</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">Status date: end of week 8            BAC = 3,600 USD
+PV = 2,400     EV = 2,000     AC = 2,300
+
+SV  = EV − PV = 2,000 − 2,400 = −400 USD   behind schedule
+CV  = EV − AC = 2,000 − 2,300 = −300 USD   over budget
+SPI = EV / PV = 2,000 / 2,400 = 0.833      83 % of planned pace
+CPI = EV / AC = 2,000 / 2,300 = 0.870      0.87 USD of value per
+                                           1 USD spent
+% planned  = PV / BAC = 2,400 / 3,600 = 66.7 %
+% complete = EV / BAC = 2,000 / 3,600 = 55.6 %
+% spent    = AC / BAC = 2,300 / 3,600 = 63.9 %
+
+In words: 56 % of the product exists, 64 % of the money is gone,
+and 67 % should have been done. Both variances are negative.
+
+How EV was measured (per work package, from the WBS):
+  1 Project management    LOE, earns as PV      400 of  700
+  2 Setup and CI          done, 0/100           120 of  120
+  3 Accounts              done                  240 of  240
+  4 Quiz authoring        done                  480 of  480
+  5 Live session core     50/50, started        300 of  600
+  6 Scoring, leaderboard  % complete 75 %       210 of  280
+  7 Analytics             2 of 4 milestones     140 of  240
+  8-10 not started; 11 purchases paid so far    110 of  160
+                                            EV = 2,000</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Measure</th><th>Formula</th><th>Reads as</th><th>Week 8</th></tr></thead>
+          <tbody>
+            <tr><td>Schedule variance</td><td>SV = EV − PV</td><td>negative = behind</td><td>−400</td></tr>
+            <tr><td>Cost variance</td><td>CV = EV − AC</td><td>negative = over budget</td><td>−300</td></tr>
+            <tr><td>Schedule performance index</td><td>SPI = EV / PV</td><td>&lt; 1 behind, &gt; 1 ahead</td><td>0.833</td></tr>
+            <tr><td>Cost performance index</td><td>CPI = EV / AC</td><td>&lt; 1 over, &gt; 1 under</td><td>0.870</td></tr>
+            <tr><td>Percent complete</td><td>EV / BAC</td><td>real progress</td><td>55.6 %</td></tr>
+          </tbody>
+        </table>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>EV measurement rule</th><th>Use for</th></tr></thead>
+          <tbody>
+            <tr><td><strong>0/100</strong>: nothing until done</td><td>short packages (≤ 1 reporting period)</td></tr>
+            <tr><td><strong>50/50</strong>: half at start, half at end</td><td>packages spanning two periods</td></tr>
+            <tr><td><strong>Weighted milestones</strong></td><td>long packages with checkable steps</td></tr>
+            <tr><td><strong>Percent complete</strong></td><td>only with an objective measure (tests passing, story points accepted)</td></tr>
+            <tr><td><strong>Level of effort</strong> (LOE): EV = PV</td><td>management, stand-ups: never creates variance</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Remember the mnemonic: EV comes <strong>first</strong> in every formula. Variances subtract, indices divide.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 7 cont.: SPI/CPI DASHBOARD -->
+<section class="slide" data-title="SPI and CPI dashboard">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · trend</p>
+    <h2 class="mb-3">Indices over time: the trend matters more than one number</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+xychart-beta
+  title "Realtime Quiz: SPI and CPI by week (status reports 1 to 8)"
+  x-axis ["w1","w2","w3","w4","w5","w6","w7","w8"]
+  y-axis "index" 0.6 --> 1.2
+  line [1.00, 0.95, 0.91, 0.89, 0.87, 0.86, 0.84, 0.83]
+  line [1.00, 0.96, 0.92, 0.90, 0.89, 0.88, 0.87, 0.87]
+</pre>
+        <p class="small text-secondary text-center mb-0">upper series at w8 = CPI 0.87, lower series = SPI 0.83. Source: <code>evm.csv</code>, one row per week, chart from the SPI and CPI columns.</p>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Index</th><th>Green</th><th>Amber</th><th>Red</th></tr></thead>
+          <tbody>
+            <tr><td>SPI, CPI</td><td>≥ 0.95</td><td>0.85 to 0.95</td><td>&lt; 0.85</td></tr>
+            <tr><td>Action</td><td>report</td><td>analyse cause, plan recovery</td><td>escalate to sponsor, change request</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-2">
+          <li>Thresholds belong in the <strong>cost management plan</strong> (Lab-06 Task 5), agreed before the first report, so nobody argues about them in week 8.</li>
+          <li>Eight weeks of steady decline is not noise: the team is <em>systematically</em> slower than the estimate assumed (Spring Boot 4 learning curve, risk R1 came true).</li>
+          <li>Research on large projects (Christensen, cited in the PMBOK Guide's EVM practice standard) finds that a CPI at 20 % completion rarely improves by more than 10 % afterwards. Plan with the trend, not with hope.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Mermaid source is teaching material here: Lab-06 Task 4 draws exactly this chart from the weekly CSV.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 8: FORECASTING EAC -->
+<section class="slide" data-title="Forecasting: EAC" data-topic="Forecasting: EAC, ETC, TCPI and what to do when they slip">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Forecasting the end: estimate at completion by three formulas</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">Inputs (week 8): BAC 3,600  EV 2,000  AC 2,300  PV 2,400
+                 CPI 0.8696  SPI 0.8333   remaining BAC − EV = 1,600
+
+1  Variance was a one-off, rest goes to plan
+   EAC = AC + (BAC − EV)
+       = 2,300 + 1,600                    = 3,900 USD
+
+2  Cost performance stays as it is (most used)
+   EAC = BAC / CPI
+       = 3,600 / 0.8696                   = 4,140 USD
+
+3  Cost AND schedule performance both continue
+   EAC = AC + (BAC − EV) / (CPI × SPI)
+       = 2,300 + 1,600 / (0.8696 × 0.8333)
+       = 2,300 + 1,600 / 0.7246
+       = 2,300 + 2,208                    = 4,508 USD
+
+4  Bottom-up re-estimate of the remaining work (team, week 8)
+   ETC = 340 h × 5 = 1,700 USD  →  EAC = 2,300 + 1,700 = 4,000 USD
+
+Spread of the forecast: 3,900 .. 4,508. Report the range and say
+which assumption you believe; for Realtime Quiz the trend on the
+dashboard argues for formula 2 or 3, not for 1.</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Formula</th><th>Assumption</th><th>Use when</th><th>Week 8</th></tr></thead>
+          <tbody>
+            <tr><td>EAC = AC + (BAC − EV)</td><td>future work at budgeted rate</td><td>the cause is fixed (one bad week, a one-off purchase)</td><td>3,900</td></tr>
+            <tr><td>EAC = BAC / CPI</td><td>cost efficiency continues</td><td>default; the cause is systemic (rates, productivity)</td><td>4,140</td></tr>
+            <tr><td>EAC = AC + (BAC − EV) / (CPI × SPI)</td><td>schedule pressure also raises cost</td><td>a fixed deadline will force overtime or extra people</td><td>4,508</td></tr>
+            <tr><td>EAC = AC + bottom-up ETC</td><td>team re-estimates the rest</td><td>original estimate no longer valid; expensive but best</td><td>4,000</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-2">
+          <li><strong>ETC</strong> (estimate to complete) = EAC − AC: how much more money is needed from today. Formula 2: 4,140 − 2,300 = 1,840.</li>
+          <li><strong>VAC</strong> (variance at completion) = BAC − EAC: 3,600 − 4,140 = −540 USD, the expected overrun.</li>
+          <li>Against the baseline of 3,850 (with contingency), formula 2 still overruns by 290: a request for management reserve, with the sponsor.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Formula 1 is the optimist's favourite. Use it only when you can name the one-off cause and show it is closed.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 8 cont.: TCPI AND RECOVERY -->
+<section class="slide" data-title="TCPI and recovery options">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · worked example</p>
+    <h2 class="mb-3">TCPI: is the target still achievable, and what to do if not</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">TCPI = efficiency needed on the REMAINING work to hit a target
+
+To finish within BAC (3,600):
+  TCPI = (BAC − EV) / (BAC − AC)
+       = (3,600 − 2,000) / (3,600 − 2,300)
+       = 1,600 / 1,300                       = 1.231
+
+  Meaning: every remaining dollar must earn 1.23 of value, while
+  the team has earned 0.87 so far. A 42 % jump in efficiency:
+  not credible → BAC is lost, re-baseline.
+
+To finish within EAC (formula 2, 4,140):
+  TCPI = (BAC − EV) / (EAC − AC)
+       = 1,600 / (4,140 − 2,300) = 1,600 / 1,840   = 0.870
+
+  Meaning: equals today's CPI → achievable if nothing changes.
+  Ask the sponsor for 4,140, not 3,600.
+
+Rule of thumb: TCPI more than 0.10 above CPI is a red flag.</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Option when EAC &gt; budget</th><th>Effect on cost</th><th>Realtime Quiz (EAC 4,140, budget 3,850)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Reduce scope</strong> (drop "Could" features)</td><td>lowers BAC and EAC</td><td>drop chat and guest join: −40 h = −200 → EAC 3,940</td></tr>
+            <tr><td><strong>Improve efficiency</strong> (pairing, remove blockers, reuse)</td><td>raises CPI on remaining work</td><td>reuse Lab-03 code for export: −20 h = −100</td></tr>
+            <tr><td><strong>Crash</strong> (add lecturer hours to critical path)</td><td>saves time, raises cost</td><td>+10 h × 20 = +200 to hold the week 14 pilot</td></tr>
+            <tr><td><strong>Use contingency</strong> (R1 fired)</td><td>within baseline</td><td>release R1's 100 of the 250</td></tr>
+            <tr><td><strong>Ask for management reserve</strong> and re-baseline</td><td>new BAC via change request</td><td>request 290 of the 385; new baseline 4,140</td></tr>
+            <tr><td><strong>Accept the overrun</strong> and report it</td><td>none, transparent</td><td>only with sponsor agreement in writing</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The combination usually wins: drop chat (−200), use R1 contingency (100), request 90 of reserve. Chapter 02's trade-offs (scope, time, cost) return here with numbers attached.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 9: TCO AND ROI -->
+<section class="slide" data-title="Total cost of ownership" data-topic="Total cost of ownership and return on investment for IT decisions">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Total cost of ownership: build and self-host versus a SaaS quiz tool</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+xychart-beta
+  title "Cumulative 3-year TCO (USD)"
+  x-axis ["Year 1", "Year 2", "Year 3"]
+  y-axis "USD" 0 --> 7000
+  bar [4000, 4715, 5430]
+  line [2440, 4480, 6520]
+</pre>
+        <p class="small text-secondary text-center mb-0">bars = build and self-host (cumulative), line = SaaS subscription (cumulative). The lines cross during year 3.</p>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Cost line</th><th>Year 1</th><th>Year 2</th><th>Year 3</th><th>3-year</th></tr></thead>
+          <tbody>
+            <tr class="table-active"><td colspan="5"><strong>Option A: build (Realtime Quiz) and self-host</strong></td></tr>
+            <tr><td>Development (estimate, incl. 4 months hosting)</td><td>3,600</td><td>0</td><td>0</td><td>3,600</td></tr>
+            <tr><td>Hosting 25/month, remaining months, + domain 15</td><td>200</td><td>315</td><td>315</td><td>830</td></tr>
+            <tr><td>Maintenance 40 h then 80 h/year × 5</td><td>200</td><td>400</td><td>400</td><td>1,000</td></tr>
+            <tr class="fw-semibold"><td>Total A</td><td>4,000</td><td>715</td><td>715</td><td>5,430</td></tr>
+            <tr class="table-active"><td colspan="5"><strong>Option B: SaaS quiz tool, 10 instructor seats</strong></td></tr>
+            <tr><td>Subscription 10 × 17 USD × 12</td><td>2,040</td><td>2,040</td><td>2,040</td><td>6,120</td></tr>
+            <tr><td>Onboarding and training, lecturer 20 h × 20</td><td>400</td><td>0</td><td>0</td><td>400</td></tr>
+            <tr class="fw-semibold"><td>Total B</td><td>2,440</td><td>2,040</td><td>2,040</td><td>6,520</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li><strong>TCO</strong> adds acquisition, operation, support and retirement over a stated horizon (3 to 5 years for software). Cheapest year 1 is rarely cheapest overall.</li>
+          <li>Include what the option makes you pay elsewhere: the SaaS needs no server but still needs training; the build needs a maintainer after the students graduate.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 9 cont.: ROI AND PAYBACK -->
+<section class="slide" data-title="ROI and payback">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · worked example</p>
+    <h2 class="mb-3">ROI, payback and NPV of building instead of subscribing</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">Benefit of building = SaaS cost avoided over 3 years = 6,520 USD
+Cost of building    = 3-year TCO of option A         = 5,430 USD
+
+ROI = (benefit − cost) / cost
+    = (6,520 − 5,430) / 5,430 = 1,090 / 5,430        = 20.1 %
+
+Payback: when does cumulative A drop below cumulative B?
+  end of Y1   A 4,000  B 2,440   A is 1,560 behind
+  end of Y2   A 4,715  B 4,480   A is   235 behind
+  during Y3   A gains (170 − 59.6) = 110.4 per month
+              235 / 110.4 = 2.1 months → payback ≈ 26 months
+
+NPV at a 10 % discount rate (net cash flow B − A per year):
+  Y1  2,440 − 4,000 = −1,560   / 1.10  = −1,418
+  Y2  2,040 −   715 = +1,325   / 1.21  = +1,095
+  Y3  2,040 −   715 = +1,325   / 1.331 = +  996
+  NPV                                   = +  673 USD  (positive)</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Measure</th><th>Formula</th><th>Reads as</th><th>Here</th></tr></thead>
+          <tbody>
+            <tr><td>ROI</td><td>(benefit − cost) / cost</td><td>return per dollar over the horizon</td><td>20 %</td></tr>
+            <tr><td>Payback period</td><td>time until cumulative benefit = cost</td><td>how long the money is at risk</td><td>26 months</td></tr>
+            <tr><td>NPV</td><td>Σ cash flow<sub>t</sub> / (1 + r)<sup>t</sup></td><td>value today; positive = worth doing</td><td>+673</td></tr>
+            <tr><td>Benefit-cost ratio</td><td>benefit / cost</td><td>&gt; 1 = benefits exceed costs</td><td>1.20</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-2">
+          <li>A 20 % ROI over three years with a 26-month payback is a <strong>weak financial case</strong>: the decision rests on the non-financial benefits (own data, CSV/PDF export, no seat limit, the capstone's learning outcome). Write them in the business case as benefits, and say which are measurable.</li>
+          <li>Sensitivity: if the SaaS costs 12 instead of 17 per seat, B totals 4,720 and building never pays back. Always test the one or two inputs that drive the result.</li>
+          <li>PRINCE2 7 keeps the business case alive: re-check ROI at every stage boundary, not only at approval.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Do not count the students' notional hours as "free". A cost that nobody invoices is still a cost the department bears in time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 10: COST CONTROL AND CHANGE REQUESTS -->
+<section class="slide" data-title="Cost control and change requests" data-topic="Cost control and change requests">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Cost control: every change gets a price before it gets a yes</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+flowchart TD
+  A[Change request raised&lt;br/&gt;scope, defect, risk response] --> B[Estimate impact&lt;br/&gt;hours × rate + purchases&lt;br/&gt;+ schedule effect]
+  B --> C{Cost impact?}
+  C -- "up to 100 USD and&lt;br/&gt;within contingency" --> D[PM approves&lt;br/&gt;funds: contingency reserve]
+  C -- "over 100 USD or&lt;br/&gt;baseline changes" --> E[Change control board&lt;br/&gt;sponsor + PM]
+  E --> F{Decision}
+  F -- approve --> G[Re-baseline: new BAC,&lt;br/&gt;release mgmt reserve]
+  F -- reject --> H[Log and close,&lt;br/&gt;tell the requester]
+  F -- defer --> I[Backlog for&lt;br/&gt;release 2]
+  D --> J[Update change log,&lt;br/&gt;reserve analysis, EVM]
+  G --> J
+</pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">CR-07  Bundle Noto Sans Khmer font in the PDF export
+Raised by: tester, week 9 (Khmer names render as boxes)
+Impact estimate:
+  research 2 h + code 6 h + tests 4 h = 12 h × 5 USD =  60 USD
+  schedule: +0 days (parallel to WBS 8, not on critical path)
+Source of funds: contingency reserve (risk "PDF fonts", Lab-09)
+Decision: PM approves (≤ 100 USD rule), logged as CR-07
+Baseline: unchanged (BAC stays 3,600)
+Reserve analysis after CR-07:
+  contingency 250 − 100 (R1 fired) − 60 (CR-07) = 90 USD left
+  management reserve 385 untouched</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li><strong>Thresholds</strong> (who may approve what) live in the cost management plan; the flow above uses 100 USD.</li>
+          <li>Approved changes update <strong>the baseline</strong> only through the CCB; contingency spending changes the <em>reserve</em>, not the BAC.</li>
+          <li>Rejected and deferred requests are still logged: they are evidence when the sponsor asks "why did it cost more?"</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 10 cont.: COST STATUS REPORT -->
+<section class="slide" data-title="Cost status report">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · template</p>
+    <h2 class="mb-3">The weekly cost status report: one page the sponsor can read in two minutes</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Cost status · Realtime Quiz · week 8 of 14 · status date 2026-11-22
+
+| Measure | Value | Threshold | Status |
+|---|---|---|---|
+| BAC / cost baseline / budget | 3,600 / 3,850 / 4,235 | | |
+| PV · EV · AC | 2,400 · 2,000 · 2,300 | | |
+| SV · CV | −400 · −300 | | red |
+| SPI · CPI | 0.83 · 0.87 | amber 0.85–0.95 | red · amber |
+| EAC (BAC/CPI) · VAC | 4,140 · −540 | EAC ≤ 3,850 | red |
+| TCPI to BAC | 1.23 | ≤ CPI + 0.10 | red |
+| Contingency used / left | 160 / 90 | | amber |
+| Management reserve | 385 / 385 | | green |
+
+## Variance analysis
+Root cause: WBS 5 Live session took 96 h against 70 h estimated
+(Spring Boot 4 WebSocket configuration, risk R1). Scoring is on
+plan; analytics started one week late.
+
+## Forecast and recommendation
+EAC range 3,900–4,508, most likely 4,140. Recommend: drop chat
+(−200), release R1 contingency (100), request 90 of management
+reserve. Decision needed by the CCB on 2026-11-25.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-2">
+          <li><strong>Same numbers every week</strong>, same order, thresholds printed next to them: the reader learns the layout once.</li>
+          <li><strong>Variance analysis</strong> names the work package and the cause, not "the team was slow".</li>
+          <li><strong>Reserve analysis</strong> shows how much cushion is left; a shrinking contingency with six weeks to go is itself a warning.</li>
+          <li><strong>Forecast plus recommendation</strong>: a report without a proposed decision just transfers worry.</li>
+          <li>Control loop: measure (timesheets, invoices) → compare (EVM) → forecast (EAC) → act (change request or recovery) → update the plan. PMBOK Guide 7th ed. calls this the Measurement performance domain.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Lab-06 Task 4 asks for this report at two status dates, and the Challenge turns the week-9 version into a sponsor briefing with a chart.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. BEST PRACTICES -->
+<section class="slide" data-title="Best practices">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices for managing IT project costs</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Estimate twice, by different routes</h6>
+        <p class="card-text small mb-0">Parametric (points × rate) and bottom-up (WBS roll-up) should agree within 20 %. When they do not, the disagreement is the most valuable finding of the planning phase.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Write the basis of estimate</h6>
+        <p class="card-text small mb-0">Rate, productivity, exclusions, accuracy class, date of the vendor price. Zero lines ("TLS: 0, Let's Encrypt") document decisions.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Keep reserves visible and separate</h6>
+        <p class="card-text small mb-0">Honest most-likely estimates, a contingency sized from the risk register (EMV), a management reserve owned by the sponsor. No padding inside activities.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Time-phase the baseline in a spreadsheet</h6>
+        <p class="card-text small mb-0">One row per activity, one column per week, <code>=SUM()</code> per week, a cumulative row: that is PV(t). Without it there is no earned value.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Measure EV with objective rules</h6>
+        <p class="card-text small mb-0">0/100 or 50/50 for short packages, accepted story points or passing tests for percent complete. "About 80 % done" is not a measurement.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Forecast as a range and recommend</h6>
+        <p class="card-text small mb-0">Report EAC by two or three formulas, say which you believe and why, and attach the recovery options with their prices. Decisions, not just data.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. COMMON MISTAKES -->
+<section class="slide" data-title="Common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Common mistakes (and the slide that prevents each one)</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger-subtle"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Comparing spend with plan</h6>
+        <p class="card-text small mb-0">"AC 2,300 under PV 2,400, we are fine." Without EV you cannot tell under-spending from being behind. Slide 15.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger-subtle"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> The ROM becomes the promise</h6>
+        <p class="card-text small mb-0">A week-0 "about 2,000" quoted without its −50/+100 % range is defended in week 10 as if it were definitive. Slide 9.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger-subtle"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Sunk cost reasoning</h6>
+        <p class="card-text small mb-0">"We already spent 1,200, we must finish." Compare cost-to-complete against value, from today. Slide 5.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger-subtle"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Budgeting only the build</h6>
+        <p class="card-text small mb-0">Hosting, domain renewal, maintenance and training continue after go-live; a TCO horizon of 3 years shows them. Slides 10, 20.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger-subtle"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Optimistic EAC</h6>
+        <p class="card-text small mb-0">Choosing EAC = AC + (BAC − EV) after eight weeks of falling CPI. Use BAC / CPI unless you can name and close the one-off cause. Slide 18.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger-subtle"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Silent scope changes</h6>
+        <p class="card-text small mb-0">A "small" font fix costs 60 USD; twenty of them cost the contingency. Every change gets an estimate and a log entry. Slide 22.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-06" data-topic="Lab-06">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">Classify every cost twice: direct or indirect, fixed or variable. Sunk costs never decide; opportunity costs often should.</li>
+        <li class="list-group-item">Estimate by two routes: parametric (120 points × 6 h × 5 USD = 3,600) and bottom-up (WBS roll-up 3,600); three-point gives the range.</li>
+        <li class="list-group-item">State the accuracy class with every number: ROM −50/+100 %, budgetary −15/+30 %, definitive −5/+10 %.</li>
+      </ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">IT budgets are people plus licences, hosting, hardware, training and years of maintenance; budget the run cost, not only the build.</li>
+        <li class="list-group-item">Estimate 3,600 + contingency 250 (EMV of the risks) = cost baseline 3,850; + management reserve 385 = budget 4,235. Funding arrives in steps; watch the cash flow.</li>
+        <li class="list-group-item">Earned value: PV planned, EV earned, AC spent. SV = EV − PV, CV = EV − AC, SPI = EV / PV, CPI = EV / AC. Week 8: 0.83 and 0.87.</li>
+      </ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">Forecast with EAC = BAC / CPI (4,140) as default, show the 3,900 to 4,508 range, and test feasibility with TCPI (1.23 to BAC: not credible).</li>
+        <li class="list-group-item">TCO over 3 years and ROI, payback and NPV decide build versus SaaS; a 20 % ROI with 26-month payback needs non-financial benefits to win.</li>
+        <li class="list-group-item">Cost control: every change request gets a price, a funding source and a log entry; the baseline changes only through the CCB.</li>
+      </ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-06.html"><i class="bi bi-flask"></i> Open Lab-06: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../07-QualityManagement/Chapter-07.html">07 · Quality Management</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 06';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'At the end of week 6 the team has spent 1,200 USD and considers switching to a SaaS tool. Which amount must NOT influence the decision?',
+      a: ['The 2,250 USD still needed to finish building', 'The 460 USD the SaaS route costs from here', 'The 1,200 USD already spent', 'The benefit of owning the data and exports'], c: 2,
+      why: 'The 1,200 USD is a sunk cost: it is gone in both options, so only cost-to-complete and value from today count.' },
+    { q: 'Student hours charged at 5 USD/h that grow with every extra week of work are which cost type?',
+      a: ['Direct and variable', 'Direct and fixed', 'Indirect and variable', 'Indirect and fixed'], c: 0,
+      why: 'They are attributable to this project alone (direct) and grow with the volume of work (variable).' },
+    { q: 'Parametric estimate: the backlog has 120 story points, the historical rate is 6 hours per point and the rate is 5 USD/h. Labour cost = ?',
+      a: ['720 USD', '3,000 USD', '3,600 USD', '4,320 USD'], c: 2,
+      why: '120 × 6 = 720 h; 720 h × 5 USD = 3,600 USD.' },
+    { q: 'Three-point estimate for Quiz authoring: O = 80 h, M = 96 h, P = 160 h. The PERT expected effort is:',
+      a: ['96 h', '104 h', '112 h', '120 h'], c: 1,
+      why: 'E = (O + 4M + P) / 6 = (80 + 384 + 160) / 6 = 624 / 6 = 104 h.' },
+    { q: 'A rough order of magnitude estimate is given for a 3,600 USD project. Which range fits the ROM class used in this chapter?',
+      a: ['3,420 to 3,960 USD', '3,060 to 4,680 USD', '1,800 to 7,200 USD', '3,600 USD exactly'], c: 2,
+      why: 'ROM is −50 % / +100 %: 1,800 to 7,200; −15/+30 % is budgetary and −5/+10 % is definitive.' },
+    { q: 'Which statement about reserves is correct?',
+      a: ['The management reserve is part of the cost baseline and is spent by the project manager', 'The contingency reserve covers identified risks and is inside the cost baseline; the management reserve covers unknown unknowns and is owned by the sponsor', 'Contingency is always 10 % of the estimate', 'Reserves are hidden inside each activity estimate'], c: 1,
+      why: 'Estimate + contingency = cost baseline; baseline + management reserve = project budget, and only the sponsor releases the management reserve.' },
+    { q: 'At week 8: PV = 2,400, EV = 2,000, AC = 2,300. SPI = ?',
+      a: ['0.83', '0.87', '1.15', '1.20'], c: 0,
+      why: 'SPI = EV / PV = 2,000 / 2,400 = 0.833: the team is behind schedule.' },
+    { q: 'With BAC = 3,600, EV = 2,000 and AC = 2,300, the EAC assuming the current cost performance continues is closest to:',
+      a: ['3,900 USD', '4,140 USD', '4,508 USD', '3,600 USD'], c: 1,
+      why: 'CPI = 2,000 / 2,300 = 0.87; EAC = BAC / CPI = 3,600 / 0.87 ≈ 4,140 USD.' },
+    { q: 'Building costs 5,430 USD over three years and avoids a SaaS bill of 6,520 USD. The ROI is about:',
+      a: ['−17 %', '17 %', '20 %', '120 %'], c: 2,
+      why: 'ROI = (6,520 − 5,430) / 5,430 = 1,090 / 5,430 ≈ 20 %.' },
+    { q: 'A change request needs 12 extra hours at 5 USD/h and the cost management plan lets the PM approve changes up to 100 USD from contingency. What happens?',
+      a: ['The PM approves the 60 USD change from contingency and logs it; the baseline is unchanged', 'The BAC rises by 60 USD automatically', 'The sponsor must release management reserve', 'The change is rejected because contingency is for unknown risks'], c: 0,
+      why: '12 × 5 = 60 USD is under the 100 USD threshold, so it is funded from contingency and logged; only the CCB changes the baseline.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the IT Project Management course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/it-project-management/", "folders": ["01-IntroductionToProjectManagement","02-TripleConstraint","03-LifeCycleAndMethodology","04-PlanningAndScopeManagement","05-SchedulingAndTimeManagement","06-CostAndBudgetManagement","07-QualityManagement","08-HumanResourceManagement","09-RiskManagement","10-CommunicationManagement","11-StakeholderManagement","12-ProcurementManagement"], "open": ["/courses/it-project-management/01-IntroductionToProjectManagement/Lab-01.html","/courses/it-project-management/02-TripleConstraint/Lab-02.html","/courses/it-project-management/03-LifeCycleAndMethodology/Lab-03.html"], "hidden": ["/courses/it-project-management/04-PlanningAndScopeManagement/Lab-04.html","/courses/it-project-management/05-SchedulingAndTimeManagement/Lab-05.html","/courses/it-project-management/06-CostAndBudgetManagement/Lab-06.html","/courses/it-project-management/07-QualityManagement/Lab-07.html","/courses/it-project-management/08-HumanResourceManagement/Lab-08.html","/courses/it-project-management/09-RiskManagement/Lab-09.html","/courses/it-project-management/10-CommunicationManagement/Lab-10.html","/courses/it-project-management/11-StakeholderManagement/Lab-11.html","/courses/it-project-management/12-ProcurementManagement/Lab-12.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

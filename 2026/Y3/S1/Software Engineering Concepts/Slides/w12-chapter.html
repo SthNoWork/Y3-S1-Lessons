@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 12 · Integration of multiple programming languages</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 12 · Integration of multiple programming languages  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../11-BuildEngineering/Chapter-11.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 11</a>
+  <a href="Lab-12.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-12</a>
+  <span>Chapter 12 · Integration of multiple programming languages</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Software Engineering Concepts · Chapter 12</p>
+    <h1 class="display-3 fw-bold mb-3">Integration of multiple programming languages</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Real systems often mix languages. In this chapter the Angkor Mart report engine stays in Java and gets help from Kotlin, Python and C. You will learn the simple ways to connect them, step by step, and how to choose between them.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">Kotlin 2.4.21</span>
+      <span class="badge text-bg-primary fs-6">Python 3 · JSON · HTTP</span>
+      <span class="badge text-bg-primary fs-6">FFM API · JEP 454</span>
+      <span class="badge text-bg-secondary fs-6">JDK 25 LTS · Maven 3.9</span>
+      <span class="badge text-bg-success fs-6">Beginner friendly</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRO -->
+<section class="slide" data-title="What you will learn">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">What you will learn, and what you need already</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+          <h5 class="card-title"><i class="bi bi-mortarboard text-primary"></i> After this chapter you can</h5>
+          <ol class="step-list mb-0">
+            <li>Explain <strong>why</strong> a system uses more than one language, and what each connection costs.</li>
+            <li>Read and write a little <strong>Kotlin</strong>, and call a Kotlin class from Java in one Maven build.</li>
+            <li>Run a <strong>Python</strong> script from Java as a child process, with JSON in and JSON out.</li>
+            <li>Put the same Python code behind a small <strong>HTTP service</strong> and call it with <code>HttpClient</code>.</li>
+            <li>Call <strong>C</strong> code from Java with the FFM API: first <code>strlen</code>, then your own library.</li>
+            <li><strong>Compare</strong> the approaches with simple measurements and record the choice in an ADR.</li>
+          </ol>
+        </div></div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card mb-3"><div class="card-body">
+          <h5 class="card-title"><i class="bi bi-check2-circle text-success"></i> You already know</h5>
+          <ul class="mb-0 small">
+            <li>Java classes, interfaces, records, exceptions, <code>BigDecimal</code>, lambdas.</li>
+            <li>Small C and Python programs from years 1 and 2.</li>
+            <li>Chapter 06: <code>ProcessBuilder</code>, child processes and exit codes.</li>
+            <li>Chapter 07: standard streams (stdin, stdout, stderr) and JSON with Jackson.</li>
+            <li>Chapter 09: HTTP basics (URL, POST, status codes, JSON body).</li>
+            <li>Chapter 11: a Maven multi-module build with a parent POM.</li>
+          </ul>
+        </div></div>
+        <div class="alert alert-info small mb-0"><i class="bi bi-shop"></i> <strong>Running example.</strong> The Angkor Mart monthly report engine stays in Java. It gets four helpers: a <strong>Kotlin</strong> formatter, a <strong>Python</strong> revenue forecast, a <strong>C</strong> statistics library, and (optional) a <strong>JavaScript</strong> anomaly rule.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. KEY TERMS -->
+<section class="slide" data-title="Key terms">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Key terms of this chapter</h2>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th style="width:34%">Term</th><th>Meaning in plain words</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Language boundary</strong></td><td>The place where code in one language calls code in another language.</td></tr>
+            <tr><td><strong>JVM language</strong></td><td>A language whose compiler produces JVM <strong>bytecode</strong> (<code>.class</code> files): Java, Kotlin, Scala, Groovy.</td></tr>
+            <tr><td><strong>Kotlin</strong></td><td>A modern JVM language by JetBrains. Shorter syntax, null safety, works with Java code directly.</td></tr>
+            <tr><td><strong>Child process</strong></td><td>A program that your program starts, for example <code>python forecast.py</code> (Chapter 06).</td></tr>
+            <tr><td><strong>Standard streams</strong></td><td>stdin (input), stdout (output), stderr (errors) of a process (Chapter 07).</td></tr>
+            <tr><td><strong>Service</strong></td><td>A program that waits for requests on a network port, for example an HTTP server.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th style="width:34%">Term</th><th>Meaning in plain words</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Serialization</strong></td><td>Turning an object into text or bytes (JSON, CSV, Protocol Buffers) so another program can read it.</td></tr>
+            <tr><td><strong>Native code</strong></td><td>Machine code for one CPU and operating system, for example a compiled C function.</td></tr>
+            <tr><td><strong>Shared library</strong></td><td>A file of native functions that programs load at run time: <code>.dll</code> (Windows), <code>.so</code> (Linux), <code>.dylib</code> (macOS).</td></tr>
+            <tr><td><strong>FFM API</strong></td><td>Foreign Function and Memory API, package <code>java.lang.foreign</code>: Java calls C functions directly. Final since JDK 22 (JEP 454).</td></tr>
+            <tr><td><strong>JNI</strong></td><td>Java Native Interface: the old way (since 1997) to call C, needs extra C "glue" code.</td></tr>
+            <tr><td><strong>Polyglot</strong></td><td>"Many languages". GraalVM polyglot runs JavaScript or Python <em>inside</em> the JVM.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 1: WHY -->
+<section class="slide" data-title="Why use more than one language" data-topic="Why use more than one language">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Why</p>
+    <h2 class="mb-3">Why use more than one language?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="The Java report engine in one OS process with a Kotlin formatter, a JavaScript rule and a C library, and a separate Python process for the forecast">
+          <rect x="8" y="8" width="430" height="284" rx="12" class="f-box"/>
+          <text x="22" y="30" class="f-txt-b">One OS process: java (report engine)</text>
+          <rect x="30" y="46" width="220" height="56" rx="8" class="f-pri"/>
+          <text x="140" y="70" text-anchor="middle" class="f-txt-b">Java 25 · report engine</text>
+          <text x="140" y="88" text-anchor="middle" class="f-mut">edu.itc.salesreport</text>
+          <rect x="30" y="150" width="120" height="60" rx="8" class="f-suc"/>
+          <text x="90" y="174" text-anchor="middle" class="f-txt-b">Kotlin</text>
+          <text x="90" y="192" text-anchor="middle" class="f-mut">ReportFormatter</text>
+          <rect x="166" y="150" width="120" height="60" rx="8" class="f-warn"/>
+          <text x="226" y="174" text-anchor="middle" class="f-txt-b">JavaScript</text>
+          <text x="226" y="192" text-anchor="middle" class="f-mut">rule (optional)</text>
+          <rect x="304" y="120" width="120" height="90" rx="8" class="f-dan"/>
+          <text x="364" y="146" text-anchor="middle" class="f-txt-b">C library</text>
+          <text x="364" y="164" text-anchor="middle" class="f-mut">stats.dll / .so</text>
+          <text x="364" y="182" text-anchor="middle" class="f-mut">native memory</text>
+          <line x1="90" y1="102" x2="90" y2="146" class="f-line" marker-end="url(#arr)"/>
+          <line x1="200" y1="102" x2="222" y2="146" class="f-line" marker-end="url(#arr)"/>
+          <line x1="250" y1="88" x2="320" y2="116" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="90" y="232" text-anchor="middle" class="f-txt-s">normal method call</text>
+          <text x="226" y="232" text-anchor="middle" class="f-txt-s">GraalVM polyglot</text>
+          <text x="364" y="232" text-anchor="middle" class="f-txt-s">FFM downcall</text>
+          <text x="223" y="274" text-anchor="middle" class="f-mut">same process: fast calls, but one crash stops everything</text>
+          <rect x="472" y="56" width="160" height="180" rx="12" class="f-info"/>
+          <text x="552" y="80" text-anchor="middle" class="f-txt-b">OS process: python</text>
+          <rect x="492" y="96" width="120" height="40" rx="8" class="f-box2"/>
+          <text x="552" y="121" text-anchor="middle" class="f-txt">forecast.py</text>
+          <text x="552" y="164" text-anchor="middle" class="f-txt-s">JSON over pipes</text>
+          <text x="552" y="182" text-anchor="middle" class="f-txt-s">or over HTTP</text>
+          <text x="552" y="216" text-anchor="middle" class="f-mut">own memory, own crash</text>
+          <line x1="250" y1="60" x2="466" y2="100" class="f-line-s f-dash" marker-end="url(#arr-s)"/>
+          <text x="360" y="62" text-anchor="middle" class="f-txt-s">child process / HTTP</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-2">Using several languages in one system is called <strong>polyglot programming</strong>. Good reasons:</p>
+        <ul class="step-list small">
+          <li><strong>Libraries:</strong> the best library for the job exists in another language (Python for data analysis, C for system and maths code).</li>
+          <li><strong>Team skills:</strong> Angkor Mart's data team writes Python; they should keep owning their forecast.</li>
+          <li><strong>Existing code:</strong> an old, tested C library is cheaper to call than to rewrite.</li>
+          <li><strong>Better fit:</strong> some languages make one job shorter or safer (Kotlin, SQL, a DSL in Chapter 13).</li>
+        </ul>
+        <div class="alert alert-warning small mb-2"><i class="bi bi-cash-coin"></i> <strong>Every boundary has a cost:</strong> a second toolchain, data conversion, new kinds of failure, harder debugging. Write the reason in an ADR.</div>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-octagon"></i> <strong>Beginner mistake:</strong> "C is faster, so let us write it in C." Measure first: in this chapter plain Java beats our C function for small arrays.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 2: KOTLIN -->
+<section class="slide dense" data-title="Kotlin in ten minutes" data-topic="Kotlin and Java together on the JVM">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Kotlin and Java</p>
+    <h2 class="mb-3">Kotlin in ten minutes, for Java programmers</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-kotlin">package edu.itc.salesreport.basics
+
+import java.math.BigDecimal
+
+// like a Java record: constructor, getters,
+// equals and toString are generated
+data class DailyTotal(val branch: String,
+                      val revenue: BigDecimal)
+
+fun label(branch: String, days: Int): String =
+    "Branch $branch: $days days"   // string template
+
+fun main() {
+    val branch = "PNH"     // val = final, type inferred
+    var days = 29          // var = can change
+    days = days + 1
+    println(label(branch, days))
+
+    val totals = listOf(
+        DailyTotal("PNH", BigDecimal("4210.50")),
+        DailyTotal("REP", BigDecimal("2988.00")))
+    val big = totals.filter { it.revenue &gt; BigDecimal("3000") }
+    println(big)
+
+    val note: String? = null   // ? means: may be null
+    println(note?.length ?: 0) // safe call, else 0
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">Branch PNH: 30 days
+[DailyTotal(branch=PNH, revenue=4210.50)]
+0</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Java</th><th>Kotlin</th></tr></thead>
+          <tbody>
+            <tr><td><code>final String b = "PNH";</code></td><td><code>val b = "PNH"</code></td></tr>
+            <tr><td><code>int days = 29;</code></td><td><code>var days = 29</code> (no <code>;</code>)</td></tr>
+            <tr><td><code>String label(String b, int d)</code></td><td><code>fun label(b: String, d: Int): String</code> (type after the name)</td></tr>
+            <tr><td><code>"Branch " + b</code></td><td><code>"Branch $b"</code></td></tr>
+            <tr><td><code>record DailyTotal(String branch, …)</code></td><td><code>data class DailyTotal(val branch: String, …)</code></td></tr>
+            <tr><td><code>new DailyTotal(…)</code></td><td><code>DailyTotal(…)</code> (no <code>new</code>)</td></tr>
+            <tr><td><code>t.revenue()</code></td><td><code>t.revenue</code> (a <strong>property</strong>)</td></tr>
+            <tr><td><code>list.stream().filter(t -&gt; …).toList()</code></td><td><code>list.filter { it.revenue &gt; x }</code> (<code>it</code> = the element)</td></tr>
+            <tr><td>any reference may be <code>null</code></td><td><code>String</code> is never null, <code>String?</code> may be null</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-2"><strong>Null safety</strong> is Kotlin's biggest gift: the compiler refuses <code>note.length</code> when <code>note</code> is a <code>String?</code>. You must write <code>note?.length</code> (null if <code>note</code> is null) and you may add a default with the <strong>Elvis operator</strong> <code>?:</code>.</p>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-octagon"></i> <strong>Beginner mistake:</strong> <code>val days = 29</code> then <code>days = 30</code>. The compiler stops with <code>'val' cannot be reassigned.</code> Use <code>var</code> only when the value really changes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="A Kotlin class used from Java">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Kotlin and Java</p>
+    <h2 class="mb-3">A Kotlin <code>ReportFormatter</code>, used from Java</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-kotlin">package edu.itc.salesreport.render
+
+import edu.itc.salesreport.model.BranchSummary
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.util.Locale
+
+class ReportFormatter(val currency: String) {
+
+    // 1234.5 -&gt; "1,234.50 USD"
+    fun money(amount: BigDecimal): String =
+        String.format(Locale.US, "%,.2f %s",
+                      amount, currency)
+
+    fun averageBasket(s: BranchSummary): BigDecimal {
+        if (s.receipts == 0L) {
+            return BigDecimal.ZERO.setScale(2)
+        }
+        val receipts = BigDecimal.valueOf(s.receipts)
+        return s.revenue.divide(receipts, 2,
+                                RoundingMode.HALF_UP)
+    }
+
+    fun formatBranch(s: BranchSummary): String {
+        val top = s.revenueByCategory.maxByOrNull { it.value }
+        val topText = if (top == null) "none"
+                      else "${top.key} (${money(top.value)})"
+        return """
+            |Branch ${s.branch}
+            |  revenue      ${money(s.revenue)}
+            |  receipts     ${s.receipts}
+            |  avg basket   ${money(averageBasket(s))}
+            |  top category $topText
+            """.trimMargin()
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">// Java, in another Maven module
+BranchSummary pnh = new BranchSummary("PNH",
+    new BigDecimal("15420.75"), new BigDecimal("310.20"),
+    402,
+    Map.of("Grocery", new BigDecimal("6120.40"),
+           "Beverages", new BigDecimal("4210.35"),
+           "Household", new BigDecimal("5090.00")),
+    List.of(), Map.of());
+
+// ReportFormatter is Kotlin: Java uses it as usual
+ReportFormatter formatter = new ReportFormatter("USD");
+System.out.println(formatter.formatBranch(pnh));
+System.out.println("currency = " + formatter.getCurrency());</code></pre>
+<pre class="mt-2"><code class="language-plaintext">Branch PNH
+  revenue      15,420.75 USD
+  receipts     402
+  avg basket   38.36 USD
+  top category Grocery (6,120.40 USD)
+currency = USD</code></pre>
+        <ul class="small mt-2 mb-0">
+          <li>Kotlin reads the Java record <code>BranchSummary</code> with property syntax: <code>s.revenue</code> calls <code>revenue()</code>.</li>
+          <li>Java sees the Kotlin property <code>val currency</code> as a getter: <code>getCurrency()</code>.</li>
+          <li><code>"""…""".trimMargin()</code> is a text block; <code>|</code> marks where each line starts.</li>
+          <li>Output from a real run (Kotlin 2.4.21, JDK 25).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="One bytecode: what Java sees">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Kotlin and Java</p>
+    <h2 class="mb-3">Two compilers, one bytecode: what Java really sees</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 280" role="img" aria-label="ReportFormatter.kt compiled by kotlinc and FormatDemo.java compiled by javac both become class files that run on one JVM together with kotlin-stdlib.jar">
+          <rect x="10" y="30" width="170" height="50" rx="8" class="f-suc"/>
+          <text x="95" y="60" text-anchor="middle" class="f-txt">ReportFormatter.kt</text>
+          <rect x="10" y="130" width="170" height="50" rx="8" class="f-pri"/>
+          <text x="95" y="160" text-anchor="middle" class="f-txt">FormatDemo.java</text>
+          <rect x="220" y="30" width="100" height="50" rx="8" class="f-box2"/>
+          <text x="270" y="60" text-anchor="middle" class="f-txt-b">kotlinc</text>
+          <rect x="220" y="130" width="100" height="50" rx="8" class="f-box2"/>
+          <text x="270" y="160" text-anchor="middle" class="f-txt-b">javac</text>
+          <line x1="180" y1="55" x2="216" y2="55" class="f-line" marker-end="url(#arr)"/>
+          <line x1="180" y1="155" x2="216" y2="155" class="f-line" marker-end="url(#arr)"/>
+          <rect x="360" y="30" width="120" height="150" rx="10" class="f-info"/>
+          <text x="420" y="92" text-anchor="middle" class="f-txt-b">.class files</text>
+          <text x="420" y="112" text-anchor="middle" class="f-txt-s">same format</text>
+          <line x1="320" y1="55" x2="356" y2="70" class="f-line" marker-end="url(#arr)"/>
+          <line x1="320" y1="155" x2="356" y2="140" class="f-line" marker-end="url(#arr)"/>
+          <rect x="520" y="30" width="110" height="150" rx="10" class="f-box2"/>
+          <text x="575" y="90" text-anchor="middle" class="f-txt-b">one JVM</text>
+          <text x="575" y="110" text-anchor="middle" class="f-txt-s">plain calls</text>
+          <line x1="480" y1="105" x2="516" y2="105" class="f-line-p" marker-end="url(#arr-p)"/>
+          <rect x="360" y="212" width="270" height="48" rx="8" class="f-warn"/>
+          <text x="495" y="234" text-anchor="middle" class="f-txt-b">kotlin-stdlib-2.4.21.jar</text>
+          <text x="495" y="251" text-anchor="middle" class="f-mut">must be on the classpath at run time</text>
+          <line x1="575" y1="212" x2="575" y2="184" class="f-line" marker-end="url(#arr)"/>
+          <text x="165" y="240" text-anchor="middle" class="f-mut">no data conversion, no second process:</text>
+          <text x="165" y="258" text-anchor="middle" class="f-mut">the cheapest language boundary</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">$ javap -cp report-format/target/classes \
+    edu.itc.salesreport.render.ReportFormatter
+public final class ...render.ReportFormatter {
+  public ...ReportFormatter(java.lang.String);
+  public final java.lang.String getCurrency();
+  public final java.lang.String money(java.math.BigDecimal);
+  public final java.math.BigDecimal averageBasket(...);
+  public final java.lang.String formatBranch(...);
+}</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-2">
+          <thead class="table-active"><tr><th>Kotlin</th><th>Java sees</th></tr></thead>
+          <tbody>
+            <tr><td><code>val currency</code></td><td><code>getCurrency()</code> (a <code>var</code> also gets a setter)</td></tr>
+            <tr><td><code>class</code> (not <code>open</code>)</td><td>a <code>final</code> class: Java cannot extend it</td></tr>
+            <tr><td>non-null parameter <code>s: BranchSummary</code></td><td>a check on entry: <code>null</code> throws an exception</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-octagon"></i> <strong>Beginner mistakes:</strong> (1) running without <code>kotlin-stdlib</code> gives <code>NoClassDefFoundError: kotlin/jvm/internal/Intrinsics</code>. (2) Java passing <code>null</code> gives <code>NullPointerException: Parameter specified as non-null is null: method …formatBranch, parameter s</code>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 3: PYTHON CHILD PROCESS -->
+<section class="slide dense" data-title="A Python forecast as a child process" data-topic="Calling a Python script from Java as a child process">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Python as a child process</p>
+    <h2 class="mb-3">The data team's forecast: JSON in on stdin, JSON out on stdout</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 460 300" role="img" aria-label="The Java process writes a JSON request to the stdin of the Python child process, reads the JSON reply from stdout, error text from stderr and finally the exit code">
+          <rect x="4" y="10" width="112" height="280" rx="12" class="f-pri"/>
+          <text x="60" y="38" text-anchor="middle" class="f-txt-b">java</text>
+          <text x="60" y="58" text-anchor="middle" class="f-txt-s">Python-</text>
+          <text x="60" y="72" text-anchor="middle" class="f-txt-s">Forecaster</text>
+          <rect x="344" y="10" width="112" height="280" rx="12" class="f-info"/>
+          <text x="400" y="38" text-anchor="middle" class="f-txt-b">python</text>
+          <text x="400" y="58" text-anchor="middle" class="f-txt-s">forecast.py</text>
+          <line x1="116" y1="115" x2="340" y2="115" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="230" y="98" text-anchor="middle" class="f-txt">1 · stdin: request JSON</text>
+          <text x="230" y="110" text-anchor="middle" class="f-mut">then Java closes stdin</text>
+          <line x1="344" y1="170" x2="120" y2="170" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="230" y="162" text-anchor="middle" class="f-txt">2 · stdout: reply JSON</text>
+          <line x1="344" y1="222" x2="120" y2="222" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="230" y="214" text-anchor="middle" class="f-txt">stderr: error text</text>
+          <line x1="344" y1="272" x2="120" y2="272" class="f-line" marker-end="url(#arr)"/>
+          <text x="230" y="264" text-anchor="middle" class="f-txt">3 · exit code: 0 ok, 2 bad</text>
+        </svg>
+        <ul class="small mt-2 mb-2">
+          <li>The <strong>contract</strong> between the two programs is the JSON format and the exit code. Neither side knows the other's language.</li>
+          <li>The forecast is a <strong>linear trend</strong>: the straight line that fits the past days best (least squares), extended by <code>horizon</code> days.</li>
+          <li>Try it alone first: <code>python python/forecast.py &lt; request-pnh.json</code></li>
+        </ul>
+<pre><code class="language-plaintext">{"branch": "PNH", "slope": 83.84, "forecast":
+ [{"date": "2026-09-15", "revenue": 5340.52}, ...]}</code></pre>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-python">"""Forecast daily revenue with a straight line (linear trend).
+Reads ONE JSON request from stdin, writes ONE JSON reply to stdout.
+Exit code 0 = success, 2 = bad request (message on stderr)."""
+import json
+import sys
+from datetime import date, timedelta
+
+
+def linear_trend(values):
+    """Least squares line y = a + b * x for x = 0, 1, 2, ..."""
+    n = len(values)
+    if n &lt; 2:
+        raise ValueError("need at least 2 days of revenue")
+    mean_x = (n - 1) / 2
+    mean_y = sum(values) / n
+    sxx = sum((x - mean_x) ** 2 for x in range(n))
+    sxy = sum((x - mean_x) * (y - mean_y) for x, y in enumerate(values))
+    b = sxy / sxx
+    return mean_y - b * mean_x, b
+
+
+def forecast(request):
+    days = request["daily"]
+    values = [float(d["revenue"]) for d in days]
+    a, b = linear_trend(values)
+    last = date.fromisoformat(days[-1]["date"])
+    n = len(values)
+    result = []
+    for k in range(1, request["horizon"] + 1):
+        day = last + timedelta(days=k)
+        revenue = round(a + b * (n - 1 + k), 2)
+        result.append({"date": day.isoformat(), "revenue": revenue})
+    return {"branch": request["branch"], "slope": round(b, 2),
+            "forecast": result}
+
+
+if __name__ == "__main__":
+    try:
+        reply = forecast(json.load(sys.stdin))
+    except (KeyError, ValueError) as error:
+        print("forecast.py: bad request:", error, file=sys.stderr)
+        sys.exit(2)
+    json.dump(reply, sys.stdout)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="The Java side: ProcessBuilder and JSON">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Python as a child process</p>
+    <h2 class="mb-3">The Java side: start, write, wait, check, read</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">// records: DailyRevenue(LocalDate date, BigDecimal revenue)
+//          ForecastRequest(String branch, int horizon,
+//                          List&lt;DailyRevenue&gt; daily)
+//          ForecastReply(String branch, double slope,
+//                        List&lt;DailyRevenue&gt; forecast)
+public ForecastReply forecast(ForecastRequest request)
+        throws IOException, InterruptedException {
+    ProcessBuilder builder = new ProcessBuilder(python, script.toString());
+    builder.redirectError(ProcessBuilder.Redirect.INHERIT);
+    Process process = builder.start();
+
+    // 1. send the request as JSON on stdin, then close stdin
+    try (Writer toPython = process.outputWriter(StandardCharsets.UTF_8)) {
+        toPython.write(json.writeValueAsString(request));
+    }
+    // 2. wait for Python to finish, but not forever
+    boolean finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS);
+    if (!finished) {
+        process.destroyForcibly();
+        throw new IOException("forecast.py timed out");
+    }
+    // 3. check the exit code: 0 means success
+    int exitCode = process.exitValue();
+    if (exitCode != 0) {
+        throw new IOException("forecast.py failed with exit code "
+            + exitCode);
+    }
+    // 4. read the reply (a few hundred bytes wait in the pipe)
+    try (InputStream fromPython = process.getInputStream()) {
+        String replyJson = new String(fromPython.readAllBytes(),
+                                      StandardCharsets.UTF_8);
+        return json.readValue(replyJson, ForecastReply.class);
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">$ mvn -q -pl integration exec:exec \
+    -Ddemo=edu.itc.salesreport.ipc.ForecastDemo
+PNH trend 83.84 USD per day (child process, 82 ms)
+2026-09-15  5340.52
+2026-09-16  5424.36
+2026-09-17  5508.20</code></pre>
+        <ul class="small mt-2 mb-2">
+          <li><code>json</code> is a Jackson 3 <code>JsonMapper</code> (Chapter 07). It turns the records into JSON and back; <code>LocalDate</code> becomes <code>"2026-09-15"</code>.</li>
+          <li><code>python</code> is <code>"python"</code> on Windows and <code>"python3"</code> on Linux and macOS.</li>
+          <li>Python sends <code>5508.2</code>; Java prints it with <code>setScale(2, HALF_UP)</code> as <code>5508.20</code>.</li>
+        </ul>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>What goes wrong</th><th>What Java sees</th></tr></thead>
+          <tbody>
+            <tr><td>Python not installed or wrong name</td><td><code>IOException: Cannot run program "python"</code></td></tr>
+            <tr><td>Bad request (empty <code>daily</code>)</td><td>exit code 2, message on stderr</td></tr>
+            <tr><td>Script hangs</td><td><code>waitFor</code> returns <code>false</code>: kill and throw</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-octagon"></i> <strong>Beginner mistake:</strong> forgetting to <strong>close stdin</strong>. <code>json.load</code> reads until the end of input, so Python waits forever and Java times out. The <code>try</code>-with-resources block closes it for you.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 4: SERVICES -->
+<section class="slide dense" data-title="The same Python code behind HTTP" data-topic="Language boundaries through services: HTTP and gRPC">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Boundaries through services</p>
+    <h2 class="mb-3">The same forecast behind a tiny HTTP service</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mermaid">
+sequenceDiagram
+  participant J as Java HttpForecaster
+  participant P as Python forecast_server.py
+  Note over P: started once, keeps running on port 8765
+  J->>P: POST /forecast (request JSON)
+  P->>P: forecast(request)
+  P-->>J: 200 OK (reply JSON)
+  J->>P: POST /forecast (empty daily list)
+  P-->>J: 400 Bad Request {"error": "..."}
+</pre>
+<pre class="mt-2"><code class="language-python">import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from forecast import forecast     # reuse the same function
+
+
+class ForecastHandler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        try:
+            request = json.loads(self.rfile.read(length))
+            reply, status = forecast(request), 200
+        except (KeyError, ValueError) as error:
+            reply, status = {"error": str(error)}, 400
+        body = json.dumps(reply).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">HttpClient client = HttpClient.newBuilder()
+    .version(HttpClient.Version.HTTP_1_1)
+    .connectTimeout(Duration.ofSeconds(2))
+    .build();
+
+HttpRequest httpRequest = HttpRequest.newBuilder(
+        URI.create("http://127.0.0.1:8765/forecast"))
+    .timeout(Duration.ofSeconds(5))
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString(
+        json.writeValueAsString(request)))
+    .build();
+HttpResponse&lt;String&gt; response = client.send(httpRequest,
+    HttpResponse.BodyHandlers.ofString());
+if (response.statusCode() != 200) {
+    throw new IOException("forecast service answered "
+        + response.statusCode() + ": " + response.body());
+}
+return json.readValue(response.body(), ForecastReply.class);</code></pre>
+<pre class="mt-2"><code class="language-plaintext"># terminal 1: start the service and leave it running
+$ python python/forecast_server.py
+forecast service on http://127.0.0.1:8765/forecast
+# terminal 2: run the Java client
+$ mvn -q -pl integration exec:exec \
+    -Ddemo=edu.itc.salesreport.ipc.HttpForecastDemo
+PNH trend 83.84 USD per day (HTTP, 90 ms)
+2026-09-15  5340.52  ...</code></pre>
+        <ul class="small mt-2 mb-0">
+          <li>Only the <strong>transport</strong> changed: the JSON and the Python function are the same as in Topic 3.</li>
+          <li><code>java.net.http.HttpClient</code> is in the JDK: no Spring needed. The Python side uses only the standard library.</li>
+          <li>The service starts <strong>once</strong>; each call no longer pays for starting Python. Other programs (and other languages) can call it too.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="gRPC: a typed contract for services">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Boundaries through services</p>
+    <h2 class="mb-3">gRPC: one <code>.proto</code> contract, code generated for each language</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 290" role="img" aria-label="The forecast.proto file is compiled by protoc into a Java client stub and a Python server stub; at run time the Java stub sends binary Protocol Buffers messages over HTTP/2 to the Python server">
+          <rect x="230" y="12" width="180" height="50" rx="10" class="f-warn"/>
+          <text x="320" y="36" text-anchor="middle" class="f-txt-b">forecast.proto</text>
+          <text x="320" y="53" text-anchor="middle" class="f-mut">the contract</text>
+          <rect x="250" y="92" width="140" height="40" rx="8" class="f-box2"/>
+          <text x="320" y="117" text-anchor="middle" class="f-txt-b">protoc</text>
+          <line x1="320" y1="62" x2="320" y2="88" class="f-line" marker-end="url(#arr)"/>
+          <rect x="20" y="160" width="230" height="56" rx="10" class="f-pri"/>
+          <text x="135" y="184" text-anchor="middle" class="f-txt-b">Java: ForecasterGrpc stub</text>
+          <text x="135" y="202" text-anchor="middle" class="f-mut">generated classes + your client</text>
+          <rect x="390" y="160" width="230" height="56" rx="10" class="f-info"/>
+          <text x="505" y="184" text-anchor="middle" class="f-txt-b">Python: forecast_pb2_grpc</text>
+          <text x="505" y="202" text-anchor="middle" class="f-mut">generated module + your server</text>
+          <line x1="280" y1="132" x2="180" y2="156" class="f-line" marker-end="url(#arr)"/>
+          <line x1="360" y1="132" x2="460" y2="156" class="f-line" marker-end="url(#arr)"/>
+          <text x="214" y="128" text-anchor="end" class="f-txt-s">--java_out</text>
+          <text x="426" y="128" text-anchor="start" class="f-txt-s">--python_out</text>
+          <line x1="250" y1="250" x2="386" y2="250" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="390" y1="270" x2="254" y2="270" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="320" y="242" text-anchor="middle" class="f-txt-s">ForecastRequest (binary)</text>
+          <text x="320" y="286" text-anchor="middle" class="f-txt-s">ForecastReply (binary)</text>
+          <text x="135" y="262" text-anchor="middle" class="f-mut">HTTP/2 client</text>
+          <text x="505" y="262" text-anchor="middle" class="f-mut">server on a port</text>
+        </svg>
+        <table class="table table-sm table-bordered small mt-2 mb-0">
+          <thead class="table-active"><tr><th></th><th>HTTP + JSON (our lab)</th><th>gRPC</th></tr></thead>
+          <tbody>
+            <tr><td>Contract</td><td>written in a README or an OpenAPI file</td><td>the <code>.proto</code> file, checked by the compiler</td></tr>
+            <tr><td>Data on the wire</td><td>text, easy to read and to test with <code>curl</code></td><td>binary Protocol Buffers, smaller and faster to parse</td></tr>
+            <tr><td>Code you write</td><td>build requests, parse JSON by hand</td><td>call a generated method: <code>stub.forecast(request)</code></td></tr>
+            <tr><td>Good for</td><td>simple services, browsers, public APIs</td><td>many internal calls between services</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-protobuf">syntax = "proto3";
+
+package angkormart.forecast;
+
+option java_package = "edu.itc.salesreport.ipc.grpc";
+option java_multiple_files = true;
+
+service Forecaster {
+  rpc Forecast (ForecastRequest) returns (ForecastReply);
+}
+
+message DailyRevenue {
+  string date = 1;          // "2026-09-01"
+  int64 revenue_cents = 2;  // 4210.50 USD = 421050
+}
+
+message ForecastRequest {
+  string branch = 1;        // PNH, REP or BTB
+  int32 horizon = 2;        // days to forecast
+  repeated DailyRevenue daily = 3;
+}
+
+message ForecastReply {
+  string branch = 1;
+  repeated DailyRevenue forecast = 2;
+}</code></pre>
+        <p class="small mt-2 mb-1"><strong>gRPC</strong> (Google Remote Procedure Call) lets a program call a function in another program as if it were local. The numbers (<code>= 1</code>, <code>= 2</code>) identify each field on the wire: never reuse a number.</p>
+        <p class="small text-secondary mb-0">Shown for reading only: the lab uses HTTP + JSON, and this file was not compiled with <code>protoc</code> for this deck.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 5: DATA EXCHANGE -->
+<section class="slide dense" data-title="JSON, CSV and Protocol Buffers" data-topic="Exchanging data between languages: JSON, CSV and Protocol Buffers">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Exchanging data</p>
+    <h2 class="mb-3">The same two days of revenue in three formats</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 130" role="img" aria-label="A Java record is serialized to text or bytes, sent across the boundary, and deserialized into a Python dictionary">
+          <rect x="10" y="30" width="160" height="60" rx="10" class="f-pri"/>
+          <text x="90" y="56" text-anchor="middle" class="f-txt-b">Java record</text>
+          <text x="90" y="74" text-anchor="middle" class="f-mut">DailyRevenue</text>
+          <rect x="240" y="30" width="160" height="60" rx="10" class="f-warn"/>
+          <text x="320" y="56" text-anchor="middle" class="f-txt-b">text or bytes</text>
+          <text x="320" y="74" text-anchor="middle" class="f-mut">JSON · CSV · protobuf</text>
+          <rect x="470" y="30" width="160" height="60" rx="10" class="f-info"/>
+          <text x="550" y="56" text-anchor="middle" class="f-txt-b">Python dict</text>
+          <text x="550" y="74" text-anchor="middle" class="f-mut">{"date": …}</text>
+          <line x1="170" y1="60" x2="236" y2="60" class="f-line" marker-end="url(#arr)"/>
+          <line x1="400" y1="60" x2="466" y2="60" class="f-line" marker-end="url(#arr)"/>
+          <text x="204" y="112" text-anchor="middle" class="f-txt-s">serialize</text>
+          <text x="434" y="112" text-anchor="middle" class="f-txt-s">deserialize</text>
+        </svg>
+        <div class="row g-2 mt-1">
+          <div class="col-6">
+<pre><code class="language-json">[{"date": "2026-09-01",
+  "revenue": "4210.50"},
+ {"date": "2026-09-02",
+  "revenue": "3988.00"}]</code></pre>
+          </div>
+          <div class="col-6">
+<pre><code class="language-plaintext">date,revenue
+2026-09-01,4210.50
+2026-09-02,3988.00</code></pre>
+<pre class="mt-2"><code class="language-plaintext"># protobuf, shown as text
+daily { date: "2026-09-01"
+        revenue_cents: 421050 }</code></pre>
+          </div>
+        </div>
+        <table class="table table-sm table-bordered small mt-2 mb-0">
+          <thead class="table-active"><tr><th></th><th>JSON</th><th>CSV</th><th>Protocol Buffers</th></tr></thead>
+          <tbody>
+            <tr><td>Shape</td><td>nested objects and lists</td><td>one flat table</td><td>nested messages</td></tr>
+            <tr><td>Readable by people</td><td>yes</td><td>yes, opens in Excel</td><td>no, binary</td></tr>
+            <tr><td>Schema</td><td>optional</td><td>only the header row</td><td>required <code>.proto</code></td></tr>
+            <tr><td>Java / Python</td><td>Jackson / <code>json</code></td><td>split lines / <code>csv</code></td><td>generated classes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <h6 class="fw-semibold">Money needs care at every boundary</h6>
+<pre><code class="language-python">&gt;&gt;&gt; 0.1 + 0.2          # Python float
+0.30000000000000004</code></pre>
+<pre class="mt-2"><code class="language-java">System.out.println(0.1 + 0.2);
+// 0.30000000000000004
+System.out.println(new BigDecimal("0.10")
+    .add(new BigDecimal("0.20")));
+// 0.30</code></pre>
+        <ul class="small mt-2 mb-2">
+          <li>A <code>double</code> or a Python <code>float</code> cannot store most decimal amounts exactly.</li>
+          <li>For <strong>exact</strong> money, send a <strong>string</strong> (<code>"4210.50"</code>) or whole <strong>cents</strong> (<code>421050</code>), and say so in the contract.</li>
+          <li>Our forecast is an <strong>estimate</strong>, so Python may compute with floats; Java rounds the result back with <code>setScale(2, RoundingMode.HALF_UP)</code>.</li>
+          <li>Dates travel as ISO text <code>"2026-09-01"</code>: every language can parse it.</li>
+        </ul>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-octagon"></i> <strong>Beginner mistake:</strong> the two sides use different field names (<code>"revenue"</code> in Java, <code>"amount"</code> in Python). Write one example request and reply as files and test both sides against them.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 6: FFM -->
+<section class="slide" data-title="Native code and the FFM API" data-topic="Calling C code with the Foreign Function and Memory API">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Foreign Function and Memory API</p>
+    <h2 class="mb-3">Calling C from Java: the idea and five new types</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Java side: SymbolLookup finds a C function, FunctionDescriptor describes it, Linker makes a MethodHandle; an Arena gives native memory as MemorySegment; the handle calls the C function in the shared library">
+          <text x="150" y="20" text-anchor="middle" class="f-txt-b">Java side (JVM heap, GC)</text>
+          <text x="500" y="20" text-anchor="middle" class="f-txt-b">native side (no GC)</text>
+          <line x1="320" y1="30" x2="320" y2="292" class="f-line f-dash"/>
+          <rect x="10" y="34" width="280" height="44" rx="8" class="f-pri"/>
+          <text x="150" y="54" text-anchor="middle" class="f-txt-b">1 · SymbolLookup</text>
+          <text x="150" y="70" text-anchor="middle" class="f-mut">find("strlen") gives the address</text>
+          <rect x="10" y="92" width="280" height="44" rx="8" class="f-pri"/>
+          <text x="150" y="112" text-anchor="middle" class="f-txt-b">2 · FunctionDescriptor</text>
+          <text x="150" y="128" text-anchor="middle" class="f-mut">the C signature: return type, parameters</text>
+          <rect x="10" y="150" width="280" height="44" rx="8" class="f-pri"/>
+          <text x="150" y="170" text-anchor="middle" class="f-txt-b">3 · Linker → MethodHandle</text>
+          <text x="150" y="186" text-anchor="middle" class="f-mut">a Java object that calls the C function</text>
+          <rect x="10" y="208" width="280" height="44" rx="8" class="f-suc"/>
+          <text x="150" y="228" text-anchor="middle" class="f-txt-b">4 · Arena → MemorySegment</text>
+          <text x="150" y="244" text-anchor="middle" class="f-mut">native memory with a size and a lifetime</text>
+          <rect x="350" y="40" width="280" height="110" rx="10" class="f-dan"/>
+          <text x="490" y="64" text-anchor="middle" class="f-txt-b">shared library</text>
+          <text x="490" y="86" text-anchor="middle" class="f-txt-s">C library: strlen, ...</text>
+          <text x="490" y="104" text-anchor="middle" class="f-txt-s">our stats.dll / libstats.so:</text>
+          <text x="490" y="122" text-anchor="middle" class="f-txt-s">stats_mean, stats_stddev</text>
+          <rect x="350" y="190" width="280" height="62" rx="10" class="f-warn"/>
+          <text x="490" y="214" text-anchor="middle" class="f-txt-b">native memory</text>
+          <text x="490" y="234" text-anchor="middle" class="f-mut">"Angkor Mart\0" · double[14]</text>
+          <line x1="346" y1="70" x2="294" y2="56" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="290" y1="172" x2="346" y2="130" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="300" y="146" text-anchor="end" class="f-txt-s">invokeExact</text>
+          <line x1="290" y1="230" x2="346" y2="222" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="160" y="282" text-anchor="middle" class="f-mut">try (Arena arena = Arena.ofConfined()) { … }</text>
+          <text x="490" y="282" text-anchor="middle" class="f-mut">freed when the arena closes</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Native code</strong> runs directly on the CPU, outside the JVM. It is fast, but there is no garbage collector and no array bounds check.</li>
+          <li>The <strong>FFM API</strong> (package <code>java.lang.foreign</code>, JEP 454, final since JDK 22) lets Java call a C function in a shared library <strong>without writing any C glue code</strong>.</li>
+          <li>We go in three steps: <strong>1</strong> call <code>strlen</code> from the C standard library, <strong>2</strong> write a tiny <code>stats.c</code>, <strong>3</strong> call it from Java.</li>
+        </ul>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>OS</th><th>Our library file</th><th>C standard library</th></tr></thead>
+          <tbody>
+            <tr><td>Windows</td><td><code>stats.dll</code></td><td><code>ucrtbase.dll</code> / <code>msvcrt.dll</code></td></tr>
+            <tr><td>Linux</td><td><code>libstats.so</code></td><td><code>libc.so.6</code></td></tr>
+            <tr><td>macOS</td><td><code>libstats.dylib</code></td><td><code>libSystem.dylib</code></td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-shield-exclamation"></i> Calling native code is <strong>restricted</strong>: a wrong signature can crash the whole JVM. JDK 25 prints a warning unless you run <code>java --enable-native-access=ALL-UNNAMED</code>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Step 1: call strlen from the C library">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · FFM step 1</p>
+    <h2 class="mb-3">Step 1: call <code>strlen</code> from the C standard library</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">import java.lang.foreign.*;
+import java.lang.invoke.MethodHandle;
+
+public class StrlenDemo {
+    public static void main(String[] args) throws Throwable {
+        // 1. find the C function in the C standard library
+        Linker linker = Linker.nativeLinker();
+        SymbolLookup stdlib = linker.defaultLookup();
+        MemorySegment strlenAddress = stdlib.find("strlen").orElseThrow();
+
+        // 2. describe its C signature: size_t strlen(const char *s)
+        FunctionDescriptor signature = FunctionDescriptor.of(
+            ValueLayout.JAVA_LONG,    // return value: size_t
+            ValueLayout.ADDRESS);     // parameter: a pointer
+
+        // 3. get a Java handle that calls the C function
+        MethodHandle strlen = linker.downcallHandle(strlenAddress, signature);
+
+        // 4. copy a Java String into native memory and call C
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment text = arena.allocateFrom("Angkor Mart");
+            long length = (long) strlen.invokeExact(text);
+            System.out.println("strlen(\"Angkor Mart\") = " + length);
+        } // here the arena frees the native memory
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">$ java -cp target/classes ...ffm.StrlenDemo
+WARNING: A restricted method in
+  java.lang.foreign.Linker has been called
+WARNING: java.lang.foreign.Linker::downcallHandle
+  has been called by ...ffm.StrlenDemo in an
+  unnamed module
+WARNING: Use --enable-native-access=ALL-UNNAMED
+  to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a
+  future release unless native access is enabled
+
+strlen("Angkor Mart") = 11
+
+$ java --enable-native-access=ALL-UNNAMED \
+    -cp target/classes ...ffm.StrlenDemo
+strlen("Angkor Mart") = 11</code></pre>
+        <ul class="small mt-2 mb-2">
+          <li><code>defaultLookup()</code> finds the C standard library on every OS: tested here on Windows 11, where <code>strlen</code> comes from the C runtime DLL. The same code runs on Linux and macOS.</li>
+          <li><code>size_t</code> is 64 bits on a 64-bit OS, so it maps to <code>JAVA_LONG</code>; any C pointer is an <code>ADDRESS</code>.</li>
+          <li><code>allocateFrom(String)</code> writes the text as UTF-8 bytes plus the final <code>\0</code> that C expects.</li>
+        </ul>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-octagon"></i> <strong>Beginner mistake:</strong> <code>int n = (int) strlen.invokeExact(text);</code> fails with <code>WrongMethodTypeException: handle's method type (MemorySegment)long but found (MemorySegment)int</code>. <code>invokeExact</code> needs the exact types of the descriptor.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Step 2: our own C library">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · FFM step 2</p>
+    <h2 class="mb-3">Step 2: a tiny C statistics library, <code>stats.c</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-c">/* stats.c: mean and standard deviation of doubles. */
+#include &lt;math.h&gt;
+#include &lt;stddef.h&gt;
+
+/* Windows DLLs must export functions explicitly */
+#ifdef _WIN32
+#define EXPORT __declspec(dllexport)
+#else
+#define EXPORT
+#endif
+
+EXPORT double stats_mean(const double *values, size_t n) {
+    if (n == 0) {
+        return 0.0;
+    }
+    double sum = 0.0;
+    for (size_t i = 0; i &lt; n; i++) {
+        sum += values[i];
+    }
+    return sum / (double) n;
+}
+
+/* population standard deviation: divide by n */
+EXPORT double stats_stddev(const double *values, size_t n) {
+    if (n == 0) {
+        return 0.0;
+    }
+    double mean = stats_mean(values, n);
+    double squares = 0.0;
+    for (size_t i = 0; i &lt; n; i++) {
+        double diff = values[i] - mean;
+        squares += diff * diff;
+    }
+    return sqrt(squares / (double) n);
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <p class="small mb-2">Build it into a <strong>shared library</strong> in the <code>native/</code> folder. The command depends on the OS:</p>
+<pre><code class="language-bash"># Windows, "x64 Native Tools Command Prompt for VS"
+cl /nologo /O2 /LD stats.c /Fe:stats.dll
+
+# Windows with MinGW-w64 gcc
+gcc -O2 -shared -o stats.dll stats.c
+
+# Linux
+gcc -O2 -shared -fPIC -o libstats.so stats.c -lm
+
+# macOS (Xcode command line tools)
+clang -O2 -shared -o libstats.dylib stats.c</code></pre>
+        <p class="small mt-2 mb-2">Check that the two functions are <strong>exported</strong> (visible from outside the file):</p>
+<pre><code class="language-plaintext">&gt; dumpbin /exports stats.dll        (Windows, MSVC)
+    ordinal hint RVA      name
+          1    0 00001000 stats_mean
+          2    1 00001080 stats_stddev
+
+$ nm -D libstats.so | grep stats     (Linux)</code></pre>
+        <ul class="small mt-2 mb-2">
+          <li>A 64-bit JVM can only load a <strong>64-bit</strong> library: use the x64 compiler.</li>
+          <li><code>-lm</code> links the maths library for <code>sqrt</code> on Linux.</li>
+        </ul>
+        <div class="alert alert-secondary small mb-0">Tested on the author's Windows 11 PC with MSVC 14.51 (<code>cl</code>). <code>gcc</code> and <code>clang</code> were not installed there, so the gcc and clang lines were not run; they are the standard commands for those compilers.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Step 3: Java calls stats.c">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · FFM step 3</p>
+    <h2 class="mb-3">Step 3: Java calls <code>stats_mean</code> and <code>stats_stddev</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">public class NativeStats implements Stats, AutoCloseable {
+    private final Arena libraryArena = Arena.ofShared();
+    private final MethodHandle mean;
+    private final MethodHandle stddev;
+
+    public NativeStats(Path library) {
+        Linker linker = Linker.nativeLinker();
+        SymbolLookup stats = SymbolLookup.libraryLookup(library, libraryArena);
+        // C: double f(const double *values, size_t n)
+        FunctionDescriptor signature =
+            FunctionDescriptor.of(JAVA_DOUBLE, ADDRESS, JAVA_LONG);
+        mean = linker.downcallHandle(
+            stats.find("stats_mean").orElseThrow(), signature);
+        stddev = linker.downcallHandle(
+            stats.find("stats_stddev").orElseThrow(), signature);
+    }
+
+    /** native/stats.dll, native/libstats.so or native/libstats.dylib */
+    public static Path defaultLibrary() {
+        return Path.of("native", System.mapLibraryName("stats"));
+    }
+
+    @Override public double mean(double[] values) {
+        return call(mean, values);
+    }
+    // stddev(...) is the same with the stddev handle
+
+    private static double call(MethodHandle function, double[] values) {
+        // copy the Java array into native memory, call C, free the memory
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment array = arena.allocateFrom(JAVA_DOUBLE, values);
+            return (double) function.invokeExact(array, (long) values.length);
+        } catch (Throwable e) {
+            throw new IllegalStateException("native stats call failed", e);
+        }
+    }
+
+    @Override public void close() {
+        libraryArena.close();   // unloads the library
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">$ java --enable-native-access=ALL-UNNAMED \
+    -cp target/classes ...ffm.StatsDemo
+C    mean=4711.72 sd=353.55
+Java mean=4711.72 sd=353.55</code></pre>
+        <ul class="small mt-2 mb-2">
+          <li><code>Stats</code> is a small Java interface with two implementations: <code>NativeStats</code> (C) and <code>JavaStats</code> (plain Java). The Java one is the <strong>fallback</strong> and the <strong>test oracle</strong>.</li>
+          <li><code>System.mapLibraryName("stats")</code> gives the right file name for the OS: <code>stats.dll</code>, <code>libstats.so</code> or <code>libstats.dylib</code>.</li>
+          <li>Each call copies the <code>double[]</code> into native memory, because C cannot read the Java heap.</li>
+        </ul>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Mistake</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td>library not built, or wrong folder</td><td><code>IllegalArgumentException: Cannot open library: native\stats.dll</code></td></tr>
+            <tr><td><code>EXPORT</code> missing on Windows</td><td><code>find(...)</code> is empty: <code>NoSuchElementException: No value present</code></td></tr>
+            <tr><td>using a segment after its arena closed</td><td><code>IllegalStateException: Already closed</code></td></tr>
+            <tr><td>wrong descriptor, for example <code>JAVA_INT</code> for <code>size_t</code></td><td>no exception: <strong>wrong results or a JVM crash</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 7: JNI -->
+<section class="slide dense" data-title="JNI and why FFM replaces it" data-topic="JNI and why FFM replaces it for new code">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · JNI</p>
+    <h2 class="mb-3">JNI, the old way: C glue code for every Java <code>native</code> method</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="JNI needs five steps: a native method, javac -h to generate a C header, hand-written C glue, a platform C build, and System.loadLibrary; FFM needs only Java code that calls the unchanged C library">
+          <text x="150" y="20" text-anchor="middle" class="f-txt-b">JNI (since 1997)</text>
+          <text x="490" y="20" text-anchor="middle" class="f-txt-b">FFM (since JDK 22)</text>
+          <rect x="20" y="32" width="260" height="38" rx="8" class="f-pri"/><text x="150" y="56" text-anchor="middle" class="f-txt">native double mean(double[] v);</text>
+          <rect x="20" y="86" width="260" height="38" rx="8" class="f-box2"/><text x="150" y="110" text-anchor="middle" class="f-txt">javac -h: generate a C header</text>
+          <rect x="20" y="140" width="260" height="38" rx="8" class="f-dan"/><text x="150" y="164" text-anchor="middle" class="f-txt">write C glue with JNIEnv*</text>
+          <rect x="20" y="194" width="260" height="38" rx="8" class="f-box2"/><text x="150" y="218" text-anchor="middle" class="f-txt">compile glue + stats.c per OS</text>
+          <rect x="20" y="248" width="260" height="38" rx="8" class="f-pri"/><text x="150" y="272" text-anchor="middle" class="f-txt">System.loadLibrary("jnistats")</text>
+          <line x1="150" y1="70" x2="150" y2="82" class="f-line" marker-end="url(#arr)"/>
+          <line x1="150" y1="124" x2="150" y2="136" class="f-line" marker-end="url(#arr)"/>
+          <line x1="150" y1="178" x2="150" y2="190" class="f-line" marker-end="url(#arr)"/>
+          <line x1="150" y1="232" x2="150" y2="244" class="f-line" marker-end="url(#arr)"/>
+          <rect x="360" y="32" width="260" height="38" rx="8" class="f-pri"/><text x="490" y="56" text-anchor="middle" class="f-txt">Linker + FunctionDescriptor</text>
+          <rect x="360" y="140" width="260" height="38" rx="8" class="f-suc"/><text x="490" y="164" text-anchor="middle" class="f-txt">no C glue code</text>
+          <rect x="360" y="248" width="260" height="38" rx="8" class="f-pri"/><text x="490" y="272" text-anchor="middle" class="f-txt">libraryLookup(path, arena)</text>
+          <line x1="490" y1="70" x2="490" y2="136" class="f-line" marker-end="url(#arr)"/>
+          <line x1="490" y1="178" x2="490" y2="244" class="f-line" marker-end="url(#arr)"/>
+        </svg>
+        <p class="small mt-2 mb-1"><strong>JNI</strong> (Java Native Interface) links a Java method marked <code>native</code> to a C function with a special name: <code>Java_&lt;package&gt;_&lt;class&gt;_&lt;method&gt;</code>. Many old libraries still use it, so you will meet it.</p>
+        <p class="small mb-0">Both versions call the same, unchanged <code>stats.c</code>. Both were compiled with MSVC and run for this slide: the JNI program prints <code>4206.416666666667</code>.</p>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-java">public class JniStats {
+    static {
+        System.loadLibrary("jnistats");  // jnistats.dll / libjnistats.so
+    }
+
+    public static native double mean(double[] values);  // no body: C
+}</code></pre>
+<pre class="mt-2"><code class="language-c">#include &lt;jni.h&gt;
+#include "edu_itc_salesreport_jni_JniStats.h"  /* made by javac -h */
+
+double stats_mean(const double *values, size_t n);   /* from stats.c */
+
+/* the name must match the Java package, class and method exactly */
+JNIEXPORT jdouble JNICALL Java_edu_itc_salesreport_jni_JniStats_mean(
+        JNIEnv *env, jclass cls, jdoubleArray array) {
+    jsize n = (*env)-&gt;GetArrayLength(env, array);
+    jdouble *values = (*env)-&gt;GetDoubleArrayElements(env, array, NULL);
+    double result = stats_mean(values, (size_t) n);
+    /* give the array back to the JVM, or memory leaks */
+    (*env)-&gt;ReleaseDoubleArrayElements(env, array, values, JNI_ABORT);
+    return result;
+}</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-0">
+          <thead class="table-active"><tr><th></th><th>JNI</th><th>FFM</th></tr></thead>
+          <tbody>
+            <tr><td>Code you write</td><td>Java <strong>and</strong> C glue for every method</td><td>Java only</td></tr>
+            <tr><td>Build</td><td>C compiler with the JDK headers, on every OS</td><td>nothing extra for an existing library</td></tr>
+            <tr><td>Memory</td><td>manual <code>Get…</code> / <code>Release…</code>, easy to leak</td><td><code>Arena</code> frees it, bounds are checked</td></tr>
+            <tr><td>Use for</td><td>maintaining old JNI libraries</td><td>all <strong>new</strong> native code</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 8: GRAALVM -->
+<section class="slide dense" data-title="GraalVM polyglot" data-topic="GraalVM polyglot: JavaScript and Python inside Java">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · GraalVM polyglot</p>
+    <h2 class="mb-3">GraalVM polyglot: JavaScript and Python <em>inside</em> the JVM</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="One JVM process: the Java host creates a polyglot Context; inside it the GraalJS and GraalPy engines run guest code; values pass back as Value objects">
+          <rect x="10" y="10" width="620" height="280" rx="12" class="f-box"/>
+          <text x="24" y="32" class="f-txt-b">one JVM process, one heap</text>
+          <rect x="30" y="56" width="190" height="150" rx="10" class="f-pri"/>
+          <text x="125" y="82" text-anchor="middle" class="f-txt-b">Java host</text>
+          <text x="125" y="108" text-anchor="middle" class="f-txt-s">Context.create("js")</text>
+          <text x="125" y="128" text-anchor="middle" class="f-txt-s">context.eval("js", code)</text>
+          <text x="125" y="148" text-anchor="middle" class="f-txt-s">rule.execute(args)</text>
+          <text x="125" y="176" text-anchor="middle" class="f-mut">closes the Context</text>
+          <rect x="270" y="56" width="340" height="150" rx="10" class="f-box2"/>
+          <text x="440" y="78" text-anchor="middle" class="f-txt-b">Context (guest languages)</text>
+          <rect x="290" y="94" width="145" height="92" rx="8" class="f-warn"/>
+          <text x="362" y="120" text-anchor="middle" class="f-txt-b">GraalJS</text>
+          <text x="362" y="142" text-anchor="middle" class="f-txt-s">anomaly rule</text>
+          <text x="362" y="160" text-anchor="middle" class="f-mut">JavaScript</text>
+          <rect x="448" y="94" width="145" height="92" rx="8" class="f-info"/>
+          <text x="520" y="120" text-anchor="middle" class="f-txt-b">GraalPy</text>
+          <text x="520" y="142" text-anchor="middle" class="f-txt-s">forecast.py</text>
+          <text x="520" y="160" text-anchor="middle" class="f-mut">Python (lab challenge)</text>
+          <line x1="220" y1="110" x2="266" y2="110" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="266" y1="160" x2="224" y2="160" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="244" y="186" text-anchor="middle" class="f-txt-s">Value</text>
+          <rect x="30" y="226" width="580" height="48" rx="8" class="f-box2"/>
+          <text x="320" y="248" text-anchor="middle" class="f-txt-b">Truffle: language engines written in Java, shipped as Maven jars</text>
+          <text x="320" y="265" text-anchor="middle" class="f-mut">on a normal JDK they run in interpreter mode (slower, but correct)</text>
+        </svg>
+        <ul class="small mt-2 mb-0">
+          <li>A <strong>Context</strong> holds the guest languages; a <strong>Value</strong> is a guest object seen from Java (a function, a number, a list).</li>
+          <li>No second process and no JSON: the data stays in the same memory.</li>
+          <li>The languages come as normal Maven dependencies: <code>org.graalvm.polyglot:polyglot</code> plus <code>js-community</code> or <code>python-community</code> (version 25.0.5, type <code>pom</code>).</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-java">import org.graalvm.polyglot.Context;
+import org.graalvm.polyglot.Value;
+
+public class JsRuleDemo {
+    public static void main(String[] args) {
+        try (Context context = Context.create("js")) {
+            // an analyst writes the rule in JavaScript
+            Value rule = context.eval("js",
+                "(revenue, mean, sd) =&gt; Math.abs(revenue - mean) &gt; 3 * sd");
+            // Java calls it like a function
+            boolean normal = rule.execute(4870.00, 4711.72, 353.55).asBoolean();
+            boolean strange = rule.execute(9870.00, 4711.72, 353.55).asBoolean();
+            System.out.println("4870.00 anomaly? " + normal);
+            System.out.println("9870.00 anomaly? " + strange);
+        }
+    }
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">[engine] WARNING: The polyglot engine uses a fallback runtime that
+does not support runtime compilation to native code.
+...
+4870.00 anomaly? false
+9870.00 anomaly? true</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-2">
+          <thead class="table-active"><tr><th>Measured here (JDK 25, interpreter mode)</th><th>JavaScript</th><th>Python (<code>forecast.py</code>)</th></tr></thead>
+          <tbody>
+            <tr><td>Extra jars to ship</td><td>66 MB</td><td>176 MB (JS + Python)</td></tr>
+            <tr><td>Start context + first call</td><td>about 1 s</td><td>about 6 s (16 s the first time)</td></tr>
+            <tr><td>Later calls</td><td>about 4 µs</td><td>about 9 ms</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> The warning means "no JIT compiler for guest code": results are correct, speed is lower. Hide it with <code>-Dpolyglot.engine.WarnInterpreterOnly=false</code> only after you accept that. Guest code written by other people must also be <strong>sandboxed</strong> (see Going further).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 9: BUILD AND TEST -->
+<section class="slide dense" data-title="One build for three languages" data-topic="Building and testing a multi-language project">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Building and testing</p>
+    <h2 class="mb-3">One Maven build, plus two steps Maven does not do</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  model["model (Java records)"] --> fmt["report-format (Kotlin, kotlinc)"]
+  model --> integ["integration (Java, javac)"]
+  fmt --> integ
+  csrc["native/stats.c"] --> cc["C compiler (cl, gcc, clang)"]
+  cc --> lib["stats.dll / libstats.so / libstats.dylib"]
+  py["python/*.py"] --> pyt["python -m unittest"]
+  integ --> tests["mvn verify: JUnit tests"]
+  lib --> tests
+  py --> tests
+</pre>
+        <ul class="small mt-2 mb-0">
+          <li>Maven builds the <strong>JVM</strong> modules in order (Chapter 11): <code>model</code>, then the Kotlin <code>report-format</code>, then the Java <code>integration</code> module that uses both.</li>
+          <li>The <strong>C library</strong> and the <strong>Python tests</strong> are separate steps. Write them in the README and in the CI workflow, so nobody needs to remember them.</li>
+          <li>The JUnit tests in <code>integration</code> start Python and load the C library, so they test the real boundaries.</li>
+        </ul>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-1"><code>report-format/pom.xml</code> (Kotlin only module):</p>
+<pre><code class="language-xml">&lt;build&gt;
+  &lt;sourceDirectory&gt;src/main/kotlin&lt;/sourceDirectory&gt;
+  &lt;testSourceDirectory&gt;src/test/kotlin&lt;/testSourceDirectory&gt;
+  &lt;plugins&gt;
+    &lt;plugin&gt;
+      &lt;groupId&gt;org.jetbrains.kotlin&lt;/groupId&gt;
+      &lt;artifactId&gt;kotlin-maven-plugin&lt;/artifactId&gt;
+      &lt;version&gt;${kotlin.version}&lt;/version&gt;
+      &lt;executions&gt;
+        &lt;execution&gt;
+          &lt;id&gt;compile&lt;/id&gt;
+          &lt;goals&gt;&lt;goal&gt;compile&lt;/goal&gt;&lt;/goals&gt;
+        &lt;/execution&gt;
+        &lt;execution&gt;
+          &lt;id&gt;test-compile&lt;/id&gt;
+          &lt;goals&gt;&lt;goal&gt;test-compile&lt;/goal&gt;&lt;/goals&gt;
+        &lt;/execution&gt;
+      &lt;/executions&gt;
+    &lt;/plugin&gt;
+  &lt;/plugins&gt;
+&lt;/build&gt;</code></pre>
+        <p class="small mt-2 mb-1">Parent <code>pom.xml</code> properties and managed dependency:</p>
+<pre><code class="language-xml">&lt;kotlin.version&gt;2.4.21&lt;/kotlin.version&gt;
+&lt;kotlin.compiler.jvmTarget&gt;25&lt;/kotlin.compiler.jvmTarget&gt;
+&lt;!-- dependencyManagement: --&gt;
+&lt;!-- org.jetbrains.kotlin:kotlin-stdlib:${kotlin.version} --&gt;</code></pre>
+<pre class="mt-2"><code class="language-plaintext">[INFO] --- kotlin:2.4.21:compile (compile) @ report-format
+[INFO] --- kotlin:2.4.21:test-compile @ report-format
+[INFO] Tests run: 4, Failures: 0 ... ReportFormatterTest</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Testing across the boundaries">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Building and testing</p>
+    <h2 class="mb-3">Test each side alone, then test the boundary</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">class StatsParityTest {
+    static final Path LIBRARY = NativeStats.defaultLibrary();
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 30, 10_000})
+    void cAndJavaAgree(int n) {
+        assumeTrue(Files.exists(LIBRARY),
+            "C library not built: " + LIBRARY);
+        double[] values = new Random(42)
+            .doubles(n, 3000, 6000).toArray();
+        Stats java = new JavaStats();
+        try (NativeStats c = new NativeStats(LIBRARY)) {
+            assertEquals(java.mean(values), c.mean(values), 1e-9);
+            assertEquals(java.stddev(values), c.stddev(values), 1e-9);
+        }
+    }
+}</code></pre>
+<pre class="mt-2"><code class="language-java">@BeforeAll   // in HttpForecasterTest
+static void startPythonService() throws IOException {
+    server = new ProcessBuilder(PythonForecaster.defaultPython(),
+            "python/forecast_server.py")
+        .redirectError(ProcessBuilder.Redirect.DISCARD)
+        .start();
+    // the first line on stdout means: it listens now
+    System.out.println(server.inputReader().readLine());
+}
+
+@AfterAll
+static void stopPythonService() {
+    server.destroy();
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Test</th><th>Angkor Mart example</th></tr></thead>
+          <tbody>
+            <tr><td>Unit test in each language</td><td>JUnit for Java and Kotlin, <code>python -m unittest</code> for <code>linear_trend</code></td></tr>
+            <tr><td><strong>Parity</strong> test (compare two versions)</td><td>C statistics against <code>JavaStats</code>, left</td></tr>
+            <tr><td>Integration test</td><td>start the real Python process or service, left</td></tr>
+            <tr><td>Error test</td><td>empty <code>daily</code> list gives exit code 2 or HTTP 400; a script that sleeps 60 s gives a timeout</td></tr>
+          </tbody>
+        </table>
+<pre><code class="language-plaintext">[INFO] Tests run: 6 ... in ...ffm.StatsParityTest
+[INFO] Tests run: 2 ... in ...ipc.HttpForecasterTest
+[INFO] Tests run: 3 ... in ...ipc.PythonForecasterTest
+[INFO] Tests run: 3 ... in ...render.FormatterFromJavaTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0</code></pre>
+        <div class="alert alert-danger small mt-2 mb-2"><i class="bi bi-bug"></i> <strong>A real bug while preparing this chapter:</strong> the HTTP measurement hung after about 50 requests. The Python server writes one log line to <strong>stderr</strong> per request, Java never read stderr, the pipe became full, and Python stopped. Fix: <code>redirectError(Redirect.DISCARD)</code> or <code>INHERIT</code>. Always read or redirect every output of a child process.</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <code>assumeTrue</code> makes a missing library a <strong>skipped</strong> test, not a passed one. Check "Skipped: 0" in CI.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 10: COMPARING -->
+<section class="slide dense" data-title="Measured cost of each boundary" data-topic="Comparing the approaches: performance, safety and maintenance">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Comparing the approaches</p>
+    <h2 class="mb-3">What one call costs, measured on one PC</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Bar chart on a logarithmic scale of the median time of one call: Java mean 0.015 microseconds, C mean through FFM 0.17, Kotlin money 0.33, Java String.format 0.48, Python HTTP service 2.4 milliseconds, GraalPy warm call 8.9 milliseconds, Python child process 85 milliseconds">
+          <text x="320" y="16" text-anchor="middle" class="f-txt-b">median time of one call (log scale: each step is 10 times more)</text>
+          <line x1="200" y1="270" x2="626" y2="270" class="f-line"/>
+          <g class="f-mut">
+            <text x="200" y="288" text-anchor="middle" class="f-mut">0.01 µs</text>
+            <text x="260" y="288" text-anchor="middle" class="f-mut">0.1</text>
+            <text x="320" y="288" text-anchor="middle" class="f-mut">1 µs</text>
+            <text x="380" y="288" text-anchor="middle" class="f-mut">10</text>
+            <text x="440" y="288" text-anchor="middle" class="f-mut">100</text>
+            <text x="500" y="288" text-anchor="middle" class="f-mut">1 ms</text>
+            <text x="560" y="288" text-anchor="middle" class="f-mut">10</text>
+            <text x="620" y="288" text-anchor="middle" class="f-mut">100 ms</text>
+          </g>
+          <line x1="260" y1="30" x2="260" y2="270" class="f-line f-dash" style="opacity:.25"/>
+          <line x1="320" y1="30" x2="320" y2="270" class="f-line f-dash" style="opacity:.25"/>
+          <line x1="380" y1="30" x2="380" y2="270" class="f-line f-dash" style="opacity:.25"/>
+          <line x1="440" y1="30" x2="440" y2="270" class="f-line f-dash" style="opacity:.25"/>
+          <line x1="500" y1="30" x2="500" y2="270" class="f-line f-dash" style="opacity:.25"/>
+          <line x1="560" y1="30" x2="560" y2="270" class="f-line f-dash" style="opacity:.25"/>
+          <text x="192" y="50" text-anchor="end" class="f-txt-s">Java mean (30 values)</text>
+          <rect x="200" y="36" width="11" height="22" rx="3" class="f-pri"/>
+          <text x="216" y="52" class="f-txt-s">0.015 µs</text>
+          <text x="192" y="84" text-anchor="end" class="f-txt-s">C mean via FFM</text>
+          <rect x="200" y="70" width="74" height="22" rx="3" class="f-dan"/>
+          <text x="279" y="86" class="f-txt-s">0.17 µs</text>
+          <text x="192" y="118" text-anchor="end" class="f-txt-s">Kotlin money()</text>
+          <rect x="200" y="104" width="91" height="22" rx="3" class="f-suc"/>
+          <text x="296" y="120" class="f-txt-s">0.33 µs</text>
+          <text x="192" y="152" text-anchor="end" class="f-txt-s">Java String.format</text>
+          <rect x="200" y="138" width="101" height="22" rx="3" class="f-pri"/>
+          <text x="306" y="154" class="f-txt-s">0.48 µs</text>
+          <text x="192" y="186" text-anchor="end" class="f-txt-s">Python HTTP service</text>
+          <rect x="200" y="172" width="323" height="22" rx="3" class="f-info"/>
+          <text x="528" y="188" class="f-txt-s">2.4 ms</text>
+          <text x="192" y="220" text-anchor="end" class="f-txt-s">GraalPy (warm call)</text>
+          <rect x="200" y="206" width="357" height="22" rx="3" class="f-warn"/>
+          <text x="562" y="222" class="f-txt-s">8.9 ms</text>
+          <text x="192" y="254" text-anchor="end" class="f-txt-s">Python child process</text>
+          <rect x="200" y="240" width="380" height="22" rx="3" class="f-info"/>
+          <text x="585" y="256" class="f-txt-s">85 ms</text>
+        </svg>
+        <p class="small text-secondary mt-1 mb-0">Method: <code>CompareDemo</code>, 1 warm-up run then 5 runs, median of the time per call (100,000 calls per run for the fast ones, 50 HTTP calls, 5 process starts). Intel i7-13700F (16 cores, 24 threads), Windows 11, Temurin 25.0.3, Python 3.14; other programs were running. A later run on the same PC, when it was quiet, was 2 to 3 times faster for every row (child process 35 ms, HTTP 0.8 ms): always measure on your own machine, several times.</p>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Approach</th><th>If the other side crashes</th><th>Extra to install and keep updated</th></tr></thead>
+          <tbody>
+            <tr><td>Kotlin on the JVM</td><td>an exception, like Java</td><td>kotlin-stdlib, Kotlin plugin</td></tr>
+            <tr><td>C via FFM</td><td><strong>the whole JVM can crash</strong></td><td>a C compiler, one library per OS</td></tr>
+            <tr><td>GraalVM polyglot</td><td>an exception in the same JVM</td><td>66 to 176 MB of jars</td></tr>
+            <tr><td>Python child process</td><td>exit code, Java keeps running</td><td>Python on every server</td></tr>
+            <tr><td>Python HTTP service</td><td>HTTP error or timeout</td><td>a service to start and watch</td></tr>
+          </tbody>
+        </table>
+        <div class="card"><div class="card-body small py-2">
+          <h6 class="card-title mb-1"><i class="bi bi-calculator text-primary"></i> Worked example: forecast 3 branches</h6>
+          <p class="mb-1">Child process: 3 × 85 ms ≈ <strong>255 ms</strong>. HTTP service: 3 × 2.4 ms ≈ <strong>7 ms</strong>.</p>
+          <p class="mb-0">The monthly report takes seconds anyway, so both are fine here. With 10,000 calls the child process would need 14 minutes and the service 24 seconds: then the service wins.</p>
+        </div></div>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Kotlin costs the same as Java (same bytecode). C was <strong>10 times slower</strong> than Java for 30 numbers: copying into native memory costs more than the small loop saves.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Choosing an approach and an ADR">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Comparing the approaches</p>
+    <h2 class="mb-3">Choosing: how close, how safe, how much work?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+quadrantChart
+  title Integration options for Angkor Mart
+  x-axis Separate process --> Same process
+  y-axis Slow calls --> Fast calls
+  quadrant-1 Fast but one crash stops all
+  quadrant-2 Rare
+  quadrant-3 Safe but slower
+  quadrant-4 Avoid
+  Python HTTP service: [0.12, 0.27]
+  gRPC service: [0.24, 0.37]
+  Python child process: [0.32, 0.12]
+  GraalVM polyglot: [0.70, 0.55]
+  JNI: [0.88, 0.76]
+  FFM: [0.72, 0.84]
+  Kotlin on the JVM: [0.80, 0.93]
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>If you need…</th><th>Prefer</th></tr></thead>
+          <tbody>
+            <tr><td>a nicer JVM language for part of the code</td><td>Kotlin in its own Maven module</td></tr>
+            <tr><td>a Python script that runs a few times per report</td><td>child process with JSON in and out</td></tr>
+            <tr><td>the same Python code called often, or by many programs</td><td>HTTP service (gRPC when calls are many and internal)</td></tr>
+            <tr><td>an existing C library or an OS function</td><td>FFM, with a Java fallback</td></tr>
+            <tr><td>small scripts written by users, in the JVM</td><td>GraalVM polyglot with a sandbox</td></tr>
+          </tbody>
+        </table>
+        <div class="card"><div class="card-body small py-2">
+          <h6 class="card-title mb-1"><i class="bi bi-journal-text text-primary"></i> ADR-012 (sketch): how the report calls the forecast</h6>
+          <p class="mb-1"><strong>Context:</strong> the data team owns <code>forecast.py</code>; the report needs 3 forecasts per run; Python changes more often than Java.</p>
+          <p class="mb-1"><strong>Decision:</strong> child process with JSON now; move to the HTTP service when a second program needs forecasts.</p>
+          <p class="mb-0"><strong>Consequences:</strong> about 0.3 s per report run, a Python crash cannot stop the report, Python 3 must be installed on the report server.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== GOING FURTHER -->
+<section class="slide" data-title="Going further: more FFM">
+  <div class="slide-inner">
+    <p class="kicker">Going further · optional, not in the quiz</p>
+    <h2 class="mb-3">More FFM: <code>jextract</code>, arenas and upcalls</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card mb-3"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-magic text-primary"></i> <code>jextract</code> writes the descriptors for you</h6>
+          <p class="mb-2">Writing a <code>FunctionDescriptor</code> by hand is error-prone. The separate tool <code>jextract</code> (download from jdk.java.net/jextract) reads a C header file and generates the Java code:</p>
+<pre><code class="language-bash">jextract --output src/main/java \
+  --target-package edu.itc.salesreport.ffm.gen \
+  --library stats  native/stats.h</code></pre>
+          <p class="mt-2 mb-0">Then you call <code>stats_h.stats_mean(segment, n)</code>. <code>jextract</code> was not run for this deck.</p>
+        </div></div>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Arena</th><th>Memory is freed</th><th>Used by</th></tr></thead>
+          <tbody>
+            <tr><td><code>Arena.ofConfined()</code></td><td>at <code>close()</code></td><td>one thread only (our calls)</td></tr>
+            <tr><td><code>Arena.ofShared()</code></td><td>at <code>close()</code></td><td>many threads (our library)</td></tr>
+            <tr><td><code>Arena.ofAuto()</code></td><td>by the garbage collector, later</td><td>many threads</td></tr>
+            <tr><td><code>Arena.global()</code></td><td>never</td><td>many threads</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <div class="card mb-3"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-arrow-left-right text-primary"></i> Upcalls: C calls Java</h6>
+          <p class="mb-0">Some C functions take a <strong>function pointer</strong>, for example <code>qsort(base, n, size, compare)</code> calls <code>compare</code> for each pair. <code>Linker.upcallStub(methodHandle, descriptor, arena)</code> turns a Java method into such a pointer. An exception thrown inside an upcall cannot travel through C: the JVM stops, so catch everything inside.</p>
+        </div></div>
+        <div class="card"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-speedometer2 text-primary"></i> Avoiding the copy</h6>
+          <p class="mb-0">Our <code>NativeStats</code> copies the array on every call. For big arrays, keep the data in a <code>MemorySegment</code> from the start, or use <code>Linker.Option.critical(true)</code>, which lets a short C function read a Java array directly. Measure before and after: for 30 values plain Java is still faster.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Going further: services, data and sandboxes">
+  <div class="slide-inner">
+    <p class="kicker">Going further · optional, not in the quiz</p>
+    <h2 class="mb-3">More on services, bulk data and guest code</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-diagram-2 text-primary"></i> gRPC in practice</h6>
+        <p class="mb-0">Java stubs are generated during the Maven build by a protobuf plugin (for example <code>io.github.ascopes:protobuf-maven-plugin</code>) and Python stubs with <code>python -m grpc_tools.protoc</code>. Always set a deadline on each call (<code>withDeadlineAfter(2, SECONDS)</code>). gRPC also supports <strong>streaming</strong>: many messages in one call.</p>
+      </div></div></div>
+      <div class="col-md-6"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-table text-primary"></i> Apache Arrow for millions of rows</h6>
+        <p class="mb-0">JSON and CSV store one row after another. <strong>Apache Arrow</strong> stores one column after another in a binary format that Java, Python (pandas, PyArrow) and C read without converting. Useful when the whole month (3 million rows) must travel to the data team.</p>
+      </div></div></div>
+      <div class="col-md-6"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-shield-lock text-primary"></i> Sandboxing GraalVM guest code</h6>
+        <p class="mb-0">Code written by users must not read files or call <code>System.exit</code>. Use <code>SandboxPolicy.CONSTRAINED</code>, give no host access, and limit the work with <code>ResourceLimits</code> (for example a statement limit, so <code>while (true) {}</code> stops). Stronger isolation (<code>ISOLATED</code>, <code>UNTRUSTED</code>) needs Oracle GraalVM.</p>
+      </div></div></div>
+      <div class="col-md-6"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-lightning text-primary"></i> Faster polyglot and <code>javax.script</code></h6>
+        <p class="mb-0">On a GraalVM JDK (or with JVMCI enabled) guest code is compiled to machine code and runs many times faster after warm-up. The older <code>javax.script</code> API (JSR 223) only <em>finds</em> script engines on the classpath: the JDK itself has shipped none since Nashorn was removed in JDK 15.</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Have a reason for each language</h6>
+        <p class="card-text small mb-0">Library, team skill, existing code or a better fit, written in an ADR. Mistake: adding C "for speed" without measuring.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Write the contract down</h6>
+        <p class="card-text small mb-0">Example request and reply files, field names, units, exit codes. Mistake: <code>"revenue"</code> on one side, <code>"amount"</code> on the other.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Be careful with money</h6>
+        <p class="card-text small mb-0">Exact amounts as strings or cents; round back with <code>BigDecimal</code>. Mistake: trusting <code>0.1 + 0.2</code> in a <code>double</code>.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Close and read every stream</h6>
+        <p class="card-text small mb-0">Close stdin after writing; read or redirect stdout and stderr. Mistake: a child process blocked on a full pipe.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Never wait forever</h6>
+        <p class="card-text small mb-0"><code>waitFor(timeout)</code>, HTTP timeouts, then a clear error. Mistake: a report that hangs because Python hangs.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Keep a Java fallback</h6>
+        <p class="card-text small mb-0"><code>JavaStats</code> next to <code>NativeStats</code>; it is also the test oracle. Mistake: a report that fails because one <code>.dll</code> is missing.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-7-circle-fill text-primary"></i> Descriptors must match C exactly</h6>
+        <p class="card-text small mb-0"><code>size_t</code> is <code>JAVA_LONG</code>, pointers are <code>ADDRESS</code>. Mistake: <code>JAVA_INT</code> for <code>size_t</code>: no error, just wrong results or a crash.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-8-circle-fill text-primary"></i> Script every build step</h6>
+        <p class="card-text small mb-0">Maven for the JVM, a script for the C library, commands in the README and CI. Mistake: "it works on my laptop" because of a hand-built DLL.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-9-circle-fill text-primary"></i> Test the boundary itself</h6>
+        <p class="card-text small mb-0">Parity tests, a real child process, a real HTTP call, error cases. Mistake: native tests silently skipped.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-12" data-topic="Lab-12">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">Use another language only for a clear reason (library, team skill, existing code, better fit); every boundary costs tools, conversion and new failures.</li>
+        <li class="list-group-item">Kotlin compiles to the same bytecode as Java: calls are normal method calls, <code>val x</code> becomes <code>getX()</code>, and <code>kotlin-stdlib</code> must ship with the program.</li>
+        <li class="list-group-item">A Kotlin-only Maven module needs the <code>kotlin-maven-plugin</code> and <code>src/main/kotlin</code>; Java modules simply depend on it.</li>
+      </ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">A Python child process gets JSON on stdin and answers on stdout: close stdin, use a timeout, check the exit code.</li>
+        <li class="list-group-item">The same Python function behind HTTP starts once and is cheap per call; gRPC adds a typed <code>.proto</code> contract.</li>
+        <li class="list-group-item">JSON, CSV and Protocol Buffers carry data between languages; send exact money as strings or cents.</li>
+      </ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">FFM calls C without glue code: <code>SymbolLookup</code>, <code>FunctionDescriptor</code>, <code>Linker</code>, <code>Arena</code>, <code>MemorySegment</code>. JNI is for old code.</li>
+        <li class="list-group-item">GraalVM polyglot runs JavaScript and Python inside the JVM, at the cost of large jars and slow start on a normal JDK.</li>
+        <li class="list-group-item">Measure with warm-up and repetitions: here Java beat C for 30 numbers, and a child process cost 85 ms against 2.4 ms over HTTP.</li>
+      </ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-12.html"><i class="bi bi-flask"></i> Open Lab-12: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../13-DomainSpecificLanguages/Chapter-13.html">13 · Domain specific languages</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/kotlin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/protobuf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/scala.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 12';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'Spot the bug in this Kotlin code: <code>val days = 29</code> and on the next line <code>days = 30</code>. What happens?',
+      a: ['It compiles and <code>days</code> becomes 30', 'The compiler stops: <code>\'val\' cannot be reassigned.</code>', 'It throws an exception at run time', '<code>days</code> stays 29 without any message'], c: 1,
+      why: 'A val is like a final variable in Java, so the compiler refuses a second assignment; use var for values that change.' },
+    { q: 'A Kotlin class is declared as <code>class ReportFormatter(val currency: String)</code>. How does Java code read the currency?',
+      a: ['<code>formatter.currency</code>', '<code>formatter.currency()</code>', '<code>formatter.getCurrency()</code>', 'Java cannot read Kotlin properties'], c: 2,
+      why: 'A Kotlin val property is compiled to a private field plus a getter, so Java sees getCurrency().' },
+    { q: 'A Java program that uses a Kotlin class fails at start with <code>NoClassDefFoundError: kotlin/jvm/internal/Intrinsics</code>. What is the most likely cause?',
+      a: ['The Kotlin code has a syntax error', 'The <code>kotlin-stdlib</code> jar is missing from the run-time classpath', 'Java cannot call Kotlin classes', 'The JDK version is too new'], c: 1,
+      why: 'Kotlin bytecode uses helper classes from kotlin-stdlib, which must ship with the program like any other dependency.' },
+    { q: 'Predict the result: Java starts <code>python forecast.py</code>, writes the request JSON to stdin but never closes stdin, then calls <code>process.waitFor(10, TimeUnit.SECONDS)</code>.',
+      a: ['Python answers at once and the call returns <code>true</code>', 'Python keeps waiting for more input, so <code>waitFor</code> returns <code>false</code> after 10 seconds', 'Java throws <code>FileNotFoundException</code>', 'Python exits with code 2 immediately'], c: 1,
+      why: 'json.load reads until the end of input, which only comes when Java closes stdin, so the script never finishes and the timeout fires.' },
+    { q: 'One forecast costs about 85 ms as a child process and about 2.4 ms with the HTTP service already running. The report needs 3 forecasts (one per branch). About how long do they take in total?',
+      a: ['Child process about 85 ms, HTTP about 2.4 ms', 'Child process about 255 ms, HTTP about 7 ms', 'Child process about 28 ms, HTTP about 0.8 ms', 'Both about 1 second'], c: 1,
+      why: 'Each call pays its own cost: 3 × 85 ms ≈ 255 ms and 3 × 2.4 ms ≈ 7 ms.' },
+    { q: 'Daily revenue such as 4210.50 USD must travel from Java to Python and back <strong>exactly</strong>. Which encoding is safest?',
+      a: ['A JSON number, read as a Python <code>float</code>', 'A Java <code>double</code> in a binary file', 'A string <code>"4210.50"</code> or whole cents <code>421050</code>', 'The <code>toString()</code> of a Java <code>Object</code>'], c: 2,
+      why: 'Binary floating point cannot store most decimal amounts exactly (0.1 + 0.2 is 0.30000000000000004); strings and integer cents are exact in every language.' },
+    { q: 'Which descriptor matches the C function <code>double stats_mean(const double *values, size_t n)</code> on a 64-bit OS?',
+      a: ['<code>FunctionDescriptor.of(JAVA_DOUBLE, ADDRESS, JAVA_LONG)</code>', '<code>FunctionDescriptor.of(JAVA_DOUBLE, JAVA_DOUBLE, JAVA_INT)</code>', '<code>FunctionDescriptor.ofVoid(ADDRESS, JAVA_LONG)</code>', '<code>FunctionDescriptor.of(ADDRESS, JAVA_DOUBLE, JAVA_LONG)</code>'], c: 0,
+      why: 'The first layout is the return type (double), then a pointer (ADDRESS) and a 64-bit size_t (JAVA_LONG).' },
+    { q: 'On Linux, what does <code>System.mapLibraryName("stats")</code> return?',
+      a: ['<code>stats.dll</code>', '<code>libstats.so</code>', '<code>libstats.dylib</code>', '<code>stats.jar</code>'], c: 1,
+      why: 'It adds the prefix and extension of the current OS: stats.dll on Windows, libstats.so on Linux, libstats.dylib on macOS.' },
+    { q: 'Why should new code use the FFM API instead of JNI to call an existing C library?',
+      a: ['FFM needs no C glue code: the Java code calls the unchanged library', 'JNI cannot call C functions', 'FFM code can never crash the JVM', 'JNI only works on Windows'], c: 0,
+      why: 'JNI needs a native method plus hand-written C glue compiled for every OS; FFM describes the C function in Java and calls it directly.' },
+    { q: 'The forecasting code sometimes crashes badly. Which approach keeps the report engine running when that happens?',
+      a: ['A C version of the forecast called through FFM', 'GraalPy inside the same JVM', 'A Python child process or a Python HTTP service', 'A Kotlin version in the same Maven build'], c: 2,
+      why: 'A separate process has its own memory, so its crash only gives Java an exit code or an HTTP error; code in the same process can take the JVM down.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Software Engineering Concepts course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/software-engineering-concepts/", "folders": ["01-IntroductionToSoftwareEngineeringConcepts","02-ModelViewController","03-ModelViewViewModel","04-MultithreadedDesignStructures","05-ThreadCommunicationAndSynchronization","06-Multitasking","07-InterprocessCommunication","08-CaseStudyMonthlySalesReport","09-MicroservicesDesignPattern","10-ScalingMicroservices","11-BuildEngineering","12-MultiLanguageIntegration","13-DomainSpecificLanguages"], "open": ["/courses/software-engineering-concepts/01-IntroductionToSoftwareEngineeringConcepts/Lab-01.html","/courses/software-engineering-concepts/02-ModelViewController/Lab-02.html","/courses/software-engineering-concepts/03-ModelViewViewModel/Lab-03.html","/courses/software-engineering-concepts/04-MultithreadedDesignStructures/Lab-04.html","/courses/software-engineering-concepts/05-ThreadCommunicationAndSynchronization/Lab-05.html"], "hidden": ["/courses/software-engineering-concepts/06-Multitasking/Lab-06.html","/courses/software-engineering-concepts/07-InterprocessCommunication/Lab-07.html","/courses/software-engineering-concepts/08-CaseStudyMonthlySalesReport/Lab-08.html","/courses/software-engineering-concepts/09-MicroservicesDesignPattern/Lab-09.html","/courses/software-engineering-concepts/10-ScalingMicroservices/Lab-10.html","/courses/software-engineering-concepts/11-BuildEngineering/Lab-11.html","/courses/software-engineering-concepts/12-MultiLanguageIntegration/Lab-12.html","/courses/software-engineering-concepts/13-DomainSpecificLanguages/Lab-13.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

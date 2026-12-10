@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 10 · Communication Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+  .f-red   { fill: var(--bs-danger); font-size: 11px; font-weight: 600; }
+  .f-grn   { fill: var(--bs-success); font-size: 11px; font-weight: 600; }
+  .f-amb   { fill: var(--bs-warning); font-size: 11px; font-weight: 600; }
+  .f-dot-g { fill: var(--bs-success); }
+  .f-dot-a { fill: var(--bs-warning); }
+  .f-dot-r { fill: var(--bs-danger); }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 10 · Communication Management  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../09-RiskManagement/Chapter-09.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 09</a>
+  <a href="Lab-10.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-10</a>
+  <span>Chapter 10 · Communication Management</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">IT Project Management · Chapter 10</p>
+    <h1 class="display-3 fw-bold mb-3">Communication Management</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Most of a project manager's time is spent communicating. This chapter plans who needs what information, when, in what form, and how to make sure it arrives and is understood.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">PMBOK Guide 7th ed.</span>
+      <span class="badge text-bg-secondary fs-6">Scrum Guide 2020</span>
+      <span class="badge text-bg-secondary fs-6">Case study: Realtime Quiz</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Why communication is the job">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Why communication is most of the job</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>A widely quoted PMI figure: project managers spend about <strong>90 % of their time communicating</strong>: asking, explaining, reporting, negotiating, writing.</li>
+          <li>Chapters 04 to 09 produced plans and baselines. None of them helps if the sponsor never reads the status, the team does not know the decision, or the pilot students learn about an outage from a blank screen.</li>
+          <li>The <strong>PMBOK Guide</strong> describes three activities: <em>plan</em> communications, <em>manage</em> them (create, distribute, store) and <em>monitor</em> whether the information needs were actually met. PMBOK 7 folds them into the Stakeholder and Team performance domains.</li>
+          <li>Output of this chapter and Lab-10: a <strong>communication management plan</strong>, meeting and report templates, and the ability to write bad news well.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 230" role="img" aria-label="Three activities in a loop: plan communications, manage communications, monitor communications, with their inputs and outputs">
+          <text x="320" y="20" text-anchor="middle" class="f-mut">inputs from earlier chapters: stakeholder register (Ch. 01, 11), schedule (Ch. 05), EVM baseline (Ch. 06), risk register (Ch. 09)</text>
+          <rect x="20" y="60" width="180" height="80" rx="10" class="f-pri"/>
+          <text x="110" y="88" text-anchor="middle" class="f-txt-b">Plan</text>
+          <text x="110" y="106" text-anchor="middle" class="f-txt-s">who needs what, when, how</text>
+          <text x="110" y="122" text-anchor="middle" class="f-mut">communication management plan</text>
+          <rect x="230" y="60" width="180" height="80" rx="10" class="f-suc"/>
+          <text x="320" y="88" text-anchor="middle" class="f-txt-b">Manage</text>
+          <text x="320" y="106" text-anchor="middle" class="f-txt-s">create, send, store, retrieve</text>
+          <text x="320" y="122" text-anchor="middle" class="f-mut">reports, minutes, notices, wiki</text>
+          <rect x="440" y="60" width="180" height="80" rx="10" class="f-warn"/>
+          <text x="530" y="88" text-anchor="middle" class="f-txt-b">Monitor</text>
+          <text x="530" y="106" text-anchor="middle" class="f-txt-s">did it arrive, was it understood?</text>
+          <text x="530" y="122" text-anchor="middle" class="f-mut">feedback, survey, plan updates</text>
+          <line x1="200" y1="100" x2="226" y2="100" class="f-line" marker-end="url(#arr)"/>
+          <line x1="410" y1="100" x2="436" y2="100" class="f-line" marker-end="url(#arr)"/>
+          <path d="M530 140 C 530 200, 110 200, 110 144" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="320" y="190" text-anchor="middle" class="f-txt-s">the plan changes when the audience or the project changes: it is a living document</text>
+          <text x="320" y="222" text-anchor="middle" class="f-mut">PMBOK Guide 6th ed. processes; PMBOK Guide 7th ed. performance domains</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: COMMUNICATION MODEL -->
+<section class="slide" data-title="The communication model" data-topic="Communication models, channels and the number of communication paths">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">The sender-receiver model: where messages break</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Sender encodes a message, it travels through a medium disturbed by noise, the receiver decodes it and sends feedback back to the sender">
+          <text x="320" y="20" text-anchor="middle" class="f-mut">communication succeeded only when the decoded meaning equals the intended meaning</text>
+          <rect x="20" y="95" width="150" height="80" rx="10" class="f-pri"/>
+          <text x="95" y="122" text-anchor="middle" class="f-txt-b">Sender</text>
+          <text x="95" y="140" text-anchor="middle" class="f-txt-s">encodes an idea into</text>
+          <text x="95" y="156" text-anchor="middle" class="f-txt-s">words, language, a diagram</text>
+          <rect x="250" y="105" width="140" height="60" rx="10" class="f-box2"/>
+          <text x="320" y="130" text-anchor="middle" class="f-txt-b">Medium</text>
+          <text x="320" y="148" text-anchor="middle" class="f-txt-s">email, chat, meeting, call</text>
+          <rect x="470" y="95" width="150" height="80" rx="10" class="f-suc"/>
+          <text x="545" y="122" text-anchor="middle" class="f-txt-b">Receiver</text>
+          <text x="545" y="140" text-anchor="middle" class="f-txt-s">decodes with their own</text>
+          <text x="545" y="156" text-anchor="middle" class="f-txt-s">language, context, mood</text>
+          <line x1="170" y1="135" x2="246" y2="135" class="f-line" marker-end="url(#arr)"/>
+          <text x="208" y="127" text-anchor="middle" class="f-txt-s">message</text>
+          <line x1="390" y1="135" x2="466" y2="135" class="f-line" marker-end="url(#arr)"/>
+          <text x="428" y="127" text-anchor="middle" class="f-txt-s">message'</text>
+          <path d="M300 42 L328 74 L312 74 L340 104" class="f-line-d"/>
+          <text x="352" y="52" class="f-red">Noise</text>
+          <text x="352" y="68" class="f-mut">jargon, bad audio, distraction,</text>
+          <text x="352" y="82" class="f-mut">second language, assumptions</text>
+          <path d="M545 175 C 545 250, 95 250, 95 179" class="f-line-p f-dash" marker-end="url(#arr-p)"/>
+          <text x="320" y="238" text-anchor="middle" class="f-txt-s">feedback: acknowledge, paraphrase, ask a question, act</text>
+          <text x="320" y="270" text-anchor="middle" class="f-mut">"Received" is not "understood". Only feedback closes the loop.</text>
+          <text x="320" y="292" text-anchor="middle" class="f-mut">basic sender-receiver model as summarised in the PMBOK Guide</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Encode</strong>: the sender turns an idea into a message. The choice of words, language (Khmer or English), level of detail and diagram is already a decision.</li>
+          <li><strong>Medium</strong>: the channel carrying the message. Each medium loses something: chat loses tone, email loses immediacy, a call loses the record.</li>
+          <li><strong>Noise</strong>: anything that distorts the message on the way: technical (bad Wi-Fi), semantic (jargon, acronyms), cultural (indirect "yes"), personal (stress, multitasking).</li>
+          <li><strong>Decode</strong>: the receiver reconstructs meaning from their own context. The same sentence means different things to a sponsor and a developer.</li>
+          <li><strong>Feedback</strong>: the receiver's response proves what was understood. Without it the sender only knows the message was <em>sent</em>.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Practical test: after an important message, ask the receiver to say back what they will do. "Deploy is done" can mean "on my laptop" or "on gicitc.com".</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1 cont.: CHANNELS -->
+<section class="slide" data-title="Communication channels n(n-1)/2">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Communication channels grow with the square of the team</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+xychart-beta
+  title "Communication channels n(n-1)/2"
+  x-axis "people in the project (n)" [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  y-axis "channels" 0 --> 70
+  bar [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66]
+  line [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66]
+</pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">Channels = n (n - 1) / 2
+
+n = 4     4 x 3 / 2   =  6
+n = 6     6 x 5 / 2   = 15
+n = 10   10 x 9 / 2   = 45
+
+Realtime Quiz:
+4 students + PM        n = 5  -> 10
++ sponsor + hosting    n = 7  -> 21
++ 2 pilot instructors  n = 9  -> 36
+
+Adding 1 person to a team of 6
+adds 6 channels (15 -> 21), not 1.</code></pre>
+        <ul class="step-list small mt-3 mb-0">
+          <li>Every channel is a place where the message can be distorted or simply not sent.</li>
+          <li>Therefore: keep the core team small, route information through <strong>agreed hubs</strong> (a status report, a board, a wiki page) instead of 36 private chats, and define who talks to the sponsor and the hosting provider.</li>
+          <li>Quiz alert: the question usually says "the team grows from 4 to 6: how many <em>new</em> channels?" Answer: 15 - 6 = 9.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: REQUIREMENTS ANALYSIS -->
+<section class="slide" data-title="Communication requirements by stakeholder" data-topic="Communication requirements analysis by stakeholder">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Communication requirements analysis: who needs what, and why</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Stakeholder (Lab-01)</th><th>Information needed</th><th>Why</th><th>How often</th><th>Format</th><th>Sensitivity</th></tr></thead>
+          <tbody>
+            <tr><td>Sponsor: Head of IT</td><td>Progress vs baseline, RAG, top risks, decisions needed</td><td>Funds hosting, approves go-live</td><td>Weekly</td><td>One-page status email</td><td>Internal</td></tr>
+            <tr><td>Project manager (lecturer)</td><td>Task state, blockers, hours spent, defects</td><td>Steers the team, grades effort</td><td>Daily</td><td>Board, stand-up, timesheet</td><td>Internal</td></tr>
+            <tr><td>Team (4 students)</td><td>Sprint goal, decisions, who does what</td><td>Do the work without waiting</td><td>Daily</td><td>Stand-up, chat, issue tracker</td><td>Internal</td></tr>
+            <tr><td>Pilot instructors (2)</td><td>Features ready, how to author a quiz, known issues</td><td>Prepare quizzes for the pilot</td><td>Per sprint</td><td>Demo, release notes</td><td>Public</td></tr>
+            <tr><td>Pilot students (50)</td><td>How to join, changes, incidents</td><td>Adopt the tool, trust it</td><td>Per release, on incident</td><td>Announcement, banner</td><td>Public</td></tr>
+            <tr><td>Hosting provider (Linode, gicitc.com)</td><td>Resource needs, tickets, maintenance windows</td><td>Keep the VPS running</td><td>Monthly, on demand</td><td>Support ticket, email</td><td>Confidential (credentials)</td></tr>
+            <tr><td>Campus network admin</td><td>Ports and proxy rules for WebSocket</td><td>Students must be able to connect</td><td>Once, on change</td><td>Memo with technical annex</td><td>Internal</td></tr>
+            <tr><td>Faculty management</td><td>Milestones, go-live date, budget use</td><td>Governance, escalations</td><td>Monthly</td><td>Summary paragraph</td><td>Internal</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small">
+          <li>Start from the <strong>stakeholder register</strong> of Lab-01 and the org chart of Lab-08. Every stakeholder gets one row; if a row has no "why", nobody needs that information.</li>
+          <li>Ask each stakeholder five questions: <em>What decisions do you make about this project? What do you need to know to make them? How often? In which format? What must you never receive by accident?</em></li>
+          <li><strong>Sensitivity</strong> decides the channel: credentials never travel in the group chat, student names never appear in a public release note.</li>
+          <li>Frequency follows the decision cycle of the receiver, not the convenience of the sender: the sponsor decides weekly, the team decides daily.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Over-communication is also a failure: a sponsor who receives 40 GitHub notifications a day stops reading the one email that matters.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2 cont.: INFORMATION FLOW -->
+<section class="slide" data-title="Information flow diagram">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Information flow: push, pull and interactive <span class="badge text-bg-secondary">PMBOK Guide</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  PM[Project manager<br>lecturer] --- T[Project team<br>4 students]
+  T -->|weekly status<br>push: email| S[Sponsor<br>Head of IT]
+  S -->|decisions, priorities<br>interactive: meeting| T
+  T -->|sprint review demo<br>release notes| ST[Pilot students<br>and instructors]
+  ST -->|feedback survey<br>pull: form, board| T
+  T -->|incident notice<br>push: banner, channel| ST
+  T -->|tickets, config<br>push: email| H[Hosting provider<br>Linode VPS gicitc.com]
+  H -->|maintenance notices<br>pull: status page| T
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Method</th><th>Meaning</th><th>Use when</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Push</strong></td><td>Sender delivers to specific receivers; delivery is certain, understanding is not</td><td>Status reports, memos, incident notices, release emails</td></tr>
+            <tr><td><strong>Pull</strong></td><td>Receivers fetch when they need it</td><td>Wiki, repository, dashboard, recorded demo, large audiences</td></tr>
+            <tr><td><strong>Interactive</strong></td><td>Two or more parties exchange in real time; best for understanding</td><td>Stand-ups, reviews, negotiations, bad news, conflicts</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>Draw the flow once and you see the gaps: who tells the campus network admin about the WebSocket port? Who hears the hosting provider's maintenance notice at 02:00?</li>
+          <li>Each arrow later becomes one row of the communication management plan.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 3: COMMUNICATION MANAGEMENT PLAN -->
+<section class="slide" data-title="Communication management plan rows" data-topic="Communication management plan: purpose, audience, frequency, medium, owner">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">The communication management plan: one row per flow</h2>
+    <div class="row g-4">
+      <div class="col-lg-9">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>#</th><th>Audience</th><th>Purpose</th><th>Content</th><th>Method</th><th>Frequency</th><th>Owner</th><th>Feedback loop</th></tr></thead>
+          <tbody>
+            <tr><td>C1</td><td>Sponsor (Head of IT)</td><td>Weekly status</td><td>RAG per area, EVM (SPI, CPI, EAC), top 3 risks, decisions needed</td><td>Email, one page, push</td><td>Friday 16:00</td><td>PM</td><td>Sponsor replies or comments by Monday noon</td></tr>
+            <tr><td>C2</td><td>Team + PM</td><td>Daily stand-up</td><td>Yesterday, today, blockers; board walk</td><td>In person or Google Meet, 15 min, interactive</td><td>Daily 09:00</td><td>Rotating facilitator</td><td>Board updated before the call; blockers become issues</td></tr>
+            <tr><td>C3</td><td>Pilot instructors, sample of students</td><td>Sprint review</td><td>Demo of the increment, what changed, what is next</td><td>Meeting + live demo on gicitc.com, interactive</td><td>Every 2nd Friday</td><td>Team (rotating presenter)</td><td>Feedback form, items added to backlog</td></tr>
+            <tr><td>C4</td><td>Pilot students (50)</td><td>Incident notice</td><td>What is broken, impact, workaround, next update time</td><td>Banner in the app + Telegram channel, push</td><td>Within 30 min of a P1 incident, then hourly</td><td>On-call developer</td><td>Closing notice with cause; questions answered in channel</td></tr>
+            <tr><td>C5</td><td>Hosting provider</td><td>Operations</td><td>Resource requests, outage reports, maintenance confirmation</td><td>Support ticket, push</td><td>On demand; monthly check</td><td>DevOps student (Vanna)</td><td>Ticket closed with resolution copied to wiki</td></tr>
+            <tr><td>C6</td><td>Faculty management</td><td>Governance summary</td><td>Milestones reached, next milestone, budget use, escalations</td><td>Email paragraph, push</td><td>Monthly, 1st Monday</td><td>Sponsor</td><td>None required; escalations answered in 3 days</td></tr>
+            <tr><td>C7</td><td>Team + PM</td><td>Retrospective</td><td>What went well, what to change, 1 to 3 improvement actions</td><td>Meeting, 45 min, interactive</td><td>End of each sprint</td><td>PM</td><td>Actions tracked as issues, reviewed next retro</td></tr>
+            <tr><td>C8</td><td>Everyone</td><td>Single source of truth</td><td>Plan, decisions, minutes, release notes</td><td>GitHub wiki + repo, pull</td><td>Continuous</td><td>PM (structure), authors (content)</td><td>Broken or stale page reported as issue</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-3">
+        <ul class="step-list small">
+          <li><strong>Audience</strong>: a stakeholder or group from the register, never "all".</li>
+          <li><strong>Purpose</strong>: the decision or action it supports.</li>
+          <li><strong>Content</strong>: the fixed sections, so every issue looks the same.</li>
+          <li><strong>Method</strong>: push, pull or interactive plus the tool.</li>
+          <li><strong>Frequency</strong>: a day and time, or a trigger ("within 30 min of a P1").</li>
+          <li><strong>Owner</strong>: one name; a role is fine if the roster is in the plan.</li>
+          <li><strong>Feedback loop</strong>: how you learn it was received and understood.</li>
+        </ul>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> Test each row: could a new team member execute it from the row alone?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 3 cont.: PLAN DOCUMENT -->
+<section class="slide" data-title="The plan as a document">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">The plan as a document: <code>communication-management-plan.md</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Communication Management Plan - Realtime Quiz
+Version 1.0 | Owner: project manager | Approved by: sponsor, week 3
+
+## 1. Purpose and scope
+Who receives which information about the project, when and how.
+Covers the team, sponsor, pilot users, hosting provider, campus IT.
+
+## 2. Stakeholder communication requirements
+See `communication-requirements.csv` (one row per stakeholder).
+
+## 3. Communication matrix
+See `communication-plan.csv`: id, audience, purpose, content,
+method, frequency, owner, feedback loop (rows C1..C8).
+
+## 4. Meetings          -> agendas, minutes, ground rules (section 4)
+## 5. Reporting         -> status report template, RAG thresholds
+## 6. Tools             -> which tool for what, response times
+## 7. Escalation path   -> levels, time limits, who decides
+## 8. Information store -> wiki structure, naming, retention, classes
+## 9. Glossary          -> RAG, SPI, CPI, EAC, P1, MVP, sprint
+## 10. Change history   -> plan changes are communicated too</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Section</th><th>Answers</th></tr></thead>
+          <tbody>
+            <tr><td>Requirements</td><td>Who needs what and why (Topic 2)</td></tr>
+            <tr><td>Matrix</td><td>Purpose, audience, content, method, frequency, owner</td></tr>
+            <tr><td>Meetings</td><td>Which meetings exist, their timebox and outputs</td></tr>
+            <tr><td>Reporting</td><td>Report format, thresholds for Green, Amber, Red</td></tr>
+            <tr><td>Escalation</td><td>When a problem leaves the team and who decides</td></tr>
+            <tr><td>Information store</td><td>Where documents live, naming, retention, confidentiality</td></tr>
+            <tr><td>Glossary</td><td>Shared vocabulary; add Khmer terms where useful</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>The PMBOK Guide lists exactly these components: requirements, information to be communicated (language, format, content, level of detail), reason, time frame, responsible person, methods, resources, escalation process, update method, glossary, flowcharts and constraints.</li>
+          <li>Keep the matrix in CSV next to the Markdown so it can be sorted and filtered; the Markdown explains, the CSV executes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 4: MEETINGS -->
+<section class="slide" data-title="Meeting system on the sprint calendar" data-topic="Meetings that work: agendas, minutes, decisions and actions">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">A meeting system, not meetings: the sprint calendar <span class="badge text-bg-secondary">Scrum Guide 2020</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+gantt
+  title Sprint 4 meeting calendar (weeks 7-8, 9-20 Nov 2026)
+  dateFormat YYYY-MM-DD
+  axisFormat %a %d
+  excludes weekends
+  section Scrum events
+  Sprint planning (1.5 h)        :milestone, p1, 2026-11-09, 0d
+  Daily stand-up 09:00 (15 min)  :d1, 2026-11-09, 10d
+  Sprint review + demo (1 h)     :milestone, r1, 2026-11-20, 0d
+  Retrospective (45 min)         :milestone, re1, 2026-11-20, 0d
+  section Reporting
+  Weekly status to sponsor       :milestone, s1, 2026-11-13, 0d
+  Weekly status to sponsor       :milestone, s2, 2026-11-20, 0d
+  section Ad hoc
+  Proxy test with network admin  :milestone, h1, 2026-11-17, 0d
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Meeting</th><th>Timebox (2-week sprint)</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>Sprint planning</td><td>1.5 h (Scrum Guide: max 8 h per month-long sprint)</td><td>Sprint goal, sprint backlog</td></tr>
+            <tr><td>Daily stand-up</td><td>15 min, same place, same time</td><td>Updated board, blockers as issues</td></tr>
+            <tr><td>Sprint review</td><td>1 h (max 4 h per month)</td><td>Feedback, backlog changes</td></tr>
+            <tr><td>Retrospective</td><td>45 min (max 3 h per month)</td><td>1 to 3 improvement actions</td></tr>
+            <tr><td>Sponsor status</td><td>Written, 15 min call if Amber or Red</td><td>Decisions, approvals</td></tr>
+          </tbody>
+        </table>
+<pre><code class="language-plaintext">Meeting cost = participants x duration
+Stand-up: 5 x 0.25 h x 5 days x 14 wk = 87.5 h
+          = 14.6 % of BAC (600 h)
+Drift to 30 min: +87.5 h = one student's
+whole sprint. Timebox and start on time.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 4 cont.: AGENDA AND MINUTES -->
+<section class="slide" data-title="Agenda and minutes template">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Agenda before, minutes after: decisions and actions are the product</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Sprint 4 review - minutes
+Date: Fri 20 Nov 2026, 14:00-15:00 | Room B204 + Meet
+Present: PM, Dara, Sokha, Vanna, Chan, 2 pilot instructors
+Absent: - | Minutes: Chan | Facilitator: Sokha
+
+## Agenda (sent Wed 18 Nov)
+1. Sprint goal check: scoring + leaderboard demo          (25 min)
+2. Feedback from instructors                              (15 min)
+3. Timer drift seen in the demo on Wi-Fi                  (10 min)
+4. Next sprint preview and pilot readiness                (10 min)
+
+## Decisions
+| Id   | Decision                                   | Made by     |
+|------|--------------------------------------------|-------------|
+| D-12 | Leaderboard shows top 10 only, not all 50  | instructors |
+| D-13 | Freeze "Could" features until MVP is demoed | PM          |
+
+## Actions
+| Id   | Action                                     | Owner | Due    |
+|------|--------------------------------------------|-------|--------|
+| A-31 | Fix timer drift #142 on campus Wi-Fi       | Sokha | 25 Nov |
+| A-32 | Send instructor quiz-authoring guide v0.4  | Dara  | 23 Nov |
+| A-33 | Book proxy test with network admin         | Vanna | 24 Nov |
+
+## Parking lot (not decided today)
+- Anonymous join with nickname: instructors want it, needs sponsor OK.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Agenda</strong> 48 hours before: purpose, items with owner and minutes, pre-reading link. No agenda, no meeting.</li>
+          <li><strong>Minutes</strong> within 24 hours, in the wiki, linked from the chat. Not a transcript: attendance, decisions, actions, parking lot.</li>
+          <li><strong>Decision</strong> = a sentence a stranger could apply, plus who made it. Numbered (D-12) so later documents can refer to it.</li>
+          <li><strong>Action</strong> = verb, owner (one name), due date. Copy each into the issue tracker; the minutes are the record, the tracker is the reminder.</li>
+          <li><strong>Ground rules</strong> the team agrees in Sprint 1: start on time, cameras on when remote, one conversation at a time, phones away, disagree in the meeting not after it, Khmer or English but every decision written in English.</li>
+        </ul>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-circle"></i> Anti-pattern: "We discussed the leaderboard." Nobody knows what was decided, and the same discussion happens next week.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 5: DASHBOARD -->
+<section class="slide" data-title="Status dashboard with RAG" data-topic="Status and progress reporting: dashboards, earned value reports, burndown charts">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Status reporting: one page the sponsor reads in two minutes</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 320" role="img" aria-label="Status dashboard mock-up for week 8: five RAG tiles for scope, schedule, cost, risks and quality, an earned value strip, a mini burndown chart and a list of top risks and decisions needed">
+          <text x="20" y="24" class="f-txt-b">Realtime Quiz · status week 8 of 14 · Fri 20 Nov 2026</text>
+          <circle cx="566" cy="19" r="8" class="f-dot-a"/><text x="580" y="23" class="f-amb">Amber</text>
+          <rect x="20" y="40" width="116" height="58" rx="8" class="f-suc"/>
+          <text x="78" y="58" text-anchor="middle" class="f-txt-s">Scope</text><circle cx="78" cy="72" r="6" class="f-dot-g"/><text x="78" y="92" text-anchor="middle" class="f-mut">MVP unchanged</text>
+          <rect x="144" y="40" width="116" height="58" rx="8" class="f-warn"/>
+          <text x="202" y="58" text-anchor="middle" class="f-txt-s">Schedule</text><circle cx="202" cy="72" r="6" class="f-dot-a"/><text x="202" y="92" text-anchor="middle" class="f-mut">SPI 0.90</text>
+          <rect x="268" y="40" width="116" height="58" rx="8" class="f-warn"/>
+          <text x="326" y="58" text-anchor="middle" class="f-txt-s">Cost (hours)</text><circle cx="326" cy="72" r="6" class="f-dot-a"/><text x="326" y="92" text-anchor="middle" class="f-mut">CPI 0.85</text>
+          <rect x="392" y="40" width="116" height="58" rx="8" class="f-warn"/>
+          <text x="450" y="58" text-anchor="middle" class="f-txt-s">Risks</text><circle cx="450" cy="72" r="6" class="f-dot-a"/><text x="450" y="92" text-anchor="middle" class="f-mut">R-03 test booked</text>
+          <rect x="516" y="40" width="116" height="58" rx="8" class="f-suc"/>
+          <text x="574" y="58" text-anchor="middle" class="f-txt-s">Quality</text><circle cx="574" cy="72" r="6" class="f-dot-g"/><text x="574" y="92" text-anchor="middle" class="f-mut">0 open P1 defects</text>
+          <rect x="20" y="110" width="300" height="94" rx="8" class="f-box"/>
+          <text x="32" y="128" class="f-txt-s">Earned value (person-hours, BAC 600)</text>
+          <text x="32" y="150" class="f-mut">PV 340</text><text x="110" y="150" class="f-mut">EV 306</text><text x="188" y="150" class="f-mut">AC 360</text>
+          <text x="32" y="170" class="f-mut">SV -34</text><text x="110" y="170" class="f-mut">CV -54</text><text x="188" y="170" class="f-mut">EAC 706</text>
+          <text x="32" y="192" class="f-mut">Cash: 65 of 115 USD spent (VPS, domain)</text>
+          <rect x="336" y="110" width="296" height="94" rx="8" class="f-box"/>
+          <text x="348" y="128" class="f-txt-s">Sprint 4 burndown · day 10: 9 of 40 pts left</text>
+          <line x1="350" y1="196" x2="620" y2="196" class="f-line"/>
+          <line x1="350" y1="196" x2="350" y2="136" class="f-line"/>
+          <polyline points="350,136 620,196" class="f-line f-dash"/>
+          <polyline points="350,136 377,136 404,141 431,144 458,144 485,153 512,157 539,160 566,169 593,177 620,183" class="f-line-p"/>
+          <rect x="20" y="216" width="612" height="94" rx="8" class="f-box"/>
+          <text x="32" y="234" class="f-txt-s">Top risks and decisions needed</text>
+          <text x="32" y="254" class="f-mut">R-03 WebSocket blocked by campus proxy: test booked Tue 24 Nov with network admin (Vanna)</text>
+          <text x="32" y="272" class="f-mut">R-05 Scope creep from "Could" features: frozen by decision D-13 until the MVP demo</text>
+          <text x="32" y="292" class="f-red">Decision needed by Mon 23 Nov: approve a one-week buffer before the pilot? (Sponsor)</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>RAG</strong> (Red, Amber, Green) per area with <em>written thresholds</em>, otherwise every report is green until the disaster: Green SPI and CPI &ge; 0.95; Amber 0.85 to 0.94; Red &lt; 0.85 or a milestone missed.</li>
+          <li><strong>Overall status</strong> is the worst area, never the average. Risks: Amber while a high risk is open with a booked response, Red when it materialises or has no response.</li>
+          <li><strong>Earned value</strong> (Chapter 06) gives the sponsor numbers instead of adjectives: "10 % behind and 15 % over on hours" beats "slightly late".</li>
+          <li><strong>Trend</strong> matters more than the snapshot: show last week's values or a burndown, so the reader sees direction.</li>
+          <li><strong>Decisions needed</strong> with a date and a name turn a report into a tool; a report without an ask is easy to ignore.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Dashboards are <em>pull</em>: the sponsor also gets the same numbers <em>pushed</em> in the Friday email (row C1).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 5 cont.: WEEKLY STATUS REPORT -->
+<section class="slide" data-title="Weekly status report with EVM">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Worked example: the week 8 status report with Lab-06 numbers</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">STATUS REPORT - Realtime Quiz - week 8 of 14 (16-20 Nov 2026)
+Overall: AMBER (was GREEN)      To: Head of IT   From: PM
+
+1. Headline
+   Scoring and leaderboard demoed (sprint 4 goal met). We are 10 %
+   behind plan and 15 % over on hours; pilot date at risk.
+
+2. Progress this week          3. Plan next week
+   - Leaderboard broadcast done    - Results API and CSV export
+   - Reconnect and resume done     - Proxy test on campus Wi-Fi
+   - 9 of 40 points carried over   - Sprint 5 planning Mon 09:00
+
+4. Earned value (person-hours)   PV 340  EV 306  AC 360  BAC 600
+   SV -34 h   CV -54 h   SPI 0.90   CPI 0.85   EAC 706 h   VAC -106 h
+   Cash: 65 USD of 115 USD spent (VPS 3 months, domain).
+
+5. RAG   Scope G   Schedule A   Cost A   Risks A   Quality G
+
+6. Top risks
+   R-03 Proxy blocks WebSocket   P 0.4  I high   test 24 Nov (Vanna)
+   R-05 Scope creep              P 0.3  I med    frozen by D-13
+   R-08 Exam week 12 absence     P 0.5  I med    plan buffer
+
+7. Decisions needed
+   By Mon 23 Nov: approve one-week buffer before pilot? (Sponsor)</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Measure</th><th>Formula</th><th>Week 8</th></tr></thead>
+          <tbody>
+            <tr><td>SV</td><td>EV - PV</td><td>306 - 340 = <strong>-34 h</strong></td></tr>
+            <tr><td>CV</td><td>EV - AC</td><td>306 - 360 = <strong>-54 h</strong></td></tr>
+            <tr><td>SPI</td><td>EV / PV</td><td>306 / 340 = <strong>0.90</strong></td></tr>
+            <tr><td>CPI</td><td>EV / AC</td><td>306 / 360 = <strong>0.85</strong></td></tr>
+            <tr><td>EAC</td><td>BAC / CPI</td><td>600 / 0.85 = <strong>706 h</strong></td></tr>
+            <tr><td>ETC</td><td>EAC - AC</td><td>706 - 360 = <strong>346 h</strong></td></tr>
+            <tr><td>VAC</td><td>BAC - EAC</td><td>600 - 706 = <strong>-106 h</strong></td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>Same seven sections every week, so the reader finds section 7 without searching.</li>
+          <li>The headline states the change since last week ("was GREEN") and the consequence ("pilot date at risk"), not the activity.</li>
+          <li>Risks quoted from the Lab-09 register by id, with the response and its owner.</li>
+          <li>Fits on one page. Details live in the wiki and are linked, not pasted.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 5 cont.: BURNDOWN -->
+<section class="slide" data-title="Burndown chart">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Burndown chart: the team's own progress picture</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+xychart-beta
+  title "Sprint 4 burndown: 40 points, 10 working days"
+  x-axis "working day" [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  y-axis "story points remaining" 0 --> 45
+  line [40, 36, 32, 28, 24, 20, 16, 12, 8, 4, 0]
+  line [40, 40, 37, 35, 35, 29, 26, 24, 18, 13, 9]
+</pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">xychart-beta
+  title "Sprint 4 burndown"
+  x-axis "working day" [0,1,2,3,4,5,6,7,8,9,10]
+  y-axis "points remaining" 0 --> 45
+  line [40,36,32,28,24,20,16,12,8,4,0]
+  line [40,40,37,35,35,29,26,24,18,13,9]</code></pre>
+        <ul class="step-list small mt-3 mb-0">
+          <li>First line: <strong>ideal</strong> burn, 40 points over 10 days = 4 per day. Second line: <strong>actual</strong> remaining points at the end of each day.</li>
+          <li>Reading: flat on days 1 and 4 (nothing finished: large stories or blocked), a step on day 5 (a 6-point story closed). Day 10 ends at 9 points: carried over to Sprint 5 and mentioned in the status report.</li>
+          <li>Burndown is for the team and the review; the sponsor gets EVM. Same truth, different audience.</li>
+          <li>Story points count only when the story meets the Definition of Done, otherwise the chart lies.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 6: WRITTEN COMMUNICATION -->
+<section class="slide" data-title="Status emails: bottom line up front" data-topic="Written communication for IT projects: status emails, decision records, release notes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Written communication: the status email</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Rule</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Subject</strong> = project, period, status</td><td>Searchable, readable in a phone notification</td></tr>
+            <tr><td><strong>BLUF</strong>: bottom line up front</td><td>The reader may stop after two lines</td></tr>
+            <tr><td>Numbers, not adjectives</td><td>"10 % behind" can be acted on, "a bit late" cannot</td></tr>
+            <tr><td>One clear <strong>ask</strong> with a deadline</td><td>The reader knows what you need from them</td></tr>
+            <tr><td>Link to detail, do not paste it</td><td>Keeps the email under 200 words</td></tr>
+            <tr><td>Same structure every week</td><td>Reading becomes a 2-minute habit</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Write the ask first, then the headline, then the rest. If you cannot name an ask, the email is information only: say so ("no action needed").</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Subject: Realtime Quiz - week 8 status - AMBER (was GREEN)
+
+Dear Mr. Sovann,
+
+Bottom line: sprint 4 goal met (scoring, leaderboard), but we are
+10 % behind schedule (SPI 0.90) and 15 % over on hours (CPI 0.85).
+The week-14 pilot is at risk unless we add a one-week buffer.
+
+Ask: please confirm by Monday 23 Nov whether the pilot may move to
+week 15 if the proxy test on 24 Nov fails. Details in section 7.
+
+This week: leaderboard broadcast and reconnect done; 9 of 40 points
+carried over. Next week: results API, CSV export, proxy test.
+
+Top risk: R-03 campus proxy may block WebSocket (P 0.4, impact high).
+Test booked with the network admin; fallback is SockJS (2 days).
+
+Full report and dashboard: wiki/reports/2026-11-20-status-week-08.md
+
+Best regards,
+Sreymom (project manager)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 6 cont.: DECISION RECORD AND RELEASE NOTE -->
+<section class="slide" data-title="Decision records and release notes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Decision records and release notes: writing for the future reader</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-markdown"># D-012 Leaderboard shows the top 10 only
+Date: 2026-11-20 | Status: accepted | Owner: PM
+Made in: Sprint 4 review | Supersedes: -
+
+## Context
+Instructors saw 50 rows scroll on the projector;
+students at the bottom felt exposed (feedback form,
+7 of 12 comments).
+
+## Options considered
+1. Show all participants (current)
+2. Show top 10, own rank always visible  <- chosen
+3. Instructor toggle per session (more work, later)
+
+## Decision
+Leaderboard broadcasts the top 10 plus the viewer's
+own rank and score. Option 3 goes to the backlog.
+
+## Consequences
+- LeaderboardService change, issue #148, 3 points
+- Release note v0.5.0; instructor guide updated
+- Revisit if a class of fewer than 15 students asks</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-markdown"># Realtime Quiz v0.4.0 - Sprint 4 (20 Nov 2026)
+Audience: pilot instructors and students. Deployed on
+https://quiz.gicitc.com on 20 Nov 18:00, downtime 5 min.
+
+## New
+- Live leaderboard after every question
+- Scores saved: a closed session can be reviewed later
+- Rejoin a session after losing the connection
+
+## Changed
+- Timer now follows the server clock (less drift)
+
+## Fixed
+- Late answers no longer counted after the timer (#131)
+
+## Known issues
+- Leaderboard shows all participants; top 10 comes in
+  v0.5.0 (decision D-012)
+- Campus Wi-Fi may block the live connection; if the
+  page stays on "connecting", switch to mobile data
+
+## Need help?
+Telegram channel @rtquiz-pilot or quiz@gicitc.com</code></pre>
+      </div>
+    </div>
+    <div class="row g-3 mt-1">
+      <div class="col-lg-6"><div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> <strong>Decision record</strong>: context, options, decision, consequences. Six months later nobody remembers <em>why</em>; the record does. Software teams call the same thing an ADR.</div></div>
+      <div class="col-lg-6"><div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> <strong>Release note</strong>: written for users, not developers: what they can do now, what changed for them, what still hurts, where to get help. No class names, no commit hashes.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 7: TOOLS -->
+<section class="slide" data-title="Methods and tools" data-topic="Tools: chat, wikis, issue trackers, video calls, and their appropriate use">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Tools: match the medium to the message</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Method</th><th>Tool (Realtime Quiz team)</th><th>Good for</th><th>Bad for</th><th>Response expected</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="2"><strong>Interactive</strong></td><td>Stand-up, review (room or Google Meet)</td><td>Decisions, feedback, bad news, conflict</td><td>Information that could be read</td><td>Immediate</td></tr>
+            <tr><td>Chat (Telegram group)</td><td>Quick questions, coordination, links</td><td>Decisions (they get lost), long arguments, credentials</td><td>Within the working day</td></tr>
+            <tr><td rowspan="2"><strong>Push</strong></td><td>Email</td><td>Status to sponsor, memos to campus IT, anything formal</td><td>Fast coordination, discussions</td><td>1 to 2 working days</td></tr>
+            <tr><td>Announcement banner, Telegram channel</td><td>Incident notices, release notes to 50 students</td><td>Two-way discussion</td><td>None; questions come by chat</td></tr>
+            <tr><td rowspan="3"><strong>Pull</strong></td><td>GitHub Issues + Projects board</td><td>Tasks, bugs, actions from minutes, burndown</td><td>Discussions unrelated to a work item</td><td>Assignee updates at stand-up</td></tr>
+            <tr><td>GitHub wiki + repository</td><td>Plan, decisions, minutes, reports: the single source of truth</td><td>Anything that changes hourly</td><td>None; pages have owners</td></tr>
+            <tr><td>Dashboard, recorded demo</td><td>Sponsor and faculty self-service; absent students</td><td>Anything needing acknowledgement</td><td>None</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Grid with synchronous to asynchronous on the vertical axis and lean to rich media on the horizontal axis, placing wiki, issue tracker, email, chat, phone call, video call, face-to-face meeting and recorded demo">
+          <line x1="60" y1="260" x2="620" y2="260" class="f-line" marker-end="url(#arr)"/>
+          <line x1="60" y1="260" x2="60" y2="20" class="f-line" marker-end="url(#arr)"/>
+          <text x="340" y="285" text-anchor="middle" class="f-mut">lean (text only)  →  rich (voice, face, gesture, immediate reaction)</text>
+          <text x="20" y="140" text-anchor="middle" transform="rotate(-90 20 140)" class="f-mut">asynchronous  →  synchronous</text>
+          <line x1="60" y1="140" x2="620" y2="140" class="f-line f-dash" style="opacity:.4"/>
+          <line x1="340" y1="20" x2="340" y2="260" class="f-line f-dash" style="opacity:.4"/>
+          <rect x="80" y="210" width="90" height="34" rx="8" class="f-box2"/><text x="125" y="232" text-anchor="middle" class="f-txt-s">Wiki, repo</text>
+          <rect x="180" y="180" width="100" height="34" rx="8" class="f-box2"/><text x="230" y="202" text-anchor="middle" class="f-txt-s">Issue tracker</text>
+          <rect x="230" y="150" width="90" height="34" rx="8" class="f-box2"/><text x="275" y="172" text-anchor="middle" class="f-txt-s">Email</text>
+          <rect x="360" y="210" width="110" height="34" rx="8" class="f-box2"/><text x="415" y="232" text-anchor="middle" class="f-txt-s">Recorded demo</text>
+          <rect x="300" y="100" width="90" height="34" rx="8" class="f-pri"/><text x="345" y="122" text-anchor="middle" class="f-txt-s">Chat</text>
+          <rect x="400" y="70" width="90" height="34" rx="8" class="f-pri"/><text x="445" y="92" text-anchor="middle" class="f-txt-s">Phone call</text>
+          <rect x="470" y="40" width="90" height="34" rx="8" class="f-suc"/><text x="515" y="62" text-anchor="middle" class="f-txt-s">Video call</text>
+          <rect x="530" y="10" width="100" height="34" rx="8" class="f-suc"/><text x="580" y="32" text-anchor="middle" class="f-txt-s">Face to face</text>
+          <text x="90" y="40" class="f-mut">rule: the more ambiguous or emotional</text>
+          <text x="90" y="54" class="f-mut">the message, the richer the medium;</text>
+          <text x="90" y="68" class="f-mut">the more people must find it later,</text>
+          <text x="90" y="82" class="f-mut">the leaner and more permanent.</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 7 cont.: TOOL RULES -->
+<section class="slide" data-title="Tool rules for the team">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Tool rules: agree them once, in Sprint 1</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <ul class="step-list small">
+          <li><strong>Chat is for now, the tracker is for later.</strong> Any request that takes more than 15 minutes of work becomes an issue with an assignee. "Can someone look at the timer?" in chat is not a task.</li>
+          <li><strong>Decisions leave the chat.</strong> A decision made in chat is copied into a decision record or the minutes within a day, otherwise it did not happen.</li>
+          <li><strong>One channel per audience.</strong> Team group (internal), pilot channel (public announcements, read-only), sponsor by email. Never mix: a student screenshot in the team group must not contain credentials.</li>
+          <li><strong>Video calls</strong> for anything with disagreement or emotion; camera on; one person writes the minutes live in the shared document.</li>
+          <li><strong>Notifications</strong>: everyone watches the repository, nobody is expected to answer chat after 21:00 or before 08:00; a P1 incident uses a phone call, not a message.</li>
+          <li><strong>Secrets</strong> (JWT secret, database password, Linode token) live only in the password manager and the server environment; sharing one in chat triggers a rotation.</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-markdown">## Issue #142 - Timer ends 2-3 s early on campus Wi-Fi
+Labels: bug, P2, sprint-5     Assignee: Sokha     Points: 3
+
+### Observed
+In the Sprint 4 review (20 Nov, room B204) the student
+countdown reached 0 while the host console still showed 2 s.
+Reproduced 3 of 5 times on campus Wi-Fi, 0 of 5 on 4G.
+
+### Expected
+Client drift under 200 ms after clock-offset correction
+(NFR "Timer accuracy" in the project plan).
+
+### Suspected cause
+Offset measured once at connect; Wi-Fi latency spikes
+(120-400 ms) skew the first sample.
+
+### Acceptance
+- Offset uses the median of 5 samples
+- Drift test on campus Wi-Fi passes 10 of 10 (Vanna)
+- Mentioned in release notes v0.5.0
+
+Source: minutes 2026-11-20 sprint-4-review, action A-31</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 8: BAD NEWS -->
+<section class="slide" data-title="Communicating bad news" data-topic="Communicating bad news, escalation and conflict over information">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Bad news: the pilot slips one week. Two emails, same facts</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <p class="small text-danger fw-semibold mb-1"><i class="bi bi-x-circle"></i> Badly: buried, vague, blaming, no ask</p>
+<pre><code class="language-plaintext">Subject: Update
+
+Hi,
+
+Hope you are well. The team has been working very hard
+this sprint and we made great progress on the export
+feature and the leaderboard, which the instructors
+really liked. There were some issues with the network
+that were not our fault because the campus proxy
+blocks WebSocket, and the network admin was not
+available, so some things took longer than expected.
+We might need a bit more time for the pilot, maybe
+around one week or so, but we are confident it will
+be fine. Let me know what you think.
+
+Thanks,
+Team</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <p class="small text-success fw-semibold mb-1"><i class="bi bi-check2-circle"></i> Well: headline, impact, cause, plan, ask</p>
+<pre><code class="language-plaintext">Subject: Realtime Quiz - pilot moves from week 14 to
+         week 15 - decision needed by Fri 18 Dec
+
+Dear Mr. Sovann,
+
+The pilot with 50 students cannot start in week 14 as
+planned. I propose week 15 (Wed 6 Jan instead of 30 Dec).
+
+Impact: one week later; no extra cash cost; about 30
+extra person-hours (EAC 736 h vs 706 h reported in week 12).
+Cause: the campus proxy blocks WebSocket for 40 % of
+students. The SockJS fallback works but needs a load test
+with 100 simulated students, which takes 5 working days.
+Plan: fallback merged 16 Dec, load test 17-21 Dec, dress
+rehearsal with the 2 instructors 4 Jan, pilot 6 Jan.
+What I need from you: approval of the new date by Fri 18
+Dec, and a note to the instructors, which I have drafted
+and attached.
+
+I take responsibility for not testing on campus Wi-Fi
+earlier; the retrospective action is in the wiki (R-03).
+
+Best regards, Sreymom</code></pre>
+      </div>
+    </div>
+    <div class="alert alert-warning small mt-3 mb-0"><i class="bi bi-exclamation-triangle"></i> Deliver bad news <strong>early</strong> (a risk that materialised is not a surprise if it was in the register), <strong>in person or by call first</strong> when the receiver is the sponsor, then in writing; <strong>never</strong> let the sponsor learn it from someone else.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 8 cont.: ESCALATION -->
+<section class="slide" data-title="Escalation path and conflict over information">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Escalation is a defined path, not a failure</h2>
+    <div class="row g-3">
+      <div class="col-12">
+<pre class="mermaid">
+flowchart LR
+  A[Issue raised<br>by anyone] --> B{Team can solve<br>within 2 days?}
+  B -->|yes| C[Team resolves<br>tracked as issue]
+  B -->|no| D[Level 1: PM<br>answers within 1 day]
+  D --> E{Changes baseline<br>scope, date, hours?}
+  E -->|no| F[PM decides<br>decision record]
+  E -->|yes| G[Level 2: sponsor<br>Head of IT, 3 days]
+  G --> H{Policy or other<br>departments?}
+  H -->|no| I[Sponsor decides<br>change request]
+  H -->|yes| J[Level 3: faculty<br>management]
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Level</th><th>Decides on</th><th>Time limit</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>0 Team</td><td>How to do the work</td><td>2 working days</td><td>Median of 5 clock samples</td></tr>
+            <tr><td>1 PM</td><td>Priorities inside the baseline</td><td>1 working day</td><td>Freeze "Could" features (D-13)</td></tr>
+            <tr><td>2 Sponsor</td><td>Baseline: scope, date, hours, cash</td><td>3 working days</td><td>Pilot moves to week 15</td></tr>
+            <tr><td>3 Faculty</td><td>Policy, other departments</td><td>Next monthly meeting</td><td>Proxy rule change for all students</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small mb-0">
+          <li>Escalate <strong>with a proposal</strong> and the facts: "we need X by date Y, options A and B, I recommend A".</li>
+          <li><strong>Conflict over information</strong> ("the timer is fixed" vs "it is not"): first agree on the source of truth (the test on campus Wi-Fi, the tracker, the log), then separate <em>facts</em> from <em>interpretation</em>, and write the disagreement down. Most information conflicts are two people looking at two different data sets.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 9: INFORMATION DISTRIBUTION -->
+<section class="slide" data-title="Information store, naming and confidentiality" data-topic="Information distribution, retention and confidentiality">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Information distribution: one place, one name, one class</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">wiki/                            (GitHub wiki + repo docs/)
+├── 00-plan/          charter.md, scope-statement.md, schedule.pod
+│                     communication-management-plan.md
+├── 10-decisions/     D-012-leaderboard-top-10.md
+├── 20-meetings/      2026-11-20-sprint-4-review.md
+├── 30-reports/       2026-11-20-status-week-08.md
+├── 40-releases/      v0.4.0-release-note.md
+├── 50-incidents/     2026-12-02-INC-003-ws-outage.md
+└── 90-archive/       superseded versions
+
+Naming: YYYY-MM-DD-type-topic.md or ID-topic.md
+        lower-case, hyphens, no spaces, no v_final2
+Owner:  every folder has one owner in the plan
+Status: Draft / In review / Approved / Superseded
+        in the first line of every document</code></pre>
+      </div>
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Class</th><th>Examples (Realtime Quiz)</th><th>Where it may live</th><th>Who may read</th><th>Retention</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge text-bg-success">Public</span></td><td>Release notes, user guide, incident notices</td><td>Public wiki, pilot channel</td><td>Anyone</td><td>Life of the product</td></tr>
+            <tr><td><span class="badge text-bg-primary">Internal</span></td><td>Plan, minutes, status reports, risk register</td><td>Private repository and wiki</td><td>Team, PM, sponsor, faculty</td><td>Semester + 2 years (accreditation)</td></tr>
+            <tr><td><span class="badge text-bg-warning text-dark">Confidential</span></td><td>Pilot student names and scores, feedback survey raw answers</td><td>Database, restricted folder</td><td>PM, instructors; team only anonymised</td><td>Delete raw survey data at semester end + 1 month</td></tr>
+            <tr><td><span class="badge text-bg-danger">Restricted</span></td><td>JWT secret, database password, Linode token, TLS keys</td><td>Password manager, server environment only</td><td>DevOps student and PM</td><td>Rotate at hand-over and after any exposure</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li><strong>Distribution</strong>: publish to the store, then <em>notify</em> with a link (push). Never attach the document itself: attachments fork the truth.</li>
+          <li><strong>Retention</strong> is a decision, not an accident: what is kept, how long, who deletes. Pilot students are real people; their data follows the university's data policy.</li>
+          <li><strong>Least privilege</strong>: a new team member gets Internal on day 1, Confidential when a task needs it, Restricted only in the DevOps role.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 9 cont.: DOCUMENT LIFECYCLE -->
+<section class="slide" data-title="Document lifecycle">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Every document has a lifecycle and an owner</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> InReview : author submits (pull request)
+  InReview --> Draft : reviewer comments
+  InReview --> Approved : owner approves, version tagged
+  Approved --> Superseded : new version approved
+  Approved --> Archived : project closed
+  Superseded --> Archived : retention period ends
+  Archived --> [*] : deleted per retention rule
+</pre>
+      </div>
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Document</th><th>Owner</th><th>Reviewer / approver</th><th>Versioning</th><th>Update trigger</th></tr></thead>
+          <tbody>
+            <tr><td>Project management plan and subsidiary plans</td><td>PM</td><td>Sponsor</td><td>Git tag <code>plan-v1.2</code>, change history section</td><td>Approved change request</td></tr>
+            <tr><td>Status report</td><td>PM</td><td>None (published as is)</td><td>One file per week, never edited after sending</td><td>Weekly</td></tr>
+            <tr><td>Minutes</td><td>Rotating minute taker</td><td>Facilitator, within 24 h</td><td>One file per meeting; corrections as a dated note</td><td>Every meeting</td></tr>
+            <tr><td>Decision record</td><td>Person who raised it</td><td>Decision maker</td><td>Immutable; new decision supersedes</td><td>Any decision beyond level 0</td></tr>
+            <tr><td>Release note</td><td>Sprint presenter</td><td>PM</td><td>Matches the Git tag <code>v0.4.0</code></td><td>Every deployment</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>Git gives versioning, review (pull requests), history and access control for free: use it for documents, not only code.</li>
+          <li>A document with no owner rots; a document with no status is trusted when it should not be. The first line of every file says both.</li>
+          <li>Distribution lists change: when a pilot instructor joins in week 9, the plan row C3 and the wiki access are updated the same day.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 10: CROSS-CULTURAL -->
+<section class="slide" data-title="Cross-cultural dimensions" data-topic="Cross-cultural and remote communication">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Cross-cultural communication: the same words, different meanings</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Dimension</th><th>What differs</th><th>In a mixed Khmer / English team</th><th>Practice</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Context</strong> (Hall: high vs low)</td><td>Where meaning lives: in the words, or in relationship, tone and silence</td><td>"Yes" may mean "I heard you"; silence in a review may mean disagreement</td><td>Confirm every decision in writing; ask "what would make this hard?" instead of "any problems?"</td></tr>
+            <tr><td><strong>Power distance</strong> (Hofstede)</td><td>How natural it feels to question a senior</td><td>Students may not tell the lecturer-PM that the estimate is wrong</td><td>Anonymous estimates first, then discussion; PM speaks last in planning</td></tr>
+            <tr><td><strong>Individualism vs collectivism</strong></td><td>Who gets credit and blame</td><td>Naming one person in a public retro can shame; group harmony valued</td><td>Retro talks about the system, not people; praise in public, correct in private</td></tr>
+            <tr><td><strong>Time orientation</strong></td><td>Deadlines as fixed points or as intentions</td><td>"Around Friday" is heard differently by the sponsor and the team</td><td>Dates with day and time; the calendar is the source of truth</td></tr>
+            <tr><td><strong>Directness of feedback</strong></td><td>How criticism is packaged</td><td>Direct English feedback in a code review can read as hostile</td><td>Comment on the code, not the coder; prefix with intent ("suggestion:", "blocking:")</td></tr>
+            <tr><td><strong>Language</strong></td><td>Second-language load and vocabulary</td><td>Technical English is fine, nuance and humour are not; Khmer terms for PM concepts vary</td><td>Bilingual glossary; speak Khmer, write decisions in English; no idioms in written instructions</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 260" role="img" aria-label="Spectrum from low-context to high-context communication with examples placed along it, and a note that a mixed team must say it and then write it">
+          <defs><linearGradient id="ctx" x1="0" x2="1"><stop offset="0" stop-color="rgba(13,110,253,.35)"/><stop offset="1" stop-color="rgba(255,193,7,.35)"/></linearGradient></defs>
+          <rect x="40" y="90" width="560" height="28" rx="14" fill="url(#ctx)" style="stroke:var(--bs-border-color)"/>
+          <text x="40" y="70" class="f-txt-b">Low context</text><text x="40" y="84" class="f-mut">meaning is in the words</text>
+          <text x="600" y="70" text-anchor="end" class="f-txt-b">High context</text><text x="600" y="84" text-anchor="end" class="f-mut">meaning is in the relationship</text>
+          <circle cx="90" cy="104" r="6" class="f-dot-g"/><text x="90" y="140" text-anchor="middle" class="f-txt-s">written spec,</text><text x="90" y="154" text-anchor="middle" class="f-txt-s">acceptance criteria</text>
+          <circle cx="220" cy="104" r="6" class="f-dot-g"/><text x="220" y="140" text-anchor="middle" class="f-txt-s">code review</text><text x="220" y="154" text-anchor="middle" class="f-txt-s">comment</text>
+          <circle cx="350" cy="104" r="6" class="f-dot-a"/><text x="350" y="140" text-anchor="middle" class="f-txt-s">team chat,</text><text x="350" y="154" text-anchor="middle" class="f-txt-s">stand-up</text>
+          <circle cx="470" cy="104" r="6" class="f-dot-a"/><text x="470" y="140" text-anchor="middle" class="f-txt-s">sprint review</text><text x="470" y="154" text-anchor="middle" class="f-txt-s">with guests</text>
+          <circle cx="570" cy="104" r="6" class="f-dot-r"/><text x="570" y="140" text-anchor="middle" class="f-txt-s">student tells</text><text x="570" y="154" text-anchor="middle" class="f-txt-s">a senior "no"</text>
+          <rect x="120" y="185" width="400" height="56" rx="10" class="f-box2"/>
+          <text x="320" y="208" text-anchor="middle" class="f-txt-b">Mixed team rule: say it, then write it</text>
+          <text x="320" y="228" text-anchor="middle" class="f-txt-s">discuss in the richest medium available, record in the leanest</text>
+          <text x="320" y="30" text-anchor="middle" class="f-mut">cross-cultural research: Hall (context), Hofstede (dimensions); use as lenses, never as labels for individuals</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. TOPIC 10 cont.: REMOTE GUIDELINE -->
+<section class="slide" data-title="Remote communication guideline">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Remote and hybrid work: a one-page team guideline</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Remote and cross-cultural communication guideline (team charter)
+Agreed in Sprint 1 retro, 9 Oct 2026. Review every retro.
+
+## Language
+- Speak Khmer or English, whichever is faster for the speaker.
+- Every decision, action and issue is WRITTEN IN ENGLISH, in full
+  sentences; no idioms, no abbreviations outside the glossary.
+- Glossary: wiki/00-plan/glossary.md (EN + KH), anyone may add.
+
+## Meetings
+- Camera on, microphone muted when not speaking, one speaker at
+  a time; the facilitator invites the quiet people by name.
+- Every meeting has a written agenda 48 h before and minutes 24 h
+  after; absent members read the minutes, not the recording.
+- "Any questions?" is replaced by "What would make this hard?"
+
+## Availability
+- Core hours 13:00-17:00 Mon-Fri (all on campus or online).
+- Chat outside 08:00-21:00 may wait until the next morning.
+- P1 incident: phone call to the on-call developer, then chat.
+
+## Feedback
+- Code review comments start with: nit / suggestion / question /
+  blocking. Praise in public, correct one to one.
+- Retro discusses the process and the system, never a person.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Remote risk</th><th>Counter-measure</th></tr></thead>
+          <tbody>
+            <tr><td>Hallway information: those on campus know, those at home do not</td><td>If it matters, it goes in the tracker or the wiki the same day</td></tr>
+            <tr><td>Silence read as agreement</td><td>Round-robin: every participant says one sentence before a decision</td></tr>
+            <tr><td>Bad audio, dropped calls (noise)</td><td>Minutes written live in a shared doc; screen share, not "look at my screen"</td></tr>
+            <tr><td>Time zone or schedule gaps (part-time students)</td><td>Core hours; asynchronous first: written proposal, then a short call</td></tr>
+            <tr><td>Trust builds slowly without a face</td><td>First 5 minutes of the weekly call are not about the project</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The guideline is part of the communication management plan (section 6) and is reviewed in every retrospective: rules that nobody follows are deleted, not ignored.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. BEST PRACTICES / MISTAKES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Plan from the receiver's decisions</h6>
+        <p class="card-text small mb-0">Every row of the plan names the decision or action it supports. Information nobody acts on is noise. Ask the five questions; do not guess.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Same format, same time, every time</h6>
+        <p class="card-text small mb-0">Friday 16:00, seven sections, RAG with written thresholds. Predictability turns reading into a habit and makes a missing report visible.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Decisions and actions leave the room</h6>
+        <p class="card-text small mb-0">Minutes within 24 hours with numbered decisions and actions (owner, due date), copied to the tracker. A meeting without them was a conversation.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: green until the crash</h6>
+        <p class="card-text small mb-0">Reports stay Green because Amber feels like failure. SPI 0.90 is Amber by the plan, so it is Amber. Early bad news is a plan; late bad news is a scandal.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: everything in the chat</h6>
+        <p class="card-text small mb-0">Decisions, credentials and 40 screenshots in one Telegram group. Chat is for now; the tracker, the wiki and the password manager are for later.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: "sent" mistaken for "understood"</h6>
+        <p class="card-text small mb-0">An email to the sponsor and a "yes" from a junior are not confirmation. Close the loop: reply expected by Monday, paraphrase, written decision.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-10" data-topic="Lab-10">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Communication succeeds only when the decoded meaning equals the intended one; feedback closes the loop, "sent" proves nothing.</li><li class="list-group-item">Channels = n(n-1)/2: 5 people have 10, 7 have 21, 9 have 36. Route information through hubs, not private chats.</li><li class="list-group-item">Requirements analysis: one row per stakeholder with information, why, frequency, format and sensitivity.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">The communication management plan has one row per flow: audience, purpose, content, method (push, pull, interactive), frequency, owner, feedback loop.</li><li class="list-group-item">Meetings are a system: agenda 48 h before, timebox, minutes in 24 h with numbered decisions and actions that go into the tracker.</li><li class="list-group-item">Status = RAG with written thresholds + EVM (SPI 0.90, CPI 0.85, EAC 706 h) + top risks + decisions needed, one page, same time every week.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Write for the reader: BLUF status emails, decision records with context and options, release notes in the user's words.</li><li class="list-group-item">Bad news: early, headline first, impact, cause, plan, ask. Escalate along a defined path, with a proposal.</li><li class="list-group-item">Information has a home, a name, an owner, a class and a retention rule; in a mixed Khmer / English team: say it, then write it.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-10.html"><i class="bi bi-flask"></i> Open Lab-10: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../11-StakeholderManagement/Chapter-11.html">11 · Stakeholder Management</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 10';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'A project has 6 people who all need to talk to each other. How many communication channels exist?',
+      a: ['6', '12', '15', '30'], c: 2,
+      why: 'Channels = n(n-1)/2 = 6 x 5 / 2 = 15.' },
+    { q: 'The Realtime Quiz core team grows from 4 people to 6. How many new channels appear?',
+      a: ['2', '6', '9', '15'], c: 2,
+      why: 'From 4 x 3 / 2 = 6 channels to 6 x 5 / 2 = 15 channels: 15 - 6 = 9 new channels.' },
+    { q: 'Week 8 status: PV = 340 h, EV = 306 h, AC = 360 h. What is the SPI?',
+      a: ['0.85', '0.90', '1.11', '0.94'], c: 1,
+      why: 'SPI = EV / PV = 306 / 340 = 0.90; CPI = EV / AC = 0.85 is the cost index.' },
+    { q: 'BAC = 600 h and CPI = 0.85. Using EAC = BAC / CPI, what is the estimate at completion?',
+      a: ['510 h', '600 h', '706 h', '760 h'], c: 2,
+      why: '600 / 0.85 = 705.9, about 706 person-hours, so VAC = 600 - 706 = -106 h.' },
+    { q: 'Which of these is a pull communication method?',
+      a: ['The Friday status email to the sponsor', 'The daily stand-up', 'The project wiki with the decision records', 'The incident notice pushed to the pilot channel'], c: 2,
+      why: 'Pull means the receiver fetches information when needed, as with a wiki, repository or dashboard.' },
+    { q: 'In the sender-receiver model, what is "noise"?',
+      a: ['Only the acoustic disturbance in a video call', 'Anything that distorts the message: jargon, bad audio, second language, assumptions', 'The feedback the receiver sends back', 'The medium chosen by the sender'], c: 1,
+      why: 'Noise is every technical, semantic, cultural or personal factor that changes the decoded meaning.' },
+    { q: 'What must the minutes of a meeting always contain?',
+      a: ['A full transcript of who said what', 'Numbered decisions and actions with one owner and a due date', 'Only the list of attendees', 'The slides presented'], c: 1,
+      why: 'Decisions and actions are the product of a meeting; the transcript is not.' },
+    { q: 'How should the first lines of a bad-news email about a slipped pilot read?',
+      a: ['A friendly greeting and a summary of the good work done this sprint', 'The headline: what changed and its impact, followed by cause, plan and ask', 'An explanation of why the delay was not the team\'s fault', 'A request to schedule a meeting to discuss'], c: 1,
+      why: 'Bottom line up front: the reader may stop after two lines, so the change, the impact and the ask come first.' },
+    { q: 'When should the project manager escalate an issue to the sponsor (level 2)?',
+      a: ['Whenever a team member disagrees with the PM', 'When the issue changes the baseline (scope, date, hours, cash) and is beyond the PM\'s authority', 'Only after the pilot has failed', 'For every risk in the register'], c: 1,
+      why: 'The escalation path reserves level 2 for baseline changes; the PM decides priorities inside the baseline.' },
+    { q: 'In a mixed Khmer / English team, which practice best addresses high-context communication and power distance?',
+      a: ['Hold all meetings in English only', 'Ask "any problems?" at the end of each meeting', 'Confirm every decision in writing and let the PM speak last when estimating', 'Avoid written records so people feel free to talk'], c: 2,
+      why: 'Written confirmation removes ambiguity of an indirect "yes"; the PM speaking last reduces the pull of authority on estimates.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the IT Project Management course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/it-project-management/", "folders": ["01-IntroductionToProjectManagement","02-TripleConstraint","03-LifeCycleAndMethodology","04-PlanningAndScopeManagement","05-SchedulingAndTimeManagement","06-CostAndBudgetManagement","07-QualityManagement","08-HumanResourceManagement","09-RiskManagement","10-CommunicationManagement","11-StakeholderManagement","12-ProcurementManagement"], "open": ["/courses/it-project-management/01-IntroductionToProjectManagement/Lab-01.html","/courses/it-project-management/02-TripleConstraint/Lab-02.html","/courses/it-project-management/03-LifeCycleAndMethodology/Lab-03.html"], "hidden": ["/courses/it-project-management/04-PlanningAndScopeManagement/Lab-04.html","/courses/it-project-management/05-SchedulingAndTimeManagement/Lab-05.html","/courses/it-project-management/06-CostAndBudgetManagement/Lab-06.html","/courses/it-project-management/07-QualityManagement/Lab-07.html","/courses/it-project-management/08-HumanResourceManagement/Lab-08.html","/courses/it-project-management/09-RiskManagement/Lab-09.html","/courses/it-project-management/10-CommunicationManagement/Lab-10.html","/courses/it-project-management/11-StakeholderManagement/Lab-11.html","/courses/it-project-management/12-ProcurementManagement/Lab-12.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

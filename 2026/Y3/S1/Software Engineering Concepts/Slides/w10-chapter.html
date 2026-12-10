@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 10 · Scaling up microservices system</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 10 · Scaling up microservices system  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../09-MicroservicesDesignPattern/Chapter-09.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 09</a>
+  <a href="Lab-10.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-10</a>
+  <span>Chapter 10 · Scaling up microservices system</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+<!-- ===================================================== 1. TITLE (keep) -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Software Engineering Concepts · Chapter 10</p>
+    <h1 class="display-3 fw-bold mb-3">Scaling up microservices system</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Your two Spring Boot services from Chapter 09 work well for one user. This chapter shows how to make them serve many users at the same time: more copies, a load balancer, a cache, a queue, containers, and the measurements that tell you whether it worked.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">Spring Boot 4.1.2</span>
+      <span class="badge text-bg-secondary fs-6">JDK 25 LTS</span>
+      <span class="badge text-bg-secondary fs-6">Actuator · @Cacheable</span>
+      <span class="badge text-bg-secondary fs-6">Docker · Compose · nginx</span>
+      <span class="badge text-bg-secondary fs-6">Kubernetes basics</span>
+      <span class="badge text-bg-secondary fs-6">Load testing</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA (keep verbatim: filled from data-topic attributes by JS) -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Introduction">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">From "it works for me" to "it works for 300 managers at month end"</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <p class="fw-semibold mb-1">What you need already</p>
+        <ul class="step-list small">
+          <li>Chapter 09: a Spring Boot service with <code>@RestController</code>, <code>RestClient</code>, <code>JdbcClient</code> with H2, MockMvc tests.</li>
+          <li>Chapters 04 to 06: threads, thread pools, virtual threads, <code>BlockingQueue</code>, processes.</li>
+          <li>HTTP basics: URL, <code>GET</code>, status codes, JSON.</li>
+        </ul>
+        <p class="fw-semibold mb-1">What you will learn</p>
+        <ul class="step-list small mb-0">
+          <li>The four ways to <strong>scale</strong> a system, and how to find the slowest part first.</li>
+          <li>Why a copy of a service must not keep important data in memory.</li>
+          <li>Load balancers, caches and queues, with small Java examples.</li>
+          <li>Docker and Docker Compose from zero; Kubernetes as a picture and a few small files.</li>
+          <li>Health checks, metrics and a load test that gives honest numbers.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Starting point from Lab-09: a browser calls report-service on port 8083, which calls ingestion-service on port 8081; each has its own H2 database; both read the data folder">
+          <rect x="10" y="105" width="105" height="56" rx="8" class="f-box2"/>
+          <text x="62" y="129" text-anchor="middle" class="f-txt-b">browser</text>
+          <text x="62" y="147" text-anchor="middle" class="f-mut">or curl</text>
+          <rect x="175" y="80" width="165" height="106" rx="10" class="f-suc"/>
+          <text x="257" y="104" text-anchor="middle" class="f-txt-b">report-service</text>
+          <text x="257" y="122" text-anchor="middle" class="f-mut">port 8083</text>
+          <rect x="195" y="134" width="125" height="38" rx="6" class="f-box"/>
+          <text x="257" y="157" text-anchor="middle" class="f-txt-s">own H2: report_run</text>
+          <rect x="455" y="80" width="175" height="106" rx="10" class="f-suc"/>
+          <text x="542" y="104" text-anchor="middle" class="f-txt-b">ingestion-service</text>
+          <text x="542" y="122" text-anchor="middle" class="f-mut">port 8081</text>
+          <rect x="477" y="134" width="130" height="38" rx="6" class="f-box"/>
+          <text x="542" y="157" text-anchor="middle" class="f-txt-s">own H2: file_check</text>
+          <rect x="300" y="226" width="200" height="44" rx="8" class="f-warn"/>
+          <text x="400" y="246" text-anchor="middle" class="f-txt-b">data/2026-09/*.csv</text>
+          <text x="400" y="262" text-anchor="middle" class="f-mut">90 branch files per month</text>
+          <line x1="115" y1="133" x2="171" y2="133" class="f-line" marker-end="url(#arr)"/>
+          <text x="143" y="76" text-anchor="middle" class="f-txt-s">GET /api/reports</text>
+          <text x="143" y="90" text-anchor="middle" class="f-txt-s">/2026-09</text>
+          <line x1="340" y1="133" x2="451" y2="133" class="f-line" marker-end="url(#arr)"/>
+          <text x="396" y="124" text-anchor="middle" class="f-txt-s">RestClient</text>
+          <text x="396" y="150" text-anchor="middle" class="f-mut">/api/ingestion</text>
+          <line x1="280" y1="186" x2="340" y2="222" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="520" y1="186" x2="460" y2="222" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="320" y="24" text-anchor="middle" class="f-txt-b">Where Lab-09 ended: one copy of each service</text>
+          <text x="320" y="44" text-anchor="middle" class="f-mut">fine for one user; what happens when 300 people open the report at once?</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. KEY TERMS -->
+<section class="slide dense" data-title="Key terms">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Key terms for this chapter</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Term</th><th>Meaning in plain words</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Load</strong></td><td>How much work arrives, for example 5 report requests per second.</td></tr>
+            <tr><td><strong>Throughput</strong></td><td>How much work the system finishes per second (requests per second, req/s).</td></tr>
+            <tr><td><strong>Latency</strong></td><td>How long one request takes, from sending it to getting the answer (ms).</td></tr>
+            <tr><td><strong>Percentile</strong> (p95)</td><td>95 % of the requests were faster than this time. It shows the slow requests that an average hides.</td></tr>
+            <tr><td><strong>Scaling</strong></td><td>Changing the system so that it can handle more load.</td></tr>
+            <tr><td><strong>Instance</strong> (copy, replica)</td><td>One running copy of a service. Two instances = the same jar started twice.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Term</th><th>Meaning in plain words</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Bottleneck</strong></td><td>The slowest part. It decides the speed of the whole system.</td></tr>
+            <tr><td><strong>Load balancer</strong></td><td>A program that receives every request and passes it to one of the instances.</td></tr>
+            <tr><td><strong>Cache</strong></td><td>A fast store for results you already computed, so you do not compute them again.</td></tr>
+            <tr><td><strong>Message broker</strong></td><td>A server that keeps messages in queues between a sender and a receiver.</td></tr>
+            <tr><td><strong>Container</strong></td><td>A program packed with everything it needs, running isolated on a machine.</td></tr>
+            <tr><td><strong>Orchestrator</strong></td><td>A system (Kubernetes) that starts, restarts and scales containers for you.</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Rule for the whole chapter: <strong>measure, change one thing, measure again</strong>. A change that "should be faster" is only faster when the numbers say so.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 1 -->
+<section class="slide" data-title="Four ways to scale" data-topic="What scaling means: vertical, horizontal, functional and data partitioning">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · What scaling means</p>
+    <h2 class="mb-3">Four ways to give the system more capacity</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Vertical scaling</strong> (scale up): a bigger machine, more CPU cores and memory. No code change, but there is a biggest machine, and if it stops, everything stops.</li>
+          <li><strong>Horizontal scaling</strong> (scale out): more <em>identical copies</em> of a service behind a load balancer. This is the main tool of this chapter.</li>
+          <li><strong>Functional partitioning</strong>: split by job, so each service grows on its own. That is what Chapter 09 did: report-service and ingestion-service.</li>
+          <li><strong>Data partitioning</strong>: each copy owns a part of the data, for example one per branch (PNH, REP, BTB).</li>
+        </ul>
+        <p class="small text-secondary mb-0">These are the three axes of the "scale cube" (Abbott and Fisher, <em>The Art of Scalability</em>, 2009) plus vertical scaling.</p>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Four panels: vertical makes one box bigger; horizontal adds identical copies behind a load balancer; functional splits into report and ingestion services; data partitioning gives each copy one branch">
+          <line x1="160" y1="10" x2="160" y2="290" class="f-line f-dash"/>
+          <line x1="320" y1="10" x2="320" y2="290" class="f-line f-dash"/>
+          <line x1="480" y1="10" x2="480" y2="290" class="f-line f-dash"/>
+          <text x="80" y="26" text-anchor="middle" class="f-txt-b">Vertical</text>
+          <rect x="20" y="170" width="40" height="40" rx="5" class="f-suc"/>
+          <text x="40" y="194" text-anchor="middle" class="f-txt-s">2 CPU</text>
+          <line x1="62" y1="190" x2="78" y2="190" class="f-line-p" marker-end="url(#arr-p)"/>
+          <rect x="82" y="120" width="66" height="110" rx="6" class="f-suc"/>
+          <text x="115" y="170" text-anchor="middle" class="f-txt-s">16 CPU</text>
+          <text x="115" y="186" text-anchor="middle" class="f-txt-s">64 GB</text>
+          <text x="80" y="262" text-anchor="middle" class="f-mut">one bigger machine</text>
+          <text x="240" y="26" text-anchor="middle" class="f-txt-b">Horizontal</text>
+          <rect x="190" y="50" width="100" height="30" rx="6" class="f-info"/>
+          <text x="240" y="70" text-anchor="middle" class="f-txt-s">load balancer</text>
+          <rect x="180" y="120" width="120" height="30" rx="6" class="f-suc"/>
+          <text x="240" y="140" text-anchor="middle" class="f-txt-s">report-service #1</text>
+          <rect x="180" y="165" width="120" height="30" rx="6" class="f-suc"/>
+          <text x="240" y="185" text-anchor="middle" class="f-txt-s">report-service #2</text>
+          <rect x="180" y="210" width="120" height="30" rx="6" class="f-suc"/>
+          <text x="240" y="230" text-anchor="middle" class="f-txt-s">report-service #3</text>
+          <line x1="240" y1="80" x2="240" y2="116" class="f-line" marker-end="url(#arr)"/>
+          <path d="M290 65 H311 V225 H304" class="f-line" marker-end="url(#arr)"/>
+          <path d="M311 180 H304" class="f-line" marker-end="url(#arr)"/>
+          <text x="240" y="262" text-anchor="middle" class="f-mut">identical copies</text>
+          <text x="400" y="26" text-anchor="middle" class="f-txt-b">Functional</text>
+          <rect x="340" y="100" width="120" height="40" rx="6" class="f-pri"/>
+          <text x="400" y="125" text-anchor="middle" class="f-txt-s">report-service</text>
+          <rect x="340" y="160" width="120" height="40" rx="6" class="f-warn"/>
+          <text x="400" y="185" text-anchor="middle" class="f-txt-s">ingestion-service</text>
+          <text x="400" y="262" text-anchor="middle" class="f-mut">split by job (Ch. 09)</text>
+          <text x="560" y="26" text-anchor="middle" class="f-txt-b">Data partitioning</text>
+          <rect x="500" y="90" width="120" height="36" rx="6" class="f-suc"/>
+          <text x="560" y="113" text-anchor="middle" class="f-txt-s">copy A: PNH data</text>
+          <rect x="500" y="140" width="120" height="36" rx="6" class="f-suc"/>
+          <text x="560" y="163" text-anchor="middle" class="f-txt-s">copy B: REP data</text>
+          <rect x="500" y="190" width="120" height="36" rx="6" class="f-suc"/>
+          <text x="560" y="213" text-anchor="middle" class="f-txt-s">copy C: BTB data</text>
+          <text x="560" y="262" text-anchor="middle" class="f-mut">each copy owns a part</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Find the bottleneck first">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · What scaling means</p>
+    <h2 class="mb-3">A chain is only as fast as its slowest link</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 250" role="img" aria-label="A request goes through nginx (5000 requests per second), report-service (20 requests per second, the bottleneck) and ingestion-service (400 requests per second); the system handles 20 requests per second">
+          <rect x="10" y="80" width="95" height="60" rx="8" class="f-box2"/>
+          <text x="57" y="107" text-anchor="middle" class="f-txt-b">users</text>
+          <text x="57" y="124" text-anchor="middle" class="f-mut">50 req/s arrive</text>
+          <rect x="145" y="80" width="130" height="60" rx="8" class="f-info"/>
+          <text x="210" y="105" text-anchor="middle" class="f-txt-b">nginx</text>
+          <text x="210" y="124" text-anchor="middle" class="f-txt-s">can do 5,000 req/s</text>
+          <rect x="315" y="72" width="150" height="76" rx="8" class="f-dan"/>
+          <text x="390" y="100" text-anchor="middle" class="f-txt-b">report-service</text>
+          <text x="390" y="118" text-anchor="middle" class="f-txt-s">can do 20 req/s</text>
+          <text x="390" y="136" text-anchor="middle" class="f-mut">bottleneck</text>
+          <rect x="505" y="80" width="125" height="60" rx="8" class="f-suc"/>
+          <text x="567" y="105" text-anchor="middle" class="f-txt-b">ingestion</text>
+          <text x="567" y="124" text-anchor="middle" class="f-txt-s">can do 400 req/s</text>
+          <line x1="105" y1="110" x2="141" y2="110" class="f-line" marker-end="url(#arr)"/>
+          <line x1="275" y1="110" x2="311" y2="110" class="f-line" marker-end="url(#arr)"/>
+          <line x1="465" y1="110" x2="501" y2="110" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="190" text-anchor="middle" class="f-txt-b">system throughput = min(5,000, 20, 400) = 20 req/s</text>
+          <text x="320" y="212" text-anchor="middle" class="f-mut">the other 30 req/s wait in line: latency grows</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>What we change</th><th>New throughput</th></tr></thead>
+          <tbody>
+            <tr><td>Faster nginx</td><td>still 20 req/s</td></tr>
+            <tr><td>2 copies of report-service, each on its own machine</td><td>about 40 req/s</td></tr>
+            <tr><td>2 copies on the <em>same</em> 4-core laptop</td><td>little gain: they share the cores</td></tr>
+            <tr><td>Cache the finished report</td><td>hundreds of req/s (Topic 4)</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> adding copies of the part that is already fast. First measure each part, then scale the slowest one. Two copies almost never give exactly 2× because the copies share something (a database, a disk, the network).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 2 -->
+<section class="slide dense" data-title="Stateful versus stateless" data-topic="Stateless services and where to keep state">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Stateless services</p>
+    <h2 class="mb-3">A field in a controller lives in one copy only</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <p class="small mb-2"><strong>State</strong> is data that a later request needs. A service is <strong>stateless</strong> when it keeps no such data in its own memory, so any copy can answer any request. This controller is <strong>stateful</strong>:</p>
+<pre class="mb-2"><code class="language-java">@RestController
+public class VisitController {
+    // thread-safe, but it lives in THIS copy of the service only
+    private final AtomicInteger visits = new AtomicInteger();
+
+    @GetMapping("/api/visits")
+    public String visit() {
+        return "visit number " + visits.incrementAndGet();
+    }
+}</code></pre>
+        <p class="small mb-1">Two copies (ports 8083 and 8093) behind a round-robin load balancer, six calls:</p>
+<pre class="mb-0"><code class="language-plaintext">$ for i in 1 2 3 4 5 6; do curl -s localhost:8080/api/visits; echo; done
+visit number 1
+visit number 1
+visit number 2
+visit number 2
+visit number 3
+visit number 3</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 260" role="img" aria-label="The load balancer sends calls 1, 3, 5 to copy 1 and calls 2, 4, 6 to copy 2; each copy has its own visits counter equal to 3">
+          <rect x="10" y="105" width="90" height="50" rx="8" class="f-box2"/>
+          <text x="55" y="135" text-anchor="middle" class="f-txt-b">curl</text>
+          <rect x="140" y="105" width="110" height="50" rx="8" class="f-info"/>
+          <text x="195" y="127" text-anchor="middle" class="f-txt-b">load</text>
+          <text x="195" y="144" text-anchor="middle" class="f-txt-b">balancer</text>
+          <rect x="330" y="30" width="190" height="80" rx="10" class="f-suc"/>
+          <text x="425" y="54" text-anchor="middle" class="f-txt-b">copy 1 (:8083)</text>
+          <rect x="360" y="66" width="130" height="30" rx="5" class="f-dan"/>
+          <text x="425" y="86" text-anchor="middle" class="f-txt-s">visits = 3</text>
+          <rect x="330" y="150" width="190" height="80" rx="10" class="f-suc"/>
+          <text x="425" y="174" text-anchor="middle" class="f-txt-b">copy 2 (:8093)</text>
+          <rect x="360" y="186" width="130" height="30" rx="5" class="f-dan"/>
+          <text x="425" y="206" text-anchor="middle" class="f-txt-s">visits = 3</text>
+          <line x1="100" y1="130" x2="136" y2="130" class="f-line" marker-end="url(#arr)"/>
+          <line x1="250" y1="120" x2="326" y2="75" class="f-line" marker-end="url(#arr)"/>
+          <line x1="250" y1="140" x2="326" y2="185" class="f-line" marker-end="url(#arr)"/>
+          <text x="195" y="94" text-anchor="middle" class="f-txt-s">calls 1, 3, 5</text>
+          <text x="195" y="176" text-anchor="middle" class="f-txt-s">calls 2, 4, 6</text>
+          <text x="590" y="120" text-anchor="middle" class="f-txt-s">6 visits,</text>
+          <text x="590" y="136" text-anchor="middle" class="f-txt-s">but nobody</text>
+          <text x="590" y="152" text-anchor="middle" class="f-txt-s">says "6"</text>
+          <text x="320" y="252" text-anchor="middle" class="f-mut">a restarted copy also forgets its number: state in memory is lost</text>
+        </svg>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> "I used <code>AtomicInteger</code>, so it is safe." Thread-safe (Chapter 05) means correct <em>inside one JVM</em>. Stateless means correct <em>across many JVMs</em>. These are different properties.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Where to keep state">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Stateless services</p>
+    <h2 class="mb-3">Move the state to a place that all copies share</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Kind of state</th><th>Where it should live</th></tr></thead>
+          <tbody>
+            <tr><td>Counters, report run history (<code>report_run</code>)</td><td>A <strong>shared database</strong> that every copy connects to</td></tr>
+            <tr><td>Who the user is (login)</td><td>A token sent with every request, or a shared session store such as Redis</td></tr>
+            <tr><td>CSV files of the branches</td><td>A <strong>shared folder</strong> (a mounted volume) or object storage</td></tr>
+            <tr><td>Work that is not finished yet</td><td>A queue in a message broker (Topic 5)</td></tr>
+            <tr><td>A finished monthly report</td><td>A cache: it may stay in each copy, because it can be computed again</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Test for statelessness: stop one copy in the middle of a test. If no user loses data and the next request works, the service is stateless. The <em>Twelve-Factor App</em> (Wiggins, 2011) calls this "processes are stateless and share nothing".</div>
+      </div>
+      <div class="col-lg-6">
+        <p class="small mb-1">The fixed counter keeps its number in the database that both copies use:</p>
+<pre class="mb-2"><code class="language-java">@RestController
+public class VisitController {
+    private final JdbcClient jdbc;     // one shared database
+
+    public VisitController(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Transactional   // UPDATE locks the row until commit
+    @GetMapping("/api/visits")
+    public String visit() {
+        jdbc.sql("UPDATE visit_counter SET n = n + 1").update();
+        int n = jdbc.sql("SELECT n FROM visit_counter")
+                    .query(Integer.class).single();
+        return "visit number " + n;
+    }
+}</code></pre>
+        <p class="small mb-0">Now the copies hold no data of their own: you can start a third copy, or stop one, at any time. In Lab-10 you check your own Lab-09 services for fields like <code>visits</code> and for tables in an in-memory H2 database, which is also private to one copy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 3 -->
+<section class="slide" data-title="Load balancing" data-topic="Load balancing">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Load balancing</p>
+    <h2 class="mb-3">One address for the users, many copies behind it</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Users call one address; the load balancer checks the health of three copies every few seconds and sends requests only to the two healthy copies">
+          <rect x="10" y="120" width="90" height="60" rx="8" class="f-box2"/>
+          <text x="55" y="146" text-anchor="middle" class="f-txt-b">users</text>
+          <text x="55" y="164" text-anchor="middle" class="f-mut">:8080</text>
+          <rect x="150" y="110" width="140" height="80" rx="10" class="f-info"/>
+          <text x="220" y="140" text-anchor="middle" class="f-txt-b">load balancer</text>
+          <text x="220" y="158" text-anchor="middle" class="f-txt-s">nginx</text>
+          <text x="220" y="174" text-anchor="middle" class="f-mut">round robin</text>
+          <rect x="400" y="30" width="190" height="56" rx="8" class="f-suc"/>
+          <text x="495" y="54" text-anchor="middle" class="f-txt-b">copy 1</text>
+          <text x="495" y="72" text-anchor="middle" class="f-mut">health: UP</text>
+          <rect x="400" y="122" width="190" height="56" rx="8" class="f-suc"/>
+          <text x="495" y="146" text-anchor="middle" class="f-txt-b">copy 2</text>
+          <text x="495" y="164" text-anchor="middle" class="f-mut">health: UP</text>
+          <rect x="400" y="214" width="190" height="56" rx="8" class="f-dan"/>
+          <text x="495" y="238" text-anchor="middle" class="f-txt-b">copy 3</text>
+          <text x="495" y="256" text-anchor="middle" class="f-mut">not answering</text>
+          <line x1="100" y1="150" x2="146" y2="150" class="f-line" marker-end="url(#arr)"/>
+          <line x1="290" y1="135" x2="396" y2="62" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="290" y1="150" x2="396" y2="150" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="290" y1="168" x2="396" y2="238" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="330" y="88" class="f-txt-s">1, 3, 5</text>
+          <text x="330" y="144" class="f-txt-s">2, 4, 6</text>
+          <text x="318" y="230" class="f-txt-s">skipped</text>
+          <text x="320" y="294" text-anchor="middle" class="f-mut">the users never see port 8083 or 8093: they only know the balancer's address</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>load balancer</strong> receives every request and forwards it to one of the copies (in nginx they are called the <strong>upstream</strong> servers).</li>
+          <li><strong>Round robin</strong>: copy 1, copy 2, copy 3, copy 1, ... Fair when all requests cost about the same.</li>
+          <li><strong>Least connections</strong>: send to the copy with the fewest requests in progress. Better when some requests are slow (an uncached report) and others fast.</li>
+          <li>A <strong>health check</strong> asks each copy "are you OK?" (for example <code>/actuator/health/readiness</code>). A copy that fails is skipped until it recovers.</li>
+          <li>Common tools: nginx, HAProxy, the cloud's load balancer, a Kubernetes Service (Topic 8).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Round robin in Java and in nginx">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Load balancing</p>
+    <h2 class="mb-3">Round robin is a counter that wraps around</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mb-2"><code class="language-java">public class RoundRobin {
+    private final List&lt;String&gt; servers;
+    private int next = 0;
+
+    public RoundRobin(List&lt;String&gt; servers) {
+        this.servers = servers;
+    }
+
+    // synchronized: many request threads call pick() together
+    public synchronized String pick() {
+        String server = servers.get(next);
+        next = (next + 1) % servers.size();
+        return server;
+    }
+
+    public static void main(String[] args) {
+        RoundRobin balancer = new RoundRobin(
+                List.of("report-1:8083", "report-2:8083"));
+        for (int request = 1; request &lt;= 5; request++) {
+            System.out.println("request " + request + " -&gt; "
+                    + balancer.pick());
+        }
+    }
+}</code></pre>
+<pre class="mb-0"><code class="language-plaintext">request 1 -&gt; report-1:8083
+request 2 -&gt; report-2:8083
+request 3 -&gt; report-1:8083
+request 4 -&gt; report-2:8083
+request 5 -&gt; report-1:8083</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <p class="small mb-1">In the lab you do not write the balancer: <strong>nginx</strong> (a fast web server) does it with a few lines of configuration:</p>
+<pre class="mb-2"><code class="language-plaintext">upstream report_service {
+    # least_conn;       # uncomment for least connections
+    server report-1:8083;
+    server report-2:8083;
+}
+
+server {
+    listen 80;
+    location /api/reports/ {
+        proxy_pass http://report_service;
+        # a copy fails? try the next one
+        proxy_next_upstream error timeout http_502 http_503;
+    }
+}</code></pre>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistakes:</strong> (1) no health check or retry, so users get errors from a dead copy; (2) only one load balancer, which becomes the new single point of failure (in the cloud, the provider runs it on several machines for you).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 4 -->
+<section class="slide dense" data-title="Caching: cache-aside" data-topic="Caching">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Caching</p>
+    <h2 class="mb-3">Compute once, answer many times</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mermaid">
+sequenceDiagram
+  participant C as ReportController
+  participant S as ReportService
+  participant K as Cache
+  participant E as ReportEngine
+  C->>S: monthlyReport(2026-09)
+  S->>K: get(2026-09)
+  alt hit
+    K-->>S: report
+  else miss
+    K-->>S: nothing
+    S->>E: generate(2026-09, data)
+    E-->>S: report (about 300 ms)
+    S->>K: put(2026-09, report)
+  end
+  S-->>C: report
+</pre>
+        <p class="small mb-0">A <strong>cache</strong> keeps results you already computed. A <strong>hit</strong> means the result was in the cache; a <strong>miss</strong> means you compute it and store it. When the application itself looks in the cache first, the pattern is called <strong>cache-aside</strong>.</p>
+      </div>
+      <div class="col-lg-6">
+<pre class="mb-2"><code class="language-java">public class CacheDemo {
+    private final Map&lt;String, String&gt; cache = new HashMap&lt;&gt;();
+
+    // pretend this reads 270,000 CSV rows: it takes 800 ms
+    String computeReport(String month) throws InterruptedException {
+        Thread.sleep(800);
+        return "report " + month;
+    }
+
+    String report(String month) throws InterruptedException {
+        String report = cache.get(month);
+        if (report == null) {                  // miss
+            report = computeReport(month);
+            cache.put(month, report);          // keep it
+        }
+        return report;
+    }
+}</code></pre>
+<pre class="mb-2"><code class="language-plaintext">2026-09 took 801 ms     (miss)
+2026-09 took 0 ms       (hit)
+2026-08 took 800 ms     (miss: another key)</code></pre>
+        <p class="small mb-0"><strong>Average time</strong> = hit ratio × hit time + miss ratio × miss time. With 90 % hits, a 2 ms hit and a 300 ms miss: 0.9 × 2 + 0.1 × 300 = <strong>31.8 ms</strong>, almost 10× faster than no cache.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="@Cacheable in Spring Boot">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Caching</p>
+    <h2 class="mb-3">Spring writes the cache-aside code for you: <code>@Cacheable</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mb-2"><code class="language-java">@SpringBootApplication
+@EnableCaching                 // switch the cache annotations on
+public class ReportServiceApplication { ... }
+
+@Service
+public class ReportService {
+    // key = the parameter (the month); value = the report
+    @Cacheable("reports")
+    public MonthlyReport monthlyReport(YearMonth month)
+            throws IOException {
+        log.info("computing report {}", month);  // only on a miss
+        return engine.generate(month, dataDir);
+    }
+
+    // a late or corrected CSV file arrived: forget the old report
+    @CacheEvict("reports")
+    public void forget(YearMonth month) { }
+}</code></pre>
+<pre class="mb-0"><code class="language-ini"># application.properties: Caffeine, an in-memory cache library
+spring.cache.cache-names=reports
+spring.cache.caffeine.spec=maximumSize=50,expireAfterWrite=10m</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre class="mb-2"><code class="language-plaintext">$ curl -s -o /dev/null -w "%{time_total} s\n" \
+       localhost:8083/api/reports/2026-09     # three times
+0.409 s      first call: a miss, the engine reads 270,000 rows
+0.004 s      hit
+0.003 s      hit
+$ curl -s -X DELETE localhost:8083/api/reports/2026-09/cache
+$ curl ... one more time
+0.321 s      a miss again: the entry was evicted</code></pre>
+        <ul class="step-list small mb-2">
+          <li><strong>TTL</strong> (time to live, here <code>expireAfterWrite=10m</code>): after 10 minutes the entry is removed. It limits how old a cached answer can be.</li>
+          <li><strong>Eviction</strong>: remove an entry on purpose when the data changes (<code>@CacheEvict</code>), and <code>maximumSize</code> so memory stays limited.</li>
+          <li>Each copy of report-service has its <strong>own</strong> Caffeine cache. With 2 copies the report is computed up to 2 times. A shared cache server such as <strong>Redis</strong> (an in-memory key-value database) lets all copies share one cache.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistakes:</strong> caching the current month for a day (managers see old numbers); no maximum size (memory full); calling a <code>@Cacheable</code> method from the <em>same</em> class with <code>this.monthlyReport(...)</code>: Spring's cache proxy is skipped and nothing is cached.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 5 -->
+<section class="slide dense" data-title="Queue-based load levelling" data-topic="Queue-based load levelling with a message broker">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Queue-based load levelling</p>
+    <h2 class="mb-3">A queue turns a burst into a steady flow</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="At 09:00 thirty report jobs arrive at once; the producer puts them in a queue in the message broker and answers 202 Accepted; one worker takes ten jobs per second, so the queue drains in three seconds">
+          <rect x="10" y="70" width="120" height="110" rx="10" class="f-box2"/>
+          <text x="70" y="94" text-anchor="middle" class="f-txt-b">producer</text>
+          <text x="70" y="112" text-anchor="middle" class="f-txt-s">report-service</text>
+          <text x="70" y="140" text-anchor="middle" class="f-mut">30 jobs at 09:00</text>
+          <text x="70" y="158" text-anchor="middle" class="f-mut">answers 202</text>
+          <rect x="180" y="60" width="270" height="130" rx="10" class="f-warn"/>
+          <text x="315" y="82" text-anchor="middle" class="f-txt-b">message broker: queue "report-jobs"</text>
+          <rect x="196" y="102" width="22" height="48" rx="3" class="f-box"/>
+          <rect x="224" y="102" width="22" height="48" rx="3" class="f-box"/>
+          <rect x="252" y="102" width="22" height="48" rx="3" class="f-box"/>
+          <rect x="280" y="102" width="22" height="48" rx="3" class="f-box"/>
+          <rect x="308" y="102" width="22" height="48" rx="3" class="f-box"/>
+          <rect x="336" y="102" width="22" height="48" rx="3" class="f-box"/>
+          <rect x="364" y="102" width="22" height="48" rx="3" class="f-box"/>
+          <rect x="392" y="102" width="22" height="48" rx="3" class="f-box"/>
+          <text x="315" y="176" text-anchor="middle" class="f-mut">jobs wait here, nothing is lost</text>
+          <rect x="500" y="70" width="130" height="110" rx="10" class="f-suc"/>
+          <text x="565" y="94" text-anchor="middle" class="f-txt-b">consumer</text>
+          <text x="565" y="112" text-anchor="middle" class="f-txt-s">report worker</text>
+          <text x="565" y="140" text-anchor="middle" class="f-mut">10 jobs per second,</text>
+          <text x="565" y="158" text-anchor="middle" class="f-mut">never more</text>
+          <line x1="130" y1="125" x2="176" y2="125" class="f-line" marker-end="url(#arr)"/>
+          <line x1="450" y1="125" x2="496" y2="125" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="225" text-anchor="middle" class="f-txt-s">burst in: 30 jobs in 1 s · steady out: 10 jobs/s · queue empty after about 3 s</text>
+          <text x="320" y="250" text-anchor="middle" class="f-mut">brokers: RabbitMQ (queues), Apache Kafka (topics, very high volume)</text>
+        </svg>
+        <ul class="step-list small mb-2">
+          <li>A <strong>message broker</strong> is a server that stores messages in <strong>queues</strong>. A <strong>producer</strong> puts messages in; a <strong>consumer</strong> takes them out at its own speed.</li>
+          <li>The user gets <code>202 Accepted</code> and a job id at once, and asks for the result later.</li>
+          <li>Use it for slow work that the user does not need to wait for: a PDF of the month, re-reading a whole month of files. Do not use it for reading a report that is already computed.</li>
+        </ul>
+        <p class="small mb-1">Output of the program on the right:</p>
+<pre class="mb-2"><code class="language-plaintext">t=0 s  waiting: 30
+t=1 s  waiting: 20
+t=2 s  waiting: 10
+t=3 s  waiting: 0</code></pre>
+        <p class="small text-secondary mb-0">A broker does the same between processes and machines, and keeps the messages on disk if a server restarts. Microsoft Azure Architecture Center, "Queue-Based Load Leveling pattern".</p>
+      </div>
+      <div class="col-lg-6">
+        <p class="small mb-1">The same idea inside one JVM, with the <code>BlockingQueue</code> from Chapter 04:</p>
+<pre class="mb-2"><code class="language-java">BlockingQueue&lt;String&gt; queue = new ArrayBlockingQueue&lt;&gt;(100);
+
+// consumer: one worker finishes a job every 100 ms (10 per second)
+Thread worker = Thread.ofPlatform().start(() -&gt; {
+    try {
+        while (true) {
+            String job = queue.take();
+            if (job.equals("STOP")) {
+                return;
+            }
+            Thread.sleep(100);            // do the work
+        }
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    }
+});
+
+// producer: a burst of 30 jobs arrives at the same moment
+for (int i = 1; i &lt;= 30; i++) {
+    queue.put("report-job-" + i);
+}
+for (int second = 0; second &lt;= 3; second++) {
+    System.out.println("t=" + second + " s  waiting: " + queue.size());
+    Thread.sleep(1000);
+}
+queue.put("STOP");
+worker.join();</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 6 -->
+<section class="slide dense" data-title="Scaling the database" data-topic="Scaling the database: read replicas and partitioning">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Scaling the database</p>
+    <h2 class="mb-3">When every copy uses one database, the database becomes the bottleneck</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="Left: services write to the primary database and read from two replicas that receive copies with a small delay. Right: one sale table split into one partition per month">
+          <line x1="330" y1="10" x2="330" y2="260" class="f-line f-dash"/>
+          <text x="165" y="24" text-anchor="middle" class="f-txt-b">Read replicas</text>
+          <rect x="90" y="40" width="150" height="34" rx="6" class="f-info"/>
+          <text x="165" y="62" text-anchor="middle" class="f-txt-s">report-service copies</text>
+          <rect x="20" y="130" width="110" height="56" rx="8" class="f-pri"/>
+          <text x="75" y="154" text-anchor="middle" class="f-txt-b">primary</text>
+          <text x="75" y="172" text-anchor="middle" class="f-mut">all writes</text>
+          <rect x="200" y="110" width="110" height="40" rx="6" class="f-suc"/>
+          <text x="255" y="135" text-anchor="middle" class="f-txt-s">replica 1 (reads)</text>
+          <rect x="200" y="170" width="110" height="40" rx="6" class="f-suc"/>
+          <text x="255" y="195" text-anchor="middle" class="f-txt-s">replica 2 (reads)</text>
+          <line x1="130" y1="74" x2="85" y2="126" class="f-line" marker-end="url(#arr)"/>
+          <text x="80" y="102" class="f-mut">write</text>
+          <line x1="200" y1="74" x2="245" y2="106" class="f-line" marker-end="url(#arr)"/>
+          <text x="232" y="88" class="f-mut">read</text>
+          <line x1="130" y1="150" x2="196" y2="132" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="130" y1="168" x2="196" y2="188" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="165" y="238" text-anchor="middle" class="f-txt-s">copies arrive a little later (lag)</text>
+          <text x="485" y="24" text-anchor="middle" class="f-txt-b">Partitioning by month</text>
+          <rect x="400" y="40" width="170" height="34" rx="6" class="f-pri"/>
+          <text x="485" y="62" text-anchor="middle" class="f-txt-s">table sale</text>
+          <rect x="420" y="100" width="170" height="30" rx="5" class="f-box"/>
+          <text x="505" y="120" text-anchor="middle" class="f-txt-s">sale_2026_07</text>
+          <rect x="420" y="140" width="170" height="30" rx="5" class="f-box"/>
+          <text x="505" y="160" text-anchor="middle" class="f-txt-s">sale_2026_08</text>
+          <rect x="420" y="180" width="170" height="30" rx="5" class="f-suc"/>
+          <text x="505" y="200" text-anchor="middle" class="f-txt-s">sale_2026_09 (searched)</text>
+          <path d="M408 74 V195 H416" class="f-line" marker-end="url(#arr)"/>
+          <path d="M408 115 H416" class="f-line" marker-end="url(#arr)"/>
+          <path d="M408 155 H416" class="f-line" marker-end="url(#arr)"/>
+          <text x="485" y="238" text-anchor="middle" class="f-txt-s">a September query reads one small part</text>
+        </svg>
+        <ul class="step-list small mb-2">
+          <li>A <strong>read replica</strong> is a copy of the database that receives every change from the <strong>primary</strong>. Reports read a lot and write little, so replicas help them most.</li>
+          <li><strong>Partitioning</strong> splits one big table into smaller parts by a key (the month). Queries for one month touch one part; deleting an old month is fast.</li>
+          <li>First try the cheap fixes: an index on <code>sale_date</code>, a cache (Topic 4).</li>
+        </ul>
+<pre class="mb-0"><code class="language-sql">-- PostgreSQL syntax (H2 has no partitions): one part per month
+CREATE TABLE sale (
+    branch    text          NOT NULL,
+    sale_date date          NOT NULL,
+    revenue   numeric(10,2) NOT NULL
+) PARTITION BY RANGE (sale_date);
+
+CREATE TABLE sale_2026_09 PARTITION OF sale
+    FOR VALUES FROM ('2026-09-01') TO ('2026-10-01');</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre class="mb-2"><code class="language-java">public class ReportRunRepository {
+    private final JdbcClient primary;   // all writes go here
+    private final JdbcClient replica;   // a read-only copy
+
+    public ReportRunRepository(JdbcClient primary,
+                               JdbcClient replica) {
+        this.primary = primary;
+        this.replica = replica;
+    }
+
+    public void save(String month, BigDecimal revenue) {
+        primary.sql("INSERT INTO report_run(sales_month, revenue)"
+                    + " VALUES (?, ?)")
+               .params(month, revenue)
+               .update();
+    }
+
+    public long countRuns() {
+        return replica.sql("SELECT COUNT(*) FROM report_run")
+                      .query(Long.class).single();
+    }
+}</code></pre>
+<pre class="mb-2"><code class="language-plaintext"># test with two H2 databases; the "copy" is made by hand later
+primary sees 1 run, replica sees 0 runs (copy not arrived yet)
+after the copy: replica sees 1 run</code></pre>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> write to the primary, then read your own change from a replica at once: the copy may not have arrived (<strong>replication lag</strong>). Read your own fresh writes from the primary. Kleppmann, <em>Designing Data-Intensive Applications</em> (2017), chapters 5 and 6.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 7 -->
+<section class="slide" data-title="Docker: images and containers" data-topic="Containers with Docker: images, containers, Dockerfile, Compose">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Containers with Docker</p>
+    <h2 class="mb-3">"It works on my machine": ship the machine setup with the program</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="A Dockerfile is turned into an image by docker build; the image has layers: Ubuntu, Java 25 runtime, app.jar; docker run starts two containers from the same image; the image can be pushed to and pulled from a registry">
+          <rect x="10" y="100" width="110" height="80" rx="8" class="f-box2"/>
+          <text x="65" y="128" text-anchor="middle" class="f-txt-b">Dockerfile</text>
+          <text x="65" y="146" text-anchor="middle" class="f-mut">a text recipe</text>
+          <text x="65" y="162" text-anchor="middle" class="f-mut">(5 lines)</text>
+          <line x1="120" y1="140" x2="186" y2="140" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="153" y="130" text-anchor="middle" class="f-txt-s">docker</text>
+          <text x="153" y="160" text-anchor="middle" class="f-txt-s">build</text>
+          <rect x="190" y="70" width="160" height="150" rx="10" class="f-pri"/>
+          <text x="270" y="92" text-anchor="middle" class="f-txt-b">image</text>
+          <text x="270" y="108" text-anchor="middle" class="f-mut">read-only template</text>
+          <rect x="205" y="120" width="130" height="26" rx="4" class="f-box"/>
+          <text x="270" y="138" text-anchor="middle" class="f-txt-s">app.jar</text>
+          <rect x="205" y="150" width="130" height="26" rx="4" class="f-box"/>
+          <text x="270" y="168" text-anchor="middle" class="f-txt-s">Java 25 runtime</text>
+          <rect x="205" y="180" width="130" height="26" rx="4" class="f-box"/>
+          <text x="270" y="198" text-anchor="middle" class="f-txt-s">Ubuntu files</text>
+          <line x1="350" y1="120" x2="436" y2="80" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="350" y1="170" x2="436" y2="200" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="392" y="138" text-anchor="middle" class="f-txt-s">docker</text>
+          <text x="392" y="156" text-anchor="middle" class="f-txt-s">run</text>
+          <rect x="440" y="40" width="190" height="70" rx="10" class="f-suc"/>
+          <text x="535" y="66" text-anchor="middle" class="f-txt-b">container 1</text>
+          <text x="535" y="86" text-anchor="middle" class="f-mut">a running process</text>
+          <rect x="440" y="170" width="190" height="70" rx="10" class="f-suc"/>
+          <text x="535" y="196" text-anchor="middle" class="f-txt-b">container 2</text>
+          <text x="535" y="216" text-anchor="middle" class="f-mut">same image, second copy</text>
+          <rect x="190" y="250" width="160" height="40" rx="8" class="f-warn"/>
+          <text x="270" y="267" text-anchor="middle" class="f-txt-s">registry (Docker Hub)</text>
+          <text x="270" y="282" text-anchor="middle" class="f-mut">docker push / pull</text>
+          <line x1="270" y1="220" x2="270" y2="246" class="f-line f-dash" marker-end="url(#arr)"/>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>An <strong>image</strong> is a package with everything the program needs: some Linux files, Java 25, your jar. It never changes once built.</li>
+          <li>A <strong>container</strong> is a running copy of an image: an ordinary process, but isolated, with its own files, network address and limits.</li>
+          <li>A <strong>Dockerfile</strong> is the recipe for an image. A <strong>registry</strong> (Docker Hub) stores images so other machines can download them.</li>
+          <li>Many containers from one image = horizontal scaling in one command.</li>
+        </ul>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th></th><th>Virtual machine</th><th>Container</th></tr></thead>
+          <tbody>
+            <tr><td>Contains</td><td>a whole operating system</td><td>only the program and its files</td></tr>
+            <tr><td>Starts in</td><td>a minute</td><td>a second (plus Spring Boot)</td></tr>
+            <tr><td>Size</td><td>many GB</td><td>a few hundred MB</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="A Dockerfile for report-service">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Containers with Docker</p>
+    <h2 class="mb-3">Five lines turn the jar into an image</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mb-2"><code class="language-dockerfile"># services/report-service/Dockerfile
+# 1. start from an image that already contains Java 25 (runtime only)
+FROM eclipse-temurin:25-jre
+# 2. all next commands work in the folder /app inside the image
+WORKDIR /app
+# 3. copy the jar that "mvn package" built on your computer
+COPY target/report-service-*.jar app.jar
+# 4. the port the service listens on (documentation for readers)
+EXPOSE 8083
+# 5. the command that runs when a container starts
+ENTRYPOINT ["java", "-jar", "app.jar"]</code></pre>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Inside a container, <code>localhost</code> means the container itself, not your computer. Settings come in as <strong>environment variables</strong>: Spring Boot reads <code>REPORT_DATA_DIR</code> as the property <code>report.data-dir</code>, and <code>INGESTION_BASE_URL</code> as <code>ingestion.base-url</code>.</div>
+      </div>
+      <div class="col-lg-6">
+<pre class="mb-2"><code class="language-bash"># run in the services/ folder
+mvn -q package -DskipTests                  # 1. build the jars
+docker build -t angkormart/report-service:0.10.0 report-service
+docker run -d --name report1 -p 8083:8083 \
+    -v "$PWD/../data:/data:ro" -e REPORT_DATA_DIR=/data \
+    angkormart/report-service:0.10.0         # 2. start a container
+docker ps                                    # 3. list containers
+docker logs report1                          # 4. read its log
+docker stop report1                          # 5. stop it</code></pre>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Option</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>-t name:tag</code></td><td>the image name and version; never rely on <code>latest</code></td></tr>
+            <tr><td><code>-d</code></td><td>run in the background (detached)</td></tr>
+            <tr><td><code>-p 8083:8083</code></td><td>your computer's port : the container's port</td></tr>
+            <tr><td><code>-v host:container:ro</code></td><td>show a folder of your computer inside the container, read-only</td></tr>
+            <tr><td><code>-e NAME=value</code></td><td>set an environment variable</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">The Dockerfile and commands were checked for syntax only: Docker was not running when this deck was written. You run them in Lab-10.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Docker Compose">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Containers with Docker</p>
+    <h2 class="mb-3">Docker Compose: the whole system in one file</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mb-0"><code class="language-yaml"># services/compose.yaml   start: docker compose up --build -d
+services:
+  ingestion-service:
+    build: ./ingestion-service
+    environment:
+      INGESTION_DATA_DIR: /data
+    volumes:
+      - ../data:/data:ro
+
+  report-service:
+    build: ./report-service
+    deploy:
+      replicas: 2                     # two copies of the same image
+    environment:
+      REPORT_DATA_DIR: /data
+      INGESTION_BASE_URL: http://ingestion-service:8081
+    volumes:
+      - ../data:/data:ro
+
+  nginx:
+    image: nginx:1.30-alpine
+    ports:
+      - "8080:80"                     # your computer : container
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on: [report-service, ingestion-service]</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre class="mermaid">
+flowchart LR
+  U["browser or<br/>LoadGenerator"] -->|":8080"| N["nginx"]
+  N --> R1["report-service<br/>copy 1"]
+  N --> R2["report-service<br/>copy 2"]
+  R1 -->|"RestClient"| I["ingestion-service"]
+  R2 -->|"RestClient"| I
+  D[("../data<br/>CSV files")] -.-> R1
+  D -.-> R2
+  D -.-> I
+</pre>
+        <ul class="step-list small mb-2">
+          <li><strong>Docker Compose</strong> starts several containers from one YAML file and puts them on one private network.</li>
+          <li>On that network each service is found <strong>by its name</strong>: <code>http://ingestion-service:8081</code>. nginx finds both report-service copies under the name <code>report-service</code>.</li>
+          <li>Only nginx publishes a port. The copies are reachable only through it.</li>
+        </ul>
+<pre class="mb-0"><code class="language-bash">docker compose up --build -d     # build images, start everything
+docker compose ps                # what is running
+docker compose logs -f report-service
+docker compose down              # stop and remove the containers</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 8 -->
+<section class="slide" data-title="Kubernetes in one picture" data-topic="Orchestration with Kubernetes: pods, deployments, services">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Orchestration with Kubernetes</p>
+    <h2 class="mb-3">You write the wish, Kubernetes keeps it true</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 310" role="img" aria-label="A Kubernetes cluster: you send a file with kubectl to the control plane; it runs three report-service pods on two nodes and replaces a crashed pod; a Service gives the pods one stable name">
+          <rect x="5" y="5" width="630" height="300" rx="12" class="f-box"/>
+          <text x="20" y="26" class="f-txt-b">Kubernetes cluster</text>
+          <rect x="20" y="40" width="185" height="112" rx="10" class="f-info"/>
+          <text x="112" y="62" text-anchor="middle" class="f-txt-b">control plane</text>
+          <text x="112" y="82" text-anchor="middle" class="f-txt-s">API server</text>
+          <text x="112" y="100" text-anchor="middle" class="f-txt-s">scheduler: which node?</text>
+          <text x="112" y="118" text-anchor="middle" class="f-txt-s">Deployment controller:</text>
+          <text x="112" y="136" text-anchor="middle" class="f-txt-s">"3 pods? count them"</text>
+          <rect x="20" y="215" width="185" height="76" rx="10" class="f-box2"/>
+          <text x="112" y="238" text-anchor="middle" class="f-txt-b">you</text>
+          <text x="112" y="256" text-anchor="middle" class="f-txt-s">kubectl apply -f</text>
+          <text x="112" y="274" text-anchor="middle" class="f-txt-s">replicas: 3</text>
+          <line x1="112" y1="215" x2="112" y2="156" class="f-line-p" marker-end="url(#arr-p)"/>
+          <rect x="225" y="132" width="120" height="58" rx="8" class="f-pri"/>
+          <text x="285" y="155" text-anchor="middle" class="f-txt-b">Service</text>
+          <text x="285" y="173" text-anchor="middle" class="f-mut">report-service:80</text>
+          <rect x="370" y="40" width="255" height="120" rx="10" class="f-box2"/>
+          <text x="382" y="58" class="f-mut">node 1 (a machine)</text>
+          <rect x="385" y="68" width="110" height="78" rx="8" class="f-suc"/>
+          <text x="440" y="96" text-anchor="middle" class="f-txt-b">pod</text>
+          <text x="440" y="114" text-anchor="middle" class="f-txt-s">report-service</text>
+          <text x="440" y="132" text-anchor="middle" class="f-mut">container</text>
+          <rect x="505" y="68" width="110" height="78" rx="8" class="f-suc"/>
+          <text x="560" y="96" text-anchor="middle" class="f-txt-b">pod</text>
+          <text x="560" y="114" text-anchor="middle" class="f-txt-s">report-service</text>
+          <text x="560" y="132" text-anchor="middle" class="f-mut">container</text>
+          <rect x="370" y="172" width="255" height="120" rx="10" class="f-box2"/>
+          <text x="382" y="190" class="f-mut">node 2 (a machine)</text>
+          <rect x="385" y="200" width="110" height="78" rx="8" class="f-dan"/>
+          <text x="440" y="228" text-anchor="middle" class="f-txt-b">pod</text>
+          <text x="440" y="246" text-anchor="middle" class="f-txt-s">crashed</text>
+          <rect x="505" y="200" width="110" height="78" rx="8" class="f-suc"/>
+          <text x="560" y="228" text-anchor="middle" class="f-txt-b">new pod</text>
+          <text x="560" y="246" text-anchor="middle" class="f-txt-s">started at once</text>
+          <text x="560" y="264" text-anchor="middle" class="f-mut">to keep 3</text>
+          <path d="M345 166 H560 V150" class="f-line" marker-end="url(#arr)"/>
+          <path d="M440 166 V150" class="f-line" marker-end="url(#arr)"/>
+          <path d="M560 166 V196" class="f-line" marker-end="url(#arr)"/>
+          <line x1="205" y1="80" x2="366" y2="80" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="285" y="72" text-anchor="middle" class="f-mut">starts pods</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Kubernetes</strong> is an <strong>orchestrator</strong>: it runs containers on a group of machines (a <strong>cluster</strong> of <strong>nodes</strong>) and keeps them running.</li>
+          <li>A <strong>pod</strong> is the smallest unit: one container (sometimes a few) with one network address.</li>
+          <li>A <strong>Deployment</strong> says "I want 3 pods made from this image". If a pod crashes or a node dies, it starts a new pod. This is the <strong>desired state</strong>: you describe the result, not the steps.</li>
+          <li>A <strong>Service</strong> gives the pods one stable name and balances requests over the pods that are ready. Pods come and go; the Service name stays.</li>
+          <li>You send YAML files with <code>kubectl</code>, the command-line client.</li>
+        </ul>
+        <p class="small text-secondary mb-0">Burns et al., "Borg, Omega, and Kubernetes", ACM Queue (2016); kubernetes.io, "Concepts".</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Deployment and Service files">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Orchestration with Kubernetes</p>
+    <h2 class="mb-3">Two small YAML files describe two pods and their stable name</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mb-0"><code class="language-yaml"># k8s/report-deployment.yaml: keep 2 pods of report-service running
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: report-service
+  template:                      # the pod that is copied
+    metadata:
+      labels:
+        app: report-service
+    spec:
+      containers:
+        - name: report-service
+          image: angkormart/report-service-k8s:0.10.0
+          ports:
+            - containerPort: 8083
+          resources:
+            requests:            # what the scheduler reserves
+              cpu: 250m          # a quarter of one CPU core
+              memory: 384Mi
+          readinessProbe:        # not ready: no traffic for this pod
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8083
+          livenessProbe:         # not alive: Kubernetes restarts it
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8083</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre class="mb-2"><code class="language-yaml"># k8s/report-service.yaml: one stable name in front of the pods
+apiVersion: v1
+kind: Service
+metadata:
+  name: report-service
+spec:
+  selector:
+    app: report-service          # every pod with this label
+  ports:
+    - port: 80                   # other pods call http://report-service
+      targetPort: 8083           # the container port</code></pre>
+<pre class="mb-2"><code class="language-bash">kubectl apply -k k8s/          # send all files in k8s/ to the cluster
+kubectl get pods               # list the pods and their state
+kubectl scale deployment report-service --replicas=3
+kubectl delete pod &lt;name&gt;      # watch a new pod appear
+kubectl port-forward service/report-service 8083:80</code></pre>
+        <ul class="step-list small mb-2">
+          <li>The <strong>label</strong> <code>app: report-service</code> connects them: the Service sends traffic to every pod with that label.</li>
+          <li><strong>Readiness probe</strong> fails: the pod stays alive but gets no requests. <strong>Liveness probe</strong> fails: Kubernetes restarts the container. Spring Boot Actuator gives both URLs (Topic 10).</li>
+        </ul>
+        <p class="small text-secondary mb-0">Both files passed <code>kubectl kustomize</code> and the schema check <code>kubernetes-validate --strict</code> (Kubernetes 1.37 schemas). No cluster was available, so they were not applied.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 9 -->
+<section class="slide dense" data-title="Autoscaling" data-topic="Autoscaling and capacity planning">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Autoscaling and capacity planning</p>
+    <h2 class="mb-3">The Horizontal Pod Autoscaler changes <code>replicas</code> for you</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  M["metrics-server<br/>CPU of each pod"] --> H["HPA<br/>checks every 15 s"]
+  H --> C{"desired =<br/>ceil(pods × now ÷ target)"}
+  C -->|"more"| U["add pods<br/>up to maxReplicas"]
+  C -->|"fewer for 5 min"| D["remove pods<br/>down to minReplicas"]
+  U -->|"CPU per pod drops"| M
+  D --> M
+</pre>
+        <p class="small mb-2"><strong>Autoscaling</strong> means the number of copies follows the load. The <strong>Horizontal Pod Autoscaler</strong> (HPA) compares the average CPU of the pods with a target. <strong>Example</strong>: 2 pods at 90 % CPU, target 60 %: ceil(2 × 90 ÷ 60) = ceil(3.0) = <strong>3 pods</strong>. The percentage is measured against the pod's CPU <em>request</em> (250m above).</p>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistakes:</strong> no CPU request (the HPA cannot compute a percentage); <code>minReplicas: 1</code> (one crash = no service); expecting the HPA to absorb a burst of a few seconds: a new pod needs time to start, so short bursts need a queue (Topic 5).</div>
+      </div>
+      <div class="col-lg-5">
+<pre class="mb-2"><code class="language-yaml"># k8s/report-hpa.yaml: 2 to 5 pods, aim for 60 % CPU
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: report-service
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: report-service
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60</code></pre>
+        <p class="small text-secondary mb-0">Formula from kubernetes.io, "Horizontal Pod Autoscaling", algorithm details. The HPA also waits 5 minutes before it removes pods, so a short quiet moment does not remove capacity.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Capacity planning">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Autoscaling and capacity planning</p>
+    <h2 class="mb-3">How many copies for month end? Simple arithmetic</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Step</th><th>Arithmetic</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>1. Peak load (busiest minute)</td><td>300 report views ÷ 60 s</td><td>5 req/s</td></tr>
+            <tr><td>2. Cost of one uncached report (measured)</td><td>about 0.3 s of one CPU core</td><td>0.3 CPU-s</td></tr>
+            <tr><td>3. One copy: 2 cores, used at most 60 %</td><td>2 × 0.6 ÷ 0.3</td><td>4 req/s</td></tr>
+            <tr><td>4. Copies for the load</td><td>ceil(5 ÷ 4)</td><td>2</td></tr>
+            <tr><td>5. One spare in case a copy fails (N + 1)</td><td>2 + 1</td><td><strong>3 copies</strong></td></tr>
+            <tr class="table-success"><td>6. With a cache, 90 % hits (Topic 4)</td><td>0.9 × 0.002 + 0.1 × 0.3 = 0.032 CPU-s, so 2 × 0.6 ÷ 0.032</td><td>37 req/s per copy: <strong>2 copies</strong> (1 + spare)</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-0"><strong>Capacity planning</strong> means estimating how much hardware the expected load needs, before the load arrives. Measure the cost per request (Topic 11), multiply by the expected rate, keep a safety margin, then check the estimate with a load test.</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="card mb-3"><div class="card-body small">
+          <h6 class="card-title mb-2">Little's law</h6>
+          <p class="mb-2">The average number of requests <em>in the system</em> L equals the arrival rate λ times the average time W each one spends inside:</p>
+          <p class="text-center fs-5 mb-2"><strong>L = λ × W</strong></p>
+          <p class="mb-0">5 req/s × 0.3 s = <strong>1.5 requests</strong> in progress on average. If W grows to 2 s because the copies are overloaded, L = 10: ten users are waiting at the same time. (Little, 1961)</p>
+        </div></div>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The cheapest capacity is often a cache, not a new machine: step 6 needs fewer copies than step 5.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 10 -->
+<section class="slide" data-title="Observability" data-topic="Observability: health checks, metrics, logs and traces">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Observability</p>
+    <h2 class="mb-3">You cannot fix what you cannot see</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="report-service with Spring Boot Actuator produces four signals: health checks used by the load balancer and Kubernetes, metrics scraped by Prometheus and shown in Grafana, logs read with docker compose logs, and traces collected by Zipkin or Jaeger">
+          <rect x="10" y="90" width="160" height="120" rx="12" class="f-suc"/>
+          <text x="90" y="135" text-anchor="middle" class="f-txt-b">report-service</text>
+          <text x="90" y="155" text-anchor="middle" class="f-txt-s">+ Spring Boot</text>
+          <text x="90" y="171" text-anchor="middle" class="f-txt-s">Actuator</text>
+          <rect x="240" y="12" width="390" height="58" rx="8" class="f-pri"/>
+          <text x="252" y="34" class="f-txt-b">Health checks: "are you alive? ready?"</text>
+          <text x="252" y="54" class="f-txt-s">/actuator/health → load balancer, Kubernetes probes</text>
+          <rect x="240" y="82" width="390" height="58" rx="8" class="f-info"/>
+          <text x="252" y="104" class="f-txt-b">Metrics: numbers over time</text>
+          <text x="252" y="124" class="f-txt-s">/actuator/prometheus → Prometheus stores → Grafana draws</text>
+          <rect x="240" y="152" width="390" height="58" rx="8" class="f-warn"/>
+          <text x="252" y="174" class="f-txt-b">Logs: one text line per event</text>
+          <text x="252" y="194" class="f-txt-s">"report 2026-09 computed in 289 ms" → docker compose logs</text>
+          <rect x="240" y="222" width="390" height="58" rx="8" class="f-box2"/>
+          <text x="252" y="244" class="f-txt-b">Traces: the path of ONE request</text>
+          <text x="252" y="264" class="f-txt-s">nginx → report → ingestion, same trace id → Zipkin, Jaeger</text>
+          <line x1="170" y1="120" x2="236" y2="42" class="f-line" marker-end="url(#arr)"/>
+          <line x1="170" y1="140" x2="236" y2="112" class="f-line" marker-end="url(#arr)"/>
+          <line x1="170" y1="160" x2="236" y2="182" class="f-line" marker-end="url(#arr)"/>
+          <line x1="170" y1="180" x2="236" y2="252" class="f-line" marker-end="url(#arr)"/>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Observability</strong>: you can understand what the system is doing from what it reports about itself, without adding new code during a problem.</li>
+          <li>A <strong>metric</strong> is a number with a name, measured again and again: requests per second, p95 latency, CPU use, cache hits.</li>
+          <li><strong>Prometheus</strong> is a server that collects ("scrapes") the metrics of every copy every 15 s and stores them; <strong>Grafana</strong> draws dashboards from them.</li>
+          <li>A <strong>trace</strong> follows one request across services with one trace id. Useful when a request is slow and you must find which service is slow.</li>
+        </ul>
+        <p class="small mb-0"><strong>Four golden signals</strong> to watch for every service: latency, traffic, errors, saturation (how full the CPU, memory or pool is). Beyer et al., <em>Site Reliability Engineering</em> (2016), chapter 6.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Spring Boot Actuator">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Observability</p>
+    <h2 class="mb-3">Actuator: health and metrics with one dependency</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mb-2"><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-starter-actuator&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;   &lt;!-- the /actuator/prometheus page --&gt;
+  &lt;groupId&gt;io.micrometer&lt;/groupId&gt;
+  &lt;artifactId&gt;micrometer-registry-prometheus&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+<pre class="mb-2"><code class="language-ini">management.endpoints.web.exposure.include=health,metrics,prometheus
+management.endpoint.health.show-details=always
+management.endpoint.health.probes.enabled=true
+management.endpoint.health.group.readiness.include=readinessState,dataFolder</code></pre>
+<pre class="mb-0"><code class="language-java">@Component     // shown as "dataFolder" in /actuator/health
+public class DataFolderHealthIndicator implements HealthIndicator {
+    private final Path dataDir;
+
+    public DataFolderHealthIndicator(
+            @Value("${report.data-dir}") String dataDir) {
+        this.dataDir = Path.of(dataDir);
+    }
+
+    @Override
+    public Health health() {
+        if (Files.isDirectory(dataDir)) {
+            return Health.up().build();
+        }
+        return Health.down()
+                .withDetail("error", "data folder not found").build();
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre class="mb-2"><code class="language-plaintext">$ curl -s localhost:8083/actuator/health/liveness
+{"status":"UP"}
+$ curl -s localhost:8083/actuator/health/readiness
+{"components":{"dataFolder":{"status":"UP"},
+ "readinessState":{"status":"UP"}},"status":"UP"}
+
+# started with REPORT_DATA_DIR=C:/nowhere
+$ curl -s -w " %{http_code}\n" localhost:8083/actuator/health/readiness
+{"components":{"dataFolder":{"details":{"error":"data folder not found"},
+ "status":"DOWN"},"readinessState":{"status":"UP"}},"status":"DOWN"} 503</code></pre>
+<pre class="mb-2"><code class="language-plaintext">$ curl -s localhost:8083/actuator/prometheus | grep -E "report|cache_gets"
+cache_gets_total{cache="reports",...,result="hit"} 2.0
+cache_gets_total{cache="reports",...,result="miss"} 2.0
+http_server_requests_seconds_count{...,uri="/api/reports/{month}"} 4
+reports_generated_total 2.0</code></pre>
+        <ul class="step-list small mb-0">
+          <li><strong>Liveness</strong>: "the JVM is not stuck". <strong>Readiness</strong>: "I can serve requests now". A copy without its data folder is alive but not ready, so it gets no traffic (status 503).</li>
+          <li><code>http_server_requests_seconds</code> is measured for every URL without any code; <code>reports_generated_total</code> is our own <code>Counter</code> from Micrometer, the metrics library inside Actuator.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 11 -->
+<section class="slide dense" data-title="A load generator with virtual threads" data-topic="Load testing and reading the results">
+  <div class="slide-inner">
+    <p class="kicker">Topic 11 · Load testing</p>
+    <h2 class="mb-3">A load test: many virtual users, honest numbers</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre class="mb-2"><code class="language-java">// java LoadGenerator.java URL USERS SECONDS   (full file in Lab-10)
+List&lt;Long&gt; latencies = Collections.synchronizedList(new ArrayList&lt;&gt;());
+long end = System.nanoTime() + seconds * 1_000_000_000L;
+
+try (ExecutorService pool =
+        Executors.newVirtualThreadPerTaskExecutor()) {
+    for (int u = 0; u &lt; users; u++) {      // one virtual thread
+        pool.submit(() -&gt; {                // per virtual user
+            while (System.nanoTime() &lt; end) {
+                long start = System.nanoTime();
+                // GET the URL and wait for the answer (HttpClient)
+                send(client, request);
+                latencies.add((System.nanoTime() - start) / 1_000);
+            }
+        });
+    }
+}                                          // close() waits for all
+
+List&lt;Long&gt; sorted = new ArrayList&lt;&gt;(latencies);
+Collections.sort(sorted);                  // microseconds, small first
+double throughput = sorted.size() / (double) seconds;
+int rank = (int) Math.ceil(0.95 * sorted.size());
+long p95 = sorted.get(rank - 1);           // 95 % were faster</code></pre>
+<pre class="mb-0"><code class="language-plaintext">$ java LoadGenerator.java http://localhost:8083/api/reports/2026-09 20 20
+users=20 requests=430 errors=0
+throughput=21.5 req/s p50=906.5 ms p95=1244.1 ms max=1540.1 ms</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>load test</strong> sends many requests at the same time and measures throughput and latency.</li>
+          <li>A <strong>virtual user</strong> is a loop: send a request, wait for the answer, send the next. This is a <strong>closed model</strong>: at most N requests are in progress.</li>
+          <li>Virtual threads (Chapter 04) are cheap, so 50 or 500 users cost almost nothing on the client.</li>
+          <li><strong>Percentile</strong>: sort the times; p95 is the value at rank ceil(0.95 × count). With 20 times, p50 is the 10th and p95 the 19th value.</li>
+          <li><strong>Method</strong>: one warm-up run that you throw away (JIT, caches, connections), then 5 runs per level, report the <strong>median</strong>, and write down the CPU and core count.</li>
+        </ul>
+        <p class="small text-secondary mb-0">Ready-made tools do the same with reports and charts: k6 (JavaScript scripts), Gatling (Java), Apache JMeter.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Reading the results">
+  <div class="slide-inner">
+    <p class="kicker">Topic 11 · Reading the results</p>
+    <h2 class="mb-3">Find the knee: throughput stops, latency keeps growing</h2>
+    <div class="row g-3">
+      <div class="col-lg-4">
+<pre class="mermaid">
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#0d6efd, #dc3545"}}}}%%
+xychart-beta
+  title "Throughput (req/s), no cache"
+  x-axis "virtual users" [5, 20, 50]
+  y-axis "req/s" 0 --> 30
+  line [12.7, 21.5, 22.0]
+  line [17.8, 25.3, 26.9]
+</pre>
+      </div>
+      <div class="col-lg-4">
+<pre class="mermaid">
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#0d6efd, #dc3545"}}}}%%
+xychart-beta
+  title "p95 latency (ms), no cache"
+  x-axis "virtual users" [5, 20, 50]
+  y-axis "ms" 0 --> 3000
+  line [695, 1244, 2895]
+  line [417, 939, 2444]
+</pre>
+        <p class="small text-secondary text-center mb-0">blue = A (1 copy) · red = C (2 copies)</p>
+      </div>
+      <div class="col-lg-4">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Config</th><th>Users</th><th>req/s</th><th>p50 ms</th><th>p95 ms</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="3">A: 1 copy, no cache</td><td>5</td><td>12.7</td><td>386</td><td>695</td></tr>
+            <tr><td>20</td><td>21.5</td><td>907</td><td>1,244</td></tr>
+            <tr><td>50</td><td>22.0</td><td>2,432</td><td>2,895</td></tr>
+            <tr><td rowspan="3">B: 1 copy, cache</td><td>5</td><td>16,026</td><td>0.3</td><td>0.5</td></tr>
+            <tr><td>20</td><td>38,623</td><td>0.5</td><td>0.8</td></tr>
+            <tr><td>50</td><td>41,702</td><td>1.1</td><td>2.1</td></tr>
+            <tr><td rowspan="3">C: 2 copies, no cache</td><td>5</td><td>17.8</td><td>278</td><td>417</td></tr>
+            <tr><td>20</td><td>25.3</td><td>789</td><td>939</td></tr>
+            <tr><td>50</td><td>26.9</td><td>1,956</td><td>2,444</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Median of 5 runs of 20 s after 1 warm-up, 0 errors. Intel Core i7-13700F (16 cores, 24 logical), 32 GB, Windows 11, <code>java -jar</code>; load generator on the same PC, which was also running other jobs. C went through <code>TinyBalancer</code>.</p>
+      </div>
+    </div>
+    <div class="row g-3 mt-1">
+      <div class="col-lg-6">
+        <ul class="step-list small mb-0">
+          <li><strong>Knee</strong> of A near 20 users: from 20 to 50 users, throughput stays about 22 req/s while p95 grows from 1.2 s to 2.9 s. The copy is <strong>saturated</strong>: more users only wait in line.</li>
+          <li><strong>Little's law</strong> check for A at 50 users: time in system = users ÷ throughput = 50 ÷ 22.0 = 2.27 s, close to the measured p50 of 2.43 s.</li>
+          <li><strong>C</strong>: a second copy on the <em>same</em> PC gives +22 % (26.9 vs 22.0 req/s), not 2×: both copies share the same cores and memory.</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+        <div class="alert alert-success small mb-2"><i class="bi bi-check2-circle"></i> <strong>B</strong>: with the cache, the copy answers in under 3 ms; now the load generator on the same PC is the limit. Target "5 req/s, p95 under 500 ms": A fails even at 5 users (695 ms), C passes at 5 users (417 ms), B passes easily.</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistakes:</strong> one run only; the average instead of percentiles; no warm-up; forgetting to say which machine and which configuration produced the numbers.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== GOING FURTHER (optional) -->
+<section class="slide" data-title="Going further: service mesh and sharding" data-topic="Going further: service mesh and sharding">
+  <div class="slide-inner">
+    <p class="kicker">Going further · optional, not in the quiz</p>
+    <h2 class="mb-3">Service mesh and sharding <span class="badge text-bg-secondary">optional</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 230" role="img" aria-label="Two pods, each with the application and a sidecar proxy; the proxies talk to each other with encryption and retries; a control plane configures them">
+          <rect x="190" y="8" width="260" height="44" rx="8" class="f-info"/>
+          <text x="320" y="35" text-anchor="middle" class="f-txt-b">mesh control plane (Istio, Linkerd)</text>
+          <rect x="10" y="80" width="270" height="110" rx="12" class="f-box"/>
+          <text x="145" y="98" text-anchor="middle" class="f-mut">pod: report-service</text>
+          <rect x="25" y="108" width="115" height="66" rx="8" class="f-suc"/>
+          <text x="82" y="146" text-anchor="middle" class="f-txt-b">app</text>
+          <rect x="152" y="108" width="115" height="66" rx="8" class="f-warn"/>
+          <text x="209" y="140" text-anchor="middle" class="f-txt-b">sidecar</text>
+          <text x="209" y="158" text-anchor="middle" class="f-mut">proxy</text>
+          <rect x="360" y="80" width="270" height="110" rx="12" class="f-box"/>
+          <text x="495" y="98" text-anchor="middle" class="f-mut">pod: ingestion-service</text>
+          <rect x="375" y="108" width="115" height="66" rx="8" class="f-warn"/>
+          <text x="432" y="140" text-anchor="middle" class="f-txt-b">sidecar</text>
+          <text x="432" y="158" text-anchor="middle" class="f-mut">proxy</text>
+          <rect x="502" y="108" width="115" height="66" rx="8" class="f-suc"/>
+          <text x="559" y="146" text-anchor="middle" class="f-txt-b">app</text>
+          <line x1="140" y1="141" x2="148" y2="141" class="f-line" marker-end="url(#arr)"/>
+          <line x1="267" y1="141" x2="371" y2="141" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="320" y="132" text-anchor="middle" class="f-txt-s">encrypted,</text>
+          <text x="320" y="160" text-anchor="middle" class="f-txt-s">retries</text>
+          <line x1="490" y1="141" x2="498" y2="141" class="f-line" marker-end="url(#arr)"/>
+          <line x1="250" y1="52" x2="212" y2="104" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="390" y1="52" x2="428" y2="104" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="320" y="220" text-anchor="middle" class="f-mut">the application code does not change</text>
+        </svg>
+        <p class="small mb-0">A <strong>service mesh</strong> puts a small proxy (a <strong>sidecar</strong>) next to every service. The proxies do load balancing, retries, timeouts, encryption between services and metrics, configured in one place. It pays off with many services and many teams; for two services it is mostly extra work.</p>
+      </div>
+      <div class="col-lg-6">
+        <p class="small mb-2"><strong>Sharding</strong> is data partitioning over several database <em>servers</em>: PNH rows on server 1, REP on server 2, BTB on server 3. Writes grow with the number of servers, but:</p>
+        <ul class="step-list small">
+          <li>every query needs the <strong>shard key</strong> (the branch) to find the right server;</li>
+          <li>the chain total must ask all shards and add the answers;</li>
+          <li>adding a fourth server means moving data. <strong>Consistent hashing</strong> moves only about 1/N of the keys instead of almost all of them.</li>
+        </ul>
+        <p class="small mb-2">Other topics to read later: Redis as a shared cache, Kafka partitions and consumer groups, OpenTelemetry traces, open-model load tests (k6 <code>constant-arrival-rate</code>).</p>
+        <p class="small text-secondary mb-0">Richardson, <em>Microservices Patterns</em> (2018); Kleppmann, <em>Designing Data-Intensive Applications</em> (2017), chapter 6; Karger et al., "Consistent Hashing and Random Trees" (1997).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Measure, then scale the slowest part</h6>
+        <p class="card-text small mb-0">Load-test first and find the bottleneck. Mistake: adding copies of a fast part, or copies that all wait for the same slow database.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Keep the copies stateless</h6>
+        <p class="card-text small mb-0">No counters, sessions or important tables in one copy's memory. Prove it: stop one copy during a test and count the errors.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Every cache needs an exit</h6>
+        <p class="card-text small mb-0">Set a TTL, a maximum size and an eviction when data changes. Mistake: caching the current month for a day, so managers see yesterday's numbers.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Honest health checks</h6>
+        <p class="card-text small mb-0">Readiness = "send me traffic", liveness = "restart me". Mistake: a readiness check that also tests other services, so one slow service takes every copy out at once.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Fixed versions and limits</h6>
+        <p class="card-text small mb-0">Tag images with a version (<code>0.10.0</code>), never <code>latest</code>. In Kubernetes always set CPU and memory requests: the scheduler and the HPA need them.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Honest numbers</h6>
+        <p class="card-text small mb-0">One warm-up run, 5 runs per level, the median, p50 and p95, the hardware. Mistake: one run, the average only, or a load generator that uses all the CPU itself.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== QUIZ (keep verbatim; questions live in the JS array below) -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== SUMMARY / LAB (keep structure) -->
+<section class="slide center" data-title="Summary &amp; Lab-10" data-topic="Lab-10">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Scale up (bigger machine), scale out (more copies), split by job, split by data. Always find the bottleneck first.</li><li class="list-group-item">Stateless copies keep no important data in memory; counters, history and files go to shared places.</li><li class="list-group-item">A load balancer gives one address for many copies, with round robin or least connections and health checks.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Cache-aside with <code>@Cacheable</code>: compute once, answer many times; TTL, maximum size and eviction keep it correct.</li><li class="list-group-item">A queue in a message broker turns a burst into a steady flow; read replicas and partitions help the database.</li><li class="list-group-item">Docker packs a service into an image; Compose starts the whole system and two copies from one file.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Kubernetes keeps the desired state: Deployments, pods, Services, probes, and an HPA that adds pods.</li><li class="list-group-item">Actuator gives health, readiness and metrics; Prometheus and Grafana collect and draw them.</li><li class="list-group-item">Load tests: warm-up, 5 runs, median, p50 and p95; flat throughput with rising latency means saturation.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-10.html"><i class="bi bi-flask"></i> Open Lab-10: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../11-BuildEngineering/Chapter-11.html">11 · Build engineering</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/kotlin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/protobuf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/scala.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 10';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'Angkor Mart starts three identical copies of report-service behind nginx. Which kind of scaling is this?',
+      a: ['Vertical scaling (a bigger machine)', 'Horizontal scaling (more copies)', 'Functional partitioning (split by job)', 'Data partitioning (split by branch)'], c: 1,
+      why: 'Identical copies behind a load balancer is horizontal scaling; vertical scaling would mean one bigger machine.' },
+    { q: 'Two copies of the <code>VisitController</code> (a field <code>AtomicInteger visits</code>) have just started behind a round-robin load balancer. A client calls <code>/api/visits</code> four times. What does it see?',
+      a: ['visit number 1, 2, 3, 4', 'visit number 4, four times', 'visit number 1, 1, 2, 2', 'An error, because an AtomicInteger cannot be used by two copies'], c: 2,
+      why: 'Each copy counts in its own memory and the balancer alternates, so each copy answers 1 and then 2.' },
+    { q: 'A cache hit takes 2 ms and a miss takes 300 ms. 90 % of the requests are hits. What is the average time per request?',
+      a: ['31.8 ms', '2 ms', '151 ms', '270 ms'], c: 0,
+      why: '0.9 × 2 + 0.1 × 300 = 1.8 + 30 = 31.8 ms.' },
+    { q: '<code>monthlyReport(YearMonth month)</code> has <code>@Cacheable("reports")</code>, and nothing expires during the test. It is called for 2026-09, 2026-09, 2026-08, 2026-09. How many times does the report engine run?',
+      a: ['1', '2', '3', '4'], c: 1,
+      why: 'The month is the key: 2026-09 is computed once and then found in the cache, and 2026-08 is one more miss, so the engine runs twice.' },
+    { q: '30 report jobs arrive in the same second. They go into a queue, and one worker finishes 10 jobs per second. What happens?',
+      a: ['The worker runs 30 jobs per second for one second', '20 jobs are lost because the worker is too slow', 'The user must wait 3 seconds before the producer can answer', 'The jobs wait in the queue, and all are done after about 3 seconds'], c: 3,
+      why: 'Queue-based load levelling stores the burst; the worker takes 10 per second, so the queue is empty after about 3 s and nothing is lost.' },
+    { q: 'report-service inserts a row on the primary database and, a moment later, counts the rows on a read replica. The new row is not counted. What is the most likely reason?',
+      a: ['Replication lag: the change has not reached the replica yet', 'The INSERT failed without an error', 'Replicas only receive deletes', 'JdbcClient caches every query result'], c: 0,
+      why: 'A replica receives the changes of the primary a little later, so a read right after a write can miss it.' },
+    { q: 'Which sentence about Docker is correct?',
+      a: ['An image is a running process and a container is its recipe', 'An image and a container are the same thing', 'An image is a read-only package; a container is a running copy of an image, and one image can start many containers', 'A container holds several images that run one after another'], c: 2,
+      why: 'docker build makes the image from the Dockerfile; every docker run starts one more container from that image.' },
+    { q: 'In Kubernetes, the readiness probe of one report-service pod fails, but its liveness probe still passes. What does Kubernetes do?',
+      a: ['It restarts the container at once', 'It deletes the Deployment', 'It adds a new node to the cluster', 'It sends no requests to that pod until readiness passes again'], c: 3,
+      why: 'A failing readiness probe only takes the pod out of the Service; a failing liveness probe makes Kubernetes restart the container.' },
+    { q: 'An HPA has a CPU target of 60 %. Two report-service pods run at 90 % CPU on average, and maxReplicas is 5. How many pods does the HPA ask for?',
+      a: ['2', '3', '4', '5'], c: 1,
+      why: 'desired = ceil(2 × 90 ÷ 60) = ceil(3.0) = 3 pods.' },
+    { q: 'A load test of one copy without cache gives: 20 users: 21.5 req/s, p95 1.2 s; 50 users: 22.0 req/s, p95 2.9 s. What is the best conclusion?',
+      a: ['The copy is saturated: more users only wait longer, so throughput stays flat while latency grows', 'The load generator is broken', 'The service gets faster when more users come', 'Add more users until the throughput grows again'], c: 0,
+      why: 'Flat throughput with growing latency is the sign of saturation: the knee was already reached near 20 users.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Software Engineering Concepts course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/software-engineering-concepts/", "folders": ["01-IntroductionToSoftwareEngineeringConcepts","02-ModelViewController","03-ModelViewViewModel","04-MultithreadedDesignStructures","05-ThreadCommunicationAndSynchronization","06-Multitasking","07-InterprocessCommunication","08-CaseStudyMonthlySalesReport","09-MicroservicesDesignPattern","10-ScalingMicroservices","11-BuildEngineering","12-MultiLanguageIntegration","13-DomainSpecificLanguages"], "open": ["/courses/software-engineering-concepts/01-IntroductionToSoftwareEngineeringConcepts/Lab-01.html","/courses/software-engineering-concepts/02-ModelViewController/Lab-02.html","/courses/software-engineering-concepts/03-ModelViewViewModel/Lab-03.html","/courses/software-engineering-concepts/04-MultithreadedDesignStructures/Lab-04.html","/courses/software-engineering-concepts/05-ThreadCommunicationAndSynchronization/Lab-05.html"], "hidden": ["/courses/software-engineering-concepts/06-Multitasking/Lab-06.html","/courses/software-engineering-concepts/07-InterprocessCommunication/Lab-07.html","/courses/software-engineering-concepts/08-CaseStudyMonthlySalesReport/Lab-08.html","/courses/software-engineering-concepts/09-MicroservicesDesignPattern/Lab-09.html","/courses/software-engineering-concepts/10-ScalingMicroservices/Lab-10.html","/courses/software-engineering-concepts/11-BuildEngineering/Lab-11.html","/courses/software-engineering-concepts/12-MultiLanguageIntegration/Lab-12.html","/courses/software-engineering-concepts/13-DomainSpecificLanguages/Lab-13.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

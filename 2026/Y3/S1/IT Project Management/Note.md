@@ -2,7 +2,7 @@
 
 ## Exam Scope
 - **Midterm:** Chapters 1–3 (`w01-chapter.html` – `w03-chapter.html`)
-- **Final:** TBD *(Chapters 4–12 will append to `questions.json` when released)*
+- **Final:** TBD *(Chapters 4–12 `w04-chapter.html` – `w12-chapter.html` are loaded into `questions.json` for `study`, `quiz`, and `remember`; `Midterm/` remains scoped strictly to Chapters 1–3)*
 
 ## Teacher & Exam Notes (Verbatim)
 - **Scope:** Chapters 1–3 (`1-3`)

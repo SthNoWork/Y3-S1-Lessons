@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 07 · Quality Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+  .f-dot   { fill: var(--bs-primary); }
+  .f-dot-d { fill: var(--bs-danger); }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 07 · Quality Management  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../06-CostAndBudgetManagement/Chapter-06.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 06</a>
+  <a href="Lab-07.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-07</a>
+  <span>Chapter 07 · Quality Management</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">IT Project Management · Chapter 07</p>
+    <h1 class="display-3 fw-bold mb-3">Quality Management</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Quality management ensures the project satisfies the needs for which it was undertaken, through planning, assurance and control activities integrated with the engineering work.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">PMBOK Guide 7th ed.</span>
+      <span class="badge text-bg-secondary fs-6">ISO 9001 · ISO/IEC 25010 · CMMI</span>
+      <span class="badge text-bg-secondary fs-6">Scrum Guide 2020</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Why quality is a project problem">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Why quality is a project management problem, not only a testing problem</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>Chapters 04-06 defined <strong>what</strong> the Realtime Quiz project delivers, <strong>when</strong> and at <strong>what cost</strong>. Quality asks: will the result actually satisfy the needs it was undertaken for?</li>
+          <li>The sponsor (Head of IT) will judge the pilot in week 14 on things no Gantt chart shows: does the leaderboard update within a second, does the score match the rule, does anything crash with 50 students connected?</li>
+          <li>Quality is <strong>planned</strong> (standards, metrics, targets), <strong>assured</strong> (the process is followed) and <strong>controlled</strong> (deliverables are measured) throughout, not inspected in at the end.</li>
+          <li>Software Engineering chapter 6 taught you <em>how</em> to test; this chapter teaches you how to decide <em>what quality means</em>, <em>how much</em> to invest and <em>how to prove</em> the target was reached.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Target diagram: the week 14 pilot in the centre, surrounded by the measurable quality goals of the Realtime Quiz project and the three quality processes">
+          <circle cx="220" cy="150" r="130" class="f-box"/>
+          <circle cx="220" cy="150" r="92" class="f-pri"/>
+          <circle cx="220" cy="150" r="50" class="f-suc"/>
+          <text x="220" y="146" text-anchor="middle" class="f-txt-b">Pilot, week 14</text>
+          <text x="220" y="162" text-anchor="middle" class="f-txt-s">50 students, 0 critical defects</text>
+          <text x="220" y="76" text-anchor="middle" class="f-txt-s">sync within 1 s (p95)</text>
+          <text x="220" y="232" text-anchor="middle" class="f-txt-s">line coverage ≥ 80 %</text>
+          <text x="128" y="154" text-anchor="middle" class="f-txt-s">score = rule</text>
+          <text x="312" y="154" text-anchor="middle" class="f-txt-s">WCAG AA</text>
+          <text x="220" y="38" text-anchor="middle" class="f-mut">Plan quality: standards, metrics, targets</text>
+          <text x="220" y="272" text-anchor="middle" class="f-mut">Control quality: measure the deliverables</text>
+          <text x="74" y="230" text-anchor="middle" class="f-mut">Assure:</text>
+          <text x="74" y="244" text-anchor="middle" class="f-mut">follow the</text>
+          <text x="74" y="258" text-anchor="middle" class="f-mut">process</text>
+          <rect x="400" y="52" width="225" height="196" rx="10" class="f-box2"/>
+          <text x="512" y="76" text-anchor="middle" class="f-txt-b">Quality questions per chapter</text>
+          <text x="412" y="102" class="f-txt-s">Ch. 04 scope: which requirements?</text>
+          <text x="412" y="124" class="f-txt-s">Ch. 05 schedule: when are gates?</text>
+          <text x="412" y="146" class="f-txt-s">Ch. 06 cost: how much to spend?</text>
+          <text x="412" y="168" class="f-txt-s">Ch. 07 quality: what is "good"?</text>
+          <text x="412" y="190" class="f-txt-s">SE Ch. 06: how to test it?</text>
+          <text x="412" y="222" class="f-mut">Quality is built in by the process,</text>
+          <text x="412" y="236" class="f-mut">then confirmed by measurement.</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: QUALITY, GRADE -->
+<section class="slide" data-title="Quality versus grade" data-topic="Quality, grade and the cost of quality (prevention, appraisal, failure)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Quality, grade and the cost of quality</p>
+    <h2 class="mb-3">Quality is not grade <span class="badge text-bg-secondary">PMBOK Guide 7th ed.</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Quality</strong>: the degree to which a set of inherent characteristics fulfils requirements (ISO 9000 definition, used by the PMBOK Guide). Measured against what was promised.</li>
+          <li><strong>Grade</strong>: a category for deliverables with the same use but different features. A quiz with only single-choice questions is <em>low grade</em>; if it never loses an answer it is still <em>high quality</em>.</li>
+          <li>Low grade can be a deliberate, acceptable decision (the Realtime Quiz "Non-Goals": no LMS integration, no free-text questions). Low quality is never acceptable.</li>
+          <li><strong>Precision</strong> (repeatable measurements) is not <strong>accuracy</strong> (close to the true value): a timer that is always 400 ms late is precise and wrong.</li>
+          <li>Two modern principles: quality is <strong>customer-defined</strong> and <strong>prevention beats inspection</strong>.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Two by two grid of quality against grade with the Realtime Quiz MVP placed in the high quality, low grade cell">
+          <line x1="80" y1="270" x2="620" y2="270" class="f-line" marker-end="url(#arr)"/>
+          <line x1="80" y1="270" x2="80" y2="20" class="f-line" marker-end="url(#arr)"/>
+          <text x="350" y="292" text-anchor="middle" class="f-txt-s">Grade: number and richness of features</text>
+          <text x="30" y="150" text-anchor="middle" class="f-txt-s" transform="rotate(-90 30 150)">Quality: conformance to requirements</text>
+          <rect x="95" y="35" width="250" height="110" rx="10" class="f-suc"/>
+          <text x="220" y="62" text-anchor="middle" class="f-txt-b">High quality · low grade</text>
+          <text x="220" y="84" text-anchor="middle" class="f-txt-s">Realtime Quiz MVP: single and multi choice only,</text>
+          <text x="220" y="100" text-anchor="middle" class="f-txt-s">but every answer scored by the rule, sync ≤ 1 s</text>
+          <text x="220" y="124" text-anchor="middle" class="f-mut">acceptable, often the right choice</text>
+          <rect x="355" y="35" width="250" height="110" rx="10" class="f-pri"/>
+          <text x="480" y="62" text-anchor="middle" class="f-txt-b">High quality · high grade</text>
+          <text x="480" y="84" text-anchor="middle" class="f-txt-s">Kahoot-class product: media, chat, LMS export,</text>
+          <text x="480" y="100" text-anchor="middle" class="f-txt-s">all of it reliable</text>
+          <text x="480" y="124" text-anchor="middle" class="f-mut">ideal, but costs more than 14 weeks</text>
+          <rect x="95" y="155" width="250" height="110" rx="10" class="f-dan"/>
+          <text x="220" y="182" text-anchor="middle" class="f-txt-b">Low quality · low grade</text>
+          <text x="220" y="204" text-anchor="middle" class="f-txt-s">few features and the leaderboard is wrong</text>
+          <text x="220" y="244" text-anchor="middle" class="f-mut">pilot fails</text>
+          <rect x="355" y="155" width="250" height="110" rx="10" class="f-warn"/>
+          <text x="480" y="182" text-anchor="middle" class="f-txt-b">Low quality · high grade</text>
+          <text x="480" y="204" text-anchor="middle" class="f-txt-s">chat, media, PDF export... and answers lost</text>
+          <text x="480" y="220" text-anchor="middle" class="f-txt-s">under 50 connections</text>
+          <text x="480" y="244" text-anchor="middle" class="f-mut">the common trap of student projects</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1: COST OF QUALITY -->
+<section class="slide" data-title="Cost of quality">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Quality, grade and the cost of quality</p>
+    <h2 class="mb-3">Cost of quality: conformance versus non-conformance</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Cost of quality curves: cost of conformance rises with quality level, cost of non-conformance falls, the total cost has a minimum">
+          <line x1="60" y1="260" x2="620" y2="260" class="f-line" marker-end="url(#arr)"/>
+          <line x1="60" y1="260" x2="60" y2="20" class="f-line" marker-end="url(#arr)"/>
+          <text x="340" y="284" text-anchor="middle" class="f-txt-s">quality level (share of defects prevented or found before release)</text>
+          <text x="22" y="140" text-anchor="middle" class="f-txt-s" transform="rotate(-90 22 140)">cost (hours)</text>
+          <path d="M70 240 C 250 230, 420 190, 590 40" class="f-line-p"/>
+          <text x="585" y="78" text-anchor="end" class="f-txt-s" style="fill:var(--bs-primary)">conformance: prevention + appraisal</text>
+          <path d="M70 50 C 200 90, 380 210, 590 240" class="f-line-d"/>
+          <text x="90" y="42" class="f-txt-s" style="fill:var(--bs-danger)">non-conformance: internal + external failure</text>
+          <path d="M70 160 C 180 130, 300 118, 360 122 C 440 128, 520 150, 590 176" class="f-line f-dash"/>
+          <text x="440" y="200" class="f-txt-s">total cost of quality</text>
+          <line x1="340" y1="122" x2="340" y2="260" class="f-line f-dash"/>
+          <circle cx="340" cy="121" r="5" class="f-dot"/>
+          <text x="340" y="112" text-anchor="middle" class="f-mut">optimum for this project</text>
+          <rect x="70" y="200" width="150" height="50" rx="8" class="f-box2"/>
+          <text x="145" y="220" text-anchor="middle" class="f-mut">left: cheap to build,</text>
+          <text x="145" y="236" text-anchor="middle" class="f-mut">expensive in the pilot</text>
+        </svg>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> <strong>Rule of ten:</strong> a defect found in the pilot costs about ten times a defect found in code review, and a hundred times one prevented by a clear requirement. That is why prevention hours are the best-spent quality hours.</div>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Category</th><th>Realtime Quiz examples</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Prevention</strong></td><td>coding standard, definition of done, training on STOMP, pair programming on the scoring lock</td></tr>
+            <tr><td><strong>Appraisal</strong></td><td>code reviews, unit and integration tests, load test with 100 simulated students, sprint demo</td></tr>
+            <tr><td><strong>Internal failure</strong></td><td>rework after a failed review, fixing a red CI build, re-running a load test</td></tr>
+            <tr><td><strong>External failure</strong></td><td>hotfix during the pilot, lost session data, lecturer re-runs a quiz, reputation with the sponsor</td></tr>
+          </tbody>
+        </table>
+<pre><code class="language-plaintext">Worked example: cost of quality, Realtime Quiz (blended 12 USD/h)
+Category            Hours   Cost      Share of CoQ
+Prevention             40    480 USD   26.7 %
+Appraisal              60    720 USD   40.0 %
+Internal failure       30    360 USD   20.0 %
+External failure       20    240 USD   13.3 %
+Total cost of quality 150  1 800 USD  100 %
+Conformance      = 40 + 60 = 100 h (66.7 %)
+Non-conformance  = 30 + 20 =  50 h (33.3 %)
+If the Lab-06 effort baseline is 600 h: CoQ = 150/600 = 25 %</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: STANDARDS -->
+<section class="slide" data-title="ISO 9001 and CMMI" data-topic="Quality standards for IT: ISO 9001, ISO/IEC 25010 product quality, CMMI">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Quality standards for IT</p>
+    <h2 class="mb-3">Process standards: ISO 9001 and CMMI</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Standard</th><th>What it covers</th><th>Use on a student project</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ISO 9001:2015</strong></td><td>Requirements for a quality management system: customer focus, leadership, process approach, evidence-based decisions, improvement. Certifiable.</td><td>Borrow the principles: written process, records (review logs, test reports), corrective actions.</td></tr>
+            <tr><td><strong>ISO/IEC 25010:2023</strong></td><td>Product quality model: nine characteristics (next slide) with sub-characteristics.</td><td>Vocabulary for non-functional requirements and metrics.</td></tr>
+            <tr><td><strong>CMMI v3.0</strong></td><td>Capability Maturity Model Integration: five maturity levels describing how predictable and improving an organisation's processes are.</td><td>A ladder to judge your own team: are we at level 1 (heroics) or level 3 (a defined, repeated process)?</td></tr>
+            <tr><td><strong>ISO/IEC/IEEE 29119</strong></td><td>Software testing processes, documentation and techniques.</td><td>Names for test levels and the test plan (SE chapter 6).</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> A standard tells you <em>what</em> a good process contains, never <em>how much</em> of it your 14-week project needs. Tailor: write down which clauses you adopt and which you skip, with a reason.</div>
+      </div>
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="CMMI maturity levels as a staircase from level 1 Initial to level 5 Optimizing, with the Realtime Quiz team's position marked at level 2 to 3">
+          <rect x="20" y="220" width="115" height="60" rx="6" class="f-dan"/><text x="77" y="244" text-anchor="middle" class="f-txt-b">1 Initial</text><text x="77" y="262" text-anchor="middle" class="f-mut">ad hoc, heroics</text>
+          <rect x="140" y="180" width="115" height="100" rx="6" class="f-warn"/><text x="197" y="204" text-anchor="middle" class="f-txt-b">2 Managed</text><text x="197" y="222" text-anchor="middle" class="f-mut">planned, tracked</text><text x="197" y="238" text-anchor="middle" class="f-mut">per project</text>
+          <rect x="260" y="140" width="115" height="140" rx="6" class="f-suc"/><text x="317" y="164" text-anchor="middle" class="f-txt-b">3 Defined</text><text x="317" y="182" text-anchor="middle" class="f-mut">standard process,</text><text x="317" y="198" text-anchor="middle" class="f-mut">tailored per project</text>
+          <rect x="380" y="100" width="115" height="180" rx="6" class="f-pri"/><text x="437" y="124" text-anchor="middle" class="f-txt-b">4 Quantitatively</text><text x="437" y="140" text-anchor="middle" class="f-txt-b">managed</text><text x="437" y="158" text-anchor="middle" class="f-mut">statistical control</text><text x="437" y="174" text-anchor="middle" class="f-mut">of the process</text>
+          <rect x="500" y="60" width="115" height="220" rx="6" class="f-info"/><text x="557" y="84" text-anchor="middle" class="f-txt-b">5 Optimizing</text><text x="557" y="102" text-anchor="middle" class="f-mut">continuous, data-</text><text x="557" y="118" text-anchor="middle" class="f-mut">driven improvement</text>
+          <path d="M197 168 L 317 128" class="f-line-s f-dash" marker-end="url(#arr-s)"/>
+          <text x="210" y="112" class="f-txt-s">Realtime Quiz team: from 2 to 3 by</text>
+          <text x="210" y="128" class="f-txt-s">adopting one written quality plan</text>
+          <text x="320" y="30" text-anchor="middle" class="f-mut">CMMI Institute (ISACA), CMMI v3.0: maturity levels, described in our own words</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2: ISO 25010 -->
+<section class="slide" data-title="ISO/IEC 25010 product quality">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Quality standards for IT</p>
+    <h2 class="mb-3">ISO/IEC 25010: a vocabulary for product quality</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+mindmap
+  root((ISO/IEC 25010<br/>product quality))
+    Functional suitability
+      Completeness
+      Correctness
+      Appropriateness
+    Performance efficiency
+      Time behaviour
+      Resource utilisation
+      Capacity
+    Compatibility
+      Co-existence
+      Interoperability
+    Interaction capability
+      Learnability
+      Operability
+      Accessibility
+    Reliability
+      Availability
+      Fault tolerance
+      Recoverability
+    Security
+      Confidentiality
+      Integrity
+      Authenticity
+    Maintainability
+      Modularity
+      Testability
+    Flexibility
+      Adaptability
+      Installability
+    Safety
+      Risk identification
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <p class="small">Map every non-functional requirement of the Realtime Quiz plan to a characteristic; a characteristic with no requirement is a gap to discuss with the sponsor.</p>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Characteristic</th><th>Realtime Quiz requirement</th></tr></thead>
+          <tbody>
+            <tr><td>Functional correctness</td><td>FR-C1 score = points × (0.5 + 0.5 × remaining/limit)</td></tr>
+            <tr><td>Time behaviour</td><td>broadcast ≤ 500 ms on LAN, ack ≤ 300 ms, sync ≤ 1 s</td></tr>
+            <tr><td>Capacity</td><td>20 sessions × 100 participants on 2 vCPU</td></tr>
+            <tr><td>Recoverability</td><td>reconnect resumes score (FR-S9)</td></tr>
+            <tr><td>Accessibility</td><td>keyboard reachable options, WCAG AA contrast</td></tr>
+            <tr><td>Confidentiality</td><td>JWT, role checks, no secrets in Git</td></tr>
+            <tr><td>Testability</td><td>80 % line coverage on service and realtime</td></tr>
+            <tr><td>Compatibility</td><td>last two versions of four browsers, PostgreSQL and MySQL</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The 2023 edition renamed <em>usability</em> to <em>interaction capability</em>, <em>portability</em> to <em>flexibility</em> and added <em>safety</em>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 3: QUALITY MANAGEMENT PLAN -->
+<section class="slide" data-title="Quality management plan" data-topic="Quality management plan and quality metrics for software projects">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Quality management plan and quality metrics</p>
+    <h2 class="mb-3">The quality management plan: a subsidiary plan you can audit against</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>Output of <strong>Plan Quality Management</strong> (PMBOK Guide): how the team will implement the quality policy and prove conformance.</li>
+          <li>Short is fine. Four pages that the team actually reads beat forty that nobody opens.</li>
+          <li>Every statement must be <strong>checkable</strong>: "reviews will be done" is not; "every merge request has one approval from a non-author within 24 h" is.</li>
+          <li>Inputs: scope statement and requirements (Lab-04), schedule with gates (Lab-05), cost baseline (Lab-06), the organisation's standards.</li>
+          <li>Companion outputs: <strong>quality metrics</strong> (next slide) and <strong>checklists</strong> (code review, release).</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> A quality plan without an owner per activity and a slot in the schedule is a wish list. Lab-07 Task 5 puts every activity on the Lab-05 calendar.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Quality Management Plan · Realtime Quiz   (v1.0, sprint 1)
+
+## 1. Quality objectives
+Pilot in week 14 with 50 students: 0 open critical defects,
+leaderboard sync p95 &lt; 1 s, every score equals FR-C1.
+
+## 2. Standards and references
+ISO/IEC 25010 vocabulary; Google Java Style; WCAG 2.2 AA;
+Definition of Done v1 (see section 6).
+
+## 3. Roles
+Quality owner: lecturer (PM). Reviewer rota: 4 students,
+no one reviews their own merge request.
+
+## 4. Metrics (target, method, frequency)     -&gt; quality-metrics.csv
+## 5. Assurance activities (process)
+Code review on 100 % of merges · CI on every push ·
+sprint demo every 2 weeks · quality audit in weeks 6 and 12
+## 6. Control activities (product)
+Unit/integration tests, load test (week 11), acceptance
+test with 5 students (week 13), release checklist per tag
+## 7. Defect management
+GitHub issues, labels: category, severity (S1-S4), phase found
+## 8. Cost of quality budget                   -&gt; 150 h, see Lab-06</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 3: METRICS -->
+<section class="slide" data-title="Quality metrics for software projects">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Quality management plan and quality metrics</p>
+    <h2 class="mb-3">Quality metrics: a target is only real when you know how to measure it</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Metric</th><th>Target</th><th>Measurement method</th><th>When</th></tr></thead>
+          <tbody>
+            <tr><td>Leaderboard sync latency, p95</td><td>&lt; 1 000 ms</td><td>client logs (server timestamp in LEADERBOARD event − receive time); 95th percentile over a session</td><td>every load test, pilot</td></tr>
+            <tr><td>Answer ack latency, p95</td><td>&lt; 300 ms</td><td>same method on ANSWER → ANSWER_ACK</td><td>every load test</td></tr>
+            <tr><td>Line coverage, <code>service</code> + <code>realtime</code></td><td>≥ 80 %</td><td>JaCoCo report in <code>mvn verify</code>, CI fails below</td><td>every push</td></tr>
+            <tr><td>Defect density (escaped)</td><td>≤ 0.5 / KLOC</td><td>defects found in pilot ÷ KLOC of Java main code (8 KLOC → ≤ 4)</td><td>after pilot</td></tr>
+            <tr><td>Crash-free sessions</td><td>≥ 99 %</td><td>sessions reaching ENDED ÷ all started sessions, from the database</td><td>weekly, pilot</td></tr>
+            <tr><td>Timer drift</td><td>&lt; 200 ms</td><td>client deadline vs server deadline after offset correction, 2 devices</td><td>sprint demo</td></tr>
+            <tr><td>Review coverage</td><td>100 %</td><td>merged MRs with ≥ 1 non-author approval ÷ merged MRs</td><td>weekly</td></tr>
+            <tr><td>Build health</td><td>≥ 90 % green on <code>main</code></td><td>GitHub Actions run history</td><td>weekly</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">Anatomy of a metric (fill all six or delete the metric)
+Name ........ Leaderboard sync latency (p95)
+Target ...... &lt; 1000 ms   (tolerance: 1200 ms for 1 sprint)
+Method ...... t_receive - t_server from client log
+Sample ...... all LEADERBOARD events of one session
+Frequency ... each load test, and the pilot
+Owner ....... realtime developer (student C)
+
+Why p95, not the average?
+100 events: 95 at 300 ms, 5 at 4 000 ms
+average = (95*300 + 5*4000)/100 = 485 ms  (looks fine)
+p95     = 300 ms, p99 = 4 000 ms (5 students waited 4 s)
+Report the percentile the users feel.</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> <strong>Tolerance</strong> is the range a result may vary and still be accepted; a <strong>control limit</strong> (slide 15) is a statistical boundary of the process. Do not confuse them.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 4: QA vs QC -->
+<section class="slide" data-title="Assurance versus control" data-topic="Quality assurance versus quality control">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Quality assurance versus quality control</p>
+    <h2 class="mb-3">Assurance looks at the process, control looks at the product</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th></th><th>Quality assurance (Manage Quality)</th><th>Quality control</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Question</strong></td><td>Are we working the right way?</td><td>Is this deliverable right?</td></tr>
+            <tr><td><strong>Object</strong></td><td>the process, the plan, the standards</td><td>a merge request, a build, a release</td></tr>
+            <tr><td><strong>Timing</strong></td><td>during execution, proactive</td><td>after a deliverable exists, reactive</td></tr>
+            <tr><td><strong>Tools</strong></td><td>audits, process analysis, checklists, root-cause analysis, retrospectives</td><td>testing, inspection, measurement, control charts</td></tr>
+            <tr><td><strong>Realtime Quiz</strong></td><td>"was every MR reviewed with the checklist?" · "is the DoD applied?"</td><td>"does the 200-thread test pass?" · "p95 latency &lt; 1 s?"</td></tr>
+            <tr><td><strong>Output</strong></td><td>improved process, audit report, change requests</td><td>verified deliverables, defect list, measurements</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> PMBOK Guide 6th ed. process names: Plan Quality Management, Manage Quality, Control Quality. Verified deliverables then go to <em>Validate Scope</em> for customer acceptance (chapter 04).</div>
+      </div>
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  P["Plan quality<br/>standards, metrics, targets,<br/>quality management plan"]
+  A["Manage quality (assurance)<br/>audits, reviews of the process,<br/>root-cause analysis"]
+  C["Control quality<br/>tests, inspections,<br/>measurements of deliverables"]
+  V["Validate scope<br/>sponsor accepts the pilot"]
+  P --> A
+  P --> C
+  C -- "defects, measurements" --> A
+  A -- "process changes" --> P
+  C -- "verified deliverables" --> V
+  V -- "accepted" --> R([Release])
+</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 5: SEVEN TOOLS + FISHBONE -->
+<section class="slide" data-title="Seven basic tools and the fishbone" data-topic="Seven basic quality tools: cause-and-effect, flowcharts, check sheets, Pareto, histograms, control charts, scatter diagrams">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Seven basic quality tools</p>
+    <h2 class="mb-3">The seven basic tools, and tool 1: the cause-and-effect diagram</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Tool</th><th>Question it answers</th><th>Slide</th></tr></thead>
+          <tbody>
+            <tr><td>Cause-and-effect (Ishikawa, fishbone)</td><td>What could cause this problem?</td><td>11</td></tr>
+            <tr><td>Flowchart</td><td>Where in the process can it go wrong?</td><td>12</td></tr>
+            <tr><td>Check sheet</td><td>How often, where, when does it occur?</td><td>12</td></tr>
+            <tr><td>Pareto chart</td><td>Which few causes make most of the trouble?</td><td>13</td></tr>
+            <tr><td>Histogram</td><td>How is a measurement distributed?</td><td>14</td></tr>
+            <tr><td>Control chart</td><td>Is the process stable or drifting?</td><td>15</td></tr>
+            <tr><td>Scatter diagram</td><td>Are two variables related?</td><td>16</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-0">Order of use in a real investigation: check sheet → Pareto → fishbone on the top category → flowchart to locate it → control chart to confirm the fix held.</p>
+      </div>
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  E((Leaderboard<br/>shows wrong rank))
+  P[People] --> E
+  M[Method] --> E
+  T[Tools / machine] --> E
+  D[Data / material] --> E
+  S[Measurement] --> E
+  V[Environment] --> E
+  p1[nobody paired on scoring code] --> P
+  p2[reviewer unfamiliar with FR-C4] --> P
+  m1[tie-break rule not in acceptance criteria] --> M
+  m2[story tested from UI mock-up only] --> M
+  t1[race: late answer scored after close] --> T
+  t2[comparator sorts by score only] --> T
+  d1[response time stored in seconds, not ms] --> D
+  s1[no test with equal scores] --> S
+  v1[two devices with clock offset] --> V
+</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 5: FLOWCHART + CHECK SHEET -->
+<section class="slide" data-title="Flowchart and check sheet">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Seven basic quality tools</p>
+    <h2 class="mb-3">Tools 2 and 3: flowchart of the answer-scoring process, check sheet of failures</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+flowchart TD
+  S([ANSWER received]) --> Q{session state<br/>QUESTION_OPEN?}
+  Q -- no --> R1[reject: CLOSED]
+  Q -- yes --> D{now ≤ deadline<br/>+ 250 ms grace?}
+  D -- no --> R2[reject: LATE]
+  D -- yes --> U{first answer of<br/>this participant?}
+  U -- no --> R3[reject: DUPLICATE]
+  U -- yes --> ST[store in memory,<br/>send ANSWER_ACK]
+  ST --> C([close question<br/>timer or instructor])
+  C --> K{selected set =<br/>correct set?}
+  K -- no --> Z[0 points]
+  K -- yes --> P["points × (0.5 + 0.5 × remaining/limit)"]
+  Z --> L[update totals,<br/>tie-break by total time,<br/>broadcast LEADERBOARD]
+  P --> L
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <p class="small">The flowchart shows <em>where</em> a defect can enter (each decision diamond is a test case). The <strong>check sheet</strong> is the simplest tool: a tally kept while observing, here during two weeks of sprint testing.</p>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Failure observed</th><th>Wk 7</th><th>Wk 8</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td>Late answer accepted after close</td><td>||||</td><td>||</td><td>6</td></tr>
+            <tr><td>Duplicate answer counted twice</td><td>|</td><td></td><td>1</td></tr>
+            <tr><td>Wrong points for fast correct answer</td><td>|||</td><td>||||</td><td>7</td></tr>
+            <tr><td>Tie ordered by join time, not total time</td><td>|||||</td><td>|||</td><td>8</td></tr>
+            <tr><td>Leaderboard delayed &gt; 1 s</td><td>||</td><td>|||</td><td>5</td></tr>
+            <tr><td>Reconnect loses score</td><td>|</td><td>|</td><td>2</td></tr>
+            <tr class="table-active"><td><strong>Total</strong></td><td>16</td><td>13</td><td><strong>29</strong></td></tr>
+          </tbody>
+        </table>
+<pre><code class="language-plaintext">Check sheet rules
+1. Decide the categories BEFORE observing (from the flowchart).
+2. One tally per occurrence, never from memory afterwards.
+3. Record where and when; the sheet feeds the Pareto chart.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 5: PARETO -->
+<section class="slide" data-title="Pareto chart">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Seven basic quality tools</p>
+    <h2 class="mb-3">Tool 4: Pareto chart of 60 categorised defects</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+---
+config:
+  xyChart:
+    width: 620
+    height: 330
+---
+xychart-beta
+  title "Defects by category, sprints 1-5 (bars) and cumulative (line)"
+  x-axis ["Sync/timer", "Scoring", "UI", "Auth", "Export", "Other"]
+  y-axis "Defects" 0 --> 60
+  bar [22, 14, 10, 7, 4, 3]
+  line [22, 36, 46, 53, 57, 60]
+</pre>
+        <p class="small text-secondary mb-0">The line is the cumulative count; read it against the right-hand total of 60 (100 %). Mermaid draws one y-axis, so the cumulative percentages are in the table.</p>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">Worked example: Pareto analysis of the defect log (60 defects)
+Step 1 count per category, Step 2 sort descending,
+Step 3 cumulative count and cumulative %.
+
+Category      Count   %      Cumulative   Cum. %
+Sync/timer      22   36.7 %      22        36.7 %
+Scoring         14   23.3 %      36        60.0 %
+UI/layout       10   16.7 %      46        76.7 %
+Auth             7   11.7 %      53        88.3 %
+Export           4    6.7 %      57        95.0 %
+Other            3    5.0 %      60       100.0 %
+
+Reading: 2 of 6 categories (33 %) cause 60 % of defects.
+Decision: fishbone + root-cause analysis on Sync/timer first,
+          then Scoring. Do not start with Export.
+
+Spreadsheet: sort by B desc; C2 = B2/SUM($B$2:$B$7)
+             D2 = B2 ; D3 = D2+B3 ; E2 = D2/SUM($B$2:$B$7)</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> The 80/20 shape is a heuristic, not a law: if the bars are almost flat, categorise differently (by component, by phase found, by severity-weighted count) until a few categories stand out.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 5: HISTOGRAM -->
+<section class="slide" data-title="Histogram">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Seven basic quality tools</p>
+    <h2 class="mb-3">Tool 5: histogram of answer round-trip times</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+---
+config:
+  xyChart:
+    width: 620
+    height: 330
+---
+xychart-beta
+  title "ANSWER to ANSWER_ACK round trip (ms), 100 samples, load test week 8"
+  x-axis ["0-100", "100-200", "200-300", "300-400", "400-500", "500-600", "600+"]
+  y-axis "Number of samples" 0 --> 40
+  bar [6, 21, 34, 22, 10, 5, 2]
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small">
+          <li>A histogram shows the <strong>shape</strong> of one variable: centre, spread, skew, outliers. A Pareto chart ranks categories; a histogram bins a continuous measurement.</li>
+          <li>Bins: equal width, 5 to 10 bins for 50 to 200 samples. Here 100 ms bins.</li>
+          <li>Reading: centre around 250 ms, right-skewed tail. Target "ack &lt; 300 ms" is met by 61 of 100 samples; the p95 lies in the 500-600 bin, above target.</li>
+          <li>The tail (600+, 2 samples) is what users notice. A bimodal shape (two humps) usually means two populations mixed: LAN and Wi-Fi clients, or two server states.</li>
+        </ul>
+<pre><code class="language-plaintext">Bin (ms)   Count   Cum.   Cum. %      Spreadsheet
+0-100        6       6      6 %      =COUNTIFS(A:A,"&gt;=0",A:A,"&lt;100")
+100-200     21      27     27 %      =FREQUENCY(A2:A101,{100;200;...})
+200-300     34      61     61 %  &lt;- target met up to here
+300-400     22      83     83 %
+400-500     10      93     93 %
+500-600      5      98     98 %  &lt;- p95 is in this bin
+600+         2     100    100 %</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 5: CONTROL CHART -->
+<section class="slide" data-title="Control chart">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Seven basic quality tools</p>
+    <h2 class="mb-3">Tool 6: control chart of broadcast latency with UCL and LCL</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Control chart: twelve latency samples around a mean of 234.6 ms between the lower control limit 187 and upper control limit 282.2, and a thirteenth sample at 305 ms above the upper limit">
+          <line x1="50" y1="260" x2="620" y2="260" class="f-line" marker-end="url(#arr)"/>
+          <line x1="50" y1="260" x2="50" y2="20" class="f-line" marker-end="url(#arr)"/>
+          <text x="335" y="284" text-anchor="middle" class="f-txt-s">sample (one load test per sprint day)</text>
+          <text x="18" y="150" text-anchor="middle" class="f-txt-s" transform="rotate(-90 18 150)">latency (ms)</text>
+          <line x1="50" y1="98" x2="600" y2="98" class="f-line-d f-dash"/><text x="604" y="102" class="f-txt-s" style="fill:var(--bs-danger)">UCL</text>
+          <line x1="50" y1="157" x2="600" y2="157" class="f-line-s"/><text x="604" y="161" class="f-txt-s" style="fill:var(--bs-success)">mean</text>
+          <line x1="50" y1="215" x2="600" y2="215" class="f-line-d f-dash"/><text x="604" y="219" class="f-txt-s" style="fill:var(--bs-danger)">LCL</text>
+          <text x="40" y="102" text-anchor="end" class="f-mut">282</text>
+          <text x="40" y="161" text-anchor="end" class="f-mut">235</text>
+          <text x="40" y="219" text-anchor="end" class="f-mut">187</text>
+          <polyline points="70,174 113,150 157,187 200,126 243,162 287,138 330,181 373,144 417,156 460,168 503,132 547,162 590,71" class="f-line-p"/>
+          <circle cx="70" cy="174" r="4" class="f-dot"/><circle cx="113" cy="150" r="4" class="f-dot"/><circle cx="157" cy="187" r="4" class="f-dot"/><circle cx="200" cy="126" r="4" class="f-dot"/>
+          <circle cx="243" cy="162" r="4" class="f-dot"/><circle cx="287" cy="138" r="4" class="f-dot"/><circle cx="330" cy="181" r="4" class="f-dot"/><circle cx="373" cy="144" r="4" class="f-dot"/>
+          <circle cx="417" cy="156" r="4" class="f-dot"/><circle cx="460" cy="168" r="4" class="f-dot"/><circle cx="503" cy="132" r="4" class="f-dot"/><circle cx="547" cy="162" r="4" class="f-dot"/>
+          <circle cx="590" cy="71" r="6" class="f-dot-d"/>
+          <text x="590" y="58" text-anchor="middle" class="f-txt-s" style="fill:var(--bs-danger)">305: out of control</text>
+          <text x="70" y="252" text-anchor="middle" class="f-mut">1</text><text x="330" y="252" text-anchor="middle" class="f-mut">7</text><text x="547" y="252" text-anchor="middle" class="f-mut">12</text><text x="590" y="252" text-anchor="middle" class="f-mut">13</text>
+          <text x="330" y="32" text-anchor="middle" class="f-mut">samples 1-12 set the limits; sample 13 (after the chat feature merge) triggers investigation</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">Worked example: 12 samples of LEADERBOARD latency (ms)
+220 240 210 260 230 250 215 245 235 225 255 230
+mean  x̄ = 2815 / 12 = 234.6 ms
+s = sqrt( Σ(x - x̄)² / (n-1) ) = 15.9 ms
+UCL = x̄ + 3s = 234.6 + 47.7 = 282.2 ms
+LCL = x̄ - 3s = 234.6 - 47.7 = 187.0 ms
+Spreadsheet: =AVERAGE(B2:B13)  =STDEV.S(B2:B13)
+             =B15+3*B16        =B15-3*B16
+
+Sample 13 = 305 ms &gt; UCL  -&gt; special cause, investigate
+Rule of seven: 7 points in a row on one side of the
+mean = the process drifted, even inside the limits.</code></pre>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> Control limits describe the <em>process</em>; the specification limit (1 000 ms) describes the <em>customer's need</em>. A process can be in control and still miss the specification.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 5: SCATTER -->
+<section class="slide" data-title="Scatter diagram">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Seven basic quality tools</p>
+    <h2 class="mb-3">Tool 7: scatter diagram of test coverage against defects found</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+quadrantChart
+  title Line coverage per component vs defects found in sprints 1-5
+  x-axis "Low coverage" --> "High coverage"
+  y-axis "Few defects" --> "Many defects"
+  quadrant-1 "well tested, still buggy: design problem"
+  quadrant-2 "untested and buggy: test here first"
+  quadrant-3 "untested, quiet so far"
+  quadrant-4 "well tested, stable"
+  ScoringService: [0.95, 0.10]
+  SessionService: [0.88, 0.25]
+  AuthFilter: [0.80, 0.20]
+  ExportService: [0.45, 0.55]
+  ChatController: [0.30, 0.70]
+  LeaderboardBuilder: [0.35, 0.85]
+  MediaUpload: [0.20, 0.35]
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A scatter diagram plots two variables per item to look for a <strong>relationship</strong>: here a negative one, more coverage goes with fewer defects.</li>
+          <li>Correlation is not cause: <code>LeaderboardBuilder</code> may be buggy because it is complex, and complex code is also harder to test.</li>
+          <li>Decision from the picture: raise coverage on <code>LeaderboardBuilder</code> and <code>ChatController</code> before the pilot; leave <code>MediaUpload</code> for later.</li>
+        </ul>
+<pre><code class="language-plaintext">Component            Coverage   Defects
+ScoringService          95 %        1
+SessionService          88 %        3
+AuthFilter              80 %        2
+ExportService           45 %        6
+LeaderboardBuilder      35 %       10
+ChatController          30 %        8
+MediaUpload             20 %        4
+Spreadsheet: =CORREL(B2:B8, C2:C8)  -&gt; about -0.85
+(strong negative correlation; -1 perfect, 0 none)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 6: REVIEWS -->
+<section class="slide" data-title="Reviews and inspections" data-topic="Reviews, inspections and pair programming as assurance practices">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Reviews, inspections and pair programming</p>
+    <h2 class="mb-3">Reviews find defects where they are cheapest: before the code runs</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Practice</th><th>Formality</th><th>Realtime Quiz use</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Pair programming</strong></td><td>continuous, informal</td><td>the per-session lock in <code>SessionService</code>: two heads on the concurrency code</td></tr>
+            <tr><td><strong>Peer review (merge request)</strong></td><td>light, asynchronous, checklist</td><td>every merge to <code>main</code>, one non-author approval within 24 h</td></tr>
+            <tr><td><strong>Walkthrough</strong></td><td>author presents, team asks</td><td>sprint demo of the host console to the lecturer</td></tr>
+            <tr><td><strong>Technical review</strong></td><td>planned meeting, minutes</td><td>architecture review of the WebSocket design before phase 3</td></tr>
+            <tr><td><strong>Inspection (Fagan)</strong></td><td>formal roles, entry and exit criteria, metrics</td><td>scoring rules FR-C1 to FR-C4 before the MVP checkpoint</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Review speed matters: above about 400 lines per hour reviewers stop finding defects. Keep merge requests under 400 changed lines.</div>
+      </div>
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  P["1 Planning<br/>moderator picks material,<br/>entry criteria met"] --> O["2 Overview<br/>author explains<br/>scope (optional)"]
+  O --> R["3 Preparation<br/>each inspector reads<br/>alone with the checklist"]
+  R --> M["4 Inspection meeting<br/>log defects, do not fix,<br/>max 2 h"]
+  M --> W["5 Rework<br/>author fixes every<br/>logged defect"]
+  W --> F["6 Follow-up<br/>moderator verifies,<br/>exit criteria, metrics"]
+  F -- "&gt; 10 % rework" --> R
+  F -- "accepted" --> D([baseline])
+</pre>
+        <p class="small text-secondary mt-2 mb-0">Roles in an inspection: moderator, author, reader, recorder, inspectors. Metrics recorded: defects per page or per 100 lines, preparation rate, meeting rate. These feed the Pareto chart and the cost-of-quality appraisal hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 6: CODE REVIEW CHECKLIST -->
+<section class="slide" data-title="Code review checklist">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Reviews, inspections and pair programming</p>
+    <h2 class="mb-3">Worked example: the code review checklist of the Realtime Quiz team</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Code review checklist · Realtime Quiz   (reviewer ticks each line)
+
+## Scope and traceability
+- [ ] MR title names the story and its FR ids (e.g. FR-C4)
+- [ ] Change is &lt; 400 lines; otherwise split before review
+## Correctness
+- [ ] Every FR in the story has at least one test that fails
+      without the change (reviewer checked one by reverting)
+- [ ] Session state and deadline checked inside the lock
+- [ ] Time values are in one unit (ms) end to end
+## Tests and CI
+- [ ] CI green; JaCoCo on service+realtime not below 80 %
+- [ ] No test uses Thread.sleep to "wait for" the broker
+## Security
+- [ ] Endpoint has a role check; no secret in code or YAML
+- [ ] Input validated (Jakarta Validation) with problem detail
+## Maintainability
+- [ ] Names follow Google Java Style; no commented-out code
+- [ ] New STOMP event added to the WebSocket Design table
+## Result: [ ] approve   [ ] approve with nits   [ ] request changes
+Defects found: ___  (logged with category + severity in issues)</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A checklist turns "look at the code" into a repeatable <strong>assurance</strong> activity: the same questions every time, so the audit in week 6 can verify it was used.</li>
+          <li>Keep it to one screen; retire an item that has not caught a defect in three sprints, add an item for every escaped defect category (Pareto feedback).</li>
+          <li>Reviewers log <strong>defects found</strong> per review: the number that feeds appraisal cost and the phase-found column of the defect log.</li>
+          <li><strong>Pair programming</strong> is prevention, not appraisal: the defect never gets written. Use it for the riskiest 10 % of the code (concurrency, scoring, security), not for everything.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> "Looks good to me" without a checklist tick is review theatre. The rubric of Lab-07 deducts points for checklist items a reviewer cannot answer yes or no to.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 7: TEST LEVELS -->
+<section class="slide" data-title="Test levels as quality control" data-topic="Testing levels and acceptance criteria as quality control (link to Software Engineering chapter 6)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Testing levels and acceptance criteria as quality control</p>
+    <h2 class="mb-3">Test levels: the pyramid from Software Engineering chapter 6, seen by the project manager</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Test pyramid with four levels: unit tests at the wide base, integration tests, end-to-end tests and manual acceptance at the narrow top, annotated with Realtime Quiz tools and counts">
+          <polygon points="60,270 380,270 340,210 100,210" class="f-suc"/>
+          <text x="220" y="236" text-anchor="middle" class="f-txt-b">Unit</text>
+          <text x="220" y="254" text-anchor="middle" class="f-txt-s">JUnit 6, Mockito · ScoringService, SessionService, JwtService</text>
+          <polygon points="100,205 340,205 300,145 140,145" class="f-pri"/>
+          <text x="220" y="171" text-anchor="middle" class="f-txt-b">Integration</text>
+          <text x="220" y="189" text-anchor="middle" class="f-txt-s">@DataJpaTest, @WebMvcTest, WebSocketStompClient</text>
+          <polygon points="140,140 300,140 265,85 175,85" class="f-warn"/>
+          <text x="220" y="108" text-anchor="middle" class="f-txt-b">End-to-end</text>
+          <text x="220" y="126" text-anchor="middle" class="f-txt-s">@SpringBootTest + Testcontainers PostgreSQL</text>
+          <polygon points="175,80 265,80 220,20" class="f-dan"/>
+          <text x="220" y="62" text-anchor="middle" class="f-txt-s">Manual / acceptance</text>
+          <line x1="420" y1="30" x2="420" y2="270" class="f-line" marker-end="url(#arr)"/>
+          <text x="440" y="46" class="f-txt-s">many, fast, cheap</text>
+          <text x="440" y="60" class="f-mut">run on every push (CI)</text>
+          <text x="440" y="120" class="f-txt-s">fewer, slower</text>
+          <text x="440" y="134" class="f-mut">run on every merge</text>
+          <text x="440" y="190" class="f-txt-s">few, slow, brittle</text>
+          <text x="440" y="204" class="f-mut">nightly, before a tag</text>
+          <text x="440" y="250" class="f-txt-s">very few, human time</text>
+          <text x="440" y="264" class="f-mut">sprint demo, pilot week 13</text>
+          <text x="420" y="292" text-anchor="middle" class="f-mut">cost per test and feedback time increase upwards</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Level (SE ch. 6)</th><th>Realtime Quiz control activity</th><th>Gate</th></tr></thead>
+          <tbody>
+            <tr><td>Unit</td><td>formulas, tie-breaks, state transitions, join-code generator</td><td>CI green on every push</td></tr>
+            <tr><td>Unit (concurrency)</td><td>200 concurrent <code>submitAnswer</code> calls: exactly one answer per participant</td><td>must pass before MVP checkpoint (week 7)</td></tr>
+            <tr><td>Repository / web slice</td><td>derived queries, Flyway on H2, 401/403 paths, CSV content type</td><td>every merge</td></tr>
+            <tr><td>WebSocket</td><td>connect with and without JWT, private RESULT to the right user</td><td>every merge</td></tr>
+            <tr><td>End-to-end</td><td>register two users, run a 3-question session, download CSV</td><td>before each tag</td></tr>
+            <tr><td>Load</td><td>100 simulated students, p95 latency, no lost answer</td><td>week 11 hardening</td></tr>
+            <tr><td>Acceptance</td><td>5 students, two devices, reconnect during a question</td><td>week 13, sponsor sign-off</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The PM's job is not to write the tests but to put each level's <strong>gate</strong> on the schedule and to refuse a release that skipped one.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 7: ACCEPTANCE CRITERIA -->
+<section class="slide" data-title="Acceptance criteria and test gates">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Testing levels and acceptance criteria as quality control</p>
+    <h2 class="mb-3">Acceptance criteria turn a requirement into a pass/fail check</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Story S-14: "As a student I earn more points for a faster answer"
+Traces to: FR-C1, FR-C2, FR-C4
+
+AC-1  Given a 1000-point question with a 20 s limit
+      When a correct answer arrives with 20 s remaining
+      Then the participant earns 1000 points
+AC-2  Given the same question
+      When a correct answer arrives with 10 s remaining
+      Then the participant earns 1000 * (0.5 + 0.5 * 10/20) = 750
+AC-3  Given the same question
+      When a correct answer arrives with 0.4 s remaining
+      Then the participant earns round(1000 * 0.51) = 510
+AC-4  When the answer is wrong or missing   Then 0 points (FR-C2)
+AC-5  Given two participants with equal totals
+      When the leaderboard is built
+      Then the lower total response time ranks first (FR-C4)
+AC-6  When an answer arrives 300 ms after the deadline
+      Then it is rejected as LATE (grace is 250 ms)
+
+Each AC becomes one JUnit test named after it: ac2_halfTime_750pts</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Acceptance criteria</strong> are the quality control of a story: written before the code, testable, owned by the product owner (lecturer) and agreed with the team.</li>
+          <li>Given / When / Then keeps them concrete. Numbers, not adjectives: "fast" is not testable, "750 points at half time" is.</li>
+          <li>Cover the boundaries: full time, half time, last moment, wrong, late, tie. Most escaped Realtime Quiz defects live at a boundary (the 250 ms grace, equal scores).</li>
+          <li><strong>Test gate</strong>: a scheduled point where a defined set of tests must pass before work continues (merge, tag, MVP checkpoint, pilot). Gates appear as milestones in the Lab-05 schedule.</li>
+        </ul>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Gate</th><th>Must pass</th><th>Who signs</th></tr></thead>
+          <tbody>
+            <tr><td>Merge</td><td>unit + slice tests, coverage ≥ 80 %, review approved</td><td>reviewer</td></tr>
+            <tr><td>Sprint demo</td><td>all AC of the sprint's stories, demo on phone viewport</td><td>lecturer</td></tr>
+            <tr><td>MVP checkpoint (wk 7)</td><td>every Must feature end to end, concurrency test</td><td>lecturer + sponsor</td></tr>
+            <tr><td>Pilot go/no-go (wk 13)</td><td>load test p95 &lt; 1 s, 0 open S1/S2 defects, release checklist</td><td>sponsor</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 8: DEFINITION OF DONE -->
+<section class="slide" data-title="Definition of done and coding standards" data-topic="Definition of done, coding standards and continuous integration">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Definition of done, coding standards and continuous integration</p>
+    <h2 class="mb-3">Definition of done: the team's shared quality bar <span class="badge text-bg-secondary">Scrum Guide 2020</span></h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-markdown"># Definition of Done · Realtime Quiz   (applies to every story)
+
+A story is Done only when ALL of the following are true:
+1. Every FR id listed in the story has an automated test
+   named after its acceptance criterion, and all pass.
+2. `./mvnw verify` is green in CI; JaCoCo line coverage on
+   `service` and `realtime` is at least 80 %.
+3. The merge request was reviewed with the checklist by a
+   non-author and approved; all logged defects are fixed.
+4. New REST endpoints appear in `/v3/api-docs`; new STOMP
+   events are listed in the WebSocket Design table.
+5. Flyway migrations apply on PostgreSQL, MySQL and H2.
+6. The feature was demonstrated on a desktop and a phone-sized
+   viewport during the sprint demo.
+7. No open S1 (critical) or S2 (major) defect on the story.
+8. The plan or README is updated if the design changed.
+
+Changing this list requires a team decision in a retrospective.</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small">
+          <li>The Scrum Guide 2020 defines the <strong>Definition of Done</strong> as a formal description of the state of the Increment when it meets the quality measures required for the product. If a story does not meet it, it does not count as done and is not shown at the review.</li>
+          <li>It is <strong>prevention</strong>: the same checklist for every story stops half-finished work from accumulating as hidden rework (internal failure cost).</li>
+          <li>Compare with acceptance criteria: AC are <em>per story</em> (what this feature does), the DoD is <em>for all stories</em> (how finished work looks).</li>
+          <li><strong>Coding standards</strong> remove debate from reviews: adopt an existing one (Google Java Style), enforce it with a formatter and Checkstyle in the build so reviewers spend time on logic, not braces.</li>
+        </ul>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Standard element</th><th>Enforced by</th></tr></thead>
+          <tbody>
+            <tr><td>formatting, naming, imports</td><td><code>spotless:check</code> or Checkstyle in <code>verify</code></td></tr>
+            <tr><td>no <code>System.out</code>, no empty catch</td><td>static analysis (SpotBugs, SonarLint)</td></tr>
+            <tr><td>public API documented</td><td>review checklist item</td></tr>
+            <tr><td>commit message format</td><td>Git hook or CI lint</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 8: CONTINUOUS INTEGRATION -->
+<section class="slide" data-title="Continuous integration">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Definition of done, coding standards and continuous integration</p>
+    <h2 class="mb-3">Continuous integration automates the appraisal and makes the gates cheap</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  G([git push /<br/>merge request]) --> B[build<br/>mvnw compile]
+  B --> S[style + static analysis<br/>Checkstyle, SpotBugs]
+  S --> U[unit + slice tests<br/>JUnit 6, Mockito, H2]
+  U --> J{JaCoCo ≥ 80 %<br/>on service, realtime?}
+  J -- no --> X([fail: fix before merge])
+  J -- yes --> I[integration + WebSocket<br/>tests, Testcontainers]
+  I --> P[package image<br/>eclipse-temurin:25-jre]
+  P --> D[deploy to staging<br/>gicitc.com, Docker Compose]
+  D --> E[smoke test<br/>/actuator/health, login]
+  E --> T([green: mergeable /<br/>taggable])
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Continuous integration</strong>: every change is merged to a shared branch at least daily and verified by an automated build with tests. Feedback in minutes instead of at the sprint end.</li>
+          <li>Each stage is a <strong>quality gate</strong>; a red stage blocks the merge. Gates encode the DoD so nobody has to remember it.</li>
+          <li>For the project manager, CI produces <strong>metrics for free</strong>: build health, coverage trend, test duration, failure categories for the Pareto chart.</li>
+          <li>Keep the pipeline under 10 minutes; move slow end-to-end tests to a nightly run so developers do not start skipping CI.</li>
+        </ul>
+<pre><code class="language-yaml"># .github/workflows/ci.yml (excerpt)
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - run: ./mvnw -B verify      # tests + JaCoCo gate</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 9: PDCA -->
+<section class="slide" data-title="PDCA cycle" data-topic="Continuous improvement: PDCA, retrospectives, root-cause analysis">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Continuous improvement</p>
+    <h2 class="mb-3">Plan, Do, Check, Act: the improvement loop behind every retrospective</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="PDCA cycle drawn as four quadrants of a wheel: Plan, Do, Check, Act, with arrows showing the clockwise loop and an example next to it">
+          <path d="M200 40 A110 110 0 0 1 310 150 L200 150 Z" class="f-pri"/>
+          <path d="M310 150 A110 110 0 0 1 200 260 L200 150 Z" class="f-suc"/>
+          <path d="M200 260 A110 110 0 0 1 90 150 L200 150 Z" class="f-warn"/>
+          <path d="M90 150 A110 110 0 0 1 200 40 L200 150 Z" class="f-info"/>
+          <circle cx="200" cy="150" r="42" class="f-box2"/>
+          <text x="200" y="146" text-anchor="middle" class="f-txt-b">PDCA</text>
+          <text x="200" y="162" text-anchor="middle" class="f-mut">Deming / Shewhart</text>
+          <text x="258" y="92" text-anchor="middle" class="f-txt-b">Plan</text>
+          <text x="258" y="108" text-anchor="middle" class="f-mut">target, hypothesis</text>
+          <text x="255" y="210" text-anchor="middle" class="f-txt-b">Do</text>
+          <text x="255" y="226" text-anchor="middle" class="f-mut">small change</text>
+          <text x="145" y="210" text-anchor="middle" class="f-txt-b">Check</text>
+          <text x="145" y="226" text-anchor="middle" class="f-mut">measure vs target</text>
+          <text x="145" y="92" text-anchor="middle" class="f-txt-b">Act</text>
+          <text x="145" y="108" text-anchor="middle" class="f-mut">adopt or adjust</text>
+          <path d="M336 125 A142 142 0 0 1 318 220" class="f-line" marker-end="url(#arr)"/>
+          <path d="M245 288 A142 142 0 0 1 155 288" class="f-line" marker-end="url(#arr)"/>
+          <path d="M64 175 A142 142 0 0 1 82 80" class="f-line" marker-end="url(#arr)"/>
+          <path d="M155 12 A142 142 0 0 1 245 12" class="f-line" marker-end="url(#arr)"/>
+          <rect x="360" y="40" width="265" height="220" rx="10" class="f-box2"/>
+          <text x="492" y="64" text-anchor="middle" class="f-txt-b">One turn of the wheel, sprint 4</text>
+          <text x="372" y="92" class="f-txt-s">Plan: p95 leaderboard latency 1 350 ms;</text>
+          <text x="372" y="108" class="f-txt-s">target &lt; 1 000 ms. Hypothesis: 10 top rows</text>
+          <text x="372" y="124" class="f-txt-s">are serialised per participant.</text>
+          <text x="372" y="150" class="f-txt-s">Do: build the leaderboard once, broadcast it,</text>
+          <text x="372" y="166" class="f-txt-s">send only the own rank privately.</text>
+          <text x="372" y="192" class="f-txt-s">Check: load test 100 clients: p95 = 640 ms.</text>
+          <text x="372" y="218" class="f-txt-s">Act: adopt; add the design rule to the review</text>
+          <text x="372" y="234" class="f-txt-s">checklist; new target 500 ms for sprint 6.</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small">
+          <li><strong>Plan</strong>: pick one problem from the data (Pareto, control chart), state a measurable target and a hypothesis about the cause.</li>
+          <li><strong>Do</strong>: try the change on a small scale, one sprint, one component.</li>
+          <li><strong>Check</strong>: measure with the same method as before. No measurement, no check.</li>
+          <li><strong>Act</strong>: if it worked, make it the standard (DoD, checklist, coding rule); if not, learn and turn the wheel again.</li>
+          <li>Kaizen: many small turns beat one big "quality initiative". Each Scrum retrospective is one turn (Scrum Guide 2020: the team identifies the most helpful changes and addresses them as soon as possible).</li>
+        </ul>
+<pre><code class="language-plaintext">Process improvement item (one row of the plan)
+Problem ..... p95 leaderboard latency 1 350 ms (target 1 000)
+Root cause .. per-participant serialisation of top-10 rows
+Change ...... build once, broadcast, private own-rank only
+Owner/when .. student C, sprint 5
+Measure ..... load test, 100 clients, same script as sprint 4
+Target ...... p95 &lt; 1 000 ms; stretch 500 ms
+Result ...... 640 ms (sprint 5) -&gt; adopted, checklist updated</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. TOPIC 9: RCA + RETROSPECTIVES -->
+<section class="slide" data-title="Root-cause analysis and retrospectives">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Continuous improvement</p>
+    <h2 class="mb-3">Root-cause analysis with 5 whys, and retrospective formats</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">5 whys · "Leaderboard shows wrong rank" (found in sprint demo, S2)
+Symptom: two students with 2 350 points each; the slower one
+         is shown first.
+Why 1? The comparator orders by total score only; equal scores
+       keep insertion order (join time).
+Why 2? The tie-break FR-C4 (lower total response time first)
+       was never implemented.
+Why 3? FR-C4 was not in the acceptance criteria of story S-14;
+       the AC were written from the UI mock-up.
+Why 4? Stories are not checked against the FR list when the AC
+       are written.
+Why 5? The Definition of Done has no item "every FR id of the
+       story has a test", so nothing forces the trace.
+Root cause: a process gap (traceability), not a careless student.
+Corrective: fix comparator + add test ac5_tie_lowerTimeFirst.
+Preventive: DoD item 1 (trace + test per FR), checklist item
+            "MR names FR ids". Verify: no tie defect in 3 sprints.</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Stop asking "why" when the answer is a <strong>process or system</strong> you can change. If the answer is a person's name, you stopped too early.</div>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Retrospective format</th><th>Prompts</th><th>Best when</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Start / Stop / Continue</strong></td><td>what to begin, end, keep</td><td>first retros, 15 min, small team</td></tr>
+            <tr><td><strong>4 Ls</strong></td><td>liked, learned, lacked, longed for</td><td>learning-heavy sprints (new tech: STOMP)</td></tr>
+            <tr><td><strong>Mad / Sad / Glad</strong></td><td>feelings first, then facts</td><td>after a tense sprint or a failed demo</td></tr>
+            <tr><td><strong>Sailboat</strong></td><td>wind (helps), anchor (slows), rocks (risks), island (goal)</td><td>mid-project, linking to risks (chapter 09)</td></tr>
+            <tr><td><strong>Timeline</strong></td><td>events on a line, mark highs and lows</td><td>long sprints, incident review</td></tr>
+            <tr><td><strong>Data-driven</strong></td><td>start from metrics: velocity, defects, CI health</td><td>every third retro, feeds the PDCA plan</td></tr>
+          </tbody>
+        </table>
+<pre><code class="language-markdown"># Retrospective · Sprint 4 (2026-11-16)   format: 4 Ls
+Attendees: 4 students, lecturer          Facilitator: student B
+Data: velocity 21/24 pts, 9 defects found (5 sync), CI 84 % green
+Liked: pairing on the lock removed all race defects
+Lacked: no test for ties; two red builds left overnight
+Actions (max 3, owner, due, measure):
+1. Add DoD item "test per FR id"  - lecturer, sprint 5, audit wk 12
+2. Fix red main within 2 h        - all, sprint 5, CI ≥ 90 % green
+3. Load test script in repo       - student C, sprint 5, p95 known</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. TOPIC 10: AUDITS AND IMPROVEMENT PLANS -->
+<section class="slide" data-title="Quality audits and improvement plans" data-topic="Quality audits and process improvement plans">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Quality audits and process improvement plans</p>
+    <h2 class="mb-3">A quality audit checks that the plan is followed; the improvement plan closes the gaps</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <ul class="step-list small">
+          <li>A <strong>quality audit</strong> is a structured, independent review of whether project activities comply with the organisation's and the project's policies, processes and procedures (PMBOK Guide). It audits <em>the process</em>, so it is an assurance tool.</li>
+          <li>Independent: not the person who did the work. On the Realtime Quiz project the lecturer audits, or students audit another team.</li>
+          <li>Outputs: findings (conformance, non-conformance, observation), good practices to share, and <strong>change requests</strong> or improvement items with owners and dates.</li>
+          <li>Two audits are enough for 14 weeks: week 6 (are the quality plan and DoD in use?) and week 12 (is the release checklist complete before the pilot?).</li>
+        </ul>
+<pre><code class="language-plaintext">Quality audit · week 6 · auditor: lecturer · auditee: team
+Ref  Check (evidence)                            Result
+A1   Quality plan v1 in repo, reviewed by team   conform
+A2   Last 10 MRs: non-author approval + ticked   8/10  NON-CONF
+     checklist (evidence: MR pages)
+A3   DoD applied: sprint 3 stories all have      conform
+     tests per FR id (evidence: test names)
+A4   Defect log has category + severity +        6/9   NON-CONF
+     phase found for every defect
+A5   CI history: red main fixed within 2 h       observation
+Findings: 2 non-conformances, 1 observation
+Actions -&gt; process improvement plan (right)</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-markdown"># Process improvement plan · after audit week 6
+
+## Item 1 (finding A2: 2 of 10 MRs merged without approval)
+- Change:  branch protection on main, 1 approval required
+- Owner / due: student A, week 7
+- Measure: merged MRs with approval / all merged MRs (weekly)
+- Target:  100 % from week 9; re-audit week 12
+
+## Item 2 (finding A4: 3 of 9 defects logged without category)
+- Change:  issue template with required category, severity, phase
+- Owner / due: student D, week 7
+- Measure: complete defect records / all defects
+- Target:  100 % by week 8
+
+## Item 3 (observation A5: red main left overnight)
+- Change:  CI failure notification to the team chat
+- Owner / due: student B, week 8
+- Measure: hours main is red per week
+- Target:  &lt; 2 h per week on average</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-2">
+          <thead class="table-active"><tr><th>Finding type</th><th>Meaning</th><th>Follow-up</th></tr></thead>
+          <tbody>
+            <tr><td>Conformance</td><td>evidence shows the process was followed</td><td>none, record it</td></tr>
+            <tr><td>Non-conformance</td><td>the process was not followed or does not exist</td><td>corrective action with owner and date, re-audit</td></tr>
+            <tr><td>Observation</td><td>works, but risk or waste is visible</td><td>improvement item, optional</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> An audit finding without a measurable follow-up target is a complaint. Every row of the improvement plan needs the Measure and Target columns filled, and a re-check date.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. BEST PRACTICES / MISTAKES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes in quality management</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Define quality with the customer</h6>
+        <p class="card-text small mb-0">Every metric in the plan traces to a requirement the sponsor cares about (sync ≤ 1 s, correct scores). Coverage is a means, not a goal.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Spend on prevention first</h6>
+        <p class="card-text small mb-0">DoD, acceptance criteria, coding standard, pairing on risky code. Each prevented defect saves ten times its cost in the pilot.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Put gates on the calendar</h6>
+        <p class="card-text small mb-0">Reviews, audits, load test and acceptance test are schedule items with owners (Lab-05), and their hours are in the budget (Lab-06).</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Measure percentiles and trends</h6>
+        <p class="card-text small mb-0">p95 instead of averages, control charts instead of single readings, Pareto before choosing what to fix.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Ask why until you reach a process</h6>
+        <p class="card-text small mb-0">Root causes are gaps in the DoD, the checklist or the plan. Blaming a person fixes nothing and hides the next defect.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Close the loop</h6>
+        <p class="card-text small mb-0">Every retrospective action has an owner, a date and a measure; the next retro starts by checking the last one's results (PDCA).</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: testing as the quality plan</h6>
+        <p class="card-text small mb-0">"We will test at the end" is control without assurance or prevention: defects are found when they are most expensive.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: gold plating</h6>
+        <p class="card-text small mb-0">Adding features nobody asked for raises grade, adds defects and eats the quality budget. Quality is conformance, not extras.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: metrics without a method</h6>
+        <p class="card-text small mb-0">"High performance", "good usability", "sufficient tests" cannot fail an audit because they cannot be measured. Delete or quantify.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 28. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-07" data-topic="Lab-07">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Quality is conformance to requirements; grade is the feature level. Low grade can be fine, low quality never is.</li><li class="list-group-item">Cost of quality = prevention + appraisal (conformance) + internal + external failure (non-conformance); prevention is the cheapest hour.</li><li class="list-group-item">ISO 9001 and CMMI describe the process, ISO/IEC 25010 gives the vocabulary for product quality and non-functional requirements.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A quality plan is auditable only when every metric has a target, a measurement method, a frequency and an owner.</li><li class="list-group-item">Assurance checks the process (audits, reviews, RCA); control checks the product (tests, inspections, measurements).</li><li class="list-group-item">Seven tools: check sheet, Pareto, fishbone, flowchart, histogram, control chart (mean ± 3s), scatter diagram.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Reviews with a checklist, pair programming on risky code and the test pyramid put appraisal where defects are cheap.</li><li class="list-group-item">Definition of done, coding standards and CI gates make the quality bar automatic and the same for every story.</li><li class="list-group-item">Improve continuously: PDCA, retrospectives with measurable actions, 5 whys to a process cause, audits that end in an improvement plan.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-07.html"><i class="bi bi-flask"></i> Open Lab-07: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../08-HumanResourceManagement/Chapter-08.html">08 · Human Resource Management</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 07';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'The Realtime Quiz MVP supports only single- and multi-choice questions, but every answer is scored correctly and the leaderboard syncs within 1 s. In PMBOK terms this deliverable is:',
+      a: ['Low quality, low grade', 'High quality, low grade', 'Low quality, high grade', 'High quality, high grade'], c: 1,
+      why: 'Grade is the feature level (few question types = low grade); quality is conformance to requirements, which is high here.' },
+    { q: 'Prevention 40 h, appraisal 60 h, internal failure 30 h, external failure 20 h, all at 12 USD/h. What is the cost of non-conformance?',
+      a: ['1 200 USD', '600 USD', '1 800 USD', '240 USD'], c: 1,
+      why: 'Non-conformance = internal + external failure = (30 + 20) h × 12 USD/h = 600 USD; conformance is 1 200 USD, total 1 800 USD.' },
+    { q: 'Which activity is quality assurance rather than quality control?',
+      a: ['Running the 200-thread concurrency test', 'Measuring p95 leaderboard latency in a load test', 'Auditing whether the last 10 merge requests used the review checklist', 'Executing the acceptance test with five students'], c: 2,
+      why: 'Assurance examines the process (was the checklist used?); the other three measure or test the product.' },
+    { q: 'In the Pareto analysis of 60 defects (Sync/timer 22, Scoring 14, UI 10, Auth 7, Export 4, Other 3), what cumulative percentage do the top two categories reach?',
+      a: ['36.7 %', '76.7 %', '60.0 %', '50.0 %'], c: 2,
+      why: '(22 + 14) / 60 = 36 / 60 = 60.0 %.' },
+    { q: 'Twelve latency samples have mean 234.6 ms and sample standard deviation 15.9 ms. The upper control limit (3 sigma) is about:',
+      a: ['250 ms', '266 ms', '282 ms', '1 000 ms'], c: 2,
+      why: 'UCL = mean + 3s = 234.6 + 3 × 15.9 = 234.6 + 47.7 = 282.3 ms; 1 000 ms is the specification limit, not a control limit.' },
+    { q: 'In ISO/IEC 25010, the requirement "a broadcast reaches all clients within 500 ms" belongs to which characteristic?',
+      a: ['Reliability', 'Performance efficiency (time behaviour)', 'Functional suitability', 'Interaction capability'], c: 1,
+      why: 'Response and processing times are the time behaviour sub-characteristic of performance efficiency.' },
+    { q: 'The team wants to brainstorm all possible reasons why the leaderboard sometimes shows the wrong rank. Which basic quality tool fits?',
+      a: ['Control chart', 'Histogram', 'Scatter diagram', 'Cause-and-effect (fishbone) diagram'], c: 3,
+      why: 'The Ishikawa diagram organises candidate causes by category; the other tools analyse measurements.' },
+    { q: 'In the PDCA cycle, which step compares the load-test result with the target set earlier?',
+      a: ['Plan', 'Do', 'Check', 'Act'], c: 2,
+      why: 'Check measures the outcome of the small-scale change against the planned target; Act decides whether to adopt it.' },
+    { q: 'According to the Scrum Guide 2020, the Definition of Done is:',
+      a: ['The acceptance criteria of one user story', 'A formal description of the state of the Increment when it meets the quality measures required for the product', 'The list of tests the QA engineer runs before release', 'The sponsor’s sign-off document for the pilot'], c: 1,
+      why: 'The DoD applies to every Increment; acceptance criteria are per story, and the DoD is owned by the team, not a QA role.' },
+    { q: 'A 5-whys analysis of the wrong-rank defect should stop when the answer is:',
+      a: ['The name of the student who wrote the comparator', 'A process gap such as "the Definition of Done does not require a test per FR id"', 'The first technical cause (the comparator sorts by score only)', 'Five answers, whatever they are'], c: 1,
+      why: 'Root-cause analysis ends at a system or process you can change; a technical symptom or a person is not a root cause.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the IT Project Management course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/it-project-management/", "folders": ["01-IntroductionToProjectManagement","02-TripleConstraint","03-LifeCycleAndMethodology","04-PlanningAndScopeManagement","05-SchedulingAndTimeManagement","06-CostAndBudgetManagement","07-QualityManagement","08-HumanResourceManagement","09-RiskManagement","10-CommunicationManagement","11-StakeholderManagement","12-ProcurementManagement"], "open": ["/courses/it-project-management/01-IntroductionToProjectManagement/Lab-01.html","/courses/it-project-management/02-TripleConstraint/Lab-02.html","/courses/it-project-management/03-LifeCycleAndMethodology/Lab-03.html"], "hidden": ["/courses/it-project-management/04-PlanningAndScopeManagement/Lab-04.html","/courses/it-project-management/05-SchedulingAndTimeManagement/Lab-05.html","/courses/it-project-management/06-CostAndBudgetManagement/Lab-06.html","/courses/it-project-management/07-QualityManagement/Lab-07.html","/courses/it-project-management/08-HumanResourceManagement/Lab-08.html","/courses/it-project-management/09-RiskManagement/Lab-09.html","/courses/it-project-management/10-CommunicationManagement/Lab-10.html","/courses/it-project-management/11-StakeholderManagement/Lab-11.html","/courses/it-project-management/12-ProcurementManagement/Lab-12.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

@@ -77,6 +77,13 @@
 | **Compare-and-Swap (CAS)** | Atomic CPU instruction ("update to new value only if current equals expected") underlying `Atomic*` classes. |
 | **Back-Pressure (Reactive Streams)** | Consumer requests $N$ items via `Subscription.request(n)` so a fast producer cannot overflow memory. |
 | **Pinning (Virtual Threads)** | When a virtual thread blocks inside native code or a pinned frame and cannot unmount from its carrier platform thread. |
+| **IPC & Idempotency (Ch 7)** | Processes share no memory; use pipes (`flush()`, logs on `stderr`), `.tmp` + `ATOMIC_MOVE`, TCP framing, Jackson/Protobuf, RabbitMQ acks, timeouts, and idempotent keys. |
+| **Quarantine & `RunKey` (Ch 8)** | Validate CSV rows to quarantine (`PARTIAL` on broken file), merge thread-confined totals, and hash sorted inputs (SHA-256) for idempotent monthly re-runs; Amdahl $1/(s+(1-s)/N)$. |
+| **Microservices & Resilience (Ch 9)** | Split by business capability with Database-per-Service; use REST (`4xx`/`5xx`), `RestClient`, idempotent events, compensating Sagas, timeouts, Circuit Breakers, and Bulkheads. |
+| **Stateless Scaling & K8s (Ch 10)** | Keep replicas stateless (DB/Redis), add `@Cacheable` + TTL/eviction, Docker/Compose, K8s Deployments/Services/HPA, Actuator probes, Little’s Law ($L = \\lambda W$), and `p95` load tests. |
+| **Build Engineering & SBOM (Ch 11)** | Maven `dependency:tree -Dverbose` (nearest wins) + `<dependencyManagement>` / BOMs (first wins), Gradle (`UP-TO-DATE`), `outputTimestamp` reproducible builds, CI, Jib, CycloneDX SBOMs. |
+| **Polyglot & FFM API (Ch 12)** | Kotlin bytecode interop (`val` → `getX()`), Python subprocess (close `stdin`, timeout) or HTTP/gRPC, exact money as strings/cents, and FFM (`Linker`, `Arena`, `MemorySegment`) replacing JNI. |
+| **Internal & External DSLs (Ch 13)** | Java fluent builders (`return this`) / Kotlin receiver lambdas; EBNF + ANTLR 4 (`keywords` before `NAME`), isolated `ReportSpec` model, `ErrorCollector`, and golden-file tests. |
 
 ---
 

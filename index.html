@@ -800,12 +800,45 @@
       padding: 14px 16px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      overflow-x: hidden;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
+      overflow-x: auto;
+      white-space: pre;
       font-size: 13px;
       line-height: 1.55;
       margin: 14px 0;
+    }
+
+    .md-article pre.code-numbered {
+      padding: 12px 0;
+    }
+
+    .md-article pre.code-numbered code {
+      display: table;
+      width: 100%;
+    }
+
+    .md-article .code-line {
+      display: table-row;
+    }
+
+    .md-article .code-ln {
+      display: table-cell;
+      width: 1%;
+      min-width: 34px;
+      padding: 0 10px 0 12px;
+      text-align: right;
+      color: var(--text-muted);
+      opacity: 0.65;
+      user-select: none;
+      -webkit-user-select: none;
+      border-right: 1px solid var(--border);
+      vertical-align: top;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .md-article .code-txt {
+      display: table-cell;
+      padding: 0 14px 0 12px;
+      white-space: pre;
     }
 
     .md-article code {
@@ -897,6 +930,13 @@
       font-weight: 400;
       color: var(--text);
       cursor: default;
+    }
+
+    .qa-q-body pre {
+      margin: 8px 0;
+      cursor: text;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     .md-article summary {
@@ -2698,6 +2738,7 @@
             const board = renderEventStormingBoard(codeEl.textContent);
             codeEl.parentElement.replaceWith(board);
           });
+          addCodeLineNumbers(slot);
           const hasText = Array.from(slot.children).some(ch => !ch.classList.contains('md-mermaid-box') && !ch.classList.contains('es-board'));
           if (!hasText) slot.setAttribute('data-no-audio', '1');
         }
@@ -2928,6 +2969,21 @@
       return parts.join('\n');
     }
 
+    function addCodeLineNumbers(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('pre > code').forEach(codeEl => {
+        const pre = codeEl.parentElement;
+        if (!pre || pre.classList.contains('code-numbered')) return;
+        if (codeEl.classList.contains('language-mermaid') || codeEl.classList.contains('language-event-storming')) return;
+        const raw = (codeEl.textContent || '').replace(/\n$/, '');
+        const lines = raw.split('\n');
+        codeEl.innerHTML = lines.map((line, idx) =>
+          '<span class="code-line"><span class="code-ln" aria-hidden="true">' + (idx + 1) + '</span><span class="code-txt">' + escapeHtml(line) + '</span></span>'
+        ).join('');
+        pre.classList.add('code-numbered');
+      });
+    }
+
     function enhanceMarkdownStructure(filePath) {
       mdContent.querySelectorAll('[data-component]').forEach(el => {
         const ref = el.getAttribute('data-component');
@@ -2950,6 +3006,7 @@
         const board = renderEventStormingBoard(codeEl.textContent);
         codeEl.parentElement.replaceWith(board);
       });
+      addCodeLineNumbers(mdContent);
 
       /* Wrap each h2 section for mastery checkpoints & build right-side outline */
       const children = Array.from(mdContent.children);
@@ -3298,15 +3355,27 @@
       const sum = d.querySelector(':scope > summary');
       let qText = '';
       const choices = [];
+      const formatCodeForPrompt = (rootEl) => {
+        rootEl.querySelectorAll('.code-line').forEach(lineEl => {
+          const ln = lineEl.querySelector('.code-ln');
+          const txt = lineEl.querySelector('.code-txt');
+          if (ln && txt) {
+            ln.textContent = ln.textContent.trim() + ': ';
+            txt.textContent = txt.textContent + '\n';
+          }
+        });
+      };
       if (sum) {
         const cloneSum = sum.cloneNode(true);
         cloneSum.querySelectorAll('.qa-review-btn, .qa-tag-row').forEach(el => el.remove());
         cloneSum.querySelectorAll('.qa-choice').forEach(el => choices.push(el.textContent.trim()));
         cloneSum.querySelectorAll('.qa-choices').forEach(el => el.remove());
-        qText = cloneSum.textContent.replace(/\s+/g, ' ').trim();
+        formatCodeForPrompt(cloneSum);
+        qText = cloneSum.textContent.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
       }
       const cloneD = d.cloneNode(true);
       cloneD.querySelectorAll('summary, .qa-tools-bar').forEach(el => el.remove());
+      formatCodeForPrompt(cloneD);
       const ansText = cloneD.textContent.replace(/\s+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
       const lines = [

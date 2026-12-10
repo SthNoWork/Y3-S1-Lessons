@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 04 · Project Planning and Scope Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-red   { fill: var(--bs-danger); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 04 · Project Planning and Scope Management  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../03-LifeCycleAndMethodology/Chapter-03.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 03</a>
+  <a href="Lab-04.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-04</a>
+  <span>Chapter 04 · Project Planning and Scope Management</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">IT Project Management · Chapter 04</p>
+    <h1 class="display-3 fw-bold mb-3">Project Planning and Scope Management</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Scope management ensures the project includes all the work required, and only the work required, to complete it successfully. We turn requirements into a scope statement, a work breakdown structure and a scope baseline that change control protects.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">PMBOK Guide 7th ed.</span>
+      <span class="badge text-bg-secondary fs-6">Scrum Guide 2020</span>
+      <span class="badge text-bg-secondary fs-6">PRINCE2 7</span>
+      <span class="badge text-bg-secondary fs-6">Case study: Realtime Quiz</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="From charter to scope baseline">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">From charter to scope baseline: the planning chain of this chapter</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li>Chapter 01 gave us a <strong>charter</strong> (Lab-01): why the Realtime Quiz project exists, its high-level scope and its sponsor, the Head of the IT department.</li>
+          <li>Chapter 02 showed that scope drives time and cost; Chapter 03 chose a <strong>hybrid life cycle</strong>: predictive milestones with two-week sprints.</li>
+          <li>Now we make scope precise: <strong>requirements</strong> (what stakeholders need), a <strong>scope statement</strong> (what we will deliver and will not), a <strong>WBS</strong> (how the work is broken down) and a <strong>WBS dictionary</strong>.</li>
+          <li>Together these three documents form the <strong>scope baseline</strong>. Chapters 05 and 06 build the schedule and the budget on it.</li>
+          <li>The baseline is protected by <strong>integrated change control</strong>: scope changes are decided, not discovered.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 230" role="img" aria-label="Planning chain: charter, requirements, scope statement, WBS and dictionary, scope baseline; change control loops back; schedule and cost baselines are built on the WBS">
+          <rect x="10" y="50" width="112" height="60" rx="10" class="f-box2"/><text x="66" y="74" text-anchor="middle" class="f-txt-b">Charter</text><text x="66" y="92" text-anchor="middle" class="f-mut">Lab-01</text>
+          <rect x="140" y="50" width="112" height="60" rx="10" class="f-warn"/><text x="196" y="74" text-anchor="middle" class="f-txt-b">Requirements</text><text x="196" y="92" text-anchor="middle" class="f-mut">stories, FR-ids, RTM</text>
+          <rect x="270" y="50" width="112" height="60" rx="10" class="f-pri"/><text x="326" y="74" text-anchor="middle" class="f-txt-b">Scope statement</text><text x="326" y="92" text-anchor="middle" class="f-mut">deliverables, exclusions</text>
+          <rect x="400" y="50" width="112" height="60" rx="10" class="f-pri"/><text x="456" y="74" text-anchor="middle" class="f-txt-b">WBS + dictionary</text><text x="456" y="92" text-anchor="middle" class="f-mut">work packages</text>
+          <rect x="530" y="50" width="100" height="60" rx="10" class="f-suc"/><text x="580" y="74" text-anchor="middle" class="f-txt-b">Scope baseline</text><text x="580" y="92" text-anchor="middle" class="f-mut">v1.0 approved</text>
+          <line x1="122" y1="80" x2="136" y2="80" class="f-line" marker-end="url(#arr)"/>
+          <line x1="252" y1="80" x2="266" y2="80" class="f-line" marker-end="url(#arr)"/>
+          <line x1="382" y1="80" x2="396" y2="80" class="f-line" marker-end="url(#arr)"/>
+          <line x1="512" y1="80" x2="526" y2="80" class="f-line" marker-end="url(#arr)"/>
+          <path d="M580 110 C 580 175, 196 175, 196 116" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="388" y="152" text-anchor="middle" class="f-red">integrated change control: every approved change re-enters here</text>
+          <rect x="330" y="185" width="130" height="36" rx="8" class="f-box"/><text x="395" y="207" text-anchor="middle" class="f-txt-s">Schedule baseline · Ch. 05</text>
+          <rect x="480" y="185" width="130" height="36" rx="8" class="f-box"/><text x="545" y="207" text-anchor="middle" class="f-txt-s">Cost baseline · Ch. 06</text>
+          <line x1="440" y1="110" x2="400" y2="183" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="470" y1="110" x2="540" y2="183" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="320" y="24" text-anchor="middle" class="f-mut">PMBOK Guide 7th ed., Planning performance domain · Process Groups Practice Guide: Plan Scope, Collect Requirements, Define Scope, Create WBS</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: THE PROJECT MANAGEMENT PLAN -->
+<section class="slide" data-title="The project management plan" data-topic="The project management plan and its subsidiary plans">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">The project management plan: one document, many subsidiary plans</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+mindmap
+  root((Project management plan))
+    Subsidiary plans
+      Scope management plan
+      Requirements management plan
+      Schedule management plan
+      Cost management plan
+      Quality management plan
+      Resource management plan
+      Communications management plan
+      Risk management plan
+      Procurement management plan
+      Stakeholder engagement plan
+    Baselines
+      Scope baseline
+      Schedule baseline
+      Cost baseline
+    Additional components
+      Change management plan
+      Configuration management plan
+      Development approach and life cycle
+      Performance measurement baseline
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>The <strong>project management plan</strong> says <em>how</em> the project will be executed, monitored, controlled and closed. It is not the schedule; the schedule is one of its baselines.</li>
+          <li>Each knowledge area contributes a <strong>subsidiary plan</strong>: the scope management plan defines how scope is defined, validated and controlled; the requirements management plan defines how requirements are collected, prioritised and traced.</li>
+          <li>The three <strong>baselines</strong> (scope, schedule, cost) are the approved versions the project is measured against.</li>
+          <li>In this course each lab produces one subsidiary plan in its own folder; Lab-12 assembles them into the final plan.</li>
+          <li>A plan is <strong>progressively elaborated</strong>: the version 1.0 you write now will be revised through change control, never silently overwritten.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> PMBOK Guide 7th ed. treats planning as a performance domain; the subsidiary plans above come from the Process Groups Practice Guide (2022). PRINCE2 7 calls the equivalent the Project Initiation Documentation (PID).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1 cont.: SCOPE MANAGEMENT PLAN EXAMPLE -->
+<section class="slide" data-title="Scope management plan example">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Worked example: the scope management plan of the Realtime Quiz project</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown">## 4. Scope management plan (v1.0, Lab-04)
+
+### 4.1 How scope is defined
+- Requirements come from the charter, the Realtime Quiz plan
+  (Must / Should / Could) and two stakeholder workshops.
+- Must features become user stories US-01..US-18 with
+  Given/When/Then acceptance criteria.
+- The scope statement lists deliverables, acceptance criteria,
+  exclusions, constraints and assumptions.
+
+### 4.2 How the WBS is built and maintained
+- Deliverable-oriented, 100 percent rule, codes 1..7 at level 2.
+- Work packages: 8 to 80 hours, one owner, one dictionary entry.
+- The WBS lives in `lab04/wbs.csv`; the mindmap is generated.
+
+### 4.3 How scope is validated
+- Each sprint review: sponsor checks deliverables against the
+  acceptance criteria; sign-off recorded in
+  `scope-validation-checklist.md`.
+
+### 4.4 How scope is controlled
+- Any request to change the baseline uses form CR-nnn.
+- Under 8 h: PM decides. 8 h or more: CCB (sponsor, PM, dev lead).
+- Approved changes bump the baseline version (v1.0 -> v1.1).</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Question the plan answers</th><th>Where the answer lives</th></tr></thead>
+          <tbody>
+            <tr><td>How do we collect and prioritise requirements?</td><td>Requirements management plan (4.1)</td></tr>
+            <tr><td>How do we build and code the WBS?</td><td>WBS rules (4.2)</td></tr>
+            <tr><td>Who accepts a deliverable, and how?</td><td>Validate scope procedure (4.3)</td></tr>
+            <tr><td>Who may change the baseline?</td><td>Change control procedure (4.4)</td></tr>
+            <tr><td>Where is the current baseline?</td><td><code>scope-statement.md</code>, <code>wbs.csv</code>, <code>wbs-dictionary.md</code>, all tagged <code>scope-v1.0</code></td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Common mistake:</strong> writing the scope management plan as a copy of the scope. The plan describes the <em>process</em> (who, how, when); the scope statement describes the <em>content</em>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: COLLECTING REQUIREMENTS -->
+<section class="slide" data-title="Collecting requirements" data-topic="Collecting requirements: interviews, workshops, prototypes, user stories">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Collecting requirements: choose the elicitation technique for the question you have</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Technique</th><th>Best when</th><th>Output</th><th>Effort</th><th>Pitfall</th><th>Realtime Quiz use</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Interview</strong></td><td>Few key stakeholders, deep knowledge</td><td>Notes, quotes, goals</td><td>Low per person</td><td>Interviewer bias, one opinion</td><td>Head of IT: pilot goals, constraints</td></tr>
+            <tr><td><strong>Facilitated workshop</strong></td><td>Conflicting views need consensus</td><td>Agreed feature list, priorities</td><td>Medium, all at once</td><td>Loud voices dominate</td><td>Lecturers agree MoSCoW of features</td></tr>
+            <tr><td><strong>Focus group</strong></td><td>Learn how a user group thinks</td><td>Themes, preferences</td><td>Medium</td><td>Group-think</td><td>8 students on the play page</td></tr>
+            <tr><td><strong>Questionnaire</strong></td><td>Many users, simple questions</td><td>Statistics</td><td>Low per answer</td><td>No follow-up questions</td><td>Devices and browsers of 200 students</td></tr>
+            <tr><td><strong>Observation</strong></td><td>Users cannot describe their work</td><td>Real workflow, pain points</td><td>High</td><td>Observer changes behaviour</td><td>Watch a Kahoot session in class</td></tr>
+            <tr><td><strong>Prototype</strong></td><td>UI or novel features are unclear</td><td>Feedback on a mock-up</td><td>Medium</td><td>Mistaken for the product</td><td>Clickable host console in draw.io</td></tr>
+            <tr><td><strong>Document analysis</strong></td><td>Rules already written down</td><td>Constraints, data</td><td>Low</td><td>Outdated documents</td><td>Grading policy, GDPR-style data rules</td></tr>
+            <tr><td><strong>Benchmarking</strong></td><td>Competitors set expectations</td><td>Feature comparison</td><td>Low</td><td>Copying instead of deciding</td><td>Kahoot, Mentimeter feature scan</td></tr>
+            <tr><td><strong>User stories</strong></td><td>Agile delivery, evolving detail</td><td>Backlog items with criteria</td><td>Continuous</td><td>Stories without acceptance criteria</td><td>US-01..US-18 in Lab-04 Task 1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small">
+          <li><strong>Requirement</strong>: a condition or capability that must be present in the product to satisfy a stakeholder need. Kinds: business, stakeholder, solution (functional, non-functional), transition, project, quality.</li>
+          <li>Start with the <strong>stakeholder register</strong> (Lab-01) to decide whom to ask; mix at least two techniques so one source cannot mislead you.</li>
+          <li>Prioritise with <strong>MoSCoW</strong> (Must, Should, Could, Won't): the Realtime Quiz plan already does this, so the MVP is the Must list.</li>
+          <li>Record every requirement with an <strong>id</strong> (FR-A1, FR-S6): the traceability matrix depends on stable ids.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Worked example, interview guide (5 questions): 1. What happens in class today? 2. What goes wrong? 3. What must the pilot prove? 4. What would make you refuse to use it? 5. Who else should we ask?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2 cont.: USER STORIES AND GHERKIN -->
+<section class="slide" data-title="User stories and acceptance criteria">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">User stories: a card, a conversation and a confirmation in Gherkin</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown">### US-11 · Submit one answer while the question is open
+**As a** student in a live session
+**I want** to submit exactly one answer before the deadline
+**so that** my score is fair and cannot be changed after the fact.
+
+Priority: Must   Source: FR-S6, FR-S7   Size: 5 points
+WBS: 3.2 Live session engine
+
+Acceptance criteria (Gherkin):
+```gherkin
+Scenario: answer accepted before the deadline
+  Given question 3 is open with a 30 second limit
+  When I submit option B after 10 seconds
+  Then I receive ANSWER_ACK with accepted = true
+  And the host sees answeredCount increased by 1
+
+Scenario: second answer is rejected
+  Given I already answered question 3
+  When I submit option C
+  Then I receive ANSWER_ACK with accepted = false
+  And the reason is "already answered"
+
+Scenario: late answer is rejected
+  Given question 3 was closed by the timer
+  When I submit option B
+  Then I receive ANSWER_ACK with accepted = false
+  And the reason is "question closed"
+```</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>INVEST</th><th>Check on US-11</th></tr></thead>
+          <tbody>
+            <tr><td><strong>I</strong>ndependent</td><td>Needs an open question (US-09) but no other story</td></tr>
+            <tr><td><strong>N</strong>egotiable</td><td>UI of the confirmation is open; the rule is not</td></tr>
+            <tr><td><strong>V</strong>aluable</td><td>Fair scoring is the point of the product</td></tr>
+            <tr><td><strong>E</strong>stimable</td><td>Team sized it at 5 points</td></tr>
+            <tr><td><strong>S</strong>mall</td><td>Fits in one sprint</td></tr>
+            <tr><td><strong>T</strong>estable</td><td>Three scenarios become three JUnit tests</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-3">
+          <li><strong>Card</strong>: the one-line story. <strong>Conversation</strong>: details agreed with the product owner. <strong>Confirmation</strong>: the acceptance criteria.</li>
+          <li><strong>Given / When / Then</strong> states the precondition, the action and the observable result; a criterion without an observable result cannot be validated.</li>
+          <li>Stories describe the <em>product</em>. Project work (CI pipeline, pilot, documentation) goes into the WBS, not into user stories for the sponsor.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> "The system shall be fast" is not testable. "Answer acknowledged within 300 ms on the LAN" (the plan's NFR) is.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 3: REQUIREMENTS DOCUMENTATION -->
+<section class="slide" data-title="Requirements documentation" data-topic="Requirements documentation and the traceability matrix">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Requirements documentation: every requirement carries the same attributes</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Attribute</th><th>Why it is there</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Id</strong></td><td>Stable key for traceability (never reused)</td></tr>
+            <tr><td><strong>Statement</strong></td><td>One requirement, one sentence, active voice</td></tr>
+            <tr><td><strong>Type</strong></td><td>Functional, non-functional, transition, project</td></tr>
+            <tr><td><strong>Source</strong></td><td>Stakeholder or document it came from</td></tr>
+            <tr><td><strong>Priority</strong></td><td>MoSCoW; decides the MVP</td></tr>
+            <tr><td><strong>Acceptance criterion</strong></td><td>How we will know it is met</td></tr>
+            <tr><td><strong>Verification</strong></td><td>Test, inspection, demonstration, analysis</td></tr>
+            <tr><td><strong>Status</strong></td><td>Proposed, approved, implemented, verified, deferred</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>A good requirement is <strong>unambiguous, complete, consistent, testable, traceable</strong> and <strong>necessary</strong>.</li>
+          <li>The requirements document plus the traceability matrix are outputs of Collect Requirements (Process Groups Practice Guide); they are inputs to the scope statement and to Chapter 07 test planning.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">REQUIREMENTS REGISTER (excerpt)  · lab04/requirements.csv
+id     type  statement                              src     pri verify  status
+FR-A1  FR    Guest registers with email, name,      plan    M   test    approved
+             password and role
+FR-S1  FR    Instructor opens a session; server     plan    M   test    approved
+             issues a unique 6-character code
+FR-S6  FR    One answer per participant per         plan    M   test    approved
+             question, only while open
+FR-C1  FR    points * (0.5 + 0.5 * remaining/limit) plan    M   test    approved
+NFR-1  NFR   Broadcast reaches all clients          plan    M   demo    approved
+             within 500 ms on the LAN
+FR-R4  FR    Results downloadable as CSV and PDF    plan    S   test    approved
+FR-N3  FR    Session chat, instructor can mute      plan    C   test    deferred
+TR-1   trans Instructors trained in one 45-minute   Head IT M   inspect proposed
+             session before the pilot
+PR-1   proj  Pilot with 50 students in week 14      charter M   demo    approved
+
+Rule: id + one sentence + one verification method. If a row needs
+two verification methods, it is two requirements.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 3 cont.: TRACEABILITY MATRIX -->
+<section class="slide" data-title="Requirements traceability matrix">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">The requirements traceability matrix: requirement → story → WBS work package → test</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Requirement</th><th>User story</th><th>WBS work package</th><th>Test (Ch. 07)</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>FR-A1 register with role</td><td>US-01</td><td>2.3 Accounts and JWT security</td><td>AuthControllerTest.registerStudent</td><td>verified</td></tr>
+            <tr><td>FR-A2 login returns JWT, 12 h</td><td>US-02</td><td>2.3 Accounts and JWT security</td><td>JwtServiceTest.expiresAfter12h</td><td>verified</td></tr>
+            <tr><td>FR-Q1 create quiz</td><td>US-04</td><td>4.1 Quiz and question API</td><td>QuizServiceTest.createQuiz</td><td>implemented</td></tr>
+            <tr><td>FR-Q3 question rules (2-6 options, 5-300 s)</td><td>US-05</td><td>4.1 Quiz and question API</td><td>QuestionValidationTest</td><td>implemented</td></tr>
+            <tr><td>FR-S1 open session, 6-char code</td><td>US-08</td><td>3.2 Live session engine</td><td>SessionServiceTest.openGeneratesCode</td><td>approved</td></tr>
+            <tr><td>FR-S3 join by code, live lobby</td><td>US-09</td><td>3.2, 3.4</td><td>SessionStompTest.lobbyBroadcast</td><td>approved</td></tr>
+            <tr><td>FR-S6 one answer while open</td><td>US-11</td><td>3.2 Live session engine</td><td>ConcurrencyTest.oneAnswerPerParticipant</td><td>approved</td></tr>
+            <tr><td>FR-C1 speed-based points</td><td>US-12</td><td>3.3 Scoring and leaderboard</td><td>ScoringServiceTest.speedBonus</td><td>approved</td></tr>
+            <tr><td>FR-S8 leaderboard top 10 + own rank</td><td>US-13</td><td>3.3 Scoring and leaderboard</td><td>LeaderboardTest.top10PlusSelf</td><td>approved</td></tr>
+            <tr><td>FR-R4 CSV and PDF export</td><td>US-16</td><td>5.3 CSV and PDF export</td><td>ResultControllerTest.csvContentType</td><td>proposed</td></tr>
+            <tr class="table-danger"><td>FR-S9 reconnect keeps score</td><td>none</td><td>none</td><td>none</td><td><strong>gap</strong></td></tr>
+            <tr class="table-warning"><td>none</td><td>none</td><td>6.3 Production deployment</td><td>smoke test on gicitc.com</td><td>project work, fine</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Spreadsheet check: <code>=COUNTIF(RTM!C:C, "3.2*")</code> counts stories per work package; a Must requirement whose story column is empty is a scope gap; a work package that appears nowhere delivers either project work (acceptable) or nothing (delete it).</p>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small mb-3">
+          <li><strong>Forward traceability</strong>: from each requirement to the work that delivers it and the test that proves it. Answers "is everything covered?"</li>
+          <li><strong>Backward traceability</strong>: from each work package or test back to a requirement. Answers "why are we doing this?" and exposes gold plating.</li>
+          <li>The matrix is a <strong>living document</strong>: statuses move from proposed to verified; new rows only through change control.</li>
+          <li>The red row is the point of the exercise: FR-S9 is a Must in the plan, but nobody wrote a story for it. Found now it costs one story; found in the pilot it costs the pilot.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Keep the matrix as <code>traceability-matrix.csv</code> in Git next to the WBS; review it in the same merge request as any scope change.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 4: SCOPE STATEMENT -->
+<section class="slide" data-title="Project scope statement" data-topic="Project scope statement: deliverables, acceptance criteria, exclusions">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">The project scope statement: what we deliver, how it is accepted, what we will not do</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Project scope statement · Realtime Quiz platform (v1.0)
+
+## 1. Product scope description
+A web application for live classroom quizzes: an instructor authors
+multiple-choice quizzes, opens a live session with a 6-character join
+code and drives it question by question; students answer within a time
+limit and see instant feedback, points and a leaderboard. Built on
+Spring Boot 4.1.1 with STOMP over WebSocket and PostgreSQL 17.
+
+## 2. Project deliverables
+D1  Deployed application on the gicitc.com VPS (HTTPS, Docker Compose)
+D2  Source repository with CI (GitHub Actions, `./mvnw verify` green)
+D3  Automated test suite, 80 % line coverage on service and realtime
+D4  User guide for instructors and students (Markdown, 10 pages max)
+D5  UML documentation set (11 diagrams) and final report
+D6  Pilot session with 50 students in week 14, results exported
+D7  Project management plan with all subsidiary plans (this course)
+
+## 3. Acceptance criteria (per deliverable, checked by the sponsor)
+D1  Health endpoint returns UP; a session with 50 participants runs
+    for 10 questions with no error in the server log.
+D3  JaCoCo report shows >= 80 % lines; CI status badge green on main.
+D6  At least 45 of 50 invited students submit at least one answer;
+    CSV export of the pilot session handed to the Head of IT.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Section</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Product scope description</strong></td><td>Elaborates the charter's high-level description with the requirements collected</td></tr>
+            <tr><td><strong>Deliverables</strong></td><td>Unique, verifiable products or results, including project management ones</td></tr>
+            <tr><td><strong>Acceptance criteria</strong></td><td>Conditions that must be met before the sponsor accepts a deliverable</td></tr>
+            <tr><td><strong>Exclusions</strong></td><td>What is explicitly out, so nobody assumes it is in</td></tr>
+            <tr><td><strong>Constraints</strong></td><td>Limits the team must work within (time, budget, technology)</td></tr>
+            <tr><td><strong>Assumptions</strong></td><td>Facts taken as true without proof; each one is a risk (Ch. 09)</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>The charter says <em>why</em> and roughly <em>what</em>; the scope statement says precisely <em>what</em> and <em>what not</em>.</li>
+          <li>Deliverables are <strong>nouns</strong> ("user guide"), never activities ("write documentation").</li>
+          <li>Each acceptance criterion names a <strong>measurement</strong> and a <strong>judge</strong> (here: the Head of IT).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 4 cont.: EXCLUSIONS, CONSTRAINTS, ASSUMPTIONS -->
+<section class="slide" data-title="Exclusions, constraints, assumptions">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Exclusions, constraints and assumptions: the half of the scope statement that prevents disputes</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown">## 4. Project exclusions (out of scope for version 1.0)
+- Native mobile apps (the responsive web UI is sufficient)
+- Question types other than single- and multi-answer multiple choice
+- Video conferencing or screen sharing
+- Integration with an LMS (Moodle, Canvas); CSV export covers it
+- Horizontal scaling across several server nodes
+- Admin screen and shared question bank (Could features, deferred)
+- Content: the team writes no quiz questions for the lecturers
+
+## 5. Constraints
+- 14 teaching weeks; pilot fixed in week 14 (semester calendar)
+- Team: 4 students, about 10 h each per week, plus the lecturer as PM
+- Cash budget: VPS 25 USD/month, one domain, no paid tools
+- Technology: Spring Boot 4.1.1, JDK 25, PostgreSQL 17 (course stack)
+- Security: no personal data beyond email and display name
+
+## 6. Assumptions
+- The campus network allows WebSocket, or SockJS fallback works
+- The 50 pilot students bring a phone or laptop with a modern browser
+- The Head of IT is available for a 30-minute review every two weeks
+- The VPS at gicitc.com stays available for the whole semester</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li><strong>Exclusions</strong> come from the plan's Non-Goals and from every "could you also..." heard in the workshops. Writing them down costs a minute; arguing about them in week 13 costs a sprint.</li>
+          <li><strong>Constraints</strong> are given; you plan around them. Time and cash come from the charter (Lab-01), the technology from the Software Engineering course.</li>
+          <li>Each <strong>assumption</strong> turns into a risk in Lab-09: "if the campus proxy blocks WebSocket, students cannot play" already has a mitigation in the plan (SockJS fallback).</li>
+          <li>Review exclusions with the sponsor and get a <strong>signature</strong>: the scope statement is only useful when both sides have agreed to it.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Common mistake:</strong> an exclusion list that only repeats the deliverables in the negative. Good exclusions are things a reasonable stakeholder <em>might</em> expect, such as writing the quiz content or training every lecturer.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 5: PRODUCT SCOPE VS PROJECT SCOPE -->
+<section class="slide" data-title="Product scope vs project scope" data-topic="Product scope versus project scope">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Product scope versus project scope: the features, and all the work to deliver them</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Project scope is a large box containing the product scope box with its features and, around it, project work such as management, testing, deployment, documentation, pilot and training">
+          <rect x="10" y="30" width="620" height="260" rx="14" class="f-pri"/>
+          <text x="320" y="52" text-anchor="middle" class="f-txt-b">Project scope: the work performed to deliver the product</text>
+          <text x="320" y="68" text-anchor="middle" class="f-mut">completion measured against the project management plan</text>
+          <rect x="28" y="84" width="300" height="192" rx="12" class="f-suc"/>
+          <text x="178" y="106" text-anchor="middle" class="f-txt-b">Product scope: features and functions</text>
+          <text x="178" y="122" text-anchor="middle" class="f-mut">completion measured against the requirements</text>
+          <rect x="44" y="134" width="130" height="30" rx="6" class="f-box2"/><text x="109" y="153" text-anchor="middle" class="f-txt-s">Accounts and roles</text>
+          <rect x="182" y="134" width="130" height="30" rx="6" class="f-box2"/><text x="247" y="153" text-anchor="middle" class="f-txt-s">Quiz authoring</text>
+          <rect x="44" y="172" width="130" height="30" rx="6" class="f-box2"/><text x="109" y="191" text-anchor="middle" class="f-txt-s">Live sessions, timer</text>
+          <rect x="182" y="172" width="130" height="30" rx="6" class="f-box2"/><text x="247" y="191" text-anchor="middle" class="f-txt-s">Scoring, leaderboard</text>
+          <rect x="44" y="210" width="130" height="30" rx="6" class="f-box2"/><text x="109" y="229" text-anchor="middle" class="f-txt-s">Analytics and export</text>
+          <rect x="182" y="210" width="130" height="30" rx="6" class="f-box2"/><text x="247" y="229" text-anchor="middle" class="f-txt-s">Notifications, media</text>
+          <text x="178" y="264" text-anchor="middle" class="f-mut">source: FR-A, FR-Q, FR-S, FR-C, FR-R, FR-N + NFRs</text>
+          <rect x="348" y="84" width="130" height="40" rx="8" class="f-warn"/><text x="413" y="101" text-anchor="middle" class="f-txt-s">Project management</text><text x="413" y="116" text-anchor="middle" class="f-mut">charter, plans, reports</text>
+          <rect x="488" y="84" width="130" height="40" rx="8" class="f-warn"/><text x="553" y="101" text-anchor="middle" class="f-txt-s">Testing and CI</text><text x="553" y="116" text-anchor="middle" class="f-mut">80 % coverage, load test</text>
+          <rect x="348" y="134" width="130" height="40" rx="8" class="f-warn"/><text x="413" y="151" text-anchor="middle" class="f-txt-s">Deployment</text><text x="413" y="166" text-anchor="middle" class="f-mut">gicitc.com VPS, TLS</text>
+          <rect x="488" y="134" width="130" height="40" rx="8" class="f-warn"/><text x="553" y="151" text-anchor="middle" class="f-txt-s">Documentation</text><text x="553" y="166" text-anchor="middle" class="f-mut">user guide, UML, report</text>
+          <rect x="348" y="184" width="130" height="40" rx="8" class="f-warn"/><text x="413" y="201" text-anchor="middle" class="f-txt-s">Pilot</text><text x="413" y="216" text-anchor="middle" class="f-mut">50 students, week 14</text>
+          <rect x="488" y="184" width="130" height="40" rx="8" class="f-warn"/><text x="553" y="201" text-anchor="middle" class="f-txt-s">Training and hand-over</text><text x="553" y="216" text-anchor="middle" class="f-mut">45-minute instructor session</text>
+          <text x="483" y="252" text-anchor="middle" class="f-mut">project work: no feature, yet without it there is no product in use</text>
+          <text x="483" y="268" text-anchor="middle" class="f-mut">it appears in the WBS, not in the user stories</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li><strong>Product scope</strong>: the features and functions that characterise the product, service or result. Verified against the <em>requirements</em>.</li>
+          <li><strong>Project scope</strong>: the work performed to deliver a product with those features. Verified against the <em>project management plan</em>. It always contains the product scope and more.</li>
+          <li>Rule of thumb: if the sponsor can <em>use</em> it, it is product scope; if the team must <em>do</em> it so the sponsor can use the product, it is project scope.</li>
+          <li>In the Realtime Quiz numbers: product work packages 3.x, 4.x, 5.x and 2.2-2.3 total 380 h; project-only packages (1.x, 2.1, 6.x, 7.x) total 220 h, about 37 % of 600 h. Forgetting them is the most common estimation error.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> <strong>Scope creep</strong> adds product scope without approval; <strong>gold plating</strong> adds features nobody asked for. Both increase project scope silently and are caught by backward traceability.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 6: WBS AS A MINDMAP -->
+<section class="slide" data-title="Work breakdown structure" data-topic="Work breakdown structure: decomposition rules, 100 percent rule, work packages">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">The work breakdown structure: a hierarchical decomposition of the total scope of work</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+<pre class="mermaid">
+mindmap
+  root((Realtime Quiz platform))
+    1 Project management
+      1.1 Charter and PM plan
+      1.2 Sprint reviews and reports
+      1.3 Closure and lessons learned
+    2 Platform foundation
+      2.1 Repository, build and CI
+      2.2 Database schema and migrations
+      2.3 Accounts and JWT security
+    3 Live sessions
+      3.1 WebSocket infrastructure
+      3.2 Live session engine
+      3.3 Scoring and leaderboard
+      3.4 Host console and play pages
+    4 Quiz authoring
+      4.1 Quiz and question API
+      4.2 Dashboard and quiz editor
+      4.3 JSON import and export
+    5 Analytics and export
+      5.1 Results API
+      5.2 Results page with charts
+      5.3 CSV and PDF export
+    6 Quality and deployment
+      6.1 Automated test suite
+      6.2 Load test and security review
+      6.3 Production deployment
+    7 Pilot and hand-over
+      7.1 Pilot with 50 students
+      7.2 User guide and demo
+      7.3 UML documentation set
+</pre>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small mb-3">
+          <li>The <strong>WBS</strong> organises and defines the total scope; work not in the WBS is outside the project (PMBOK Guide).</li>
+          <li><strong>Deliverable-oriented</strong>: every element is a noun (a thing that exists when done), never a verb phrase. "3.3 Scoring and leaderboard", not "implement scoring".</li>
+          <li>Level 1 is the project, level 2 the major deliverables or phases, the lowest level the <strong>work packages</strong> that can be estimated, scheduled and assigned to one owner.</li>
+          <li><strong>100 percent rule</strong>: each level contains 100 % of the work of the level above, no more and no less. It applies to the parent, to the children and to every level.</li>
+          <li>A mind map is the fastest way to <em>draft</em> a WBS; the outline with codes on the next slide is how you <em>publish</em> it.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Seven level-2 branches, 22 work packages, 600 h in total. Deliberately mirrors the plan's phases and deliverables so Chapter 05 can schedule them.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 6 cont.: OUTLINE WITH CODES AND RULES -->
+<section class="slide" data-title="WBS outline and decomposition rules">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">The same WBS as an outline with codes, and the rules for decomposing it</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">Realtime Quiz platform                 600 h
+1  Project management                    60 h
+   1.1 Charter and PM plan               20 h
+   1.2 Sprint reviews and reports        30 h
+   1.3 Closure and lessons learned       10 h
+2  Platform foundation                   80 h
+   2.1 Repository, build and CI          20 h
+   2.2 Database schema and migrations    20 h
+   2.3 Accounts and JWT security         40 h
+3  Live sessions                        160 h
+   3.1 WebSocket infrastructure          30 h
+   3.2 Live session engine               60 h
+       3.2.1 Session state machine
+       3.2.2 Question timer
+       3.2.3 STOMP controller and events
+       3.2.4 Concurrency tests
+   3.3 Scoring and leaderboard           30 h
+   3.4 Host console and play pages       40 h
+4  Quiz authoring                       100 h
+5  Analytics and export                  60 h
+6  Quality and deployment                80 h
+7  Pilot and hand-over                   60 h</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Code <code>3.2.4</code>: level 4, child of 3.2, grandchild of 3. Codes are stable: deleting 3.3 does not renumber 3.4.</p>
+      </div>
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Rule</th><th>Meaning</th><th>Realtime Quiz check</th></tr></thead>
+          <tbody>
+            <tr><td><strong>100 percent rule</strong></td><td>Children sum to the parent, in scope and in effort</td><td>3.1 + 3.2 + 3.3 + 3.4 = 30 + 60 + 30 + 40 = 160 h = branch 3</td></tr>
+            <tr><td><strong>Mutually exclusive</strong></td><td>No work appears in two elements</td><td>Leaderboard is in 3.3 only, not also in 3.4</td></tr>
+            <tr><td><strong>Deliverable nouns</strong></td><td>Outcomes, not activities</td><td>"Automated test suite", not "do testing"</td></tr>
+            <tr><td><strong>8/80 rule</strong></td><td>A work package takes 8 to 80 hours</td><td>3.2 at 60 h passes; a 120 h package would be split</td></tr>
+            <tr><td><strong>Reporting period rule</strong></td><td>No package longer than one reporting period</td><td>Two-week sprint of 4 x 20 h = 80 h fits</td></tr>
+            <tr><td><strong>One owner</strong></td><td>Each work package has exactly one accountable person</td><td>3.2: realtime lead; 3.4: frontend lead</td></tr>
+            <tr><td><strong>Stop rule</strong></td><td>Stop when you can estimate, schedule, assign and verify</td><td>3.2.x are activities for Ch. 05, not WBS elements</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>Decompose by <strong>deliverable</strong> (this WBS), by <strong>phase</strong> (Setup, Build, Pilot) or by <strong>subsystem</strong> (backend, frontend, ops); pick one principle per level and do not mix them at the same level.</li>
+          <li>Rolling wave: distant branches (7 Pilot) stay coarse now and are decomposed when their sprint approaches; mark them as <em>planning packages</em>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 6 cont.: 100 PERCENT RULE CHECK -->
+<section class="slide" data-title="100 percent rule check">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Worked example: checking branch 3 against the 100 percent rule, and finding the gap</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">FIRST DRAFT of branch 3 "Live sessions" (estimate for branch: 160 h)
+
+  code  work package                   hours  requirements covered
+  3.1   WebSocket infrastructure         30   NFR-1 latency, STOMP auth
+  3.2   Live session engine              50   FR-S1 S2 S4 S5 S6 S7 S11
+  3.3   Scoring and leaderboard          30   FR-C1 C2 C3 C4, FR-S8
+  3.4   Host console and play pages      35   FR-S3 (lobby), play page
+  ---------------------------------------------------------------
+  sum of children                       145   vs parent 160  -> 15 h ?
+
+Check 1 (effort):  160 - 145 = 15 h of the branch is not in any child.
+Check 2 (scope):   branch 3 must cover FR-S1..S11 and FR-C1..C4.
+                   FR-S9 reconnect and resume ...... covered by: none
+                   FR-S10 remove participant ....... covered by: none
+                   -> two Must requirements have no work package.
+
+FIX (v1.0 of the WBS)
+  3.2   Live session engine        50 + 10 = 60 h   adds FR-S9 (resume)
+  3.4   Host console and play pages 35 + 5 = 40 h   adds FR-S10 (remove)
+  sum of children  30 + 60 + 30 + 40 = 160 h = parent   OK
+  every FR-S and FR-C id appears in exactly one dictionary entry   OK</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li>Apply the rule <strong>twice</strong>: once on effort (do the children add up?) and once on scope (is every requirement assigned to exactly one child?). Matching sums alone prove nothing: 15 missing hours could have hidden inside a padded estimate.</li>
+          <li>The <strong>traceability matrix</strong> is the tool for the scope check: filter the Must rows and look for empty WBS cells.</li>
+          <li>The fix changes the work packages, so their <strong>dictionary entries</strong> and the RTM change too. Baseline everything together as <code>scope-v1.0</code>.</li>
+          <li>Decide who <em>owns</em> a requirement that spans two packages: FR-S3 (join) is implemented in 3.2 (server) and 3.4 (lobby page); the dictionary of each says which part.</li>
+        </ul>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-octagon"></i> <strong>Anti-pattern:</strong> adding a work package called "Other" or "Miscellaneous" to make the sums match. It has no deliverable, no acceptance criterion and no owner, so it cannot be validated.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 7: WBS DICTIONARY -->
+<section class="slide" data-title="WBS dictionary entry" data-topic="WBS dictionary and control accounts">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">The WBS dictionary: one entry per work package turns a label into a contract</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th style="width:11rem">Field</th><th>3.2 Live session engine</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Code / name</strong></td><td>3.2 Live session engine (control account 3 Live sessions)</td></tr>
+            <tr><td><strong>Description</strong></td><td>Server-side engine that holds live session state in memory (SessionRegistry), moves a session through LOBBY, QUESTION_OPEN, QUESTION_CLOSED, FINISHED, enforces the deadline with one scheduled task per open question, and publishes every event through SessionEventPublisher.</td></tr>
+            <tr><td><strong>Deliverables</strong></td><td>SessionService, SessionRegistry, QuestionTimer, SessionStompController, STOMP event catalogue in the plan, unit tests including the 200-thread concurrency test</td></tr>
+            <tr><td><strong>Requirements</strong></td><td>FR-S1, FR-S2, FR-S4, FR-S5, FR-S6, FR-S7, FR-S9, FR-S11; NFR timer accuracy (drift under 200 ms)</td></tr>
+            <tr><td><strong>Acceptance criteria</strong></td><td>Two sessions on the same quiz run in parallel without interference; a late answer after deadline + 250 ms is rejected; 200 concurrent submits yield exactly one answer per participant; a reconnecting participant keeps their score; all tests green in CI.</td></tr>
+            <tr><td><strong>Owner</strong></td><td>Realtime lead (student C); reviewer: backend lead</td></tr>
+            <tr><td><strong>Effort / cost</strong></td><td>60 h internal; 0 USD cash</td></tr>
+            <tr><td><strong>Schedule</strong></td><td>Sprints 3 and 4 (weeks 5 to 8); milestone: MVP checkpoint demo end of week 8</td></tr>
+            <tr><td><strong>Dependencies</strong></td><td>Predecessors 2.2, 2.3, 3.1; successor 3.3, 3.4</td></tr>
+            <tr><td><strong>Risks / notes</strong></td><td>Late-answer race (per-session lock, see plan); memory growth from abandoned sessions (2-hour eviction job)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li>The WBS names the element; the <strong>dictionary</strong> says what it contains, how it is accepted, who owns it and what it costs. Without it, "3.2" means something different to every reader.</li>
+          <li>Requirements listed here are the <strong>link to the RTM</strong>; acceptance criteria here are what the sponsor will check in Validate Scope.</li>
+          <li>Effort and schedule fields are filled progressively: rough now, refined in Chapters 05 and 06. The dictionary version follows the baseline version.</li>
+          <li><strong>PRINCE2 7</strong> uses the same idea under a different name: product-based planning yields a product breakdown structure and a <em>product description</em> per product, with quality criteria and quality method.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Lab-04 Task 3 asks for five dictionary entries. Write the acceptance criteria first: if you cannot state how the package will be accepted, it is not yet a work package.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 7 cont.: CONTROL ACCOUNTS -->
+<section class="slide" data-title="Control accounts and planning packages">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Control accounts and planning packages: where scope, schedule and cost are measured together</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="WBS tree: project root with 600 hours; level 2 element 3 Live sessions is a control account of 160 hours; below it four work packages with hours and a dashed planning package 3.5">
+          <rect x="220" y="14" width="200" height="40" rx="10" class="f-pri"/><text x="320" y="31" text-anchor="middle" class="f-txt-b">Realtime Quiz platform</text><text x="320" y="47" text-anchor="middle" class="f-mut">level 1 · 600 h</text>
+          <rect x="30" y="90" width="120" height="40" rx="8" class="f-box f-dash"/><text x="90" y="107" text-anchor="middle" class="f-mut">2 Platform foundation</text><text x="90" y="122" text-anchor="middle" class="f-mut">80 h</text>
+          <rect x="220" y="90" width="200" height="46" rx="8" class="f-warn"/><text x="320" y="107" text-anchor="middle" class="f-txt-b">3 Live sessions</text><text x="320" y="124" text-anchor="middle" class="f-txt-s">control account · 160 h · owner: realtime lead</text>
+          <rect x="490" y="90" width="120" height="40" rx="8" class="f-box f-dash"/><text x="550" y="107" text-anchor="middle" class="f-mut">4 Quiz authoring</text><text x="550" y="122" text-anchor="middle" class="f-mut">100 h</text>
+          <line x1="320" y1="54" x2="320" y2="86" class="f-line" marker-end="url(#arr)"/>
+          <path d="M320 54 L320 72 L90 72 L90 86" class="f-line f-dash" marker-end="url(#arr)"/>
+          <path d="M320 54 L320 72 L550 72 L550 86" class="f-line f-dash" marker-end="url(#arr)"/>
+          <rect x="20" y="190" width="112" height="52" rx="8" class="f-suc"/><text x="76" y="209" text-anchor="middle" class="f-txt-s">3.1 WebSocket</text><text x="76" y="222" text-anchor="middle" class="f-txt-s">infrastructure</text><text x="76" y="236" text-anchor="middle" class="f-mut">30 h</text>
+          <rect x="144" y="190" width="112" height="52" rx="8" class="f-suc"/><text x="200" y="209" text-anchor="middle" class="f-txt-s">3.2 Live session</text><text x="200" y="222" text-anchor="middle" class="f-txt-s">engine</text><text x="200" y="236" text-anchor="middle" class="f-mut">60 h</text>
+          <rect x="268" y="190" width="112" height="52" rx="8" class="f-suc"/><text x="324" y="209" text-anchor="middle" class="f-txt-s">3.3 Scoring and</text><text x="324" y="222" text-anchor="middle" class="f-txt-s">leaderboard</text><text x="324" y="236" text-anchor="middle" class="f-mut">30 h</text>
+          <rect x="392" y="190" width="112" height="52" rx="8" class="f-suc"/><text x="448" y="209" text-anchor="middle" class="f-txt-s">3.4 Host console</text><text x="448" y="222" text-anchor="middle" class="f-txt-s">and play pages</text><text x="448" y="236" text-anchor="middle" class="f-mut">40 h</text>
+          <rect x="516" y="190" width="112" height="52" rx="8" class="f-box f-dash"/><text x="572" y="209" text-anchor="middle" class="f-mut">3.5 Guest join</text><text x="572" y="222" text-anchor="middle" class="f-mut">planning package</text><text x="572" y="236" text-anchor="middle" class="f-mut">0 h until CR-001</text>
+          <path d="M320 136 L320 160 L76 160 L76 186" class="f-line" marker-end="url(#arr)"/>
+          <path d="M320 136 L320 160 L200 160 L200 186" class="f-line" marker-end="url(#arr)"/>
+          <line x1="320" y1="136" x2="322" y2="186" class="f-line" marker-end="url(#arr)"/>
+          <path d="M320 136 L320 160 L448 160 L448 186" class="f-line" marker-end="url(#arr)"/>
+          <path d="M320 136 L320 160 L572 160 L572 186" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="320" y="268" text-anchor="middle" class="f-txt-s">work packages: estimated, scheduled, assigned · sum = 160 h = control account</text>
+          <text x="320" y="288" text-anchor="middle" class="f-mut">earned value (Ch. 06) is reported per control account: PV, EV and AC roll up from its work packages</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li>A <strong>control account</strong> is a management control point where scope, budget and schedule are integrated and compared with earned value. Usually a level-2 or level-3 element; one control account may contain several work packages, each work package belongs to exactly one control account.</li>
+          <li>A <strong>planning package</strong> sits below a control account with known scope and budget but without detailed activities yet (rolling wave). 3.5 stays a dashed box until change request CR-001 is approved.</li>
+          <li>Control accounts define the <strong>reporting granularity</strong>: the Head of IT sees seven lines, the team sees 22 work packages.</li>
+          <li>Naming the control account owner now gives Chapter 08 its RACI rows and Chapter 06 its cost accounts for free.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The 22 work packages of the Realtime Quiz WBS roll up into 7 control accounts of 60, 80, 160, 100, 60, 80 and 60 h: 600 h in total.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 8: SCOPE BASELINE -->
+<section class="slide" data-title="The scope baseline" data-topic="Scope baseline and integrated change control">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">The scope baseline: three approved documents that only change control may touch</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Scope statement, WBS and WBS dictionary combine into the scope baseline v1.0, which together with the schedule and cost baselines forms the performance measurement baseline; a dashed arrow labelled integrated change control is the only way in">
+          <rect x="16" y="40" width="190" height="52" rx="8" class="f-pri"/><text x="111" y="61" text-anchor="middle" class="f-txt-b">Project scope statement</text><text x="111" y="79" text-anchor="middle" class="f-mut">deliverables, criteria, exclusions</text>
+          <rect x="16" y="108" width="190" height="52" rx="8" class="f-pri"/><text x="111" y="129" text-anchor="middle" class="f-txt-b">WBS</text><text x="111" y="147" text-anchor="middle" class="f-mut">7 control accounts, 22 work packages</text>
+          <rect x="16" y="176" width="190" height="52" rx="8" class="f-pri"/><text x="111" y="197" text-anchor="middle" class="f-txt-b">WBS dictionary</text><text x="111" y="215" text-anchor="middle" class="f-mut">22 entries, acceptance criteria</text>
+          <path d="M206 66 L236 66 L236 134" class="f-line"/>
+          <path d="M206 134 L236 134" class="f-line"/>
+          <path d="M206 202 L236 202 L236 134" class="f-line"/>
+          <line x1="236" y1="134" x2="262" y2="134" class="f-line" marker-end="url(#arr)"/>
+          <rect x="266" y="100" width="150" height="68" rx="10" class="f-suc"/><text x="341" y="126" text-anchor="middle" class="f-txt-b">Scope baseline</text><text x="341" y="144" text-anchor="middle" class="f-txt-s">v1.0 · approved by sponsor</text><text x="341" y="159" text-anchor="middle" class="f-mut">git tag scope-v1.0</text>
+          <rect x="266" y="200" width="150" height="40" rx="8" class="f-box2"/><text x="341" y="217" text-anchor="middle" class="f-txt-s">Schedule baseline</text><text x="341" y="232" text-anchor="middle" class="f-mut">Ch. 05 · Lab-05</text>
+          <rect x="266" y="250" width="150" height="40" rx="8" class="f-box2"/><text x="341" y="267" text-anchor="middle" class="f-txt-s">Cost baseline</text><text x="341" y="282" text-anchor="middle" class="f-mut">Ch. 06 · Lab-06</text>
+          <rect x="470" y="150" width="160" height="72" rx="10" class="f-warn"/><text x="550" y="176" text-anchor="middle" class="f-txt-b">Performance</text><text x="550" y="193" text-anchor="middle" class="f-txt-b">measurement baseline</text><text x="550" y="211" text-anchor="middle" class="f-mut">what variance is measured against</text>
+          <line x1="416" y1="134" x2="466" y2="170" class="f-line" marker-end="url(#arr)"/>
+          <line x1="416" y1="220" x2="466" y2="192" class="f-line" marker-end="url(#arr)"/>
+          <line x1="416" y1="270" x2="466" y2="210" class="f-line" marker-end="url(#arr)"/>
+          <path d="M550 150 C 550 20, 341 20, 341 96" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="470" y="40" text-anchor="middle" class="f-red">integrated change control: the only door into an approved baseline</text>
+          <text x="470" y="56" text-anchor="middle" class="f-mut">approved CR-001 makes v1.0 into v1.1; the old version stays in history</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li>A <strong>baseline</strong> is the approved version of a work product, changed only through formal change control and used as the basis for comparison to actual results.</li>
+          <li>The <strong>scope baseline</strong> = approved scope statement + WBS + WBS dictionary. Nothing else; the RTM and the backlog support it but are not baselined.</li>
+          <li>Scope, schedule and cost baselines together form the <strong>performance measurement baseline</strong> (PMB) that earned value (Ch. 06) measures against.</li>
+          <li>In Git: commit the three files, tag <code>scope-v1.0</code>, and record the sponsor's approval date in <code>lab04/README.md</code>. A new approved change means a new tag, never a force push.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Working from an unapproved draft is the classic way to lose an argument in week 13. "Baselined" means signed, dated and versioned.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 8 cont.: INTEGRATED CHANGE CONTROL FLOW -->
+<section class="slide" data-title="Integrated change control flow">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Integrated change control: request → impact analysis → CCB decision → update the baselines</h2>
+    <div class="row g-4">
+      <div class="col-lg-12">
+<pre class="mermaid">
+flowchart LR
+  A[Change request<br>submitted] --> B[Log in change register<br>CR-nnn]
+  B --> C[Impact analysis<br>scope · time · cost<br>quality · risk]
+  C --> D{CCB decision}
+  D -->|Approve| E[Update baselines<br>and plan v+1]
+  D -->|Reject| F[Record reason,<br>inform requester]
+  D -->|Defer| G[Park in backlog,<br>revisit at milestone]
+  E --> H[Communicate and<br>implement]
+  H --> I[Verify and close CR]
+</pre>
+      </div>
+    </div>
+    <div class="row g-4 mt-1">
+      <div class="col-lg-4">
+        <ul class="step-list small mb-0">
+          <li><strong>Anyone</strong> may request a change; only the <strong>change control board</strong> (CCB) may approve one that touches a baseline. For the Realtime Quiz: sponsor (Head of IT), the PM (lecturer) and the dev lead.</li>
+          <li><strong>Impact analysis</strong> is done before the decision, by the team, on all constraints: scope, time, cost, quality, risk, stakeholders. "Small change" is a conclusion, not an input.</li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small mb-0">
+          <li>Three outcomes: <strong>approve</strong> (baselines and plan are updated, version incremented), <strong>reject</strong> (reason recorded, requester informed), <strong>defer</strong> (parked, revisited at the next milestone).</li>
+          <li><strong>Thresholds</strong> keep the board useful: under 8 h the PM decides and reports; 8 h or more, or any change to a deliverable or acceptance criterion, goes to the CCB within five working days.</li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <div class="alert alert-info small mb-2"><i class="bi bi-lightbulb"></i> <strong>Agile does not abolish change control</strong>: within a sprint the scope is fixed (Scrum Guide 2020: only the Product Owner may change the Sprint Backlog with the developers); between sprints the backlog is re-ordered. The baseline is the release scope, not each sprint.</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Scope creep is not the change request you approved; it is the ten small ones nobody logged.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 8 cont.: CHANGE REQUEST FORM -->
+<section class="slide dense" data-title="Change request form filled in">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Worked example: change request CR-001 "Add anonymous joining with a nickname"</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">CHANGE REQUEST CR-001                          Status: APPROVED (deferred start)
+Title        Add anonymous joining with a nickname (no account)
+Requester    Head of IT (sponsor), after the sprint 2 review, week 5
+Reason       Two lecturers want to run quizzes in open-day events where
+             visitors have no account. Listed as "Could" in the plan.
+Description  A session flag allowGuests; guests join with code + nickname,
+             receive a 24-hour guest token; nickname unique per session.
+Requirements FR-S3 amended (guest may join if allowed); new FR-S12.
+
+IMPACT ANALYSIS (by the team, 2 h)
+  Scope     new work package 3.5 Guest join; dictionary entry; RTM +2 rows
+  Time      16 h; fits the stretch slot in sprint 5 (weeks 10-11);
+            pilot date (week 14) unchanged; no critical-path impact
+  Cost      +16 h internal (from the 40 h management reserve); 0 USD cash
+  Quality   +1 item in the security checklist (rate limit 10 joins/min/IP,
+            guest cannot access analytics); +3 unit tests
+  Risk      abuse of open sessions (new risk R-12, medium); mitigated by
+            rate limit and the instructor's remove-participant control
+  Alternatives  (a) reject: lecturers create throw-away accounts
+                (b) defer to v1.1 after the pilot
+
+CCB DECISION  2026-10-30 · Head of IT, PM, dev lead
+  Approved, on condition that work starts only after the MVP checkpoint
+  demo (end of week 8). Scope baseline v1.0 -> v1.1; WBS adds 3.5 (16 h);
+  branch 3 becomes 176 h, project 616 h; reserve 40 h -> 24 h.
+  Communicated to team and lecturers on 2026-10-31.</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Submitted
+  Submitted --> UnderAnalysis: PM logs CR
+  UnderAnalysis --> Approved: CCB
+  UnderAnalysis --> Rejected: CCB
+  UnderAnalysis --> Deferred: CCB
+  Deferred --> UnderAnalysis: milestone review
+  Approved --> Implemented
+  Implemented --> Closed: verified
+  Rejected --> Closed
+  Closed --> [*]
+</pre>
+        <ul class="step-list small mb-0 mt-2">
+          <li>The form makes the 100 percent rule hold after the change: the new package gets hours, a dictionary entry and RTM rows, and every parent total is updated.</li>
+          <li>A change request that does not name where the hours come from (reserve, de-scoping, more time) is not ready for the board.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 9: VALIDATE SCOPE -->
+<section class="slide" data-title="Validate scope vs control quality" data-topic="Validating scope: acceptance and sign-off">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Validating scope: the sponsor formally accepts what quality control has already verified</h2>
+    <div class="row g-4">
+      <div class="col-lg-12">
+<pre class="mermaid">
+flowchart LR
+  W[Work package<br>completed] --> CQ[Control Quality<br>team checks correctness:<br>tests, reviews, DoD]
+  CQ -->|defects| W
+  CQ --> V[Verified<br>deliverable]
+  V --> VS[Validate Scope<br>sponsor inspects against<br>acceptance criteria]
+  VS -->|accepted| A[Accepted deliverable<br>sign-off recorded]
+  VS -->|rejected| CR[Change request<br>or rework]
+  CR --> W
+  A --> C[Close phase<br>or project]
+</pre>
+      </div>
+    </div>
+    <div class="row g-4 mt-1">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th></th><th>Control Quality (Ch. 07)</th><th>Validate Scope (this chapter)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Question</strong></td><td>Is it built correctly?</td><td>Is it what we agreed to deliver?</td></tr>
+            <tr><td><strong>Who</strong></td><td>The team, QA lead</td><td>Sponsor or customer</td></tr>
+            <tr><td><strong>Against</strong></td><td>Quality requirements, Definition of Done, tests</td><td>Scope baseline: acceptance criteria in the scope statement and dictionary</td></tr>
+            <tr><td><strong>When</strong></td><td>Continuously, before validation</td><td>At the end of each sprint, phase or deliverable</td></tr>
+            <tr><td><strong>Output</strong></td><td>Verified deliverable, defect list</td><td>Accepted deliverable, signed record, or change request</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-0">
+          <li><strong>Inspection</strong> is the technique: the sponsor reviews, measures and tests the deliverable against the written criteria; the demo at a sprint review is exactly this.</li>
+          <li>Acceptance is <strong>formal</strong>: a dated record with the criterion, the evidence and the signature. Verbal "looks good" is not acceptance.</li>
+          <li>A rejected deliverable produces either <strong>rework</strong> (the criterion was not met) or a <strong>change request</strong> (the criterion itself must change). Never both silently.</li>
+          <li>Accepted deliverables are the input to <strong>closing</strong> the phase or the project (Ch. 03).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 9 cont.: SIGN-OFF RECORD -->
+<section class="slide" data-title="Acceptance record and sign-off">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Worked example: scope validation record for the sprint 1 deliverables</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Scope validation record · Sprint 1 review · 2026-10-16
+
+Deliverables: 2.1 Repository, build and CI · 2.2 Schema and migrations
+              2.3 Accounts and JWT security · 4.1 Quiz and question API
+
+| # | WBS | Acceptance criterion            | Evidence           | Result   |
+|---|-----|---------------------------------|--------------------|----------|
+| 1 | 2.1 | `./mvnw verify` green on main   | Actions run #41    | Accepted |
+| 2 | 2.2 | V1..V3 apply on PostgreSQL 17   | Flyway log, demo   | Accepted |
+| 3 | 2.3 | register, login, JWT 12 h;      | Postman demo,      | Accepted |
+|   |     | wrong password gives 401        | 6 unit tests       |          |
+| 4 | 4.1 | 2-6 options, 5-300 s enforced   | 400 lacks a field  | Rejected |
+|   |     | with field-level errors         | error for `points` |          |
+
+Decision on #4: rework, not a change request. The criterion stands;
+`points` validation (1-10000) is added in sprint 2. Re-inspect 2026-10-30.
+
+Accepted by: ____________________  Head of IT           Date: 2026-10-16
+Presented by: ___________________  Project manager      Date: 2026-10-16</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Term</th><th>Meaning</th><th>Caught by</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Scope creep</strong></td><td>Uncontrolled growth of product or project scope without adjusting time, cost or resources</td><td>Change log, backward traceability</td></tr>
+            <tr><td><strong>Gold plating</strong></td><td>Delivering extras nobody asked for (an animated leaderboard when a list was agreed)</td><td>Validate Scope against the criteria, not against effort</td></tr>
+            <tr><td><strong>Partial acceptance</strong></td><td>Accepting deliverables one by one, with a record for each</td><td>Sprint reviews, this record</td></tr>
+            <tr><td><strong>Conditional acceptance</strong></td><td>Accepted with a listed, dated defect to fix</td><td>Only with a rework date and an owner</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>Row 4 shows the difference between <em>quality</em> and <em>scope</em>: the API exists (scope delivered) but is not correct (quality). It goes back to Control Quality, not to the CCB.</li>
+          <li>Keep every record in <code>lab04/scope-validation-checklist.md</code>; the closure report (Ch. 03) is the list of all accepted deliverables.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 10: PRODUCT BACKLOG -->
+<section class="slide" data-title="Product backlog as a scope tool" data-topic="Product backlog and story mapping as agile scope tools">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">The product backlog: an ordered, emergent list of what the product needs</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">PRODUCT BACKLOG (excerpt, ordered)      Product Goal: run one real quiz
+                                        with 50 students in week 14
+rank  id     story (short)                    pri  pts  WBS   sprint
+  1   US-01  Register with role                M    3   2.3   1
+  2   US-02  Log in, receive JWT               M    3   2.3   1
+  3   US-04  Create quiz with title            M    3   4.1   1
+  4   US-05  Add question with 2-6 options     M    5   4.1   1
+  5   US-08  Open session, get join code       M    5   3.2   2
+  6   US-09  Join by code, see lobby           M    5   3.2   2
+  7   US-10  Advance: start, next, close, end  M    8   3.2   2
+  8   US-11  Submit one answer while open      M    5   3.2   3
+  9   US-12  Points by speed (FR-C1)           M    3   3.3   3
+ 10   US-13  Leaderboard top 10 + own rank     M    3   3.3   3
+ 11   US-14  Reconnect and keep score          M    5   3.2   4
+ 12   US-16  Export results CSV and PDF        S    5   5.3   5
+ 13   US-19  Guest join with nickname (CR-001) C    5   3.5   5
+ ...
+velocity so far: 18 points per sprint -> ranks 1-4 fit sprint 1 (14 pts)</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th></th><th>WBS (predictive)</th><th>Product backlog (agile)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Organised by</strong></td><td>Deliverable hierarchy</td><td>Value order (rank 1 first)</td></tr>
+            <tr><td><strong>Completeness</strong></td><td>100 % of the work, fixed at baseline</td><td>Emergent; refined every sprint (DEEP: detailed appropriately, estimated, emergent, prioritised)</td></tr>
+            <tr><td><strong>Unit</strong></td><td>Work package, hours</td><td>Product Backlog item, story points</td></tr>
+            <tr><td><strong>Owner</strong></td><td>Project manager with the team</td><td>Product Owner (Scrum Guide 2020)</td></tr>
+            <tr><td><strong>Change</strong></td><td>Change control board</td><td>Re-ordering by the Product Owner; sprint scope fixed</td></tr>
+            <tr><td><strong>Covers project work?</strong></td><td>Yes (PM, deployment, pilot)</td><td>Only if made explicit (enablers, spikes)</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>In the hybrid life cycle of Lab-03 both coexist: the WBS is the <strong>baseline</strong> the sponsor signs; the backlog is how the team <strong>sequences</strong> product work packages into sprints. The WBS column keeps them consistent.</li>
+          <li>A Must story with no WBS code, or a work package with no story and no project deliverable, is a defect in one of the two.</li>
+          <li>The <strong>Definition of Done</strong> (Scrum Guide 2020) is the agile form of Control Quality; the sprint review is the agile form of Validate Scope.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. TOPIC 10 cont.: STORY MAP -->
+<section class="slide" data-title="Story map for the quiz app">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Story mapping: the backbone of user activities, the tasks beneath, and the release slices across</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <svg class="fig" viewBox="0 0 720 330" role="img" aria-label="Story map grid: five backbone activities across the top (manage account, author quiz, run session, play, review results); beneath each, user tasks placed in three horizontal release slices: release 1 walking skeleton in week 3, release 2 MVP in week 8, release 3 pilot in week 13">
+          <text x="405" y="16" text-anchor="middle" class="f-mut">backbone: user activities in the order the story is told, left to right</text>
+          <rect x="92" y="24" width="118" height="34" rx="8" class="f-pri"/><text x="151" y="46" text-anchor="middle" class="f-txt-b">Manage account</text>
+          <rect x="216" y="24" width="118" height="34" rx="8" class="f-pri"/><text x="275" y="46" text-anchor="middle" class="f-txt-b">Author quiz</text>
+          <rect x="340" y="24" width="118" height="34" rx="8" class="f-pri"/><text x="399" y="46" text-anchor="middle" class="f-txt-b">Run session</text>
+          <rect x="464" y="24" width="118" height="34" rx="8" class="f-pri"/><text x="523" y="46" text-anchor="middle" class="f-txt-b">Play</text>
+          <rect x="588" y="24" width="118" height="34" rx="8" class="f-pri"/><text x="647" y="46" text-anchor="middle" class="f-txt-b">Review results</text>
+          <line x1="210" y1="41" x2="215" y2="41" class="f-line" marker-end="url(#arr)"/>
+          <line x1="334" y1="41" x2="339" y2="41" class="f-line" marker-end="url(#arr)"/>
+          <line x1="458" y1="41" x2="463" y2="41" class="f-line" marker-end="url(#arr)"/>
+          <line x1="582" y1="41" x2="587" y2="41" class="f-line" marker-end="url(#arr)"/>
+
+          <rect x="6" y="66" width="708" height="78" rx="8" class="f-suc"/>
+          <text x="46" y="98" text-anchor="middle" class="f-txt-b">Release 1</text><text x="46" y="113" text-anchor="middle" class="f-mut">walking skeleton</text><text x="46" y="127" text-anchor="middle" class="f-mut">week 3</text>
+          <rect x="96" y="74" width="110" height="28" rx="5" class="f-box2"/><text x="151" y="92" text-anchor="middle" class="f-txt-s">US-01 Register</text>
+          <rect x="96" y="108" width="110" height="28" rx="5" class="f-box2"/><text x="151" y="126" text-anchor="middle" class="f-txt-s">US-02 Log in</text>
+          <rect x="220" y="74" width="110" height="28" rx="5" class="f-box2"/><text x="275" y="92" text-anchor="middle" class="f-txt-s">US-04 Create quiz</text>
+          <rect x="220" y="108" width="110" height="28" rx="5" class="f-box2"/><text x="275" y="126" text-anchor="middle" class="f-txt-s">US-05 Add question</text>
+          <rect x="344" y="74" width="110" height="28" rx="5" class="f-box2"/><text x="399" y="92" text-anchor="middle" class="f-txt-s">US-08 Open session</text>
+          <rect x="344" y="108" width="110" height="28" rx="5" class="f-box2"/><text x="399" y="126" text-anchor="middle" class="f-txt-s">US-10 Next question</text>
+          <rect x="468" y="74" width="110" height="28" rx="5" class="f-box2"/><text x="523" y="92" text-anchor="middle" class="f-txt-s">US-09 Join by code</text>
+          <rect x="468" y="108" width="110" height="28" rx="5" class="f-box2"/><text x="523" y="126" text-anchor="middle" class="f-txt-s">US-11 Answer in time</text>
+          <rect x="592" y="74" width="110" height="28" rx="5" class="f-box f-dash"/><text x="647" y="92" text-anchor="middle" class="f-mut">(server log only)</text>
+
+          <rect x="6" y="152" width="708" height="78" rx="8" class="f-warn"/>
+          <text x="46" y="184" text-anchor="middle" class="f-txt-b">Release 2</text><text x="46" y="199" text-anchor="middle" class="f-mut">MVP checkpoint</text><text x="46" y="213" text-anchor="middle" class="f-mut">week 8</text>
+          <rect x="96" y="160" width="110" height="28" rx="5" class="f-box2"/><text x="151" y="178" text-anchor="middle" class="f-txt-s">US-03 Edit profile</text>
+          <rect x="220" y="160" width="110" height="28" rx="5" class="f-box2"/><text x="275" y="178" text-anchor="middle" class="f-txt-s">US-06 Reorder, delete</text>
+          <rect x="220" y="194" width="110" height="28" rx="5" class="f-box2"/><text x="275" y="212" text-anchor="middle" class="f-txt-s">US-07 Multi-answer</text>
+          <rect x="344" y="160" width="110" height="28" rx="5" class="f-box2"/><text x="399" y="178" text-anchor="middle" class="f-txt-s">US-13 Leaderboard</text>
+          <rect x="344" y="194" width="110" height="28" rx="5" class="f-box2"/><text x="399" y="212" text-anchor="middle" class="f-txt-s">US-15 Two sessions</text>
+          <rect x="468" y="160" width="110" height="28" rx="5" class="f-box2"/><text x="523" y="178" text-anchor="middle" class="f-txt-s">US-12 See points</text>
+          <rect x="468" y="194" width="110" height="28" rx="5" class="f-box2"/><text x="523" y="212" text-anchor="middle" class="f-txt-s">US-14 Reconnect</text>
+          <rect x="592" y="160" width="110" height="28" rx="5" class="f-box2"/><text x="647" y="178" text-anchor="middle" class="f-txt-s">US-17 List sessions</text>
+
+          <rect x="6" y="238" width="708" height="78" rx="8" class="f-info"/>
+          <text x="46" y="270" text-anchor="middle" class="f-txt-b">Release 3</text><text x="46" y="285" text-anchor="middle" class="f-mut">pilot release</text><text x="46" y="299" text-anchor="middle" class="f-mut">week 13</text>
+          <rect x="96" y="246" width="110" height="28" rx="5" class="f-box f-dash"/><text x="151" y="264" text-anchor="middle" class="f-mut">US-19 Guest join (CR)</text>
+          <rect x="220" y="246" width="110" height="28" rx="5" class="f-box2"/><text x="275" y="264" text-anchor="middle" class="f-txt-s">US-20 Import JSON</text>
+          <rect x="220" y="280" width="110" height="28" rx="5" class="f-box2"/><text x="275" y="298" text-anchor="middle" class="f-txt-s">US-21 Media questions</text>
+          <rect x="344" y="246" width="110" height="28" rx="5" class="f-box2"/><text x="399" y="264" text-anchor="middle" class="f-txt-s">US-22 Remove player</text>
+          <rect x="468" y="246" width="110" height="28" rx="5" class="f-box2"/><text x="523" y="264" text-anchor="middle" class="f-txt-s">US-23 Notifications</text>
+          <rect x="592" y="246" width="110" height="28" rx="5" class="f-box2"/><text x="647" y="264" text-anchor="middle" class="f-txt-s">US-18 Question stats</text>
+          <rect x="592" y="280" width="110" height="28" rx="5" class="f-box2"/><text x="647" y="298" text-anchor="middle" class="f-txt-s">US-16 Export CSV, PDF</text>
+        </svg>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small mb-3">
+          <li>A <strong>story map</strong> (Jeff Patton) arranges stories in two dimensions: the <strong>backbone</strong> of user activities left to right in narrative order, and <strong>user tasks</strong> beneath each activity, most essential on top.</li>
+          <li>Horizontal <strong>release slices</strong> cut across every activity: each release is a thin, end-to-end usable version, not one finished column.</li>
+          <li>The <strong>walking skeleton</strong> (release 1) proves the whole flow in week 3: register, create a quiz, open a session, join, answer. Nothing is polished, everything connects.</li>
+          <li>The map is the sponsor-friendly view of the same scope as the WBS: every card carries a story id, every story has a WBS code, so the two reconcile.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> A flat backlog hides the gaps; the map shows them: the dashed "Review results" cell in release 1 says the instructor has no results view until release 2, a deliberate decision, now visible.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. BEST PRACTICES / COMMON MISTAKES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes in scope management</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Ids everywhere</h6>
+        <p class="card-text small mb-0">FR-S6, US-11, 3.2, CR-001: stable identifiers make the traceability matrix, the dictionary and the change log one connected system. Never reuse or renumber an id.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Nouns in the WBS</h6>
+        <p class="card-text small mb-0">"Automated test suite", not "testing". A WBS element is something that exists when the work is done; the verbs belong to the activity list in Chapter 05.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Check the 100 percent rule twice</h6>
+        <p class="card-text small mb-0">Effort: children sum to the parent. Scope: every Must requirement is in exactly one work package. Matching hours with a missing requirement is still a broken WBS.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Write exclusions people might expect</h6>
+        <p class="card-text small mb-0">"No LMS integration", "no quiz content written by the team", "no native app". An exclusion nobody would have assumed is wasted ink; one that someone assumed saves a sprint.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Acceptance criteria before estimates</h6>
+        <p class="card-text small mb-0">If you cannot say how the sponsor will accept a work package, you cannot estimate it either. Fill the dictionary's acceptance field first, the hours second.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Baseline means signed and tagged</h6>
+        <p class="card-text small mb-0">Sponsor approval date in the plan, Git tag <code>scope-v1.0</code>, new tag per approved change. A draft on someone's laptop is not a baseline.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: "it is a small change"</h6>
+        <p class="card-text small mb-0">Size is the output of impact analysis, not a reason to skip it. Log every request; the ten unlogged small ones are the scope creep that sinks week 13.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: confusing quality with scope</h6>
+        <p class="card-text small mb-0">A buggy API is a Control Quality problem (rework); a missing API is a Validate Scope problem (change request or gap). Route them to the right process.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: gold plating as goodwill</h6>
+        <p class="card-text small mb-0">An animated leaderboard nobody asked for costs hours, adds defects and gives the sponsor nothing they can validate. Propose it as a change request or leave it.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-04" data-topic="Lab-04">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">The project management plan is a set of subsidiary plans plus three baselines; the scope management plan describes the process, not the content.</li><li class="list-group-item">Collect requirements with at least two techniques, prioritise with MoSCoW, give every requirement a stable id and a verification method.</li><li class="list-group-item">User stories carry Given/When/Then acceptance criteria; the traceability matrix links requirement, story, work package and test and exposes gaps.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">The scope statement lists deliverables, acceptance criteria, exclusions, constraints and assumptions; exclusions prevent the disputes of week 13.</li><li class="list-group-item">Product scope is the features, measured against requirements; project scope is all the work, measured against the plan, about a third of it non-product.</li><li class="list-group-item">The WBS is deliverable-oriented, coded, obeys the 100 percent rule in effort and in scope, and stops at work packages of 8 to 80 hours with one owner.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">The WBS dictionary turns each work package into a contract; control accounts are where scope, schedule and cost meet for earned value.</li><li class="list-group-item">Scope statement + WBS + dictionary = scope baseline, versioned and changed only by a change request, impact analysis and a CCB decision.</li><li class="list-group-item">Control Quality verifies correctness; Validate Scope is the sponsor's formal, recorded acceptance. Backlogs and story maps are the agile views of the same scope.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-04.html"><i class="bi bi-flask"></i> Open Lab-04: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../05-SchedulingAndTimeManagement/Chapter-05.html">05 · Project Scheduling and Time Management</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 04';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'Which document is NOT part of the scope baseline?',
+      a: ['Project scope statement', 'Work breakdown structure', 'WBS dictionary', 'Requirements traceability matrix'], c: 3,
+      why: 'The scope baseline is the approved scope statement, WBS and WBS dictionary; the RTM supports it but is not baselined.' },
+    { q: 'Branch "3 Live sessions" is estimated at 160 h. Its work packages are 30 + 50 + 30 + 35 h. What does the 100 percent rule tell you?',
+      a: ['Nothing, estimates may differ by 10 %', '15 h of the branch is not in any work package: decompose further or fix the estimates', 'The parent estimate must be lowered to 145 h', 'Add a work package named Other with 15 h'], c: 1,
+      why: '160 - 145 = 15 h is work that belongs to the parent but to no child; the children must contain 100 % of the parent, and an Other package has no deliverable.' },
+    { q: 'In this deck (project = level 1, "3 Live sessions" = level 2), at which level is WBS code 3.2.4?',
+      a: ['Level 2', 'Level 3', 'Level 4', 'Level 5'], c: 2,
+      why: 'Each dot adds a level below the level-2 branch: 3 is level 2, 3.2 is level 3, 3.2.4 is level 4.' },
+    { q: 'Running the pilot with 50 students and writing the user guide belong to...',
+      a: ['Product scope only', 'Project scope but not product scope', 'Neither, they are out of scope', 'The requirements traceability matrix'], c: 1,
+      why: 'They are work performed to deliver the product, not features of it: project scope, measured against the plan.' },
+    { q: 'Which elicitation technique lets users react to a working mock-up before the real product exists?',
+      a: ['Questionnaire', 'Document analysis', 'Prototype', 'Benchmarking'], c: 2,
+      why: 'A prototype makes abstract requirements concrete and collects early feedback; its pitfall is being mistaken for the product.' },
+    { q: 'Who performs Validate Scope, and against what?',
+      a: ['The team, against the Definition of Done', 'The sponsor or customer, against the acceptance criteria of the scope baseline', 'The CCB, against the change log', 'The QA lead, against the test plan'], c: 1,
+      why: 'Validate Scope is the formal acceptance of deliverables by the sponsor; Control Quality is the team checking correctness beforehand.' },
+    { q: 'A stakeholder asks for a free-text question type, which the scope statement lists as an exclusion. What is the correct route?',
+      a: ['Implement it if a developer has spare time', 'Refuse: exclusions can never change', 'Log a change request, run an impact analysis, let the CCB decide', 'Add it to the sprint backlog and inform the sponsor later'], c: 2,
+      why: 'Any change to a baseline goes through integrated change control: request, impact analysis, CCB decision, then updated baselines.' },
+    { q: 'The RTM lists 24 Must requirements; 21 of them have a work package in the WBS column. How many forward-traceability gaps are there?',
+      a: ['0, the WBS is complete', '3', '21', '24'], c: 1,
+      why: '24 - 21 = 3 Must requirements are assigned to no work package; each is a scope gap to fix before baselining.' },
+    { q: 'A proposed work package is estimated at 120 h. Under the 8/80 rule you should...',
+      a: ['Accept it, it is below one sprint of team capacity', 'Split it into two or more work packages of 8 to 80 h each', 'Merge it with a neighbouring package', 'Convert it into a control account with no children'], c: 1,
+      why: 'Work packages should take between 8 and 80 hours so they can be estimated, assigned to one owner and tracked within a reporting period.' },
+    { q: 'In a story map, what do the horizontal slices across all backbone activities represent?',
+      a: ['Releases: thin end-to-end usable versions of the product', 'Departments of the organisation', 'WBS control accounts', 'Test levels from unit to end-to-end'], c: 0,
+      why: 'The backbone holds activities left to right; horizontal slices cut a usable release through every activity, starting with the walking skeleton.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the IT Project Management course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/it-project-management/", "folders": ["01-IntroductionToProjectManagement","02-TripleConstraint","03-LifeCycleAndMethodology","04-PlanningAndScopeManagement","05-SchedulingAndTimeManagement","06-CostAndBudgetManagement","07-QualityManagement","08-HumanResourceManagement","09-RiskManagement","10-CommunicationManagement","11-StakeholderManagement","12-ProcurementManagement"], "open": ["/courses/it-project-management/01-IntroductionToProjectManagement/Lab-01.html","/courses/it-project-management/02-TripleConstraint/Lab-02.html","/courses/it-project-management/03-LifeCycleAndMethodology/Lab-03.html"], "hidden": ["/courses/it-project-management/04-PlanningAndScopeManagement/Lab-04.html","/courses/it-project-management/05-SchedulingAndTimeManagement/Lab-05.html","/courses/it-project-management/06-CostAndBudgetManagement/Lab-06.html","/courses/it-project-management/07-QualityManagement/Lab-07.html","/courses/it-project-management/08-HumanResourceManagement/Lab-08.html","/courses/it-project-management/09-RiskManagement/Lab-09.html","/courses/it-project-management/10-CommunicationManagement/Lab-10.html","/courses/it-project-management/11-StakeholderManagement/Lab-11.html","/courses/it-project-management/12-ProcurementManagement/Lab-12.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

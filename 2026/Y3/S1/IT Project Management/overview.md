@@ -70,6 +70,15 @@
 | **Definition of Done (DoD) vs Ready (DoR)** | DoD = sprint-wide releasability commitment (`≥ 80%` coverage, CI green); DoR = entry checklist before sprint planning. |
 | **PRINCE2 Manage by Exception** | Board sets tolerances (time/cost/scope/quality/risk/benefits/sustainability); PM decides inside them and escalates only breaches. |
 | **Scrum-fall** | Sprints that only code followed by a separate big test phase—agile ceremonies with waterfall risk. |
+| **WBS 100% & 8/80 Rules (Ch 4)** | Child work packages must sum to 100% of parent scope; leaf packages target `8–80 h` (`1–10 days`) and use deliverable nouns. |
+| **PERT & CPM Float (Ch 5)** | $E = (O + 4M + P)/6$, $\\sigma = (P-O)/6$; **Total Float** $= LS - ES$, **Free Float** $= \\min(ES_{\\text{succ}}) - EF$. |
+| **EVM & Forecasting (Ch 6)** | $SV = EV - PV$, $CV = EV - AC$, $SPI = EV/PV$, $CPI = EV/AC$, $EAC = BAC/CPI$ (typical), $TCPI = (BAC-EV)/(BAC-AC)$. |
+| **Cost of Quality & Rule of 10 (Ch 7)** | Conformance (Prevention + Appraisal) vs Non-conformance (Internal + External failure); post-release defects cost ~10×–100× more. |
+| **RACI & Brooks’s Law (Ch 8)** | Exactly 1 **A** and $\\ge 1$ **R** per RACI row; communication channels $= n(n-1)/2$ cause late team additions to slow delivery. |
+| **EMV & Risk Trigger (Ch 9)** | **EMV** $= P \\times \\text{impact}$ sizes the PM’s contingency reserve; a **trigger** fires the contingency plan (and fallback if needed). |
+| **BLUF & RAG Status (Ch 10)** | Bottom Line Up Front (`< 200 words`) with explicit ask; overall **RAG = worst area** (never average). |
+| **Power/Interest & C/D Matrix (Ch 11)** | Manage Closely, Keep Satisfied, Keep Informed, Monitor; close engagement gaps (`C → D`) with evidence-backed actions. |
+| **FPIF PTA & BATNA (Ch 12)** | $PTA = (\\text{Ceiling} - \\text{Target Price})/\\text{Buyer Share} + \\text{Target Cost}$; protect SLA, IP, data protection, and exit clauses. |
 
 ---
 

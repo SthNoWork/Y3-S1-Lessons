@@ -135,6 +135,34 @@
         "type": "NOTE",
         "text": "**Final Scope (Ch. 6):** Preemptive vs cooperative scheduling, Round Robin, concurrency vs parallelism, context-switch cost (`~4 µs` platform vs `~0.6 µs` virtual), `ProcessBuilder` timeouts & crash isolation, CPU utilisation & honest measurement."
       }
+    },
+    {
+      "week": 7,
+      "title": "Chapter 7: Interprocess Communication"
+    },
+    {
+      "week": 8,
+      "title": "Chapter 8: Case Study — Monthly Sale Report Generation"
+    },
+    {
+      "week": 9,
+      "title": "Chapter 9: Microservices Design Pattern"
+    },
+    {
+      "week": 10,
+      "title": "Chapter 10: Scaling Up Microservices Systems"
+    },
+    {
+      "week": 11,
+      "title": "Chapter 11: Build Engineering"
+    },
+    {
+      "week": 12,
+      "title": "Chapter 12: Integration of Multiple Programming Languages"
+    },
+    {
+      "week": 13,
+      "title": "Chapter 13: Domain Specific Languages"
     }
   ],
   "questions": [
@@ -408,8 +436,8 @@
       "meta": [
         "Guess Output"
       ],
-      "question": "Guess the output: `double d = 0; for (int i = 0; i < 1_000_000; i++) d += 0.10; System.out.println(d);` vs `BigDecimal(\"0.10\")` added 1,000,000 times.",
-      "answer": "- **`double`:** Prints `100000.00000133288` (binary floating-point rounding drift).\n- **`BigDecimal(\"0.10\")`:** Prints `100000.00` (exact base-10 arithmetic).\n- **Rule:** Never construct money from `double`; use `new BigDecimal(\"0.10\")` with scale `2`, `HALF_UP`."
+      "question": "Guess the output of the `double` loop below vs `BigDecimal(\"0.10\")` added 1,000,000 times:\n```java\ndouble d = 0;\nfor (int i = 0; i < 1_000_000; i++) {\n  d += 0.10;\n}\nSystem.out.println(d);\n```",
+      "answer": "- **Lines 1–5 (`double`):** Prints `100000.00000133288` because binary floating-point (`0.10` in **Line 3**) cannot represent base-10 tenths exactly, so rounding errors accumulate over 1,000,000 iterations.\n- **`BigDecimal(\"0.10\")`:** Prints `100000.00` (exact base-10 arithmetic).\n- **Rule:** Never construct money from `double`; use `new BigDecimal(\"0.10\")` with scale `2`, `HALF_UP`."
     },
     {
       "id": "study-ch1-extra-2",
@@ -632,8 +660,8 @@
       "meta": [
         "Guess Output"
       ],
-      "question": "Guess `count` after: `model.addListener(e -> count++); model.load(dir, YearMonth.of(2026, 9)); model.selectBranch(\"PNH\"); model.selectBranch(\"PNH\");` (initial branch `\"ALL\"`).",
-      "answer": "**Output:** `count = 2`.\n- `load(...)` fires `MonthLoaded` (`count` → `1`); first `selectBranch(\"PNH\")` changes `\"ALL\"` → `\"PNH\"` and fires `BranchSelected` (`count` → `2`); second `selectBranch(\"PNH\")` hits `if (newBranch.equals(branch)) return;` and fires nothing."
+      "question": "Guess `count` after running this snippet (initial branch `\"ALL\"`):\n```java\nmodel.addListener(e -> count++);\nmodel.load(dir, YearMonth.of(2026, 9));\nmodel.selectBranch(\"PNH\");\nmodel.selectBranch(\"PNH\");\n```",
+      "answer": "**Output:** `count = 2`.\n- **Line 1:** Registers the listener.\n- **Line 2:** `load(...)` fires `MonthLoaded` (`count` → `1`).\n- **Line 3:** First `selectBranch(\"PNH\")` changes `\"ALL\"` → `\"PNH\"` and fires `BranchSelected` (`count` → `2`).\n- **Line 4:** Second `selectBranch(\"PNH\")` hits `if (newBranch.equals(branch)) return;` and fires nothing."
     },
     {
       "id": "study-ch2-extra-2",
@@ -822,7 +850,7 @@
         "Guess Output"
       ],
       "question": "Guess the output:\n```java\nvar a = new SimpleStringProperty(\"PNH\");\nvar b = new SimpleStringProperty(\"REP\");\na.bindBidirectional(b);\nSystem.out.println(a.get() + \" / \" + b.get());\n```",
-      "answer": "**Output:** `REP / REP`.\n- `a.bindBidirectional(b)` copies the **argument** (`b`) into the **receiver** (`a`) when the binding is established. Calling `a.set(...)` afterward updates both."
+      "answer": "**Output:** `REP / REP`.\n- **Lines 1–2:** Initialise `a` to `\"PNH\"` and `b` to `\"REP\"`.\n- **Line 3:** `a.bindBidirectional(b)` copies the **argument** (`b`) into the **receiver** (`a`) when the binding is established, so both become `\"REP\"` (calling `a.set(...)` afterward updates both).\n- **Line 4:** Prints `REP / REP`."
     },
     {
       "id": "study-ch3-extra-2",
@@ -839,8 +867,8 @@
       "meta": [
         "Guess Output"
       ],
-      "question": "Guess the output count: `BooleanBinding ok = Bindings.createBooleanBinding(() -> { runs.incrementAndGet(); return n.get() > 0; }, n); n.set(1); n.set(2); n.set(3); ok.get();` (no `ChangeListener` attached). What if a `ChangeListener` IS attached before the `set` calls?",
-      "answer": "- **No `ChangeListener`:** `runs.get()` = **`1`** (bindings are lazy: the three `set()` calls only invalidate; `ok.get()` evaluates once).\n- **With `ChangeListener` attached:** Evaluates **eagerly** on each change (`runs.get()` increases per `set()` because `ChangeListener` needs old & new values)."
+      "question": "Guess `runs.get()` with no `ChangeListener` attached (and what changes if a `ChangeListener` IS attached before the `set` calls):\n```java\nBooleanBinding ok = Bindings.createBooleanBinding(\n  () -> {\n    runs.incrementAndGet();\n    return n.get() > 0;\n  },\n  n\n);\nn.set(1);\nn.set(2);\nn.set(3);\nok.get();\n```",
+      "answer": "- **No `ChangeListener` (`Lines 8–11`):** `runs.get()` = **`1`** — bindings are lazy: **Lines 8–10** only invalidate `ok`, and **Line 11** (`ok.get()`) evaluates the lambda (**Lines 2–5**) once.\n- **With `ChangeListener` attached:** Evaluates **eagerly** on each change (`runs.get()` increases on every `set` in **Lines 8–10** because `ChangeListener` needs old & new values)."
     },
     {
       "id": "study-ch3-extra-3",
@@ -1034,7 +1062,7 @@
         "Guess Output"
       ],
       "question": "Guess the output:\n```java\nThread t = new Thread(() -> System.out.println(\"run on \" + Thread.currentThread().getName()), \"worker-1\");\nt.run();\n```",
-      "answer": "**Output:** `run on main`.\n- Calling `t.run()` directly is a plain synchronous method call on the `main` thread; it does **not** start `\"worker-1\"`. You must call `t.start()`."
+      "answer": "**Output:** `run on main`.\n- **Line 1:** Creates the `Thread` object `\"worker-1\"` without starting an OS/JVM thread yet.\n- **Line 2:** Calling `t.run()` directly is a plain synchronous method call on the `main` thread, not `\"worker-1\"`. You must call `t.start()`."
     },
     {
       "id": "study-ch4-extra-2",
@@ -1052,7 +1080,7 @@
         "Guess Output"
       ],
       "question": "Guess all valid outputs:\n```java\nThread t = new Thread(() -> System.out.print(\"B \"));\nt.start();\nSystem.out.print(\"A \");\nt.join();\nSystem.out.print(\"C\");\n```",
-      "answer": "**Valid outputs:** `\"A B C\"` **or** `\"B A C\"`.\n- `A` and `B` run on different threads so the OS scheduler may interleave them in either order, but `t.join()` guarantees `\"C\"` is always printed **last**."
+      "answer": "**Valid outputs:** `\"A B C\"` **or** `\"B A C\"`.\n- **Line 1:** Defines the child thread printing `\"B \"`.\n- **Lines 2–3:** `t.start()` schedules `\"B \"` concurrently while `main` prints `\"A \"` — the OS scheduler may interleave them in either order.\n- **Lines 4–5:** `t.join()` waits for `t` to finish, guaranteeing `\"C\"` is always printed **last**."
     },
     {
       "id": "study-ch4-extra-3",
@@ -1662,14 +1690,14 @@
       "meta": [
         "Ch.2 Quiz Q3"
       ],
-      "question": "With the SalesModel from the slides: `model.addListener(e -> count++); model.load(dir, YearMonth.of(2026, 9)); model.selectBranch(\"PNH\"); model.selectBranch(\"PNH\");` What is `count`?",
+      "question": "With the `SalesModel` from the slides, what is `count`?\n```java\nmodel.addListener(e -> count++);\nmodel.load(dir, YearMonth.of(2026, 9));\nmodel.selectBranch(\"PNH\");\nmodel.selectBranch(\"PNH\");\n```",
       "choices": [
         "a. 1",
         "b. 2",
         "c. 3",
         "d. 0"
       ],
-      "answer": "**Answer:** **b.** 2\n\n**Explanation:** load fires MonthLoaded, the first selectBranch fires BranchSelected, and the second is ignored because the branch did not change."
+      "answer": "**Answer:** **b.** 2\n\n**Explanation:** **Line 2** (`load`) fires `MonthLoaded`, **Line 3** (first `selectBranch`) fires `BranchSelected`, and **Line 4** is ignored because the branch did not change."
     },
     {
       "id": "quiz-ch2-q4",
@@ -1860,14 +1888,14 @@
       "meta": [
         "Ch.3 Quiz Q2"
       ],
-      "question": "What does this print? `var a = new SimpleStringProperty(\"PNH\"); var b = new SimpleStringProperty(\"REP\"); a.bindBidirectional(b); System.out.println(a.get());`",
+      "question": "What does this print?\n```java\nvar a = new SimpleStringProperty(\"PNH\");\nvar b = new SimpleStringProperty(\"REP\");\na.bindBidirectional(b);\nSystem.out.println(a.get());\n```",
       "choices": [
         "a. PNH",
         "b. REP",
         "c. null",
         "d. It throws: a bound value cannot be set"
       ],
-      "answer": "**Answer:** **b.** REP\n\n**Explanation:** bindBidirectional copies the argument's value into the receiver when the binding starts, so a becomes REP."
+      "answer": "**Answer:** **b.** REP\n\n**Explanation:** **Line 3** (`bindBidirectional`) copies the argument’s value (`b`, `\"REP\"` from **Line 2**) into the receiver (`a`), so **Line 4** prints `REP`."
     },
     {
       "id": "quiz-ch3-q3",
@@ -1882,14 +1910,14 @@
       "meta": [
         "Ch.3 Quiz Q3"
       ],
-      "question": "`canGenerate` is a `Bindings.createBooleanBinding` on `branches` with no listeners attached. After `branches.set(1); branches.set(2); branches.set(3); canGenerate.get();`, how often has its lambda run?",
+      "question": "`canGenerate` is a `Bindings.createBooleanBinding` on `branches` with no listeners attached. How often has its lambda run after:\n```java\nbranches.set(1);\nbranches.set(2);\nbranches.set(3);\ncanGenerate.get();\n```",
       "choices": [
         "a. Once",
         "b. Three times",
         "c. Four times",
         "d. Never"
       ],
-      "answer": "**Answer:** **a.** Once\n\n**Explanation:** Bindings are lazy: each set only invalidates the binding, and the single get() computes the value once."
+      "answer": "**Answer:** **a.** Once\n\n**Explanation:** Bindings are lazy: **Lines 1–3** (`set`) only invalidate the binding, and **Line 4** (`get()`) computes the value once."
     },
     {
       "id": "quiz-ch3-q4",
@@ -1926,14 +1954,14 @@
       "meta": [
         "Ch.3 Quiz Q5"
       ],
-      "question": "A ViewModel runs `Thread.ofVirtual().start(() -> status.set(\"Loaded\"));` and `status` is bound to a Label's text. What is wrong?",
+      "question": "A ViewModel runs the code below while `status` is bound to a `Label`’s text. What is wrong?\n```java\nThread.ofVirtual().start(() -> {\n  status.set(\"Loaded\");\n});\n```",
       "choices": [
         "a. Nothing, properties are thread-safe",
         "b. Virtual threads cannot write properties",
         "c. A UI-bound property is changed off the FX Application Thread",
         "d. The binding is garbage collected"
       ],
-      "answer": "**Answer:** **c.** A UI-bound property is changed off the FX Application Thread\n\n**Explanation:** The change propagates to the Label on the worker thread; UI state must only change on the FX thread, for example via Task callbacks."
+      "answer": "**Answer:** **c.** A UI-bound property is changed off the FX Application Thread\n\n**Explanation:** **Line 2** mutates `status` inside the virtual thread (**Line 1**), propagating to the `Label` off the FX Application Thread; UI state must only change on the FX thread (e.g., via `Task` callbacks)."
     },
     {
       "id": "quiz-ch3-q6",
@@ -2081,14 +2109,14 @@
       "meta": [
         "Ch.4 Quiz Q2"
       ],
-      "question": "What can this code print? `Thread t = new Thread(() -> System.out.println(\"B\")); t.start(); System.out.println(\"A\"); t.join(); System.out.println(\"C\");`",
+      "question": "What can this code print?\n```java\nThread t = new Thread(() -> System.out.println(\"B\"));\nt.start();\nSystem.out.println(\"A\");\nt.join();\nSystem.out.println(\"C\");\n```",
       "choices": [
         "a. Always A B C",
         "b. Always B A C",
         "c. A B C or B A C, but C is always last",
         "d. A, B and C in any order"
       ],
-      "answer": "**Answer:** **c.** A B C or B A C, but C is always last\n\n**Explanation:** A and B are printed by two different threads, so the scheduler decides their order; C comes after join(), which waits until B has been printed."
+      "answer": "**Answer:** **c.** A B C or B A C, but C is always last\n\n**Explanation:** **Line 2** (`t.start()`) and **Line 3** (`A`) run on two different threads so the scheduler decides their order; **Line 5** (`C`) runs after **Line 4** (`t.join()`), which waits until `B` has finished."
     },
     {
       "id": "quiz-ch4-q3",
@@ -2103,14 +2131,14 @@
       "meta": [
         "Ch.4 Quiz Q3"
       ],
-      "question": "Two threads each run `for (int i = 0; i < 1000; i++) count++;` on the same `static int count`. After both `join()` calls, what can main print?",
+      "question": "Two threads each run this loop on the same `static int count`. After both `join()` calls, what can `main` print?\n```java\nfor (int i = 0; i < 1000; i++) {\n  count++;\n}\n```",
       "choices": [
         "a. Always 2000",
         "b. A value up to 2000, often less",
         "c. Always 1000",
         "d. Nothing: the code does not compile"
       ],
-      "answer": "**Answer:** **b.** A value up to 2000, often less\n\n**Explanation:** count++ is read, add 1, write back; when both threads read the same value, one update is lost: a race condition."
+      "answer": "**Answer:** **b.** A value up to 2000, often less\n\n**Explanation:** **Line 2** (`count++`) is three steps (read, add 1, write back); when both threads read the same value, one update is lost (a race condition)."
     },
     {
       "id": "quiz-ch4-q4",
@@ -2259,14 +2287,14 @@
       "meta": [
         "Ch.4 Quiz Q10"
       ],
-      "question": "What is wrong here? `List<SaleTransaction> big = new ArrayList<>(); txs.parallelStream().filter(tx -> tx.quantity() == 4).forEach(tx -> big.add(tx));`",
+      "question": "What is wrong here?\n```java\nList<SaleTransaction> big = new ArrayList<>();\ntxs.parallelStream()\n  .filter(tx -> tx.quantity() == 4)\n  .forEach(tx -> big.add(tx));\n```",
       "choices": [
         "a. Nothing, it is correct",
         "b. Many threads add to one ArrayList at the same time, so the size can be wrong or an exception is thrown; use toList()",
         "c. filter cannot be used on a parallel stream",
         "d. It is correct but slower than a loop"
       ],
-      "answer": "**Answer:** **b.** Many threads add to one ArrayList at the same time, so the size can be wrong or an exception is thrown; use toList()\n\n**Explanation:** ArrayList is not thread-safe; let the stream build the result with toList() or collect."
+      "answer": "**Answer:** **b.** Many threads add to one ArrayList at the same time, so the size can be wrong or an exception is thrown; use toList()\n\n**Explanation:** `ArrayList` (**Line 1**) is not thread-safe, so concurrent `big.add(tx)` calls in **Line 4** corrupt it; let the stream build the result with `.toList()` or `.collect(...)`."
     },
     {
       "id": "quiz-ch5-q1",
@@ -2281,14 +2309,14 @@
       "meta": [
         "Ch.5 Quiz Q1"
       ],
-      "question": "Two threads each run `for (int i = 0; i < 1000; i++) count++;` on the same `static int count = 0`, with no lock. Both are started and joined. What can the program print?",
+      "question": "Two threads each run this loop on the same `static int count = 0`, with no lock. Both are started and joined. What can the program print?\n```java\nfor (int i = 0; i < 1000; i++) {\n  count++;\n}\n```",
       "choices": [
         "a. Always 2000",
         "b. 2000 or a smaller number, different from run to run",
         "c. Always a number smaller than 2000",
         "d. A number bigger than 2000"
       ],
-      "answer": "**Answer:** **b.** 2000 or a smaller number, different from run to run\n\n**Explanation:** count++ is read, add, write; when the threads overlap one write can overwrite the other, but no increment is ever counted twice."
+      "answer": "**Answer:** **b.** 2000 or a smaller number, different from run to run\n\n**Explanation:** **Line 2** (`count++`) is read, add, write; when threads overlap, one write can overwrite the other, though no increment is ever counted twice."
     },
     {
       "id": "quiz-ch5-q2",
@@ -2413,14 +2441,14 @@
       "meta": [
         "Ch.5 Quiz Q7"
       ],
-      "question": "Eight threads run `int old = map.getOrDefault(\"Grocery\", 0); map.put(\"Grocery\", old + 1);` on one `ConcurrentHashMap`. What happens?",
+      "question": "Eight threads run this code on one `ConcurrentHashMap`. What happens?\n```java\nint old = map.getOrDefault(\"Grocery\", 0);\nmap.put(\"Grocery\", old + 1);\n```",
       "choices": [
         "a. It is always correct because ConcurrentHashMap is thread-safe",
         "b. It throws ConcurrentModificationException",
         "c. Updates can be lost: get and put are two separate atomic calls",
         "d. It deadlocks"
       ],
-      "answer": "**Answer:** **c.** Updates can be lost: get and put are two separate atomic calls\n\n**Explanation:** Each call is safe, but the pair is a check-then-act; map.merge(\"Grocery\", 1, Integer::sum) does the whole update in one atomic step."
+      "answer": "**Answer:** **c.** Updates can be lost: get and put are two separate atomic calls\n\n**Explanation:** **Line 1** and **Line 2** are individually thread-safe, but together form a racy check-then-act; `map.merge(\"Grocery\", 1, Integer::sum)` performs the update in one atomic step."
     },
     {
       "id": "quiz-ch5-q8",
@@ -3147,6 +3175,2899 @@
       ],
       "question": "Recall CPU Utilisation formula and what low CPU + low throughput signals.",
       "answer": "$$U_{\\text{CPU}} = \\frac{T_{\\text{CPU}}}{T_{\\text{wall}} \\times N_{\\text{logical CPUs}}}$$\nLow CPU + low throughput = tasks are **waiting** (add concurrency / virtual threads)."
+    },
+    {
+      "id": "study-ch7-q1",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "IPC Fundamentals"
+      ],
+      "question": "Why must separate processes serialize data over channels instead of sharing objects, and what four metrics evaluate an IPC channel?",
+      "answer": "Processes have isolated memory spaces, so objects must be serialized into bytes and sent over a channel. Every channel is judged by **latency**, **throughput**, **reliability**, and **coupling**—and sending coarse-grained jobs (`1` job per branch vs `180,000` tiny row messages) avoids round-trip overhead."
+    },
+    {
+      "id": "study-ch7-q2",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Pipes"
+      ],
+      "question": "How do standard streams (`stdin`, `stdout`, `stderr`) connect parent and child processes, and what are the three common pipe deadlocks/bugs?",
+      "answer": "A parent’s `ProcessBuilder` connects pipes to the child’s `stdin` and `stdout` (`System.in` / `System.out`), while `redirectError(INHERIT)` routes `stderr` logs to the console. Avoid forgetting `flush()`, printing debug logs to `stdout`, or filling small OS pipe buffers by writing thousands of lines before reading."
+    },
+    {
+      "id": "study-ch7-q3",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Shared Files"
+      ],
+      "question": "How do you safely share results through a folder without readers seeing half-written files?",
+      "answer": "Write the payload to a temporary `.tmp` file first, then atomically rename it (`Files.move(..., ATOMIC_MOVE)`) so readers see either no file or the complete file. The coordinator polls with `Thread.sleep(100)` against a strict `TimeoutException` deadline and cleans old files beforehand."
+    },
+    {
+      "id": "study-ch7-q4",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        11,
+        12,
+        13
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "TCP Sockets"
+      ],
+      "question": "How do `ServerSocket` and `Socket` work in Java TCP servers, and why should a server spawn virtual threads per client?",
+      "answer": "A `ServerSocket(port)` listens and blocks on `accept()`, returning a `Socket` with bidirectional byte streams for each client. Handling each client on `Thread.ofVirtual().start(...)` prevents one slow client from blocking all others, while `PrintWriter(..., true)` auto-flushes lines."
+    },
+    {
+      "id": "study-ch7-q5",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        14,
+        15
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Protocols & Framing"
+      ],
+      "question": "Why does a TCP byte stream need message framing (newlines or length prefixes) and a documented protocol?",
+      "answer": "TCP delivers an unstructured byte stream, so a single `read()` may return half a message or two merged messages. Framing with newline delimiters or a 4-byte length prefix (bounded by `MAX_MESSAGE`) alongside explicit `JOB`/`RESULT`/`ERROR`/`BYE` rules keeps both sides synchronized."
+    },
+    {
+      "id": "study-ch7-q6",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        16,
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Serialization"
+      ],
+      "question": "Compare CSV, JSON (Jackson 3), and Protocol Buffers, and why must money never be serialized as `double`?",
+      "answer": "CSV is compact for flat tables, JSON is human-readable and handles nested records (`JsonMapper` in Jackson 3), and Protobuf is the smallest binary format using a `.proto` schema. Money must stay `BigDecimal` (or integer cents) because binary floating-point (`double`) cannot represent decimals like `0.1 + 0.2` exactly."
+    },
+    {
+      "id": "study-ch7-q7",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        18,
+        19
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Message Brokers"
+      ],
+      "question": "How do RabbitMQ queues and topics differ, and what do `durable`, `manual ack`, and `basicQos(1)` guarantee?",
+      "answer": "A **queue** delivers each message to one worker (point-to-point), whereas a **topic** broadcasts a copy to every subscriber (pub-sub). Durable queues + persistent messages survive broker restarts, manual `basicAck` after finishing re-queues crashed jobs, and `basicQos(1)` stops slow workers from hoarding."
+    },
+    {
+      "id": "study-ch7-q8",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        20,
+        21,
+        22
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "RPC & Async"
+      ],
+      "question": "Compare HTTP + JSON vs gRPC + Protobuf, and why is async fan-out across 3 branch workers faster than sequential calls?",
+      "answer": "HTTP + JSON works with any client/browser and uses status codes (`200`, `404`, `500`), whereas gRPC uses `.proto` contracts and HTTP/2 binary stubs for typed internal calls. Async fan-out with virtual threads (`195 ms`) takes roughly the slowest single call instead of the sum (`531 ms`)."
+    },
+    {
+      "id": "study-ch7-q9",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        23,
+        24
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Resilience"
+      ],
+      "question": "Why must every IPC call set timeouts, use exponential backoff on transient errors, and keep merges idempotent?",
+      "answer": "Connect and read timeouts (`setSoTimeout`) prevent a hung worker from stalling the entire month-end run. Exponential backoff (`200, 400, 800 ms`) avoids flooding a recovering worker, and idempotent `ResultMerger` (`putIfAbsent` by branch key) ensures duplicate deliveries never double-count revenue."
+    },
+    {
+      "id": "study-ch7-q10",
+      "bank": "study",
+      "week": 7,
+      "slides": [
+        25,
+        26,
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "IPC Security"
+      ],
+      "question": "What security rules protect IPC channels, and when are Unix domain sockets, memory-mapped files, or UDP used?",
+      "answer": "Bind local servers to `127.0.0.1` instead of `0.0.0.0`, validate message length and fields, load broker passwords from env vars, and never use Java `ObjectInputStream` (deserialization RCE). Optionally, Unix domain sockets beat TCP on one host, memory-mapped files share RAM directly, and UDP fits loss-tolerant progress pings."
+    },
+    {
+      "id": "study-ch8-q1",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Requirements"
+      ],
+      "question": "How does the Angkor Mart case study turn vague wishes into testable acceptance criteria (`R1`–`R7`)?",
+      "answer": "Each requirement pairs MoSCoW priority and `BigDecimal` (`HALF_UP`) accuracy with concrete thresholds: `990,000` rows across `90` files in `< 60 s` (`16,500 rows/s`), exact match to `SequentialReportEngine`, `16` bad rows quarantined, broken files marked `PARTIAL`, and `< 1 s` dashboard load."
+    },
+    {
+      "id": "study-ch8-q2",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Architecture"
+      ],
+      "question": "What are the four core ADRs (`D1`–`D4`) behind the Angkor Mart monthly report pipeline?",
+      "answer": "`D1` starts with one threaded Java program (processes optional until Ch 9), `D2` gives each task private totals to eliminate locks, `D3` quarantines bad rows and skips/reports broken files, and `D4` replaces the entire month’s output files on re-run so totals can never double-count."
+    },
+    {
+      "id": "study-ch8-q3",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        9,
+        10,
+        11
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Validation"
+      ],
+      "question": "How does `BranchFileReader` separate row-level validation failures from whole-file failures?",
+      "answer": "Each row runs through `RowValidator.check(line)` inside a `try/catch (InvalidRowException)` that appends the line number, reason, and raw text to a per-file quarantine list. A missing or wrong CSV header throws `IOException` so that single broken file stops without crashing the month."
+    },
+    {
+      "id": "study-ch8-q4",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        12,
+        13,
+        14
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Concurrency"
+      ],
+      "question": "Why does `ValidatingReportEngine` put `try/catch (ExecutionException)` inside the `futures` loop and avoid a shared `HashMap`?",
+      "answer": "Catching `ExecutionException` per future lets `89` valid files finish and marks the run `PARTIAL` with the `1` failed file named, rather than aborting the whole month. Keeping `BranchTotals` thread-confined per task and merging on one thread eliminates lost updates with zero lock contention."
+    },
+    {
+      "id": "study-ch8-q5",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        15,
+        16
+      ],
+      "tag": [
+        "theory",
+        "formula"
+      ],
+      "meta": [
+        "Processes vs Threads"
+      ],
+      "question": "Why was the 3-worker-process engine (`868 ms`) slower than 8 threads (`167 ms`), and when would you still choose processes?",
+      "answer": "Starting three separate JVMs, loading classes, and warming up takes longer than the `~0.5 s` CSV aggregation itself. Separate processes are chosen for **fault isolation** (one OOM or infinite loop cannot crash the coordinator) and future multi-machine distribution."
+    },
+    {
+      "id": "study-ch8-q6",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        17,
+        18,
+        19
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "Renderers & MVVM"
+      ],
+      "question": "How do `ReportRenderer` implementations and `ReportFileSummarySource` keep HTML, CSV, and the JavaFX dashboard consistent?",
+      "answer": "Renderers only format an already-computed `MonthlyReport` and write atomically via `.tmp` + `ATOMIC_MOVE` (with UTF-8 BOM for Excel CSV and HTML escaping for product names). The JavaFX MVVM dashboard swaps only its `SummarySource` to read the `7 KB` JSON file on a background thread."
+    },
+    {
+      "id": "study-ch8-q7",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        20,
+        21
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Idempotency"
+      ],
+      "question": "How does `RunKey` (SHA-256 over sorted input files) make monthly re-runs safe and idempotent?",
+      "answer": "Before running, `RunKey` hashes every sorted filename and its bytes; if `stateFile` already records `<hash> COMPLETED`, the run returns `SKIPPED` in `~89 ms`. If any file changed or was fixed, it recomputes the whole month and atomically replaces outputs."
+    },
+    {
+      "id": "study-ch8-q8",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Performance & Amdahl"
+      ],
+      "question": "How do benchmarking medians and Amdahl’s Law explain why 16 threads (`168 ms`) did not beat 8 threads (`167 ms`)?",
+      "answer": "With a serial fraction $s = 0.20$ (file listing, merging, GC), Amdahl’s Law caps 8-thread speed-up at $1/(0.20 + 0.80/8) = 3.3\\times$ and unlimited threads at $5\\times$. Profiling the full `521 ms` run showed `read + validate + merge` is `71%` while CSV rendering is `< 1%`, so optimising CSV saves nothing."
+    },
+    {
+      "id": "study-ch9-q1",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Microservices Trade-offs"
+      ],
+      "question": "What do microservices buy over a modular monolith, and how does chaining synchronous calls affect availability?",
+      "answer": "Microservices enable independent releases, per-service scaling, and failure isolation, at the cost of network latency, distributed data, and operational complexity. Synchronous hops multiply unavailability: two `99%` services in series yield $0.99 \\times 0.99 = 98.01\\%$ (`14.4 h` downtime/month vs `7.2 h`)."
+    },
+    {
+      "id": "study-ch9-q2",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "HTTP & REST"
+      ],
+      "question": "How do REST resources, HTTP methods, and `4xx` vs `5xx` status codes structure service APIs?",
+      "answer": "REST models nouns as URLs (`/api/reports/2026-09`) and uses `GET` (safe/read), `POST` (create/action), `PUT` (idempotent replace), and `DELETE`. Status codes tell callers what happened: `200`/`201` succeed, `4xx` (`400`, `404`) signals client errors (do not retry), and `5xx` (`500`, `503`) signals server failures."
+    },
+    {
+      "id": "study-ch9-q3",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Spring Boot"
+      ],
+      "question": "How does Spring Boot auto-configuration turn `@SpringBootApplication`, `@RestController`, and Java records into a JSON web service?",
+      "answer": "`spring-boot-starter-webmvc` auto-configures Tomcat, Spring MVC, and Jackson so `@RestController` + `@GetMapping` methods serialize returned Java records straight to JSON. `@PathVariable` binds URL segments (`2026-13` → `400`), `ResponseStatusException` maps missing branches to `404`, and `application.properties` configures `server.port`."
+    },
+    {
+      "id": "study-ch9-q4",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        14,
+        15
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "MockMvc & RestClient"
+      ],
+      "question": "How do `@WebMvcTest` (`MockMvc`) and `RestClient` keep microservices decoupled in code and tests?",
+      "answer": "`@WebMvcTest` tests controllers in-memory with `MockMvc` and `jsonPath(...)` using small `src/test/resources` CSVs without starting a port. `RestClient` calls other services using each service’s own local DTO record (never sharing Java domain classes across services)."
+    },
+    {
+      "id": "study-ch9-q5",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        16,
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Decomposition & Data"
+      ],
+      "question": "Why decompose by business capability / bounded context with Database-per-Service instead of sharing tables?",
+      "answer": "Grouping by business capability keeps things that change together in one service and avoids a coupled \"distributed monolith\". Database-per-Service (`JdbcClient` + private schema) forbids direct cross-service SQL joins so services communicate strictly through APIs or events."
+    },
+    {
+      "id": "study-ch9-q6",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        18,
+        19
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Gateway & Config"
+      ],
+      "question": "What roles do an API Gateway / BFF, Service Discovery, and externalized configuration play?",
+      "answer": "An API Gateway provides one front door for routing, auth, and rate limits (without business logic), while a BFF tailors payloads for specific clients like mobile apps. Service discovery tracks dynamic host/ports, and externalized config overrides jar defaults via env vars and CLI args."
+    },
+    {
+      "id": "study-ch9-q7",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        20,
+        21,
+        22
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Events, Sagas & CQRS"
+      ],
+      "question": "How do idempotent event listeners, Sagas, and CQRS/Event Sourcing handle distributed workflows without 2PC transactions?",
+      "answer": "Because brokers deliver at-least-once, event listeners track `seen` `eventId`s to stay idempotent. Sagas execute local transactions and run compensating undo actions in reverse order on failure, while CQRS separates write commands from read models and Event Sourcing replays immutable events."
+    },
+    {
+      "id": "study-ch9-q8",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Resilience & Testing"
+      ],
+      "question": "How do timeouts, backoff retries, circuit breakers, bulkheads, and contract tests protect microservices?",
+      "answer": "Set connect/read timeouts, retry only safe (`GET`) transient errors in one layer (avoiding retry multiplication), and wrap calls in a Circuit Breaker (`CLOSED → OPEN → HALF_OPEN` fail-fast) plus a Bulkhead concurrency cap. Verify client retries and JSON schemas with `MockRestServiceServer` and consumer-driven contract tests."
+    },
+    {
+      "id": "study-ch10-q1",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Scaling Cube"
+      ],
+      "question": "What are the four ways to scale a system, and why must you locate the bottleneck before adding instances?",
+      "answer": "Systems scale vertically (bigger machine), horizontally (more replicas), functionally (splitting services), or by data partitioning (splitting by branch). Measuring first prevents scaling an already-fast component while replicas contend on the same CPU cores or shared database."
+    },
+    {
+      "id": "study-ch10-q2",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Stateless Services"
+      ],
+      "question": "Why is an `AtomicInteger` field inside a Spring controller thread-safe yet still broken across scaled replicas?",
+      "answer": "`AtomicInteger` only synchronizes threads inside one JVM, so two replicas behind a round-robin load balancer return divergent counters (`1, 1, 2, 2...`). Stateless services externalize shared counters, sessions, and files to a shared DB, Redis, or object store so any replica can die without data loss."
+    },
+    {
+      "id": "study-ch10-q3",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Load Balancing"
+      ],
+      "question": "How do Round Robin and Least Connections load balancing work, and how does nginx handle failed upstream replicas?",
+      "answer": "Round Robin cycles sequentially across replicas (best for uniform requests), whereas Least Connections routes to the replica with fewest active requests (better when some reports are uncached). Configuring health checks and `proxy_next_upstream` lets nginx skip dead replicas automatically."
+    },
+    {
+      "id": "study-ch10-q4",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        11,
+        12
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Caching"
+      ],
+      "question": "How does the cache-aside pattern (`@Cacheable`) work, and why do caches require TTL, `maximumSize`, and `@CacheEvict`?",
+      "answer": "Cache-aside checks the cache first, computing and storing only on a miss (`0.9 × 2 + 0.1 × 300 = 31.8 ms` at 90% hits). Without `expireAfterWrite` (TTL), `maximumSize`, and `@CacheEvict` on data updates, stale reports persist or memory overflows (and `this.method()` bypasses Spring’s cache proxy)."
+    },
+    {
+      "id": "study-ch10-q5",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Queues & DB Scaling"
+      ],
+      "question": "When do you use queue-based load levelling vs read replicas and table partitioning?",
+      "answer": "Queue-based load levelling returns `202 Accepted` and smooths traffic bursts for slow background work (like PDF generation) via a broker. Read replicas offload read-heavy queries (beware replication lag right after writes), while range partitioning splits huge tables by month."
+    },
+    {
+      "id": "study-ch10-q6",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        15,
+        16,
+        17
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Docker & Compose"
+      ],
+      "question": "How do a `Dockerfile` and `compose.yaml` package, isolate, and network multi-container microservices?",
+      "answer": "A `Dockerfile` (`FROM eclipse-temurin:25-jre`, `COPY`, `EXPOSE`, `ENTRYPOINT`) builds an immutable image parameterized via env vars (`REPORT_DATA_DIR`). Docker Compose runs multiple services and `replicas` on one private DNS network where only `nginx` exposes a host port."
+    },
+    {
+      "id": "study-ch10-q7",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Kubernetes & Capacity"
+      ],
+      "question": "How do Kubernetes Deployments, Services, HPA autoscaling, and Little’s Law ($L = \\lambda W$) size cluster capacity?",
+      "answer": "A Deployment maintains desired pod replicas using readiness/liveness probes, a Service gives a stable DNS name, and HPA scales pods via `ceil(pods × currentCPU / targetCPU)` (requiring CPU `requests`). Capacity planning uses measured CPU-s per request, `N+1` spares, and Little’s Law ($L = \\lambda W$)."
+    },
+    {
+      "id": "study-ch10-q8",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Observability & Load Test"
+      ],
+      "question": "How do Spring Boot Actuator probes/metrics and `p95` load testing detect system saturation?",
+      "answer": "Actuator exposes `/actuator/health/liveness` (restart if stuck), `/readiness` (`503` if data folder missing so traffic stops), and `/actuator/prometheus` for the 4 golden signals. Virtual-thread load tests (warm-up + 5-run median) reveal the saturation knee where throughput flattens (`~22 req/s`) while `p95` latency spikes."
+    },
+    {
+      "id": "study-ch11-q1",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Build Automation"
+      ],
+      "question": "Why replace manual `javac`/`jar` commands with a build tool like Maven or Gradle?",
+      "answer": "Manual builds fail to track 40+ transitive jars, skip automated tests, vary across developer laptops, and leave stale `.class` files behind after renames. A build tool runs clean, repeatable, single-command builds from a declarative file (`pom.xml` or `build.gradle.kts`)."
+    },
+    {
+      "id": "study-ch11-q2",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        7,
+        8,
+        9
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Maven Basics"
+      ],
+      "question": "What are Maven GAV coordinates, convention-over-configuration lifecycle phases, and why prefer `mvn verify` over `mvn install`?",
+      "answer": "Coordinates (`groupId:artifactId:version`) uniquely identify an artifact, and asking for a lifecycle phase (`compile`, `test`, `package`, `verify`) executes all prior phases via bound plugin goals. Prefer `mvn clean verify` over `mvn install` so stale jars are not cached into `~/.m2`."
+    },
+    {
+      "id": "study-ch11-q3",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        10,
+        11,
+        12
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Dependencies"
+      ],
+      "question": "How do Maven dependency scopes (`compile`, `runtime`, `test`) and the \"nearest definition wins\" conflict rule work?",
+      "answer": "Scopes control which classpath gets a library (`runtime` for H2 JDBC drivers, `test` for JUnit so it stays out of prod jars). When two transitive paths pull different versions, Maven picks the nearest path in the tree (`mvn dependency:tree -Dverbose` reveals omitted conflicts that cause `NoSuchMethodError`)."
+    },
+    {
+      "id": "study-ch11-q4",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "BOM & Management"
+      ],
+      "question": "How do `<dependencyManagement>` and imported BOMs resolve version conflicts, and what happens when two BOMs overlap?",
+      "answer": "`<dependencyManagement>` sets version rules for direct and transitive dependencies without adding them to the classpath itself. When importing BOMs (`<type>pom</type><scope>import</scope>`), the **first** declared BOM wins—so place more specific BOMs (like `junit-bom`) ahead of `spring-boot-dependencies`."
+    },
+    {
+      "id": "study-ch11-q5",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        15,
+        16
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Multi-Module Builds"
+      ],
+      "question": "How do a parent POM and Maven reactor work in multi-module builds (`-pl`, `-am`, `-amd`)?",
+      "answer": "A root `pom` project acts as both aggregator (`<modules>`) and parent (`pluginManagement`, `dependencyManagement`, properties). Run commands from the root so the reactor builds in dependency order—using `-pl service -am` to build upstream dependencies or `-amd` to test downstream dependents."
+    },
+    {
+      "id": "study-ch11-q6",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        17,
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Gradle"
+      ],
+      "question": "How does Gradle (`build.gradle.kts`) differ from Maven in dependency conflict resolution, `api` vs `implementation`, and incremental builds?",
+      "answer": "Gradle uses Kotlin DSL scripts, resolves conflicts by **highest version wins**, separates exposed `api` from encapsulated `implementation` dependencies, and skips `UP-TO-DATE` tasks whose inputs/outputs did not change (paired with a daemon and `gradlew` wrapper)."
+    },
+    {
+      "id": "study-ch11-q7",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        19,
+        20,
+        21
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Reproducible & Releases"
+      ],
+      "question": "What makes a Maven build reproducible (`SHA-256` identical), and how do `-SNAPSHOT` versions differ from releases?",
+      "answer": "Fixing `<project.build.outputTimestamp>`, JDK release, and plugin versions removes wall-clock timestamps so `mvn clean verify` twice produces identical `SHA-256` hashes. `-SNAPSHOT` builds are mutable work-in-progress versions, whereas Semantic Versioning releases (`MAJOR.MINOR.PATCH`) are immutable and must never depend on snapshots."
+    },
+    {
+      "id": "study-ch11-q8",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "CI, Jib & SBOM"
+      ],
+      "question": "How do GitHub Actions CI, Jib/Buildpacks, and CycloneDX SBOM vulnerability scanning secure the software supply chain?",
+      "answer": "GitHub Actions (`mvn -B verify` + `sha256sum -c`) tests every PR on a clean runner to kill \"works on my laptop\". Jib builds layered container images directly from Maven without a Dockerfile, while CycloneDX generates an SBOM (`bom.json` with `purl`s) scanned against OSV/NVD for CVEs alongside Dependabot."
+    },
+    {
+      "id": "study-ch12-q1",
+      "bank": "study",
+      "week": 12,
+      "slides": [
+        3,
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Polyglot Trade-offs"
+      ],
+      "question": "When is polyglot programming justified, and what costs does every language boundary introduce?",
+      "answer": "Mix languages only for superior libraries (Python data tools), team ownership, existing C code, or better syntax/safety—documented in an ADR. Every boundary adds a second toolchain, data conversion overhead, new failure modes, and harder debugging, so measure before rewriting for speed."
+    },
+    {
+      "id": "study-ch12-q2",
+      "bank": "study",
+      "week": 12,
+      "slides": [
+        6,
+        7,
+        8
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Kotlin & Java"
+      ],
+      "question": "How do Kotlin classes, properties (`val`), and null-safety (`String?`, `?.`, `?:`) interoperate with Java on the JVM?",
+      "answer": "Kotlin compiles to JVM bytecode (`data class` maps like Java records, `val currency` generates `getCurrency()`, classes are `final` unless `open`). Non-null Kotlin parameters insert runtime null checks for Java callers, and the runtime needs `kotlin-stdlib` on the classpath."
+    },
+    {
+      "id": "study-ch12-q3",
+      "bank": "study",
+      "week": 12,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Python Subprocess"
+      ],
+      "question": "What 4 steps must Java follow when calling a Python script via `ProcessBuilder` with JSON on `stdin`/`stdout`?",
+      "answer": "1) Write JSON to `stdin` and **close** it (so `json.load(sys.stdin)` sees EOF), 2) wait with `waitFor(timeout)` and destroy on hang, 3) check `exitValue() == 0` (handling `redirectError` so pipes never block), and 4) parse `stdout` JSON back into Java records."
+    },
+    {
+      "id": "study-ch12-q4",
+      "bank": "study",
+      "week": 12,
+      "slides": [
+        11,
+        12,
+        13
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "HTTP, gRPC & Data"
+      ],
+      "question": "When is a Python HTTP/gRPC service better than spawning a child process, and how must money and dates cross language boundaries?",
+      "answer": "Spawning Python costs `~35–85 ms` per call, so an always-running HTTP (`~0.8–2.4 ms`) or typed `.proto` gRPC service wins at high call volumes or multiple callers. Always pass dates as ISO text (`\"2026-09-01\"`) and exact money as strings or integer cents—never floats (`0.1 + 0.2`)."
+    },
+    {
+      "id": "study-ch12-q5",
+      "bank": "study",
+      "week": 12,
+      "slides": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "FFM API"
+      ],
+      "question": "How does Java’s Foreign Function and Memory (FFM) API call C functions like `stats_mean` without C glue code?",
+      "answer": "FFM uses `SymbolLookup` to locate the exported C symbol (`__declspec(dllexport)` on Windows), `FunctionDescriptor` matching exact C types (`JAVA_LONG` for 64-bit `size_t`, `ADDRESS` for pointers), `Linker.downcallHandle` (`--enable-native-access`), and an `Arena` (`ofConfined`/`ofShared`) to allocate and auto-free `MemorySegment`s."
+    },
+    {
+      "id": "study-ch12-q6",
+      "bank": "study",
+      "week": 12,
+      "slides": [
+        18,
+        19
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "JNI & GraalVM"
+      ],
+      "question": "Why does FFM replace JNI for new native code, and what are the trade-offs of GraalVM Polyglot?",
+      "answer": "JNI requires brittle C glue headers and manual `Get.../Release...` memory management prone to leaks, whereas FFM stays pure Java with scoped `Arena` lifetimes. GraalVM Polyglot embeds JS/Python in-process with zero JSON overhead, but adds `66–176 MB` of jars, slow startup, and requires sandboxing for untrusted code."
+    },
+    {
+      "id": "study-ch12-q7",
+      "bank": "study",
+      "week": 12,
+      "slides": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Testing & Choice"
+      ],
+      "question": "How do you build, parity-test, and choose among Kotlin, Python subprocess/HTTP, and FFM in a multi-language system?",
+      "answer": "Maven builds Java/Kotlin modules (`kotlin-maven-plugin`) while CI scripts compile C libraries and run Python `unittest`s plus boundary/parity tests (`NativeStats` vs `JavaStats` oracle, checking `Skipped: 0`). Choose Kotlin for JVM code, subprocess for rare Python runs, HTTP/gRPC for frequent calls, and FFM for existing C libraries."
+    },
+    {
+      "id": "study-ch13-q1",
+      "bank": "study",
+      "week": 13,
+      "slides": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "DSL Basics"
+      ],
+      "question": "What defines a Domain Specific Language (DSL) compared to a GPL, and how do internal vs external DSLs differ?",
+      "answer": "A DSL trades general-purpose loops and classes for concise, domain-focused expressiveness (e.g., SQL, regex, CSS, `.rpt`). An **internal DSL** lives inside Java/Kotlin and uses the host compiler/IDE, whereas an **external DSL** defines its own text syntax parsed by a dedicated lexer and parser."
+    },
+    {
+      "id": "study-ch13-q2",
+      "bank": "study",
+      "week": 13,
+      "slides": [
+        7,
+        8,
+        9
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Internal DSLs"
+      ],
+      "question": "How do Java fluent builders (`return this`) and Kotlin lambdas with receiver (`ReportScope.() -> Unit`) create internal DSLs?",
+      "answer": "A Java fluent builder chains `static` entry points (`report(...)`) and `return this` methods ending in `.build()` to construct an immutable `ReportSpec` record. Kotlin replaces chaining with a lambda with receiver (`block: ReportScope.() -> Unit`) so calls inside `{ ... }` run directly against `scope`."
+    },
+    {
+      "id": "study-ch13-q3",
+      "bank": "study",
+      "week": 13,
+      "slides": [
+        10,
+        11
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Grammar & EBNF"
+      ],
+      "question": "How do you design an external DSL’s syntax from user sentences and formalize it in EBNF?",
+      "answer": "Start from domain phrases, test sample scripts with real analysts, keep clauses ordered with sensible defaults, and forbid loops/variables. Formalize the contract in EBNF using quotes for keywords, `[x]` for optional, `{x}` for zero-or-more, `|` for alternation, and UPPERCASE for tokens."
+    },
+    {
+      "id": "study-ch13-q4",
+      "bank": "study",
+      "week": 13,
+      "slides": [
+        12,
+        13,
+        14
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Tokenizer"
+      ],
+      "question": "How does a hand-written tokenizer classify characters into `Token(type, text, line, column)` records?",
+      "answer": "Skipping whitespace and `#` comments, the tokenizer peeks at the first character (`,` → `COMMA`, `\"` → `STRING`, digit → `NUMBER`/`MONTH`, letter → full word checked against `KEYWORDS` vs `NAME`) and advances line/column counters, ending with `EOF`."
+    },
+    {
+      "id": "study-ch13-q5",
+      "bank": "study",
+      "week": 13,
+      "slides": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "ANTLR 4"
+      ],
+      "question": "How does ANTLR 4 generate a lexer, parser, and `Visitor` from `Report.g4`, and why must keywords precede `NAME`?",
+      "answer": "ANTLR generates `ReportLexer`, `ReportParser`, and `ReportBaseVisitor<T>` via `antlr4-maven-plugin` from lowercase parser rules (`x?`, `x*`, `x+`) and UPPERCASE lexer rules. Longest match applies, and for equal-length matches the **first** rule wins—so keywords must appear before `NAME`."
+    },
+    {
+      "id": "study-ch13-q6",
+      "bank": "study",
+      "week": 13,
+      "slides": [
+        19,
+        20
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Semantic Model"
+      ],
+      "question": "Why isolate ANTLR behind a semantic model (`ReportSpec`) with compact-constructor validation?",
+      "answer": "Keeping `org.antlr.*` classes inside the parser/visitor (`SpecBuilder`) lets the interpreter and Java/Kotlin builders all share `ReportSpec` without coupling to parse trees. Putting domain invariants inside `ReportSpec`’s compact constructor ensures every front end enforces the same rules."
+    },
+    {
+      "id": "study-ch13-q7",
+      "bank": "study",
+      "week": 13,
+      "slides": [
+        21,
+        22
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Interpreter vs Codegen"
+      ],
+      "question": "When should a semantic model be executed by an interpreter (`ReportInterpreter`) vs a code generator (SQL)?",
+      "answer": "An **interpreter** runs the model immediately inside Java against `ReportEngine` (easy debugging, sorts results deterministically instead of relying on `HashMap` order). A **code generator** emits SQL or another target language so the database executes heavy filtering/aggregation on huge datasets."
+    },
+    {
+      "id": "study-ch13-q8",
+      "bank": "study",
+      "week": 13,
+      "slides": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "Errors, Golden Tests & Scope"
+      ],
+      "question": "How do custom `ErrorCollector`s, golden-file tests, and the \"when not to build a DSL\" criteria keep a DSL maintainable?",
+      "answer": "Replace ANTLR’s console listener with an `ErrorCollector` (`file:line:column+1: error: ...`) to catch lexical, syntax, and semantic errors in one pass, and verify tables/errors with golden `.expected` files. Never build an external DSL for rare changes, few authors, unstable domains, or when SQL/config suffices."
+    },
+    {
+      "id": "quiz-ch7-q1",
+      "bank": "quiz",
+      "week": 7,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 7 Quiz"
+      ],
+      "question": "A parent process started a child with ProcessBuilder. Which stream does the parent use to send a line to the child's System.in?",
+      "choices": [
+        "a. child.getInputStream()",
+        "b. child.getOutputStream()",
+        "c. child.getErrorStream()",
+        "d. System.in of the parent"
+      ],
+      "answer": "**Answer:** **b.** child.getOutputStream()\n\n**Explanation:** The parent writes into getOutputStream(), and those bytes arrive on the child's stdin (System.in)."
+    },
+    {
+      "id": "quiz-ch7-q2",
+      "bank": "quiz",
+      "week": 7,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 7 Quiz"
+      ],
+      "question": "A pipe child prints System.out.println(\"debug: start\") before its loop. The parent sends \"JOB PNH 2026-09\" and reads one line with readLine(). What does the parent get?",
+      "choices": [
+        "a. RESULT PNH 863571.74",
+        "b. null",
+        "c. debug: start",
+        "d. An IOException"
+      ],
+      "answer": "**Answer:** **c.** debug: start\n\n**Explanation:** stdout is the protocol channel: the debug line is the first line in the pipe, so the parent reads it as the reply; logs belong on System.err."
+    },
+    {
+      "id": "quiz-ch7-q3",
+      "bank": "quiz",
+      "week": 7,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 7 Quiz"
+      ],
+      "question": "Why does a worker write results/2026-09/PNH.json.tmp first and then rename it to PNH.json with ATOMIC_MOVE?",
+      "choices": [
+        "a. Renaming makes the file smaller",
+        "b. So the coordinator never reads a half-written PNH.json",
+        "c. Because Java cannot write .json files directly",
+        "d. To encrypt the file"
+      ],
+      "answer": "**Answer:** **b.** So the coordinator never reads a half-written PNH.json\n\n**Explanation:** The atomic rename happens in one step: before it no PNH.json exists, after it the complete file exists."
+    },
+    {
+      "id": "quiz-ch7-q4",
+      "bank": "quiz",
+      "week": 7,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 7 Quiz"
+      ],
+      "question": "A client does: PrintWriter out = new PrintWriter(socket.getOutputStream()); out.println(\"JOB PNH 2026-09\"); String reply = in.readLine(); The client hangs forever. What is the bug?",
+      "choices": [
+        "a. The PrintWriter has no auto-flush and flush() is never called, so the line stays in the buffer",
+        "b. readLine() cannot read from sockets",
+        "c. The port number is missing in println",
+        "d. TCP loses the first line of every connection"
+      ],
+      "answer": "**Answer:** **a.** The PrintWriter has no auto-flush and flush() is never called, so the line stays in the buffer\n\n**Explanation:** Without auto-flush (new PrintWriter(stream, true)) or flush(), the request never leaves the client, so the server never answers."
+    },
+    {
+      "id": "quiz-ch7-q5",
+      "bank": "quiz",
+      "week": 7,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 7 Quiz"
+      ],
+      "question": "One round trip between two JVMs takes about 50 µs. How long do the messages alone take if the coordinator sends one message per CSV row for 180,000 rows?",
+      "choices": [
+        "a. About 9 ms",
+        "b. About 0.9 s",
+        "c. About 9 s",
+        "d. About 90 s"
+      ],
+      "answer": "**Answer:** **c.** About 9 s\n\n**Explanation:** 180,000 × 50 µs = 9,000,000 µs = 9 s; one job per branch needs only 3 round trips."
+    },
+    {
+      "id": "quiz-ch7-q6",
+      "bank": "quiz",
+      "week": 7,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 7 Quiz"
+      ],
+      "question": "The sender writes \"JOB PNH 2026-09\\n\" and \"JOB REP 2026-09\\n\" on a TCP socket. What can the receiver's first in.read(buffer) return?",
+      "choices": [
+        "a. Always exactly the first message",
+        "b. Always both messages together",
+        "c. Only whole messages, never a part",
+        "d. Any piece, for example \"JOB PNH 20\": a stream has no message boundaries"
+      ],
+      "answer": "**Answer:** **d.** Any piece, for example \"JOB PNH 20\": a stream has no message boundaries\n\n**Explanation:** TCP delivers a stream of bytes; the protocol must mark the end of each message with a newline or a length prefix."
+    },
+    {
+      "id": "quiz-ch7-q7",
+      "bank": "quiz",
+      "week": 7,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 7 Quiz"
+      ],
+      "question": "Why does the gRPC SummaryReply carry revenue_cents as int64 instead of a floating-point revenue?",
+      "choices": [
+        "a. Protobuf has no decimal type, and whole cents keep money exact (863571.74 USD = 86357174 cents)",
+        "b. int64 is the only number type in Protobuf",
+        "c. Cents make the message human-readable",
+        "d. gRPC cannot send numbers larger than 1,000"
+      ],
+      "answer": "**Answer:** **a.** Protobuf has no decimal type, and whole cents keep money exact (863571.74 USD = 86357174 cents)\n\n**Explanation:** A double cannot hold every decimal amount exactly; integer cents can, and the receiver divides by 100 when it shows the value."
+    },
+    {
+      "id": "quiz-ch7-q8",
+      "bank": "quiz",
+      "week": 7,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 7 Quiz"
+      ],
+      "question": "When a report is ready, the dashboard, the PDF exporter and the audit log must ALL receive the ReportGenerated event. Which broker pattern fits?",
+      "choices": [
+        "a. One queue with the three programs as competing consumers",
+        "b. A topic (publish-subscribe): each subscriber gets its own copy",
+        "c. A pipe from the report service to each program",
+        "d. A shared folder that the first reader deletes"
+      ],
+      "answer": "**Answer:** **b.** A topic (publish-subscribe): each subscriber gets its own copy\n\n**Explanation:** On a queue each message goes to only one consumer; a topic copies every message to every subscriber."
+    },
+    {
+      "id": "quiz-ch7-q9",
+      "bank": "quiz",
+      "week": 7,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 7 Quiz"
+      ],
+      "question": "Three workers each need about 200 ms to answer. The coordinator first calls them one after the other (synchronous), then sends all three requests at once with Futures (asynchronous). About how long does each version take?",
+      "choices": [
+        "a. 200 ms and 600 ms",
+        "b. 600 ms and 200 ms",
+        "c. 600 ms and 600 ms",
+        "d. 200 ms and 67 ms"
+      ],
+      "answer": "**Answer:** **b.** 600 ms and 200 ms\n\n**Explanation:** Synchronous time is about the sum of the calls; asynchronous time is about the slowest single call."
+    },
+    {
+      "id": "quiz-ch7-q10",
+      "bank": "quiz",
+      "week": 7,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 7 Quiz"
+      ],
+      "question": "After a timeout the coordinator retries PNH, and both PNH replies arrive. Results: PNH 100.00, REP 50.00, PNH 100.00 again. What chain revenue does a naive \"add every reply\" merger compute, and what does the idempotent ResultMerger compute?",
+      "choices": [
+        "a. 150.00 and 250.00",
+        "b. 250.00 and 250.00",
+        "c. 250.00 and 150.00",
+        "d. 100.00 and 150.00"
+      ],
+      "answer": "**Answer:** **c.** 250.00 and 150.00\n\n**Explanation:** The naive sum counts PNH twice (250.00); keying results by branch ignores the identical duplicate (150.00)."
+    },
+    {
+      "id": "quiz-ch8-q1",
+      "bank": "quiz",
+      "week": 8,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 8 Quiz"
+      ],
+      "question": "Head office wants the 990 000 rows of a month processed in at most 60 seconds. What throughput is needed?",
+      "choices": [
+        "a. 1 650 rows/s",
+        "b. 16 500 rows/s",
+        "c. 59 400 000 rows/s",
+        "d. 165 000 rows/s"
+      ],
+      "answer": "**Answer:** **b.** 16 500 rows/s\n\n**Explanation:** Throughput = rows / time = 990 000 / 60 s = 16 500 rows per second."
+    },
+    {
+      "id": "quiz-ch8-q2",
+      "bank": "quiz",
+      "week": 8,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 8 Quiz"
+      ],
+      "question": "A row in `BTB-2026-09-03.csv` has quantity `-2`. What should the report system do?",
+      "choices": [
+        "a. Stop the whole run with an error",
+        "b. Skip the row silently and continue",
+        "c. Write the row with its line number and reason to the quarantine file, count it, and continue",
+        "d. Change the quantity to 2 and use the row"
+      ],
+      "answer": "**Answer:** **c.** Write the row with its line number and reason to the quarantine file, count it, and continue\n\n**Explanation:** A bad row must neither stop the run nor disappear: it is quarantined with a reason and counted in the report."
+    },
+    {
+      "id": "quiz-ch8-q3",
+      "bank": "quiz",
+      "week": 8,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 8 Quiz"
+      ],
+      "question": "Spot the bug: 90 file tasks run on a pool and every task calls `byCategory.merge(t.category(), t.revenue(), BigDecimal::add)` on one shared `HashMap`. What happens?",
+      "choices": [
+        "a. Nothing, merge is always thread-safe",
+        "b. Some updates can be lost, so the totals can be too small and change from run to run",
+        "c. The program does not compile",
+        "d. The pool runs the tasks one after the other, so it is safe"
+      ],
+      "answer": "**Answer:** **b.** Some updates can be lost, so the totals can be too small and change from run to run\n\n**Explanation:** HashMap is not thread-safe: two tasks can read the same old total and one addition is lost (the lost update)."
+    },
+    {
+      "id": "quiz-ch8-q4",
+      "bank": "quiz",
+      "week": 8,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 8 Quiz"
+      ],
+      "question": "In the engine loop, `futures.get(i).get()` throws an `ExecutionException` for `REP-2026-09-14.csv`, and the catch block is inside the loop. What is the result?",
+      "choices": [
+        "a. The whole run fails and no report is written",
+        "b. The file is listed as failed, the other 89 files are still counted, and the run is PARTIAL",
+        "c. The REP branch disappears from the report",
+        "d. The exception is ignored and the run is COMPLETED"
+      ],
+      "answer": "**Answer:** **b.** The file is listed as failed, the other 89 files are still counted, and the run is PARTIAL\n\n**Explanation:** The try/catch per future isolates the broken file; the report keeps all branches and lists the failed file."
+    },
+    {
+      "id": "quiz-ch8-q5",
+      "bank": "quiz",
+      "week": 8,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 8 Quiz"
+      ],
+      "question": "The sequential engine needs 546 ms and the pool with 4 threads needs 221 ms on the same month. What is the speed-up?",
+      "choices": [
+        "a. 0.40",
+        "b. 2.5",
+        "c. 4.0",
+        "d. 325"
+      ],
+      "answer": "**Answer:** **b.** 2.5\n\n**Explanation:** Speed-up = baseline time / new time = 546 / 221 ≈ 2.5."
+    },
+    {
+      "id": "quiz-ch8-q6",
+      "bank": "quiz",
+      "week": 8,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 8 Quiz"
+      ],
+      "question": "Amdahl's law: 20 % of a run cannot run in parallel. What is the largest speed-up that any number of threads can give?",
+      "choices": [
+        "a. 5",
+        "b. 20",
+        "c. 80",
+        "d. Unlimited"
+      ],
+      "answer": "**Answer:** **a.** 5\n\n**Explanation:** With unlimited threads the speed-up is at most 1 / s = 1 / 0.20 = 5."
+    },
+    {
+      "id": "quiz-ch8-q7",
+      "bank": "quiz",
+      "week": 8,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 8 Quiz"
+      ],
+      "question": "Why is the run key built from the month and a SHA-256 of the input files, and not from the start time?",
+      "choices": [
+        "a. SHA-256 is faster than reading the clock",
+        "b. The same files always give the same key, so a re-run can be skipped, and any changed file gives a new key",
+        "c. The start time cannot be stored in a file",
+        "d. A run key must be 64 characters long"
+      ],
+      "answer": "**Answer:** **b.** The same files always give the same key, so a re-run can be skipped, and any changed file gives a new key\n\n**Explanation:** A key that depends only on the inputs makes re-runs idempotent: same inputs, same key, no double counting."
+    },
+    {
+      "id": "quiz-ch8-q8",
+      "bank": "quiz",
+      "week": 8,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 8 Quiz"
+      ],
+      "question": "Why does the CSV renderer write `1234.50` and not `1,234.50`?",
+      "choices": [
+        "a. Excel cannot show thousands separators",
+        "b. The comma separates the columns, so the number would be split into two cells",
+        "c. BigDecimal cannot print commas",
+        "d. It makes the file smaller"
+      ],
+      "answer": "**Answer:** **b.** The comma separates the columns, so the number would be split into two cells\n\n**Explanation:** In a comma-separated file a comma inside a number starts a new column; write plain numbers and let Excel format them."
+    },
+    {
+      "id": "quiz-ch8-q9",
+      "bank": "quiz",
+      "week": 8,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 8 Quiz"
+      ],
+      "question": "To show the Lab-08 report in the Lab-03 MVVM dashboard, what has to change?",
+      "choices": [
+        "a. The View and the ViewModel must be rewritten",
+        "b. Only the SummarySource given to the ViewModel (one line in the app)",
+        "c. The ViewModel must read the CSV files itself",
+        "d. The dashboard must call the engine on the JavaFX thread"
+      ],
+      "answer": "**Answer:** **b.** Only the SummarySource given to the ViewModel (one line in the app)\n\n**Explanation:** The ViewModel depends only on the SummarySource interface, so a new model behind it needs no change in View or ViewModel."
+    },
+    {
+      "id": "quiz-ch8-q10",
+      "bank": "quiz",
+      "week": 8,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 8 Quiz"
+      ],
+      "question": "A worker process prints its result as one JSON line on stdout. Why must its log messages go to stderr?",
+      "choices": [
+        "a. stderr is faster than stdout",
+        "b. The coordinator reads stdout as the result, so a log line there would be read instead of the JSON",
+        "c. stdout is closed after the first line",
+        "d. Java cannot print to stdout from a worker"
+      ],
+      "answer": "**Answer:** **b.** The coordinator reads stdout as the result, so a log line there would be read instead of the JSON\n\n**Explanation:** stdout is the data channel between the processes; any extra line on it breaks the message."
+    },
+    {
+      "id": "quiz-ch9-q1",
+      "bank": "quiz",
+      "week": 9,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 9 Quiz"
+      ],
+      "question": "GET /api/reports/2026-09/summary needs both report-service and ingestion-service. Each service is up 99 % of the time. About how often does the whole request work?",
+      "choices": [
+        "a. 99 %",
+        "b. 98 %",
+        "c. 99.5 %",
+        "d. 100 %"
+      ],
+      "answer": "**Answer:** **b.** 98 %\n\n**Explanation:** Both must be up at the same time, so the availabilities multiply: 0.99 × 0.99 = 0.9801, about 98 %."
+    },
+    {
+      "id": "quiz-ch9-q2",
+      "bank": "quiz",
+      "week": 9,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 9 Quiz"
+      ],
+      "question": "A client asks for GET /api/reports/2026-09/branches/KEP, but Angkor Mart has no branch KEP. Which status code should report-service answer?",
+      "choices": [
+        "a. 200 OK with {\"error\":\"not found\"} in the body",
+        "b. 404 Not Found",
+        "c. 500 Internal Server Error",
+        "d. 201 Created"
+      ],
+      "answer": "**Answer:** **b.** 404 Not Found\n\n**Explanation:** 404 means \"no such resource\"; programs read the status code first, so the error must not hide inside a 200 answer."
+    },
+    {
+      "id": "quiz-ch9-q3",
+      "bank": "quiz",
+      "week": 9,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 9 Quiz"
+      ],
+      "question": "Which annotation makes a Spring class answer HTTP requests and send the returned objects as JSON?",
+      "choices": [
+        "a. @SpringBootApplication",
+        "b. @Service",
+        "c. @RestController",
+        "d. @Value"
+      ],
+      "answer": "**Answer:** **c.** @RestController\n\n**Explanation:** @RestController marks a class whose methods handle HTTP requests; their return values are written as JSON by Jackson."
+    },
+    {
+      "id": "quiz-ch9-q4",
+      "bank": "quiz",
+      "week": 9,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 9 Quiz"
+      ],
+      "question": "The method annotated with @GetMapping(\"/api/health\") returns new Health(\"UP\", \"report-service\"), where record Health(String status, String service). What body does curl show?",
+      "choices": [
+        "a. Health[status=UP, service=report-service]",
+        "b. {\"status\":\"UP\",\"service\":\"report-service\"}",
+        "c. UP report-service",
+        "d. {\"Health\":{\"UP\":\"report-service\"}}"
+      ],
+      "answer": "**Answer:** **b.** {\"status\":\"UP\",\"service\":\"report-service\"}\n\n**Explanation:** Jackson writes each record component as a JSON field with the same name; toString() is not used."
+    },
+    {
+      "id": "quiz-ch9-q5",
+      "bank": "quiz",
+      "week": 9,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 9 Quiz"
+      ],
+      "question": "application.properties contains server.port=8083. You start the jar with java -jar report-service.jar --server.port=9083. On which port does the service listen?",
+      "choices": [
+        "a. 8083",
+        "b. 9083",
+        "c. 8080",
+        "d. It fails because the two values differ"
+      ],
+      "answer": "**Answer:** **b.** 9083\n\n**Explanation:** A command-line argument overrides the value in application.properties; that is how one jar runs in many places."
+    },
+    {
+      "id": "quiz-ch9-q6",
+      "bank": "quiz",
+      "week": 9,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 9 Quiz"
+      ],
+      "question": "report-service needs to know whether all files of 2026-09 have arrived. ingestion-service keeps this in its table ingested_file. What is the right way to get it?",
+      "choices": [
+        "a. Open a JDBC connection to the ingestion database and SELECT from ingested_file",
+        "b. Call GET /api/ingestion/2026-09 on ingestion-service",
+        "c. Copy the ingestion database into report-service every night",
+        "d. Put both services on one shared schema"
+      ],
+      "answer": "**Answer:** **b.** Call GET /api/ingestion/2026-09 on ingestion-service\n\n**Explanation:** With database per service, data leaves a service only through its API (or its events); the owner may change its tables at any time."
+    },
+    {
+      "id": "quiz-ch9-q7",
+      "bank": "quiz",
+      "week": 9,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 9 Quiz"
+      ],
+      "question": "The client has a read timeout of 2 s and tries 3 times with pauses of 200 ms and then 400 ms. ingestion-service never answers. About how long until the fallback answer?",
+      "choices": [
+        "a. 2 s",
+        "b. 6 s",
+        "c. 6.6 s",
+        "d. 0.6 s"
+      ],
+      "answer": "**Answer:** **c.** 6.6 s\n\n**Explanation:** Three attempts of 2 s plus the two pauses: 2 + 0.2 + 2 + 0.4 + 2 = 6.6 s (the lab services measured 6.63 s)."
+    },
+    {
+      "id": "quiz-ch9-q8",
+      "bank": "quiz",
+      "week": 9,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 9 Quiz"
+      ],
+      "question": "A listener adds the revenue of each SalesImported event to a total. The broker delivers at least once, and the same event arrives twice. What is the bug, and the fix?",
+      "choices": [
+        "a. No bug: brokers never send an event twice",
+        "b. The revenue is counted twice; remember handled event ids and ignore a duplicate (idempotent listener)",
+        "c. The listener must stop the broker after each event",
+        "d. The total must be a double instead of BigDecimal"
+      ],
+      "answer": "**Answer:** **b.** The revenue is counted twice; remember handled event ids and ignore a duplicate (idempotent listener)\n\n**Explanation:** At-least-once delivery means duplicates happen; an idempotent listener gives the same result for one or two deliveries."
+    },
+    {
+      "id": "quiz-ch9-q9",
+      "bank": "quiz",
+      "week": 9,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 9 Quiz"
+      ],
+      "question": "A saga runs: 1 lock month, 2 save draft report, 3 check row counts. Step 3 fails. What does the orchestrator do?",
+      "choices": [
+        "a. Undo step 1, then undo step 2",
+        "b. Undo step 2 (delete the draft), then undo step 1 (unlock the month)",
+        "c. Nothing: the database rolls everything back",
+        "d. Retry step 1"
+      ],
+      "answer": "**Answer:** **b.** Undo step 2 (delete the draft), then undo step 1 (unlock the month)\n\n**Explanation:** Finished steps are undone by compensating actions in reverse order; there is no single database transaction to roll back."
+    },
+    {
+      "id": "quiz-ch9-q10",
+      "bank": "quiz",
+      "week": 9,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 9 Quiz"
+      ],
+      "question": "The circuit breaker in front of ingestion-service is OPEN. What happens to the next call?",
+      "choices": [
+        "a. It is sent to ingestion-service as usual",
+        "b. It waits until ingestion-service is back",
+        "c. It returns the fallback at once without calling ingestion-service (fail fast)",
+        "d. It restarts ingestion-service"
+      ],
+      "answer": "**Answer:** **c.** It returns the fallback at once without calling ingestion-service (fail fast)\n\n**Explanation:** OPEN means \"do not call\": the breaker answers immediately; after a wait it lets one trial call through (HALF_OPEN)."
+    },
+    {
+      "id": "quiz-ch10-q1",
+      "bank": "quiz",
+      "week": 10,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 10 Quiz"
+      ],
+      "question": "Angkor Mart starts three identical copies of report-service behind nginx. Which kind of scaling is this?",
+      "choices": [
+        "a. Vertical scaling (a bigger machine)",
+        "b. Horizontal scaling (more copies)",
+        "c. Functional partitioning (split by job)",
+        "d. Data partitioning (split by branch)"
+      ],
+      "answer": "**Answer:** **b.** Horizontal scaling (more copies)\n\n**Explanation:** Identical copies behind a load balancer is horizontal scaling; vertical scaling would mean one bigger machine."
+    },
+    {
+      "id": "quiz-ch10-q2",
+      "bank": "quiz",
+      "week": 10,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 10 Quiz"
+      ],
+      "question": "Two copies of the `VisitController` (a field `AtomicInteger visits`) have just started behind a round-robin load balancer. A client calls `/api/visits` four times. What does it see?",
+      "choices": [
+        "a. visit number 1, 2, 3, 4",
+        "b. visit number 4, four times",
+        "c. visit number 1, 1, 2, 2",
+        "d. An error, because an AtomicInteger cannot be used by two copies"
+      ],
+      "answer": "**Answer:** **c.** visit number 1, 1, 2, 2\n\n**Explanation:** Each copy counts in its own memory and the balancer alternates, so each copy answers 1 and then 2."
+    },
+    {
+      "id": "quiz-ch10-q3",
+      "bank": "quiz",
+      "week": 10,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 10 Quiz"
+      ],
+      "question": "A cache hit takes 2 ms and a miss takes 300 ms. 90 % of the requests are hits. What is the average time per request?",
+      "choices": [
+        "a. 31.8 ms",
+        "b. 2 ms",
+        "c. 151 ms",
+        "d. 270 ms"
+      ],
+      "answer": "**Answer:** **a.** 31.8 ms\n\n**Explanation:** 0.9 × 2 + 0.1 × 300 = 1.8 + 30 = 31.8 ms."
+    },
+    {
+      "id": "quiz-ch10-q4",
+      "bank": "quiz",
+      "week": 10,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 10 Quiz"
+      ],
+      "question": "`monthlyReport(YearMonth month)` has `@Cacheable(\"reports\")`, and nothing expires during the test. It is called for 2026-09, 2026-09, 2026-08, 2026-09. How many times does the report engine run?",
+      "choices": [
+        "a. 1",
+        "b. 2",
+        "c. 3",
+        "d. 4"
+      ],
+      "answer": "**Answer:** **b.** 2\n\n**Explanation:** The month is the key: 2026-09 is computed once and then found in the cache, and 2026-08 is one more miss, so the engine runs twice."
+    },
+    {
+      "id": "quiz-ch10-q5",
+      "bank": "quiz",
+      "week": 10,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 10 Quiz"
+      ],
+      "question": "30 report jobs arrive in the same second. They go into a queue, and one worker finishes 10 jobs per second. What happens?",
+      "choices": [
+        "a. The worker runs 30 jobs per second for one second",
+        "b. 20 jobs are lost because the worker is too slow",
+        "c. The user must wait 3 seconds before the producer can answer",
+        "d. The jobs wait in the queue, and all are done after about 3 seconds"
+      ],
+      "answer": "**Answer:** **d.** The jobs wait in the queue, and all are done after about 3 seconds\n\n**Explanation:** Queue-based load levelling stores the burst; the worker takes 10 per second, so the queue is empty after about 3 s and nothing is lost."
+    },
+    {
+      "id": "quiz-ch10-q6",
+      "bank": "quiz",
+      "week": 10,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 10 Quiz"
+      ],
+      "question": "report-service inserts a row on the primary database and, a moment later, counts the rows on a read replica. The new row is not counted. What is the most likely reason?",
+      "choices": [
+        "a. Replication lag: the change has not reached the replica yet",
+        "b. The INSERT failed without an error",
+        "c. Replicas only receive deletes",
+        "d. JdbcClient caches every query result"
+      ],
+      "answer": "**Answer:** **a.** Replication lag: the change has not reached the replica yet\n\n**Explanation:** A replica receives the changes of the primary a little later, so a read right after a write can miss it."
+    },
+    {
+      "id": "quiz-ch10-q7",
+      "bank": "quiz",
+      "week": 10,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 10 Quiz"
+      ],
+      "question": "Which sentence about Docker is correct?",
+      "choices": [
+        "a. An image is a running process and a container is its recipe",
+        "b. An image and a container are the same thing",
+        "c. An image is a read-only package; a container is a running copy of an image, and one image can start many containers",
+        "d. A container holds several images that run one after another"
+      ],
+      "answer": "**Answer:** **c.** An image is a read-only package; a container is a running copy of an image, and one image can start many containers\n\n**Explanation:** docker build makes the image from the Dockerfile; every docker run starts one more container from that image."
+    },
+    {
+      "id": "quiz-ch10-q8",
+      "bank": "quiz",
+      "week": 10,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 10 Quiz"
+      ],
+      "question": "In Kubernetes, the readiness probe of one report-service pod fails, but its liveness probe still passes. What does Kubernetes do?",
+      "choices": [
+        "a. It restarts the container at once",
+        "b. It deletes the Deployment",
+        "c. It adds a new node to the cluster",
+        "d. It sends no requests to that pod until readiness passes again"
+      ],
+      "answer": "**Answer:** **d.** It sends no requests to that pod until readiness passes again\n\n**Explanation:** A failing readiness probe only takes the pod out of the Service; a failing liveness probe makes Kubernetes restart the container."
+    },
+    {
+      "id": "quiz-ch10-q9",
+      "bank": "quiz",
+      "week": 10,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 10 Quiz"
+      ],
+      "question": "An HPA has a CPU target of 60 %. Two report-service pods run at 90 % CPU on average, and maxReplicas is 5. How many pods does the HPA ask for?",
+      "choices": [
+        "a. 2",
+        "b. 3",
+        "c. 4",
+        "d. 5"
+      ],
+      "answer": "**Answer:** **b.** 3\n\n**Explanation:** desired = ceil(2 × 90 ÷ 60) = ceil(3.0) = 3 pods."
+    },
+    {
+      "id": "quiz-ch10-q10",
+      "bank": "quiz",
+      "week": 10,
+      "slides": [
+        28
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 10 Quiz"
+      ],
+      "question": "A load test of one copy without cache gives: 20 users: 21.5 req/s, p95 1.2 s; 50 users: 22.0 req/s, p95 2.9 s. What is the best conclusion?",
+      "choices": [
+        "a. The copy is saturated: more users only wait longer, so throughput stays flat while latency grows",
+        "b. The load generator is broken",
+        "c. The service gets faster when more users come",
+        "d. Add more users until the throughput grows again"
+      ],
+      "answer": "**Answer:** **a.** The copy is saturated: more users only wait longer, so throughput stays flat while latency grows\n\n**Explanation:** Flat throughput with growing latency is the sign of saturation: the knee was already reached near 20 users."
+    },
+    {
+      "id": "quiz-ch11-q1",
+      "bank": "quiz",
+      "week": 11,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 11 Quiz"
+      ],
+      "question": "In the revenue-demo project you type \"mvn package\". Which phases run, in this order?",
+      "choices": [
+        "a. package only",
+        "b. validate, compile, test, package",
+        "c. compile, package, install",
+        "d. clean, compile, package"
+      ],
+      "answer": "**Answer:** **b.** validate, compile, test, package\n\n**Explanation:** Asking for a phase runs every earlier phase of the default lifecycle; clean is a separate lifecycle and install comes after package."
+    },
+    {
+      "id": "quiz-ch11-q2",
+      "bank": "quiz",
+      "week": 11,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 11 Quiz"
+      ],
+      "question": "Which scope should junit-jupiter have in a module POM?",
+      "choices": [
+        "a. compile",
+        "b. runtime",
+        "c. test",
+        "d. provided"
+      ],
+      "answer": "**Answer:** **c.** test\n\n**Explanation:** The test scope puts JUnit only on the test class path, so main code cannot use it and it is not shipped in the jar."
+    },
+    {
+      "id": "quiz-ch11-q3",
+      "bank": "quiz",
+      "week": 11,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 11 Quiz"
+      ],
+      "question": "A POM declares commons-csv 1.14.1 first (it needs commons-io 2.20.0) and commons-net 3.13.0 second (it needs commons-io 2.21.0). There is no dependencyManagement. Which commons-io does Maven use?",
+      "choices": [
+        "a. 2.21.0, because Maven picks the newest version",
+        "b. 2.20.0, because both are at depth 2 and commons-csv is declared first",
+        "c. Both versions, one for each library",
+        "d. None: the build stops with a conflict error"
+      ],
+      "answer": "**Answer:** **b.** 2.20.0, because both are at depth 2 and commons-csv is declared first\n\n**Explanation:** Maven keeps the nearest definition, and at equal depth the one declared first; it does not compare version numbers."
+    },
+    {
+      "id": "quiz-ch11-q4",
+      "bank": "quiz",
+      "week": 11,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 11 Quiz"
+      ],
+      "question": "The parent POM imports junit-bom 6.1.3 first and spring-boot-dependencies 4.1.2 second. Spring Boot 4.1.2 manages junit-jupiter 6.0.3. Which junit-jupiter version do the modules get?",
+      "choices": [
+        "a. 6.1.3",
+        "b. 6.0.3",
+        "c. Always the higher of the two",
+        "d. Maven stops with a conflict error"
+      ],
+      "answer": "**Answer:** **a.** 6.1.3\n\n**Explanation:** When two imported BOMs manage the same library, the first import wins."
+    },
+    {
+      "id": "quiz-ch11-q5",
+      "bank": "quiz",
+      "week": 11,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 11 Quiz"
+      ],
+      "question": "Why does a CI server build every change on a fresh machine instead of on a developer laptop?",
+      "choices": [
+        "a. Because a fresh machine is always faster",
+        "b. So that nothing from one laptop (old jars in ~/.m2, uncommitted files, another JDK) can hide a problem: a green build works for everybody",
+        "c. Because laptops cannot run Maven in batch mode",
+        "d. Because GitHub must keep a copy of every jar"
+      ],
+      "answer": "**Answer:** **b.** So that nothing from one laptop (old jars in ~/.m2, uncommitted files, another JDK) can hide a problem: a green build works for everybody\n\n**Explanation:** A clean runner has only what is in the repository, so it finds the \"works on my laptop\" problems before the merge."
+    },
+    {
+      "id": "quiz-ch11-q6",
+      "bank": "quiz",
+      "week": 11,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 11 Quiz"
+      ],
+      "question": "In the root folder of sales-report you run \"mvn verify -pl report-service -am\". Which projects are built?",
+      "choices": [
+        "a. Only report-service",
+        "b. The parent, model, engine and report-service",
+        "c. All five, including ingestion-service",
+        "d. report-service and ingestion-service"
+      ],
+      "answer": "**Answer:** **b.** The parent, model, engine and report-service\n\n**Explanation:** -am (\"also make\") adds every module that report-service needs, and the reactor builds them in dependency order."
+    },
+    {
+      "id": "quiz-ch11-q7",
+      "bank": "quiz",
+      "week": 11,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 11 Quiz"
+      ],
+      "question": "You run \"./gradlew build\" twice without changing any file. The second time every task says UP-TO-DATE. What does that mean?",
+      "choices": [
+        "a. The tasks failed without an error message",
+        "b. The inputs and outputs of each task did not change since the last run, so Gradle skipped the task",
+        "c. Gradle downloaded newer library versions",
+        "d. The tests ran again, but faster"
+      ],
+      "answer": "**Answer:** **b.** The inputs and outputs of each task did not change since the last run, so Gradle skipped the task\n\n**Explanation:** Gradle compares the inputs and outputs of each task with the last run and skips the work when nothing changed."
+    },
+    {
+      "id": "quiz-ch11-q8",
+      "bank": "quiz",
+      "week": 11,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 11 Quiz"
+      ],
+      "question": "Two clean builds of the same commit give different SHA-256 values for model.jar, and \"unzip -l\" shows the build time on every entry. What fixes it?",
+      "choices": [
+        "a. Run mvn install instead of mvn verify",
+        "b. Set project.build.outputTimestamp in the parent POM",
+        "c. Delete ~/.m2 before each build",
+        "d. Use a newer JDK"
+      ],
+      "answer": "**Answer:** **b.** Set project.build.outputTimestamp in the parent POM\n\n**Explanation:** A jar stores a date for every entry, and this property replaces \"now\" with one fixed time."
+    },
+    {
+      "id": "quiz-ch11-q9",
+      "bank": "quiz",
+      "week": 11,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 11 Quiz"
+      ],
+      "question": "Which statement about versions is true?",
+      "choices": [
+        "a. A release such as 0.11.0 may be uploaded again when you find a bug",
+        "b. 0.11.0-SNAPSHOT may point to a newer file tomorrow, while 0.11.0 never changes",
+        "c. mvn install uploads the jar to GitHub Packages",
+        "d. Depending on a SNAPSHOT makes a release reproducible"
+      ],
+      "answer": "**Answer:** **b.** 0.11.0-SNAPSHOT may point to a newer file tomorrow, while 0.11.0 never changes\n\n**Explanation:** Snapshots are work in progress and change with every deploy; a release is uploaded once and never replaced."
+    },
+    {
+      "id": "quiz-ch11-q10",
+      "bank": "quiz",
+      "week": 11,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 11 Quiz"
+      ],
+      "question": "A new CVE is published for tomcat-embed-core 11.0.27. What tells you fastest which of your services ship this version?",
+      "choices": [
+        "a. The Git log",
+        "b. The CycloneDX SBOM (bom.json) of each service",
+        "c. The Dockerfile",
+        "d. The GitHub Actions workflow file"
+      ],
+      "answer": "**Answer:** **b.** The CycloneDX SBOM (bom.json) of each service\n\n**Explanation:** An SBOM lists every component inside an artifact with its exact version, so you or a scanner can search it."
+    },
+    {
+      "id": "quiz-ch12-q1",
+      "bank": "quiz",
+      "week": 12,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 12 Quiz"
+      ],
+      "question": "Spot the bug in this Kotlin code: `val days = 29` and on the next line `days = 30`. What happens?",
+      "choices": [
+        "a. It compiles and `days` becomes 30",
+        "b. The compiler stops: `'val' cannot be reassigned.`",
+        "c. It throws an exception at run time",
+        "d. `days` stays 29 without any message"
+      ],
+      "answer": "**Answer:** **b.** The compiler stops: `'val' cannot be reassigned.`\n\n**Explanation:** A val is like a final variable in Java, so the compiler refuses a second assignment; use var for values that change."
+    },
+    {
+      "id": "quiz-ch12-q2",
+      "bank": "quiz",
+      "week": 12,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 12 Quiz"
+      ],
+      "question": "A Kotlin class is declared as `class ReportFormatter(val currency: String)`. How does Java code read the currency?",
+      "choices": [
+        "a. `formatter.currency`",
+        "b. `formatter.currency()`",
+        "c. `formatter.getCurrency()`",
+        "d. Java cannot read Kotlin properties"
+      ],
+      "answer": "**Answer:** **c.** `formatter.getCurrency()`\n\n**Explanation:** A Kotlin val property is compiled to a private field plus a getter, so Java sees getCurrency()."
+    },
+    {
+      "id": "quiz-ch12-q3",
+      "bank": "quiz",
+      "week": 12,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 12 Quiz"
+      ],
+      "question": "A Java program that uses a Kotlin class fails at start with `NoClassDefFoundError: kotlin/jvm/internal/Intrinsics`. What is the most likely cause?",
+      "choices": [
+        "a. The Kotlin code has a syntax error",
+        "b. The `kotlin-stdlib` jar is missing from the run-time classpath",
+        "c. Java cannot call Kotlin classes",
+        "d. The JDK version is too new"
+      ],
+      "answer": "**Answer:** **b.** The `kotlin-stdlib` jar is missing from the run-time classpath\n\n**Explanation:** Kotlin bytecode uses helper classes from kotlin-stdlib, which must ship with the program like any other dependency."
+    },
+    {
+      "id": "quiz-ch12-q4",
+      "bank": "quiz",
+      "week": 12,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 12 Quiz"
+      ],
+      "question": "Predict the result: Java starts `python forecast.py`, writes the request JSON to stdin but never closes stdin, then calls `process.waitFor(10, TimeUnit.SECONDS)`.",
+      "choices": [
+        "a. Python answers at once and the call returns `true`",
+        "b. Python keeps waiting for more input, so `waitFor` returns `false` after 10 seconds",
+        "c. Java throws `FileNotFoundException`",
+        "d. Python exits with code 2 immediately"
+      ],
+      "answer": "**Answer:** **b.** Python keeps waiting for more input, so `waitFor` returns `false` after 10 seconds\n\n**Explanation:** json.load reads until the end of input, which only comes when Java closes stdin, so the script never finishes and the timeout fires."
+    },
+    {
+      "id": "quiz-ch12-q5",
+      "bank": "quiz",
+      "week": 12,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 12 Quiz"
+      ],
+      "question": "One forecast costs about 85 ms as a child process and about 2.4 ms with the HTTP service already running. The report needs 3 forecasts (one per branch). About how long do they take in total?",
+      "choices": [
+        "a. Child process about 85 ms, HTTP about 2.4 ms",
+        "b. Child process about 255 ms, HTTP about 7 ms",
+        "c. Child process about 28 ms, HTTP about 0.8 ms",
+        "d. Both about 1 second"
+      ],
+      "answer": "**Answer:** **b.** Child process about 255 ms, HTTP about 7 ms\n\n**Explanation:** Each call pays its own cost: 3 × 85 ms ≈ 255 ms and 3 × 2.4 ms ≈ 7 ms."
+    },
+    {
+      "id": "quiz-ch12-q6",
+      "bank": "quiz",
+      "week": 12,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 12 Quiz"
+      ],
+      "question": "Daily revenue such as 4210.50 USD must travel from Java to Python and back **exactly**. Which encoding is safest?",
+      "choices": [
+        "a. A JSON number, read as a Python `float`",
+        "b. A Java `double` in a binary file",
+        "c. A string `\"4210.50\"` or whole cents `421050`",
+        "d. The `toString()` of a Java `Object`"
+      ],
+      "answer": "**Answer:** **c.** A string `\"4210.50\"` or whole cents `421050`\n\n**Explanation:** Binary floating point cannot store most decimal amounts exactly (0.1 + 0.2 is 0.30000000000000004); strings and integer cents are exact in every language."
+    },
+    {
+      "id": "quiz-ch12-q7",
+      "bank": "quiz",
+      "week": 12,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 12 Quiz"
+      ],
+      "question": "Which descriptor matches the C function `double stats_mean(const double *values, size_t n)` on a 64-bit OS?",
+      "choices": [
+        "a. `FunctionDescriptor.of(JAVA_DOUBLE, ADDRESS, JAVA_LONG)`",
+        "b. `FunctionDescriptor.of(JAVA_DOUBLE, JAVA_DOUBLE, JAVA_INT)`",
+        "c. `FunctionDescriptor.ofVoid(ADDRESS, JAVA_LONG)`",
+        "d. `FunctionDescriptor.of(ADDRESS, JAVA_DOUBLE, JAVA_LONG)`"
+      ],
+      "answer": "**Answer:** **a.** `FunctionDescriptor.of(JAVA_DOUBLE, ADDRESS, JAVA_LONG)`\n\n**Explanation:** The first layout is the return type (double), then a pointer (ADDRESS) and a 64-bit size_t (JAVA_LONG)."
+    },
+    {
+      "id": "quiz-ch12-q8",
+      "bank": "quiz",
+      "week": 12,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 12 Quiz"
+      ],
+      "question": "On Linux, what does `System.mapLibraryName(\"stats\")` return?",
+      "choices": [
+        "a. `stats.dll`",
+        "b. `libstats.so`",
+        "c. `libstats.dylib`",
+        "d. `stats.jar`"
+      ],
+      "answer": "**Answer:** **b.** `libstats.so`\n\n**Explanation:** It adds the prefix and extension of the current OS: stats.dll on Windows, libstats.so on Linux, libstats.dylib on macOS."
+    },
+    {
+      "id": "quiz-ch12-q9",
+      "bank": "quiz",
+      "week": 12,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 12 Quiz"
+      ],
+      "question": "Why should new code use the FFM API instead of JNI to call an existing C library?",
+      "choices": [
+        "a. FFM needs no C glue code: the Java code calls the unchanged library",
+        "b. JNI cannot call C functions",
+        "c. FFM code can never crash the JVM",
+        "d. JNI only works on Windows"
+      ],
+      "answer": "**Answer:** **a.** FFM needs no C glue code: the Java code calls the unchanged library\n\n**Explanation:** JNI needs a native method plus hand-written C glue compiled for every OS; FFM describes the C function in Java and calls it directly."
+    },
+    {
+      "id": "quiz-ch12-q10",
+      "bank": "quiz",
+      "week": 12,
+      "slides": [
+        27
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 12 Quiz"
+      ],
+      "question": "The forecasting code sometimes crashes badly. Which approach keeps the report engine running when that happens?",
+      "choices": [
+        "a. A C version of the forecast called through FFM",
+        "b. GraalPy inside the same JVM",
+        "c. A Python child process or a Python HTTP service",
+        "d. A Kotlin version in the same Maven build"
+      ],
+      "answer": "**Answer:** **c.** A Python child process or a Python HTTP service\n\n**Explanation:** A separate process has its own memory, so its crash only gives Java an exit code or an HTTP error; code in the same process can take the JVM down."
+    },
+    {
+      "id": "quiz-ch13-q1",
+      "bank": "quiz",
+      "week": 13,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 13 Quiz"
+      ],
+      "question": "Which of these is a domain specific language?",
+      "choices": [
+        "a. Java",
+        "b. SQL",
+        "c. Python",
+        "d. C"
+      ],
+      "answer": "**Answer:** **b.** SQL\n\n**Explanation:** SQL is made for one domain, querying data, and has no general loops or classes; the other three are general-purpose languages."
+    },
+    {
+      "id": "quiz-ch13-q2",
+      "bank": "quiz",
+      "week": 13,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 13 Quiz"
+      ],
+      "question": "The Java code `report(\"Top\").month(2026, 9).top(3).build()` is an example of…",
+      "choices": [
+        "a. an external DSL, because it has its own grammar file",
+        "b. an internal DSL: normal Java code in a fluent style",
+        "c. a tokenizer",
+        "d. generated ANTLR code"
+      ],
+      "answer": "**Answer:** **b.** an internal DSL: normal Java code in a fluent style\n\n**Explanation:** It is ordinary Java checked by javac; each method returns the builder so the calls read like a sentence."
+    },
+    {
+      "id": "quiz-ch13-q3",
+      "bank": "quiz",
+      "week": 13,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 13 Quiz"
+      ],
+      "question": "How many tokens, not counting EOF, does the tokenizer produce for `branches PNH, BTB`?",
+      "choices": [
+        "a. 3",
+        "b. 4",
+        "c. 5",
+        "d. 17"
+      ],
+      "answer": "**Answer:** **b.** 4\n\n**Explanation:** KEYWORD branches, NAME PNH, COMMA and NAME BTB; the spaces are skipped."
+    },
+    {
+      "id": "quiz-ch13-q4",
+      "bank": "quiz",
+      "week": 13,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 13 Quiz"
+      ],
+      "question": "With the rule `report = \"report\" STRING \"month\" MONTH [ \"branches\" NAME { \",\" NAME } ] \"show\" metric \"by\" dimension [ \"top\" NUMBER ]`, which input is valid?",
+      "choices": [
+        "a. `report \"A\" month 2026-09 show revenue by branch`",
+        "b. `report \"A\" show revenue by branch month 2026-09`",
+        "c. `report \"A\" month 2026-09 branches show revenue by branch`",
+        "d. `report month 2026-09 show revenue by branch`"
+      ],
+      "answer": "**Answer:** **a.** `report \"A\" month 2026-09 show revenue by branch`\n\n**Explanation:** The branches and top clauses are optional, so the first input matches; the others have the wrong order, a branches clause without a NAME, or no STRING."
+    },
+    {
+      "id": "quiz-ch13-q5",
+      "bank": "quiz",
+      "week": 13,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 13 Quiz"
+      ],
+      "question": "What is wrong with this tokenizer loop?\n```java\nwhile (pos < text.length() && Character.isDigit(text.charAt(pos))) {\n  count++;\n}\n```",
+      "choices": [
+        "a. Nothing, it reads a number",
+        "b. It never moves `pos` forward, so for a digit it never ends",
+        "c. It should use `isLetter`",
+        "d. It reads one character too many"
+      ],
+      "answer": "**Answer:** **b.** It never moves `pos` forward, so for a digit it never ends\n\n**Explanation:** **Line 1** checks `text.charAt(pos)` repeatedly because **Line 2** only increments `count` and never advances `pos`; the loop body must call `advance()` (`pos++`)."
+    },
+    {
+      "id": "quiz-ch13-q6",
+      "bank": "quiz",
+      "week": 13,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 13 Quiz"
+      ],
+      "question": "In `Report.g4` the rule `NAME : [a-zA-Z]+ ;` is written *above* `REPORT : 'report' ;`. What happens with the input `report \"A\" …`?",
+      "choices": [
+        "a. It works, keywords always win",
+        "b. `report` becomes a NAME token and the parser says mismatched input 'report' expecting 'report'",
+        "c. ANTLR refuses to generate the parser",
+        "d. The lexer skips the word"
+      ],
+      "answer": "**Answer:** **b.** `report` becomes a NAME token and the parser says mismatched input 'report' expecting 'report'\n\n**Explanation:** Both rules match six characters; for equal lengths the rule written first wins, so keyword rules must come before NAME."
+    },
+    {
+      "id": "quiz-ch13-q7",
+      "bank": "quiz",
+      "week": 13,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 13 Quiz"
+      ],
+      "question": "Why do the Java builder, the Kotlin builder and the text language all create a `ReportSpec`?",
+      "choices": [
+        "a. Because ANTLR needs it",
+        "b. So that the meaning is held in one checked model that the interpreter and the tests can use, whatever the syntax",
+        "c. Because records are faster than classes",
+        "d. To avoid writing a grammar"
+      ],
+      "answer": "**Answer:** **b.** So that the meaning is held in one checked model that the interpreter and the tests can use, whatever the syntax\n\n**Explanation:** ReportSpec is the semantic model: it knows nothing about syntax, so every front end builds the same object and every back end reads it."
+    },
+    {
+      "id": "quiz-ch13-q8",
+      "bank": "quiz",
+      "week": 13,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 13 Quiz"
+      ],
+      "question": "The file contains `month 2026-13`. Which part reports the error?",
+      "choices": [
+        "a. The lexer, because 2026-13 is not a token",
+        "b. The parser, with mismatched input",
+        "c. The visitor: the text has the right form, but YearMonth.parse fails, so it adds a semantic error at 2026-13",
+        "d. Nobody, the interpreter returns an empty table"
+      ],
+      "answer": "**Answer:** **c.** The visitor: the text has the right form, but YearMonth.parse fails, so it adds a semantic error at 2026-13\n\n**Explanation:** YEAR_MONTH only checks the form of the digits; that 13 is not a month is a question of meaning, found when the visitor builds the model."
+    },
+    {
+      "id": "quiz-ch13-q9",
+      "bank": "quiz",
+      "week": 13,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 13 Quiz"
+      ],
+      "question": "For Siem Reap the category revenues are Grocery 10.10, Electronics 4.80, Personal Care 4.00 and Beverages 3.60. What does `show revenue by category top 2` print?",
+      "choices": [
+        "a. Grocery and Electronics",
+        "b. Beverages and Personal Care",
+        "c. Electronics and Grocery",
+        "d. All four categories"
+      ],
+      "answer": "**Answer:** **a.** Grocery and Electronics\n\n**Explanation:** The interpreter sorts from the largest value down and keeps the first two rows: Grocery 10.10, then Electronics 4.80."
+    },
+    {
+      "id": "quiz-ch13-q10",
+      "bank": "quiz",
+      "week": 13,
+      "slides": [
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "Chapter 13 Quiz"
+      ],
+      "question": "Two developers keep an export file layout that changes about once a year. What should they do?",
+      "choices": [
+        "a. Build an external DSL with ANTLR",
+        "b. Write a language server first",
+        "c. Keep it as plain Java code or a small configuration file",
+        "d. Build both a Kotlin builder and a text language"
+      ],
+      "answer": "**Answer:** **c.** Keep it as plain Java code or a small configuration file\n\n**Explanation:** Few authors and rare changes do not pay back the cost of a grammar, error messages, tests and maintenance."
+    },
+    {
+      "id": "rem-ch7-1",
+      "bank": "remember",
+      "week": 7,
+      "slides": [
+        5,
+        8,
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "IPC Channel Selection & Pipe/File Safety (Ch 7)",
+      "answer": "Judge IPC by **latency, throughput, reliability, coupling**; send coarse jobs (`1` per branch). For pipes: **flush** lines, keep logs on `stderr`, avoid full-buffer deadlocks. For shared files: write `.tmp` then `ATOMIC_MOVE`."
+    },
+    {
+      "id": "rem-ch7-2",
+      "bank": "remember",
+      "week": 7,
+      "slides": [
+        16,
+        18,
+        24
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Serialization, Brokers & Idempotency (Ch 7)",
+      "answer": "CSV (flat), JSON (readable/nested, Jackson `BigDecimal`), Protobuf (compact `.proto`). Brokers: **queues** load-share to 1 worker (`manual ack`, `basicQos(1)`), **topics** broadcast. Always set **timeouts**, backoff retries, and **idempotent** keys."
+    },
+    {
+      "id": "rem-ch8-1",
+      "bank": "remember",
+      "week": 8,
+      "slides": [
+        8,
+        13,
+        14
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Case Study Resilience & Thread Confinement (Ch 8)",
+      "answer": "Put `try/catch (ExecutionException)` **inside** the `futures` loop so 1 broken file makes the run `PARTIAL` instead of failing all 90. Give each task **thread-confined totals** and merge on 1 thread—zero locks, zero lost updates."
+    },
+    {
+      "id": "rem-ch8-2",
+      "bank": "remember",
+      "week": 8,
+      "slides": [
+        21,
+        22,
+        23
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Idempotent RunKey & Amdahl’s Law (Ch 8)",
+      "answer": "`RunKey` (SHA-256 of sorted files) + atomic file replacement makes re-runs idempotent (`SKIPPED` if unchanged). Amdahl’s Law: $\\text{speed-up} \\le 1/(s + (1-s)/N)$ explains why 8 threads saturate at `~3.3×` (`s=0.20`)."
+    },
+    {
+      "id": "rem-ch9-1",
+      "bank": "remember",
+      "week": 9,
+      "slides": [
+        6,
+        8,
+        16,
+        17
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Microservices Availability & Data Ownership (Ch 9)",
+      "answer": "Split for **independence** (not speed); sync hops multiply downtime ($0.99^2 = 98\\%$). Use REST nouns + `4xx` (client, no retry) / `5xx` (server, retry), **Database-per-Service**, and never share Java domain classes across services."
+    },
+    {
+      "id": "rem-ch9-2",
+      "bank": "remember",
+      "week": 9,
+      "slides": [
+        20,
+        21,
+        24
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Events, Sagas & Circuit Breakers (Ch 9)",
+      "answer": "Brokers deliver **at-least-once** → track `seen` event IDs. **Sagas** undo failed multi-DB steps in reverse order. Protect calls with timeout, single-layer backoff retry, **Circuit Breaker** (`CLOSED → OPEN → HALF_OPEN`), and **Bulkhead**."
+    },
+    {
+      "id": "rem-ch10-1",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        7,
+        12,
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Stateless Replicas, @Cacheable & Kubernetes (Ch 10)",
+      "answer": "**Thread-safe ≠ stateless**: move counters/sessions to shared DB/Redis. Caches (`@Cacheable`) need TTL, `maximumSize`, and `@CacheEvict` (never call via `this.`). Kubernetes **Deployments** + **Services** + **HPA** (`ceil(pods × cpu/target)`) keep desired state."
+    },
+    {
+      "id": "rem-ch10-2",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        21,
+        23,
+        25
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Little’s Law, Actuator Probes & Load Knee (Ch 10)",
+      "answer": "**Little’s Law:** $L = \\lambda W$. Actuator **liveness** triggers restart; **readiness** (`503`) pauses traffic without killing the pod. Load tests (warm-up + 5-run median) find the saturation knee where throughput flattens and `p95` spikes."
+    },
+    {
+      "id": "rem-ch11-1",
+      "bank": "remember",
+      "week": 11,
+      "slides": [
+        12,
+        13,
+        14,
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Maven Conflicts, BOMs & Reactor (Ch 11)",
+      "answer": "Maven uses **nearest definition wins** (Gradle uses highest); inspect with `dependency:tree -Dverbose` and pin via `<dependencyManagement>`. **First imported BOM wins**. Run `mvn verify -pl mod -am` from root; avoid `mvn install`."
+    },
+    {
+      "id": "rem-ch11-2",
+      "bank": "remember",
+      "week": 11,
+      "slides": [
+        19,
+        22,
+        25
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Reproducible Builds, CI & SBOM (Ch 11)",
+      "answer": "Set `<project.build.outputTimestamp>` + pin plugin/JDK versions for byte-identical `SHA-256` jars. Run `mvn -B verify` + `sha256sum -c` in GitHub Actions CI, build images with Jib, and generate CycloneDX `bom.json` SBOMs to scan CVEs."
+    },
+    {
+      "id": "rem-ch12-1",
+      "bank": "remember",
+      "week": 12,
+      "slides": [
+        6,
+        10,
+        13
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Kotlin Interop, Python IPC & Boundary Money (Ch 12)",
+      "answer": "Kotlin compiles to JVM bytecode (`val` → `getX()`, null-checks on entry, needs `kotlin-stdlib`). Python `ProcessBuilder` must **close `stdin`**, set `waitFor` timeout, and check exit code; use HTTP/gRPC for frequent calls. Pass money as **strings or cents**."
+    },
+    {
+      "id": "rem-ch12-2",
+      "bank": "remember",
+      "week": 12,
+      "slides": [
+        15,
+        17,
+        18
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "FFM API vs JNI (Ch 12)",
+      "answer": "**FFM** (`SymbolLookup`, `FunctionDescriptor` with `JAVA_LONG`/`ADDRESS`, `Linker`, `Arena` + `MemorySegment`, `--enable-native-access`) calls C directly without glue code or manual `Release...` leaks, replacing JNI for new native code."
+    },
+    {
+      "id": "rem-ch13-1",
+      "bank": "remember",
+      "week": 13,
+      "slides": [
+        7,
+        9,
+        16
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Internal DSLs vs ANTLR External DSLs (Ch 13)",
+      "answer": "Internal DSLs use Java fluent builders (`return this` + `.build()`) or Kotlin lambdas with receiver (`Scope.() -> Unit`). External DSLs use EBNF/`Report.g4`—place **keywords before `NAME`** in ANTLR so longest/first match works."
+    },
+    {
+      "id": "rem-ch13-2",
+      "bank": "remember",
+      "week": 13,
+      "slides": [
+        19,
+        21,
+        23,
+        26
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Semantic Model, ErrorCollector & When Not to DSL (Ch 13)",
+      "answer": "Keep ANTLR out of `ReportSpec` (validate in compact constructor), replace ANTLR’s console listener with `ErrorCollector` (`column + 1`), and test with golden files. Skip external DSLs for rare changes, few authors, unstable domains, or when SQL fits."
     }
   ]
 }

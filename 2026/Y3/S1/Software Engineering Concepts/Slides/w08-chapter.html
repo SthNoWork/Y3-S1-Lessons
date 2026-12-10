@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 08 · Case study: Monthly Sale report generation</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 08 · Case study: Monthly Sale report generation  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../07-InterprocessCommunication/Chapter-07.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 07</a>
+  <a href="Lab-08.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-08</a>
+  <span>Chapter 08 · Case study: Monthly Sale report generation</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE (keep) -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Software Engineering Concepts · Chapter 08</p>
+    <h1 class="display-4 fw-bold mb-3">Case study: Monthly Sale report generation</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:52rem">Chapters 01 to 07 come together in one working system: Angkor Mart's monthly sales report, from 90 branch CSV files (about one million rows) to a web page, a CSV file for Excel and the MVVM dashboard. This week after the midterm is also a gentle review of threads, synchronization, processes and IPC.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">990 000 rows · 90 files</span>
+      <span class="badge text-bg-secondary fs-6">JDK 25 LTS</span>
+      <span class="badge text-bg-secondary fs-6">JavaFX 25 · Jackson 3</span>
+      <span class="badge text-bg-success fs-6">Review of Chapters 04 to 07</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA (keep verbatim: filled from data-topic attributes by JS) -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRO -->
+<section class="slide" data-title="What you will learn">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Seven chapters, one monthly run</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <div class="card mb-3"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-mortarboard"></i> What you will learn</h6>
+          <ul class="mb-0">
+            <li>Turn "we need a monthly report" into <strong>requirements you can test</strong>.</li>
+            <li>Check every CSV row and keep the bad rows in a <strong>quarantine</strong> file.</li>
+            <li>Run a whole month with a thread pool, so that <strong>one broken file does not stop the others</strong>.</li>
+            <li>Write HTML and CSV (for Excel), show the result in the MVVM dashboard.</li>
+            <li>Make re-runs safe, measure the run and find the slowest part.</li>
+          </ul>
+        </div></div>
+        <div class="card"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-check2-circle"></i> What you need already</h6>
+          <ul class="mb-0">
+            <li>Java records, exceptions, <code>List</code>/<code>Map</code>, <code>BigDecimal</code>, Maven, JUnit.</li>
+            <li>MVVM with JavaFX (Ch. 03), <code>ExecutorService</code> and <code>Future</code> (Ch. 04), lost update and its fixes (Ch. 05), <code>ProcessBuilder</code> (Ch. 06), pipes and JSON (Ch. 07).</li>
+          </ul>
+        </div></div>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Chapters one to seven feed into the integrated monthly report run of chapter eight, which produces the library used in chapter nine">
+          <rect x="10" y="20" width="160" height="34" rx="8" class="f-box2"/><text x="90" y="42" text-anchor="middle" class="f-txt-s">01 requirements, ADRs</text>
+          <rect x="10" y="62" width="160" height="34" rx="8" class="f-box2"/><text x="90" y="84" text-anchor="middle" class="f-txt-s">02 MVC: report page</text>
+          <rect x="10" y="104" width="160" height="34" rx="8" class="f-box2"/><text x="90" y="126" text-anchor="middle" class="f-txt-s">03 MVVM dashboard</text>
+          <rect x="10" y="146" width="160" height="34" rx="8" class="f-box2"/><text x="90" y="168" text-anchor="middle" class="f-txt-s">04 thread pool, Future</text>
+          <rect x="10" y="188" width="160" height="34" rx="8" class="f-box2"/><text x="90" y="210" text-anchor="middle" class="f-txt-s">05 safe shared totals</text>
+          <rect x="10" y="230" width="160" height="34" rx="8" class="f-box2"/><text x="90" y="252" text-anchor="middle" class="f-txt-s">06 + 07 processes, IPC</text>
+          <rect x="255" y="95" width="190" height="110" rx="14" class="f-pri"/>
+          <text x="350" y="135" text-anchor="middle" class="f-txt-b">Chapter 08</text>
+          <text x="350" y="156" text-anchor="middle" class="f-txt">one monthly run</text>
+          <text x="350" y="176" text-anchor="middle" class="f-mut">990 000 rows · HTML · CSV · UI</text>
+          <path d="M170 37 C 215 37, 215 120, 253 130" class="f-line" marker-end="url(#arr)"/>
+          <path d="M170 79 C 210 79, 215 135, 253 140" class="f-line" marker-end="url(#arr)"/>
+          <line x1="170" y1="121" x2="253" y2="148" class="f-line" marker-end="url(#arr)"/>
+          <line x1="170" y1="163" x2="253" y2="156" class="f-line" marker-end="url(#arr)"/>
+          <path d="M170 205 C 215 205, 215 170, 253 166" class="f-line" marker-end="url(#arr)"/>
+          <path d="M170 247 C 220 247, 220 180, 253 178" class="f-line" marker-end="url(#arr)"/>
+          <rect x="500" y="115" width="130" height="70" rx="12" class="f-suc"/>
+          <text x="565" y="145" text-anchor="middle" class="f-txt-b">Chapter 09</text>
+          <text x="565" y="164" text-anchor="middle" class="f-mut">uses the Lab-08 jar</text>
+          <line x1="445" y1="150" x2="496" y2="150" class="f-line-s" marker-end="url(#arr-s)"/>
+        </svg>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Almost nothing in this chapter is new. The new part is <strong>putting it all together</strong>: one model, one correct answer to compare with, one set of measurements, and the daily work of running it (re-runs, broken files).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. KEY TERMS -->
+<section class="slide" data-title="Key terms">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Key terms of this chapter</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Term</th><th>Plain meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Requirement</strong></td><td>Something the system must do or be, written by or with the client.</td></tr>
+            <tr><td><strong>Acceptance criterion</strong></td><td>A check with a number or yes/no answer that tells if a requirement is met.</td></tr>
+            <tr><td><strong>Validation</strong></td><td>Checking each input row against rules before we use it.</td></tr>
+            <tr><td><strong>Quarantine</strong></td><td>A separate file where rejected rows are kept, with line number and reason.</td></tr>
+            <tr><td><strong>Baseline</strong></td><td>The simple sequential engine. Every faster engine must give the same report.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Term</th><th>Plain meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Partial failure</strong></td><td>Some parts failed (one file, one worker), the rest still worked and is reported.</td></tr>
+            <tr><td><strong>Idempotent</strong></td><td>Doing it twice gives the same result as doing it once. No double counting.</td></tr>
+            <tr><td><strong>Run key</strong></td><td>A fingerprint of the month's input files. Same files, same key.</td></tr>
+            <tr><td><strong>Throughput</strong></td><td>Work done per second, here rows per second.</td></tr>
+            <tr><td><strong>Bottleneck</strong></td><td>The slowest part. Making it faster makes the whole run faster.</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-secondary small mb-0"><i class="bi bi-arrow-repeat"></i> Slides marked <span class="badge text-bg-success">Review</span> repeat an idea from Chapters 04 to 07 in the case study.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 1: REQUIREMENTS -->
+<section class="slide" data-title="What head office asked for" data-topic="Requirements of the monthly report: content, deadline, data volume, accuracy">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Requirements</p>
+    <h2 class="mb-3">What head office asked for</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+mindmap
+  root((Monthly sales report))
+    Content
+      Revenue, discounts, receipts
+      Average basket
+      Revenue by category and payment
+      Top 10 products
+      Rejected rows and failed files
+    Deadline
+      Files complete 01:00 on day 1
+      Run starts 02:00
+      Managers read it at 08:00
+    Volume
+      3 branches x 30 days
+      11 000 rows per file
+      990 000 rows, 80 MB
+    Accuracy
+      BigDecimal, to the cent
+      Same as the baseline
+      No row lost without a trace
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Priority</th><th>Content</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge text-bg-danger">Must</span></td><td>Totals, receipts, average basket, by category, by payment, top 10, problems list</td></tr>
+            <tr><td><span class="badge text-bg-warning text-dark">Should</span></td><td>Change against last month</td></tr>
+            <tr><td><span class="badge text-bg-secondary">Could</span></td><td>Unusual days (far from the daily average)</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-2">Priorities with <strong>MoSCoW</strong> (Must, Should, Could, Won't): we build the Must items first.</p>
+        <div class="alert alert-secondary small mb-0"><i class="bi bi-rulers"></i> Rule from Chapter 02: line revenue = <code>quantity × unit_price − discount</code> in <code>BigDecimal</code>, scale 2, <code>HALF_UP</code>. Average basket = revenue / receipts.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Acceptance criteria you can test">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Requirements</p>
+    <h2 class="mb-3">Acceptance criteria you can test</h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>ID</th><th>Requirement</th><th>Acceptance criterion</th><th>Checked by</th></tr></thead>
+          <tbody>
+            <tr><td>R1</td><td>Report content</td><td>All Must items for each branch and the chain (CHAIN)</td><td>open the HTML and CSV</td></tr>
+            <tr><td>R2</td><td>Correct totals</td><td>Equal to <code>SequentialReportEngine</code>, to the cent</td><td><code>assertEquals</code> test</td></tr>
+            <tr><td>R3</td><td>Bad rows</td><td>16 bad rows in a file: 16 in quarantine, 0 lost, run goes on</td><td>test with a corrupted file</td></tr>
+            <tr><td>R4</td><td>Broken file</td><td>The other 89 files still count; run is PARTIAL; the file is named</td><td>test with a broken file</td></tr>
+            <tr><td>R5</td><td>Speed</td><td>Full month in &lt; 60 s on a 4-core laptop, median of 5 runs</td><td>benchmark table</td></tr>
+            <tr><td>R6</td><td>Safe re-run</td><td>Same files: SKIPPED, totals unchanged; changed file: recomputed</td><td>run twice, compare</td></tr>
+            <tr><td>R7</td><td>Dashboard</td><td>Shows the saved report in under 1 s, without re-reading the CSV files</td><td>ViewModel test</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-circle"></i> <strong>Typical mistake:</strong> "The report must be fast and correct." You cannot test that. Say how fast, on which machine, and correct compared with what.</div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card h-100"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-calculator"></i> Capacity arithmetic</h6>
+          <ul class="mb-2">
+            <li>Rows: 3 × 30 × 11 000 = <strong>990 000</strong>.</li>
+            <li>Size: 79 781 241 B / 990 000 ≈ <strong>81 B per row</strong>.</li>
+            <li>Needed throughput for R5: 990 000 / 60 s = <strong>16 500 rows/s</strong>.</li>
+            <li>Memory: we keep <strong>totals</strong>, not rows: a few maps per branch.</li>
+          </ul>
+          <p class="mb-0 text-secondary">Scenario style from Chapter 01 (Bass, Clements, Kazman, <em>Software Architecture in Practice</em>): stimulus, environment, response, measure.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 2: ARCHITECTURE -->
+<section class="slide" data-title="The parts of the report system" data-topic="Architecture of the report system and the decisions behind it">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Architecture</p>
+    <h2 class="mb-3">The parts of the report system <span class="badge text-bg-secondary">C4 container view</span></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <svg class="fig" viewBox="0 0 760 340" role="img" aria-label="Branch POS systems write CSV files into the data folder; the report runner reads them, can start worker processes, and writes reports and quarantine files; the dashboard reads the JSON report; managers open the HTML page and the CSV file in Excel">
+          <rect x="10" y="10" width="140" height="56" rx="8" class="f-box2"/><text x="80" y="34" text-anchor="middle" class="f-txt-b">Branch POS ×3</text><text x="80" y="52" text-anchor="middle" class="f-mut">[external system]</text>
+          <rect x="610" y="10" width="140" height="56" rx="28" class="f-info"/><text x="680" y="34" text-anchor="middle" class="f-txt-b">Managers</text><text x="680" y="52" text-anchor="middle" class="f-mut">[person]</text>
+          <rect x="30" y="86" width="700" height="244" rx="10" class="f-box f-dash" style="fill:none"/>
+          <text x="200" y="104" class="f-mut">Angkor Mart report system [software system]</text>
+          <rect x="44" y="120" width="150" height="74" rx="8" class="f-warn"/><text x="119" y="145" text-anchor="middle" class="f-txt-b">Data folder</text><text x="119" y="162" text-anchor="middle" class="f-mut">[files]</text><text x="119" y="178" text-anchor="middle" class="f-mut">data/2026-09/*.csv</text>
+          <rect x="270" y="120" width="200" height="84" rx="8" class="f-pri"/><text x="370" y="145" text-anchor="middle" class="f-txt-b">Report runner</text><text x="370" y="162" text-anchor="middle" class="f-mut">[Java 25 program]</text><text x="370" y="179" text-anchor="middle" class="f-mut">ReportService · engine</text><text x="370" y="194" text-anchor="middle" class="f-mut">renderers</text>
+          <rect x="270" y="252" width="200" height="64" rx="8" class="f-box2 f-dash"/><text x="370" y="276" text-anchor="middle" class="f-txt-b">Worker processes</text><text x="370" y="294" text-anchor="middle" class="f-mut">[optional, one per branch]</text>
+          <rect x="546" y="120" width="170" height="84" rx="8" class="f-suc"/><text x="631" y="145" text-anchor="middle" class="f-txt-b">Output folder</text><text x="631" y="162" text-anchor="middle" class="f-mut">[files]</text><text x="631" y="179" text-anchor="middle" class="f-mut">reports: HTML, CSV, JSON</text><text x="631" y="194" text-anchor="middle" class="f-mut">quarantine</text>
+          <rect x="546" y="252" width="170" height="64" rx="8" class="f-info"/><text x="631" y="278" text-anchor="middle" class="f-txt-b">Dashboard</text><text x="631" y="296" text-anchor="middle" class="f-mut">[JavaFX, MVVM]</text>
+          <line x1="80" y1="66" x2="100" y2="117" class="f-line" marker-end="url(#arr)"/><text x="96" y="82" class="f-txt-s">one CSV per day</text>
+          <line x1="194" y1="160" x2="266" y2="160" class="f-line" marker-end="url(#arr)"/><text x="230" y="152" text-anchor="middle" class="f-txt-s">reads</text>
+          <line x1="350" y1="204" x2="350" y2="248" class="f-line f-dash" marker-end="url(#arr)"/><text x="344" y="232" text-anchor="end" class="f-txt-s">starts</text>
+          <line x1="392" y1="248" x2="392" y2="208" class="f-line-p f-dash" marker-end="url(#arr-p)"/><text x="398" y="232" class="f-txt-s">one JSON line</text>
+          <line x1="470" y1="160" x2="542" y2="160" class="f-line" marker-end="url(#arr)"/><text x="506" y="152" text-anchor="middle" class="f-txt-s">writes</text>
+          <line x1="631" y1="204" x2="631" y2="248" class="f-line" marker-end="url(#arr)"/><text x="637" y="232" class="f-txt-s">reads JSON</text>
+          <line x1="680" y1="66" x2="680" y2="116" class="f-line" marker-end="url(#arr)"/><text x="686" y="94" class="f-txt-s">HTML, Excel</text>
+        </svg>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small">
+          <li>A <strong>container</strong> (C4 model, Simon Brown) is something that runs or stores data on its own: a program, a folder, an app.</li>
+          <li>The <strong>output folder is the meeting point</strong>: the dashboard and Excel read finished files. They never call the engine during a run.</li>
+          <li>Worker processes are <strong>optional</strong>: the same work can run in threads inside the runner.</li>
+          <li>Everything is one Maven project, <code>sales-report</code>, with the packages <code>model</code>, <code>ingest</code>, <code>engine</code>, <code>render</code>, <code>ui</code>, <code>ipc</code>, <code>service</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Pipeline and decisions">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Architecture</p>
+    <h2 class="mb-3">The pipeline, and the decisions behind it</h2>
+    <svg class="fig" viewBox="0 0 900 190" role="img" aria-label="Pipeline: list the 90 files and compute the run key, read and validate each file in parallel, merge the totals, render HTML CSV and JSON, save atomically; rejected rows go to the quarantine">
+      <rect x="10" y="50" width="120" height="66" rx="8" class="f-warn"/><text x="70" y="78" text-anchor="middle" class="f-txt-b">90 CSV files</text><text x="70" y="96" text-anchor="middle" class="f-mut">80 MB</text>
+      <rect x="160" y="50" width="120" height="66" rx="8" class="f-box2"/><text x="220" y="78" text-anchor="middle" class="f-txt-b">List + key</text><text x="220" y="96" text-anchor="middle" class="f-mut">skip if same</text>
+      <rect x="310" y="50" width="150" height="66" rx="8" class="f-pri"/><text x="385" y="78" text-anchor="middle" class="f-txt-b">Read + validate</text><text x="385" y="96" text-anchor="middle" class="f-mut">one task per file</text>
+      <rect x="490" y="50" width="110" height="66" rx="8" class="f-pri"/><text x="545" y="78" text-anchor="middle" class="f-txt-b">Merge</text><text x="545" y="96" text-anchor="middle" class="f-mut">one thread</text>
+      <rect x="630" y="50" width="120" height="66" rx="8" class="f-suc"/><text x="690" y="78" text-anchor="middle" class="f-txt-b">Render</text><text x="690" y="96" text-anchor="middle" class="f-mut">HTML · CSV · JSON</text>
+      <rect x="780" y="50" width="110" height="66" rx="8" class="f-suc"/><text x="835" y="78" text-anchor="middle" class="f-txt-b">Save</text><text x="835" y="96" text-anchor="middle" class="f-mut">temp + rename</text>
+      <line x1="130" y1="83" x2="156" y2="83" class="f-line" marker-end="url(#arr)"/>
+      <line x1="280" y1="83" x2="306" y2="83" class="f-line" marker-end="url(#arr)"/>
+      <line x1="460" y1="83" x2="486" y2="83" class="f-line" marker-end="url(#arr)"/>
+      <line x1="600" y1="83" x2="626" y2="83" class="f-line" marker-end="url(#arr)"/>
+      <line x1="750" y1="83" x2="776" y2="83" class="f-line" marker-end="url(#arr)"/>
+      <rect x="320" y="140" width="130" height="40" rx="8" class="f-dan"/><text x="385" y="165" text-anchor="middle" class="f-txt-b">Quarantine</text>
+      <line x1="385" y1="116" x2="385" y2="136" class="f-line-d" marker-end="url(#arr-d)"/>
+      <rect x="305" y="14" width="160" height="24" rx="6" class="f-info"/><text x="385" y="31" text-anchor="middle" class="f-txt-s">parallel: 90 independent tasks</text>
+    </svg>
+    <table class="table table-sm table-bordered small mt-2 mb-0">
+      <thead class="table-active"><tr><th>Decision (ADR, Chapter 01)</th><th>Because</th><th>Price we pay</th></tr></thead>
+      <tbody>
+        <tr><td>D1 One Java program with threads; worker processes optional</td><td>One team, one program to install, the run takes about 1 s</td><td>Services come later (Chapter 09)</td></tr>
+        <tr><td>D2 Each file task returns its own totals; no shared map</td><td>No lost updates, no locks (Chapter 05)</td><td>Totals must be mergeable: keep all products, not only a top 10</td></tr>
+        <tr><td>D3 Bad row: quarantine; broken file: skip and report</td><td>One bad row must not block 990 000 good ones</td><td>The report must list what was skipped</td></tr>
+        <tr><td>D4 A re-run recomputes the whole month and replaces the files</td><td>Simple, and it can never count twice</td><td>Every re-run costs a full run (about 1 s)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 3: READING AND VALIDATING -->
+<section class="slide" data-title="Validation with a quarantine" data-topic="Reading and validating branch CSV files">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Reading and validating</p>
+    <h2 class="mb-3">Check every row, keep the bad ones</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+flowchart TD
+  H{Header ok?} -- no --&gt; F[Whole file failed: report it, skip it]
+  H -- yes --&gt; A[Read next line]
+  A --&gt; P{Parser ok?}
+  P -- no --&gt; Q[(Quarantine file)]
+  P -- yes --&gt; R{Rules ok?}
+  R -- no --&gt; Q
+  R -- yes --&gt; T[Add to the file's totals]
+  T --&gt; A
+  Q --&gt; A
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Rule</th><th>Bad example</th></tr></thead>
+          <tbody>
+            <tr><td>10 fields</td><td><code>BTB,2026-09-03,...,Grocery,2</code> (7 fields)</td></tr>
+            <tr><td>Number, date, payment can be parsed</td><td><code>18.00O</code>, <code>2026-09-31</code>, <code>BITCOIN</code></td></tr>
+            <tr><td>Branch and date match the file name</td><td><code>PNH</code> inside <code>BTB-2026-09-03.csv</code></td></tr>
+            <tr><td>Receipt number <code>BTB-nnnnnn</code></td><td><code>BTB-12</code></td></tr>
+            <tr><td>Quantity 1..1000, unit price &gt; 0</td><td><code>-2</code>, <code>0.00</code></td></tr>
+            <tr><td>0 ≤ discount ≤ quantity × unit price</td><td><code>999.00</code> on a 13.00 line</td></tr>
+            <tr><td>Known category</td><td><code>Toys</code></td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Quarantine is not "ignore". Every rejected row keeps its <strong>line number and reason</strong>, and the report says how many rows were rejected in which file.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="RowValidator">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Reading and validating</p>
+    <h2 class="mb-3"><code>RowValidator</code>: one rule after the other</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">/** Returns the transaction, or throws with the reason. */
+public SaleTransaction check(String line)
+        throws InvalidRowException {
+    // rule 1: fields, numbers, date, payment (the parser)
+    SaleTransaction t = parser.parse(line);
+    if (!t.branch().equals(branch)) {
+        throw new InvalidRowException("branch " + t.branch()
+                + " does not match file " + branch);
+    }
+    if (!t.date().equals(date)) {
+        throw new InvalidRowException("date " + t.date()
+                + " does not match file " + date);
+    }
+    if (t.quantity() &lt; 1 || t.quantity() &gt; 1000) {
+        throw new InvalidRowException("quantity "
+                + t.quantity() + " not in 1..1000");
+    }
+    // ... receipt_no, unit_price, discount: same shape
+    if (!CATEGORIES.contains(t.category())) {
+        throw new InvalidRowException("unknown category "
+                + t.category());
+    }
+    return t;
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <p class="small mb-1">The reading loop catches the exception and keeps the row (in <code>BranchFileReader</code>):</p>
+<pre><code class="language-java">try {
+    totals.add(validator.check(line));
+} catch (InvalidRowException e) {
+    rejected.add(new RejectedRow(lineNo,
+            e.getMessage(), line));
+}</code></pre>
+        <p class="small mt-2 mb-1">Real quarantine file after 16 rows of <code>BTB-2026-09-03.csv</code> were damaged on purpose (4 of 16 lines, shortened):</p>
+<pre><code class="language-plaintext">line_no,reason,raw_line
+166,"bad number in quantity, unit_price or ...",...
+382,"quantity -2 not in 1..1000",BTB,...,-2,0.90,...
+714,"unknown payment method BITCOIN",...,BITCOIN
+4651,"branch PNH does not match file BTB",PNH,...</code></pre>
+        <div class="alert alert-danger small mt-2 mb-0"><i class="bi bi-x-circle"></i> <strong>Typical mistake:</strong> <code>catch (Exception e) { }</code> with nothing inside. The row is lost, nobody knows, and the totals are silently wrong.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="One file, one result">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Reading and validating</p>
+    <h2 class="mb-3">One file in, one result out</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">public FileResult read(Path file) throws IOException {
+    String branch = MonthFiles.branchOf(file);   // "BTB"
+    RowValidator validator = new RowValidator(branch,
+            MonthFiles.dateOf(file), new CsvTransactionParser());
+    BranchTotals totals = new BranchTotals(branch);  // only mine
+    List&lt;RejectedRow&gt; rejected = new ArrayList&lt;&gt;();   // only mine
+    try (BufferedReader in = Files.newBufferedReader(file)) {
+        if (!CsvTransactionParser.HEADER.equals(in.readLine())) {
+            throw new IOException("wrong header");   // whole file
+        }
+        String line;
+        long lineNo = 1;
+        while ((line = in.readLine()) != null) {
+            lineNo++;
+            // try { totals.add(validator.check(line)); }
+            // catch (InvalidRowException e) { rejected.add(...); }
+        }
+    }
+    return new FileResult(file.getFileName().toString(), branch,
+            totals, rejected);
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Two levels of problems.</strong> A bad <em>row</em> is caught and kept (checked <code>InvalidRowException</code>). A bad <em>file</em> (wrong header, cannot be read) throws <code>IOException</code> and stops only this file.</li>
+          <li><strong>Nothing is shared.</strong> <code>totals</code> and <code>rejected</code> are new objects inside the method. Many threads can call <code>read</code> at the same time without any lock.</li>
+          <li><strong>A result, not a side effect.</strong> The method returns a <code>FileResult</code> record. Writing the quarantine file is done later, by one thread.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> This is the "split the work, combine the results" structure of Chapter 04, applied to one file.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 4: CONCURRENT -->
+<section class="slide" data-title="One task per file" data-topic="Concurrent parsing and aggregation of a whole month">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Concurrent month <span class="badge text-bg-success">Review Ch. 04</span></p>
+    <h2 class="mb-3">One task per file, one merge at the end</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 660 320" role="img" aria-label="Ninety file tasks run on a fixed pool of worker threads; each returns its own FileResult in a Future; the main thread takes the futures in file order and merges the totals per branch">
+          <text x="70" y="20" text-anchor="middle" class="f-mut">90 files</text>
+          <rect x="20" y="30" width="100" height="26" rx="5" class="f-warn"/><text x="70" y="48" text-anchor="middle" class="f-txt-s">BTB-09-01.csv</text>
+          <rect x="20" y="62" width="100" height="26" rx="5" class="f-warn"/><text x="70" y="80" text-anchor="middle" class="f-txt-s">BTB-09-02.csv</text>
+          <text x="70" y="106" text-anchor="middle" class="f-mut">…</text>
+          <rect x="20" y="116" width="100" height="26" rx="5" class="f-warn"/><text x="70" y="134" text-anchor="middle" class="f-txt-s">REP-09-30.csv</text>
+          <rect x="160" y="22" width="170" height="130" rx="10" class="f-box2"/>
+          <text x="245" y="40" text-anchor="middle" class="f-txt-b">fixed pool, N threads</text>
+          <rect x="172" y="50" width="146" height="24" rx="5" class="f-pri"/><text x="245" y="66" text-anchor="middle" class="f-txt-s">T1: read(file)</text>
+          <rect x="172" y="80" width="146" height="24" rx="5" class="f-pri"/><text x="245" y="96" text-anchor="middle" class="f-txt-s">T2: read(file)</text>
+          <rect x="172" y="110" width="146" height="24" rx="5" class="f-pri"/><text x="245" y="126" text-anchor="middle" class="f-txt-s">TN: read(file)</text>
+          <line x1="120" y1="85" x2="156" y2="85" class="f-line" marker-end="url(#arr)"/><text x="138" y="78" text-anchor="middle" class="f-mut">submit</text>
+          <text x="410" y="20" text-anchor="middle" class="f-mut">futures, in file order</text>
+          <rect x="365" y="30" width="90" height="24" rx="5" class="f-info"/><text x="410" y="46" text-anchor="middle" class="f-txt-s">Future 1</text>
+          <rect x="365" y="60" width="90" height="24" rx="5" class="f-info"/><text x="410" y="76" text-anchor="middle" class="f-txt-s">Future 2</text>
+          <text x="410" y="100" text-anchor="middle" class="f-mut">…</text>
+          <rect x="365" y="110" width="90" height="24" rx="5" class="f-info"/><text x="410" y="126" text-anchor="middle" class="f-txt-s">Future 90</text>
+          <line x1="330" y1="87" x2="361" y2="87" class="f-line" marker-end="url(#arr)"/>
+          <rect x="480" y="40" width="160" height="96" rx="8" class="f-suc"/>
+          <text x="560" y="62" text-anchor="middle" class="f-txt-b">main thread</text>
+          <text x="560" y="82" text-anchor="middle" class="f-txt-s">get() each future</text>
+          <text x="560" y="100" text-anchor="middle" class="f-txt-s">addAll into BTB, PNH, REP</text>
+          <text x="560" y="118" text-anchor="middle" class="f-txt-s">then CHAIN</text>
+          <line x1="455" y1="87" x2="476" y2="87" class="f-line-s" marker-end="url(#arr-s)"/>
+          <rect x="20" y="180" width="620" height="124" rx="8" class="f-box"/>
+          <text x="34" y="204" class="f-txt-b">Why there is no race condition</text>
+          <text x="34" y="228" class="f-txt-s">• Each task writes only its OWN BranchTotals (thread confinement, Chapter 05).</text>
+          <text x="34" y="250" class="f-txt-s">• Future.get() hands the finished result to the main thread safely.</text>
+          <text x="34" y="272" class="f-txt-s">• Only ONE thread merges, in file order, so the result is the same every time.</text>
+          <text x="34" y="294" class="f-txt-s">• No lock, no shared map: threads never wait for each other while reading.</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-2">Words from Chapter 04, in this case study:</p>
+        <table class="table table-sm table-bordered small mb-2">
+          <tbody>
+            <tr><td><code>ExecutorService</code></td><td>the pool of N threads</td></tr>
+            <tr><td><code>Callable</code></td><td><code>() -&gt; reader.read(file)</code></td></tr>
+            <tr><td><code>Future&lt;FileResult&gt;</code></td><td>"the result, when it is ready"</td></tr>
+            <tr><td><code>future.get()</code></td><td>wait for it; if the task threw, you get an <code>ExecutionException</code></td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Reading CSV is mostly <strong>CPU work</strong> (split, parse numbers), so a fixed pool sized near the number of cores fits. Virtual threads help when tasks mostly wait (Chapter 06).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="ValidatingReportEngine">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Concurrent month</p>
+    <h2 class="mb-3">A broken file does not stop the month</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">try (ExecutorService pool = Executors.newFixedThreadPool(threads)) {
+    List&lt;Future&lt;FileResult&gt;&gt; futures = new ArrayList&lt;&gt;();
+    for (Path file : files) {
+        futures.add(pool.submit(() -&gt; reader.read(file)));
+    }
+    for (int i = 0; i &lt; files.size(); i++) {
+        String name = files.get(i).getFileName().toString();
+        try {
+            FileResult r = futures.get(i).get();       // waits
+            byBranch.computeIfAbsent(r.branch(), BranchTotals::new)
+                    .addAll(r.totals());
+            rejected += r.rejected().size();
+            quarantine.write(name, r.rejected());
+        } catch (ExecutionException e) {
+            // only THIS file failed: note it, go on
+            failed.add(name + ": " + e.getCause().getMessage());
+        }
+    }
+} catch (InterruptedException e) {
+    Thread.currentThread().interrupt();
+    throw new IOException("report interrupted", e);
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-1">Real run: 16 bad rows in <code>BTB-2026-09-03.csv</code>, and <code>REP-2026-09-14.csv</code> replaced by a non-CSV file:</p>
+<pre><code class="language-plaintext">$ java ... App run 2026-09 data out 8
+2026-09#6e31da902327 PARTIAL in 680 ms
+  revenue 9575296.05, receipts 326363,
+  rejected rows 16
+  failed file REP-2026-09-14.csv: wrong header</code></pre>
+        <ul class="small mt-2 mb-2">
+          <li>88 files are perfect, 1 file lost 16 rows, 1 file failed. The report still has <strong>all three branches</strong>.</li>
+          <li>The try/catch is <strong>inside</strong> the loop. Outside the loop, the first broken file would stop all the others.</li>
+          <li>The report's problem list says exactly what is missing.</li>
+        </ul>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> On clean data the test compares <code>branches()</code> and <code>chain()</code> with the baseline: equal for 1, 2, 4 and 8 threads.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Review: adding totals from many threads">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Concurrent month <span class="badge text-bg-success">Review Ch. 05</span></p>
+    <h2 class="mb-3">Three ways to add up totals from many threads</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <p class="small mb-1"><strong>Spot the bug</strong> (all file tasks share one map):</p>
+<pre><code class="language-java">Map&lt;String, BigDecimal&gt; byCategory = new HashMap&lt;&gt;();
+for (Path file : files) {
+    pool.submit(() -&gt; {
+        for (SaleTransaction t : readAll(file)) {
+            // two threads can read the same old value
+            byCategory.merge(t.category(), t.revenue(),
+                    BigDecimal::add);
+        }
+        return null;
+    });
+}</code></pre>
+        <div class="alert alert-danger small mt-2 mb-0"><i class="bi bi-bug"></i> <code>HashMap</code> is not thread-safe. Two tasks read the old total, both add, one write is lost: the <strong>lost update</strong> of Chapter 05. The totals are a little too small, and differ from run to run.</div>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Way</th><th>Correct?</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr class="table-danger"><td>One shared <code>HashMap</code></td><td>No</td><td>Wrong totals</td></tr>
+            <tr><td>Shared map + <code>synchronized</code></td><td>Yes</td><td>Threads wait for the lock on every row</td></tr>
+            <tr><td><code>ConcurrentHashMap.merge</code>, <code>LongAdder</code></td><td>Yes</td><td>Less waiting, but threads still touch the same data</td></tr>
+            <tr class="table-success"><td>Own totals per task, merge at the end</td><td>Yes</td><td>No waiting; one merge of 90 small results</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-2">Lab-05's <code>SharedTotalsReportEngine</code> uses the second or third way. It is correct, so you may keep it as a second engine. This lab uses the fourth way because it needs no lock at all.</p>
+        <p class="small text-secondary mb-0">Goetz et al., <em>Java Concurrency in Practice</em> (2006): thread confinement is the simplest way to be thread-safe.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 5: PROCESSES -->
+<section class="slide" data-title="Coordinator and worker processes" data-topic="Running stages in separate processes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Separate processes <span class="badge text-bg-success">Review Ch. 06 and 07</span></p>
+    <h2 class="mb-3">The same work in one worker process per branch</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 660 320" role="img" aria-label="The coordinator JVM starts three worker JVMs with ProcessBuilder; each worker reads its branch files and writes one JSON line on its standard output; logs go to standard error; the BTB worker crashed with exit code 3">
+          <rect x="20" y="110" width="170" height="100" rx="10" class="f-pri"/>
+          <text x="105" y="135" text-anchor="middle" class="f-txt-b">Coordinator JVM</text>
+          <text x="105" y="155" text-anchor="middle" class="f-mut">ProcessReportEngine</text>
+          <text x="105" y="172" text-anchor="middle" class="f-mut">reads 1 line per worker</text>
+          <text x="105" y="189" text-anchor="middle" class="f-mut">checks the exit code</text>
+          <rect x="300" y="20" width="170" height="60" rx="10" class="f-info"/><text x="385" y="45" text-anchor="middle" class="f-txt-b">Worker PNH</text><text x="385" y="63" text-anchor="middle" class="f-mut">WorkerMain · exit 0</text>
+          <rect x="300" y="130" width="170" height="60" rx="10" class="f-info"/><text x="385" y="155" text-anchor="middle" class="f-txt-b">Worker REP</text><text x="385" y="173" text-anchor="middle" class="f-mut">WorkerMain · exit 0</text>
+          <rect x="300" y="240" width="170" height="60" rx="10" class="f-dan"/><text x="385" y="265" text-anchor="middle" class="f-txt-b">Worker BTB</text><text x="385" y="283" text-anchor="middle" class="f-mut">crashed · exit 3</text>
+          <rect x="540" y="110" width="110" height="100" rx="10" class="f-warn"/><text x="595" y="145" text-anchor="middle" class="f-txt-b">Data folder</text><text x="595" y="163" text-anchor="middle" class="f-mut">30 files</text><text x="595" y="179" text-anchor="middle" class="f-mut">per branch</text>
+          <path d="M190 140 C 240 110, 250 60, 296 52" class="f-line" marker-end="url(#arr)"/>
+          <line x1="190" y1="160" x2="296" y2="160" class="f-line" marker-end="url(#arr)"/>
+          <path d="M190 180 C 240 210, 250 260, 296 268" class="f-line" marker-end="url(#arr)"/>
+          <text x="243" y="153" text-anchor="middle" class="f-txt-s">start()</text>
+          <path d="M300 40 C 220 30, 130 50, 110 106" class="f-line-p f-dash" marker-end="url(#arr-p)"/>
+          <text x="110" y="24" class="f-txt-s" style="fill:var(--bs-primary)">stdout: one JSON line</text>
+          <path d="M300 290 C 220 300, 130 280, 110 214" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="30" y="262" class="f-txt-s" style="fill:var(--bs-danger)">no line, exit 3:</text>
+          <text x="30" y="276" class="f-txt-s" style="fill:var(--bs-danger)">"branch BTB missing"</text>
+          <line x1="470" y1="50" x2="560" y2="108" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="470" y1="160" x2="536" y2="160" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="470" y1="270" x2="560" y2="212" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="505" y="150" class="f-mut">read</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>Lab-06 gave you <code>WorkerMain</code> (one branch, one summary line) and Lab-07 the <strong>JSON format</strong> of <code>BranchSummary</code>.</li>
+          <li><strong>stdout</strong> carries only the result line. Logs go to <strong>stderr</strong>.</li>
+          <li><strong>Exit code</strong> 0 means ok. Anything else: the branch is missing and the report says so.</li>
+          <li>The worker sends <strong>all</strong> its products, not only its top 10. The chain's top 10 is computed once, after the merge.</li>
+        </ul>
+        <p class="small mb-1">Real run with a simulated crash (<code>SALES_WORKER_FAIL=BTB</code>):</p>
+<pre><code class="language-plaintext">worker BTB: simulated crash
+worker PNH: 330000 rows
+worker REP: 330000 rows
+CHAIN 6464192.65
+anomalies [branch BTB missing: exit code 3]</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="ProcessReportEngine">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Separate processes</p>
+    <h2 class="mb-3">Start a worker, read one line, check the exit code</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">Process p = new ProcessBuilder(java, "-cp", classPath,
+        WorkerMain.class.getName(), month.toString(),
+        dataDir.toString(), branch)
+        .redirectError(ProcessBuilder.Redirect.INHERIT)  // logs
+        .start();
+
+String line;
+try (BufferedReader in = new BufferedReader(new InputStreamReader(
+        p.getInputStream(), StandardCharsets.UTF_8))) {
+    line = in.readLine();                 // the one JSON line
+}
+if (!p.waitFor(60, TimeUnit.SECONDS)) {
+    p.destroyForcibly();
+    throw new IOException("timeout after 60 s");
+}
+if (p.exitValue() != 0 || line == null) {
+    throw new IOException("exit code " + p.exitValue());
+}
+// Jackson (Lab-07): JSON text back to a record
+BranchSummary s = JSON.readValue(line, BranchSummary.class);</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Engine (same month)</th><th>Median ms</th></tr></thead>
+          <tbody>
+            <tr><td>Threads: pool of 8</td><td>167</td></tr>
+            <tr><td>Processes: 3 worker JVMs</td><td>868</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-2">Same machine and method as Topic 9. Each worker JVM must start, load classes and warm up: that costs more than the real work here.</p>
+        <div class="card"><div class="card-body small py-2">
+          <strong>So why use processes?</strong> <strong>Isolation</strong> (Chapter 06): a crash, an endless loop or an out-of-memory error in one worker kills only that worker. Later the workers can run on other machines. For speed alone, threads win.
+        </div></div>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> If a worker hangs <em>before</em> it writes, <code>readLine()</code> waits forever and the timeout is never reached. Lab-07's fix: a socket timeout, or read on a separate thread.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 6: RENDERING -->
+<section class="slide" data-title="One report, many renderers" data-topic="Rendering the report: HTML, CSV for Excel, and PDF">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Rendering</p>
+    <h2 class="mb-3">One report, many renderers</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+flowchart LR
+  R[MonthlyReport] --&gt; H[HtmlReportRenderer]
+  R --&gt; C[CsvReportRenderer]
+  R --&gt; J[JsonReportRenderer]
+  R -.-&gt; P[PdfReportRenderer, optional]
+  H --&gt; T[temp file]
+  C --&gt; T
+  J --&gt; T
+  P -.-&gt; T
+  T --&gt;|rename| F[angkor-mart-2026-09.html, .csv, .json]
+</pre>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Renderers only <strong>read</strong> the report. No totals are computed in a renderer, so the web page, the CSV file and the dashboard can never disagree. This is the "View" idea of MVC (Chapter 02).</div>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">public interface ReportRenderer {
+    String extension();           // "html", "csv", "json"
+    void render(MonthlyReport report, OutputStream out)
+            throws IOException;
+}
+
+/** Write to a temp file first, then rename in one step. */
+public static void write(Path target, byte[] content)
+        throws IOException {
+    Path tmp = target.resolveSibling(target.getFileName()
+            + ".tmp");
+    Files.write(tmp, content);
+    Files.move(tmp, target,
+            StandardCopyOption.REPLACE_EXISTING,
+            StandardCopyOption.ATOMIC_MOVE);
+}</code></pre>
+        <p class="small mt-2 mb-0"><strong>Atomic</strong> means all or nothing: a manager who opens the file during a run sees the old report or the new one, never half a file (Chapter 07, sharing files safely).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="CSV for Excel, HTML, PDF">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Rendering</p>
+    <h2 class="mb-3">A CSV file that Excel opens correctly</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">PrintWriter w = new PrintWriter(
+        new OutputStreamWriter(out, StandardCharsets.UTF_8));
+w.print('﻿');      // BOM: Excel then reads UTF-8
+w.print("branch,revenue,discounts,receipts,average_basket");
+// ... one column per category and per payment method
+w.print("\r\n");        // Excel expects Windows line ends
+for (BranchSummary b : rows) {     // BTB, PNH, REP, CHAIN
+    w.print(b.branch() + "," + b.revenue().toPlainString()
+            + "," + b.discounts().toPlainString()
+            + "," + b.receipts()
+            + "," + b.averageBasket().toPlainString());
+    // ... category and payment columns
+    w.print("\r\n");
+}
+w.flush();</code></pre>
+        <p class="small mt-2 mb-1">Real output (first columns):</p>
+<pre><code class="language-plaintext">branch,revenue,discounts,receipts,average_basket,...
+BTB,3220781.25,16541.00,110010,29.28,...
+PNH,3238274.05,16394.00,110010,29.44,...
+REP,3225918.60,16332.50,110010,29.32,...
+CHAIN,9684973.90,49267.50,330030,29.35,...</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Format</th><th>Watch out for</th></tr></thead>
+          <tbody>
+            <tr><td>CSV</td><td>Write <code>1234.50</code>, never <code>1,234.50</code>: the comma would start a new column. Text with a comma needs quotes.</td></tr>
+            <tr><td>HTML</td><td>Escape <code>&amp; &lt; &gt; "</code> in every text from a CSV file: a product name is untrusted input.</td></tr>
+            <tr><td>JSON</td><td>Jackson writes the records; the dashboard and Lab-09 read it back.</td></tr>
+            <tr><td>PDF</td><td>Optional (lab challenge): OpenPDF 3, package <code>org.openpdf.text</code>.</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-1">The HTML page of the same run (real output):</p>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Branch</th><th>Revenue</th><th>Receipts</th><th>Avg basket</th></tr></thead>
+          <tbody>
+            <tr><td>BTB</td><td>3,220,781.25</td><td>110010</td><td>29.28</td></tr>
+            <tr><td>PNH</td><td>3,238,274.05</td><td>110010</td><td>29.44</td></tr>
+            <tr><td>REP</td><td>3,225,918.60</td><td>110010</td><td>29.32</td></tr>
+            <tr class="fw-semibold"><td>CHAIN</td><td>9,684,973.90</td><td>330030</td><td>29.35</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> On a PC set to a language that uses a comma for decimals, Excel may read <code>29.28</code> as text. Use <em>Data, From Text/CSV</em> and choose the dot as decimal separator.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 7: DASHBOARD -->
+<section class="slide dense" data-title="The report in the MVVM dashboard" data-topic="Showing the results in the MVVM dashboard">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Dashboard <span class="badge text-bg-success">Review Ch. 03</span></p>
+    <h2 class="mb-3">The Lab-03 dashboard shows the saved report</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+<pre class="mermaid">
+classDiagram
+  direction TB
+  class ReportView {
+    TableView table
+    Button generate
+  }
+  class ReportViewModel {
+    +ObjectProperty month
+    +ObservableList summaries
+    +generate()
+  }
+  class SummarySource {
+    &lt;&lt;interface&gt;&gt;
+    +load(month, branch) BranchSummary
+  }
+  class ReportFileSummarySource {
+    -Path outDir
+    +load(month, branch) BranchSummary
+  }
+  ReportView ..&gt; ReportViewModel : binds
+  ReportViewModel --&gt; SummarySource : background job
+  SummarySource &lt;|.. ReportFileSummarySource
+</pre>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-java">public BranchSummary load(YearMonth month, String branch)
+        throws Exception {
+    Path file = outDir.resolve("reports").resolve(month.toString())
+            .resolve("angkor-mart-" + month + ".json");
+    if (!Files.exists(file)) {
+        throw new FileNotFoundException("no report for " + month
+                + ": run the report first");
+    }
+    MonthlyReport report = JsonReportRenderer.read(file);
+    for (BranchSummary b : report.branches()) {
+        if (b.branch().equals(branch)) {
+            return b;
+        }
+    }
+    throw new IllegalArgumentException("no data for " + branch);
+}
+
+// ReportViewerApp: the ONLY line that changes from Lab-03
+SummarySource source = new ReportFileSummarySource(outDir);</code></pre>
+        <ul class="small mt-2 mb-0">
+          <li>The View and the ViewModel do <strong>not change</strong>. Only the model behind the <code>SummarySource</code> interface is new: that is why MVVM separates them.</li>
+          <li>The dashboard reads a 7 KB JSON file instead of 80 MB of CSV, on a background thread; the UI is updated on the JavaFX thread (Lab-03, Task 4).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 8: OPERATIONS -->
+<section class="slide" data-title="Scheduling and run states" data-topic="Scheduling, safe re-runs and partial failures">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Running it every month</p>
+    <h2 class="mb-3">Scheduling, and the states of a run</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --&gt; Scheduled
+  Scheduled --&gt; Running : 02:00 on day 1
+  Running --&gt; Completed : every file read
+  Running --&gt; Partial : file missing or broken
+  Partial --&gt; Running : file fixed, run again
+  Completed --&gt; Skipped : run again, same files
+  Completed --&gt; Running : a file changed
+  Completed --&gt; [*]
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Who starts the run?</th><th>How</th></tr></thead>
+          <tbody>
+            <tr class="table-success"><td>The operating system (simplest)</td><td>Windows Task Scheduler or Linux <code>cron</code> runs <code>java ... App run 2026-08 data out</code> at 02:00 on day 1 (on 1 September it makes the August report)</td></tr>
+            <tr><td>The Java program itself</td><td>A <code>ScheduledExecutorService</code> (Chapter 04 pools) plans one run, then plans the next month</td></tr>
+          </tbody>
+        </table>
+<pre><code class="language-java">/** Day 1 of a month at 02:00, strictly after now. */
+static LocalDateTime nextRun(LocalDateTime now) {
+    LocalDateTime candidate =
+            now.withDayOfMonth(1).with(LocalTime.of(2, 0));
+    return candidate.isAfter(now) ? candidate
+                                  : candidate.plusMonths(1);
+}
+// nextRun(2026-09-18T09:30) = 2026-10-01T02:00</code></pre>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> Do not repeat "every 30 days": months have 28 to 31 days, so the run would slowly move away from day 1.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Safe re-runs with a run key">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Running it every month</p>
+    <h2 class="mb-3">Safe re-runs with a run key</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">public static RunKey of(YearMonth month, List&lt;Path&gt; files)
+        throws IOException {
+    MessageDigest all = newSha256();      // SHA-256 digest
+    for (Path f : files.stream().sorted().toList()) {
+        all.update(f.getFileName().toString()
+                .getBytes(StandardCharsets.UTF_8));
+        all.update(Files.readAllBytes(f));   // the file's bytes
+    }
+    return new RunKey(month, HexFormat.of().formatHex(all.digest()));
+}
+
+// in ReportService.run(month):
+String done = key.hash() + " " + Status.COMPLETED;
+if (Files.exists(stateFile)
+        &amp;&amp; Files.readString(stateFile).strip().equals(done)) {
+    return new Outcome(key, Status.SKIPPED, null, ms);  // no work
+}
+// otherwise: compute the WHOLE month, REPLACE the files,
+// then write "hash COMPLETED" (or "hash PARTIAL") to stateFile</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-1">Five real runs of September:</p>
+<pre><code class="language-plaintext">$ App run 2026-09 data out 8
+2026-09#8db8c96a4c44 COMPLETED in 587 ms
+$ App run 2026-09 data out 8
+2026-09#8db8c96a4c44 SKIPPED in 89 ms
+  (16 bad rows in BTB, REP-09-14 broken)
+$ App run 2026-09 data out 8
+2026-09#6e31da902327 PARTIAL in 680 ms
+  (both files sent again, correct)
+$ App run 2026-09 data out 8
+2026-09#8db8c96a4c44 COMPLETED in 925 ms
+$ App run 2026-09 data out 8
+2026-09#8db8c96a4c44 SKIPPED in 87 ms</code></pre>
+        <div class="card mt-2"><div class="card-body small py-2">
+          <strong>Why it cannot count twice.</strong> A design that <em>adds</em> each run to a running total would show 9 684 973.90 × 2 = <strong>19 369 947.80</strong> after the second run. Here every run <em>replaces</em> the month's files, so the last run always shows 9 684 973.90.
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 9: PERFORMANCE -->
+<section class="slide dense" data-title="How fast is it?" data-topic="Measuring performance and finding the bottleneck">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Performance</p>
+    <h2 class="mb-3">How fast is it? Measure honestly <span class="badge text-bg-secondary">sample results</span></h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mermaid">
+xychart-beta
+  title "Engine time for 990 000 rows, median of 5 (ms)"
+  x-axis ["seq", "1 thr", "2 thr", "4 thr", "8 thr", "16 thr", "3 proc"]
+  y-axis "ms" 0 --&gt; 1000
+  bar [546, 665, 364, 221, 167, 168, 868]
+</pre>
+        <div class="card"><div class="card-body small py-2">
+          <strong>Method.</strong> <code>BenchMain</code>: one JVM per line, 1 warm-up run, then 5 timed runs, report the <strong>median</strong> (the middle value). Same 990 000 rows; every line gives revenue 9684973.90. Intel Core i7-13700F (16 cores, 24 hardware threads), 32 GB, Windows 11, JDK 25.0.3, no other heavy program running.
+        </div></div>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Engine</th><th>5 runs (ms)</th><th>Median</th><th>Speed-up</th></tr></thead>
+          <tbody>
+            <tr><td>Sequential (baseline)</td><td>568 554 546 529 546</td><td>546</td><td>1.0</td></tr>
+            <tr><td>Pool, 1 thread</td><td>665 666 667 658 664</td><td>665</td><td>0.82</td></tr>
+            <tr><td>Pool, 2 threads</td><td>372 366 364 354 350</td><td>364</td><td>1.5</td></tr>
+            <tr><td>Pool, 4 threads</td><td>226 236 210 221 207</td><td>221</td><td>2.5</td></tr>
+            <tr class="table-success"><td>Pool, 8 threads</td><td>185 163 167 156 173</td><td>167</td><td>3.3</td></tr>
+            <tr><td>Pool, 16 threads</td><td>168 161 181 161 169</td><td>168</td><td>3.3</td></tr>
+            <tr><td>3 worker processes</td><td>862 882 856 873 868</td><td>868</td><td>0.63</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-2">Speed-up = baseline median / median, for example 546 / 167 = 3.3.</p>
+        <ul class="small mb-0">
+          <li>The pool with 1 thread is slower than the baseline (665 against 546 ms): it also <strong>validates</strong> every row. That is the price of the seven rules.</li>
+          <li>16 threads are no faster than 8: the part that is not parallel now dominates, and the CPU has 8 fast and 8 slower cores.</li>
+          <li>On the same machine, while other programs were busy, our times were up to 3 times higher. Always note the load, repeat, and use the median.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-title="Where does the time go?">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Performance</p>
+    <h2 class="mb-3">Where does the time go? Find the bottleneck</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre class="mermaid">
+gantt
+  title One full run in a new JVM, 8 threads (ms, median of 5)
+  dateFormat x
+  axisFormat %S.%L s
+  section Inputs
+  run key, SHA-256 of 80 MB  :k, 0, 82
+  section Engine
+  read + validate + merge    :crit, e, 82, 451
+  section Render
+  JSON (Jackson start-up)    :j, 451, 503
+  HTML                       :h, 503, 510
+  CSV                        :c, 510, 511
+</pre>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Stage</th><th>ms</th><th>Share</th><th>Idea to make it faster</th></tr></thead>
+          <tbody>
+            <tr class="table-danger"><td>read + validate + merge</td><td>369</td><td>71 %</td><td>already parallel; faster parsing (Going further)</td></tr>
+            <tr class="table-warning"><td>run key (SHA-256)</td><td>82</td><td>16 %</td><td>reads the 80 MB a second time: hash while reading</td></tr>
+            <tr><td>render JSON</td><td>52</td><td>10 %</td><td>mostly loading Jackson classes once</td></tr>
+            <tr><td>render HTML + CSV</td><td>7</td><td>1 %</td><td>nothing to do</td></tr>
+            <tr class="fw-semibold"><td>whole run</td><td>521</td><td></td><td>R5 asks for &lt; 60 s: we are far below</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <div class="card mb-2"><div class="card-body small py-2">
+          <h6 class="card-title mb-1"><i class="bi bi-calculator"></i> Amdahl's law (Chapter 04)</h6>
+          If a part <em>s</em> of the work cannot run in parallel, <em>N</em> threads give at most<br>
+          <code>speed-up = 1 / (s + (1 − s) / N)</code><br>
+          With <em>s</em> = 0.20 (listing files, merging, cleaning memory) and <em>N</em> = 8:<br>
+          1 / (0.20 + 0.80 / 8) = 1 / 0.30 ≈ <strong>3.3</strong>, the speed-up we measured.<br>
+          With unlimited threads: 1 / 0.20 = <strong>5</strong> at most.
+        </div></div>
+        <ol class="step-list small mb-2">
+          <li>Time <strong>every stage</strong> of a real run (<code>System.nanoTime()</code> around each one).</li>
+          <li>Fix the <strong>biggest</strong> block first, then measure again with the same method.</li>
+          <li>Stop when the acceptance criterion is met.</li>
+        </ol>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-x-circle"></i> <strong>Typical mistake:</strong> making the CSV renderer faster. It takes less than 1&nbsp;ms out of 521&nbsp;ms: even a perfect fix saves almost nothing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 10: LESSONS -->
+<section class="slide" data-title="Lessons learned and the path to microservices" data-topic="Lessons learned and the path to microservices">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Lessons</p>
+    <h2 class="mb-3">Lessons learned, and the path to microservices</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 660 300" role="img" aria-label="Today the sales-report project has ingest, engine, render and output folder; in Chapter 09 the engine jar is used by an ingestion service and a report service, each a Spring Boot program">
+          <text x="110" y="22" text-anchor="middle" class="f-txt-b">Today: one Maven project</text>
+          <text x="520" y="22" text-anchor="middle" class="f-txt-b">Chapter 09: two services</text>
+          <rect x="20" y="40" width="180" height="44" rx="8" class="f-box2"/><text x="110" y="67" text-anchor="middle" class="f-txt-s">ingest · RowValidator</text>
+          <rect x="20" y="100" width="180" height="44" rx="8" class="f-box2"/><text x="110" y="127" text-anchor="middle" class="f-txt-s">engine · ReportEngine</text>
+          <rect x="20" y="160" width="180" height="44" rx="8" class="f-box2"/><text x="110" y="187" text-anchor="middle" class="f-txt-s">render · JSON format</text>
+          <rect x="20" y="220" width="180" height="44" rx="8" class="f-box2"/><text x="110" y="247" text-anchor="middle" class="f-txt-s">ui · dashboard</text>
+          <rect x="250" y="120" width="140" height="64" rx="10" class="f-pri"/><text x="320" y="147" text-anchor="middle" class="f-txt-b">sales-report.jar</text><text x="320" y="165" text-anchor="middle" class="f-mut">mvn install</text>
+          <rect x="440" y="50" width="200" height="60" rx="8" class="f-info"/><text x="540" y="75" text-anchor="middle" class="f-txt-b">ingestion-service</text><text x="540" y="93" text-anchor="middle" class="f-mut">GET /api/ingestion/2026-09</text>
+          <rect x="440" y="190" width="200" height="60" rx="8" class="f-info"/><text x="540" y="215" text-anchor="middle" class="f-txt-b">report-service</text><text x="540" y="233" text-anchor="middle" class="f-mut">GET /api/reports/2026-09</text>
+          <line x1="200" y1="62" x2="248" y2="132" class="f-line" marker-end="url(#arr)"/>
+          <line x1="200" y1="122" x2="246" y2="145" class="f-line" marker-end="url(#arr)"/>
+          <line x1="200" y1="182" x2="246" y2="160" class="f-line" marker-end="url(#arr)"/>
+          <line x1="390" y1="140" x2="436" y2="90" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="390" y1="165" x2="436" y2="210" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="412" y="105" text-anchor="end" class="f-mut">library</text>
+          <text x="412" y="205" text-anchor="end" class="f-mut">library</text>
+          <line x1="540" y1="190" x2="540" y2="114" class="f-line f-dash" marker-end="url(#arr)"/><text x="546" y="156" class="f-mut">HTTP call</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ol class="step-list small">
+          <li><strong>Correct first, fast second.</strong> The sequential baseline was the reference for every faster engine.</li>
+          <li><strong>Own totals, merge at the end</strong> made threads and processes give the same report, with no locks.</li>
+          <li><strong>Plan for failure.</strong> Quarantine, partial runs and run keys were as much work as the engine.</li>
+          <li><strong>Measure the whole run</strong> before you optimise a part.</li>
+          <li><strong>Do not split into services too early.</strong> A 1 s job for one team gains nothing. Split when parts must change, scale or fail on their own: that is Chapter 09.</li>
+        </ol>
+        <div class="alert alert-secondary small mb-0">Interfaces such as <code>ReportEngine</code> and the JSON format are the <strong>seams</strong> where the system can be cut later (Richardson, <em>Microservices Patterns</em>).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== GOING FURTHER -->
+<section class="slide" data-title="Going further (optional)">
+  <div class="slide-inner">
+    <p class="kicker">Going further <span class="badge text-bg-secondary">optional, not in the quiz</span></p>
+    <h2 class="mb-3">Going further: ideas for curious teams</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-speedometer2"></i> Profiling with JFR</h6>
+        <p class="mb-0">Java Flight Recorder is part of the JDK: <code>java -XX:StartFlightRecording=filename=run.jfr ...</code>, then <code>jfr view hot-methods run.jfr</code>. In our run the hottest methods were <code>String.split</code>, <code>ArrayList.grow</code> (used by <code>split</code>) and <code>BufferedReader.readLine</code>.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-lightning"></i> Faster parsing</h6>
+        <p class="mb-0">Split with <code>indexOf</code> instead of <code>split</code>, parse the date once per file (all rows of one file share it), avoid one <code>BigDecimal</code> per field. Measure before and after.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-diagram-3"></i> Sealed result types</h6>
+        <p class="mb-0">A <code>sealed interface ValidationResult</code> with records <code>Valid</code> and <code>Invalid</code>, and a pattern-matching <code>switch</code> that the compiler checks for missing cases.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-file-earmark-spreadsheet"></i> Real Excel files</h6>
+        <p class="mb-0">Apache POI writes <code>.xlsx</code> with several sheets, number formats and column widths. More work than CSV, but no locale problems.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-graph-up"></i> Unusual days</h6>
+        <p class="mb-0">Mark a day whose revenue is more than 3 standard deviations from the branch's daily mean (the "Could" item). Needs 30 daily totals per branch.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-inboxes"></i> Workers behind a broker</h6>
+        <p class="mb-0">Put one message per file on a RabbitMQ queue (Chapter 07). Any number of workers take messages; results must be merged once even if a message is delivered twice.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Keep a baseline</h6>
+        <p class="card-text small mb-0">A simple sequential engine and a test that compares every faster engine with it: <code>assertEquals</code> on the branch and chain summaries.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> One try/catch per file</h6>
+        <p class="card-text small mb-0">Catch the <code>ExecutionException</code> of each future inside the loop, write down the file name and the reason, and go on.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Replace, do not append</h6>
+        <p class="card-text small mb-0">Write each output to a temp file and rename it. A re-run with the same files is skipped; a re-run with new files replaces the old report.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Silent <code>catch</code></h6>
+        <p class="card-text small mb-0">An empty <code>catch</code> loses rows without a trace. Every rejected row goes to the quarantine with its line number and reason.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> One shared <code>HashMap</code></h6>
+        <p class="card-text small mb-0">Many file tasks writing one <code>HashMap</code> lose updates. Give each task its own totals and merge them on one thread.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> One timing, no method</h6>
+        <p class="card-text small mb-0">"It took 0.2 s" means little. Give warm-up, number of runs, median, the machine, and what else was running.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== QUIZ (keep verbatim; questions live in the JS array below) -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== SUMMARY / LAB (keep structure) -->
+<section class="slide center" data-title="Summary &amp; Lab-08" data-topic="Lab-08">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Requirements become <strong>acceptance criteria with numbers</strong>: 990 000 rows in &lt; 60 s, equal to the baseline, 16 bad rows in quarantine, safe re-run.</li><li class="list-group-item">The <strong>output folder is the meeting point</strong>: HTML and CSV for people, JSON for the dashboard and Lab-09.</li><li class="list-group-item">Every row is <strong>validated</strong>; a bad row goes to the quarantine with its line number and reason, and is counted.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item"><strong>One task per file</strong> on a thread pool; each task returns its own totals; one thread merges them. No locks needed.</li><li class="list-group-item">A <strong>try/catch per future</strong> means one broken file makes the run PARTIAL, not failed: the other files still count.</li><li class="list-group-item">Worker processes give <strong>isolation</strong>, not speed: 868 ms against 167 ms for 8 threads on our month.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Renderers only read the report; files are written to a temp file and <strong>renamed</strong>. The MVVM dashboard changes only its <code>SummarySource</code>.</li><li class="list-group-item">A <strong>run key</strong> (month + SHA-256 of the files) makes re-runs idempotent: same files, SKIPPED; changed files, recomputed and replaced.</li><li class="list-group-item"><strong>Measure the whole run</strong>, report the median of 5, fix the biggest stage first, and stop when the target is met.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-08.html"><i class="bi bi-flask"></i> Open Lab-08: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../09-MicroservicesDesignPattern/Chapter-09.html">09 · Microservices design pattern</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/kotlin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/protobuf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/scala.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 08';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: "Head office wants the 990 000 rows of a month processed in at most 60 seconds. What throughput is needed?",
+      a: ["1 650 rows/s", "16 500 rows/s", "59 400 000 rows/s", "165 000 rows/s"], c: 1,
+      why: "Throughput = rows / time = 990 000 / 60 s = 16 500 rows per second." },
+    { q: "A row in <code>BTB-2026-09-03.csv</code> has quantity <code>-2</code>. What should the report system do?",
+      a: ["Stop the whole run with an error", "Skip the row silently and continue", "Write the row with its line number and reason to the quarantine file, count it, and continue", "Change the quantity to 2 and use the row"], c: 2,
+      why: "A bad row must neither stop the run nor disappear: it is quarantined with a reason and counted in the report." },
+    { q: "Spot the bug: 90 file tasks run on a pool and every task calls <code>byCategory.merge(t.category(), t.revenue(), BigDecimal::add)</code> on one shared <code>HashMap</code>. What happens?",
+      a: ["Nothing, merge is always thread-safe", "Some updates can be lost, so the totals can be too small and change from run to run", "The program does not compile", "The pool runs the tasks one after the other, so it is safe"], c: 1,
+      why: "HashMap is not thread-safe: two tasks can read the same old total and one addition is lost (the lost update)." },
+    { q: "In the engine loop, <code>futures.get(i).get()</code> throws an <code>ExecutionException</code> for <code>REP-2026-09-14.csv</code>, and the catch block is inside the loop. What is the result?",
+      a: ["The whole run fails and no report is written", "The file is listed as failed, the other 89 files are still counted, and the run is PARTIAL", "The REP branch disappears from the report", "The exception is ignored and the run is COMPLETED"], c: 1,
+      why: "The try/catch per future isolates the broken file; the report keeps all branches and lists the failed file." },
+    { q: "The sequential engine needs 546 ms and the pool with 4 threads needs 221 ms on the same month. What is the speed-up?",
+      a: ["0.40", "2.5", "4.0", "325"], c: 1,
+      why: "Speed-up = baseline time / new time = 546 / 221 ≈ 2.5." },
+    { q: "Amdahl's law: 20 % of a run cannot run in parallel. What is the largest speed-up that any number of threads can give?",
+      a: ["5", "20", "80", "Unlimited"], c: 0,
+      why: "With unlimited threads the speed-up is at most 1 / s = 1 / 0.20 = 5." },
+    { q: "Why is the run key built from the month and a SHA-256 of the input files, and not from the start time?",
+      a: ["SHA-256 is faster than reading the clock", "The same files always give the same key, so a re-run can be skipped, and any changed file gives a new key", "The start time cannot be stored in a file", "A run key must be 64 characters long"], c: 1,
+      why: "A key that depends only on the inputs makes re-runs idempotent: same inputs, same key, no double counting." },
+    { q: "Why does the CSV renderer write <code>1234.50</code> and not <code>1,234.50</code>?",
+      a: ["Excel cannot show thousands separators", "The comma separates the columns, so the number would be split into two cells", "BigDecimal cannot print commas", "It makes the file smaller"], c: 1,
+      why: "In a comma-separated file a comma inside a number starts a new column; write plain numbers and let Excel format them." },
+    { q: "To show the Lab-08 report in the Lab-03 MVVM dashboard, what has to change?",
+      a: ["The View and the ViewModel must be rewritten", "Only the SummarySource given to the ViewModel (one line in the app)", "The ViewModel must read the CSV files itself", "The dashboard must call the engine on the JavaFX thread"], c: 1,
+      why: "The ViewModel depends only on the SummarySource interface, so a new model behind it needs no change in View or ViewModel." },
+    { q: "A worker process prints its result as one JSON line on stdout. Why must its log messages go to stderr?",
+      a: ["stderr is faster than stdout", "The coordinator reads stdout as the result, so a log line there would be read instead of the JSON", "stdout is closed after the first line", "Java cannot print to stdout from a worker"], c: 1,
+      why: "stdout is the data channel between the processes; any extra line on it breaks the message." }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Software Engineering Concepts course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/software-engineering-concepts/", "folders": ["01-IntroductionToSoftwareEngineeringConcepts","02-ModelViewController","03-ModelViewViewModel","04-MultithreadedDesignStructures","05-ThreadCommunicationAndSynchronization","06-Multitasking","07-InterprocessCommunication","08-CaseStudyMonthlySalesReport","09-MicroservicesDesignPattern","10-ScalingMicroservices","11-BuildEngineering","12-MultiLanguageIntegration","13-DomainSpecificLanguages"], "open": ["/courses/software-engineering-concepts/01-IntroductionToSoftwareEngineeringConcepts/Lab-01.html","/courses/software-engineering-concepts/02-ModelViewController/Lab-02.html","/courses/software-engineering-concepts/03-ModelViewViewModel/Lab-03.html","/courses/software-engineering-concepts/04-MultithreadedDesignStructures/Lab-04.html","/courses/software-engineering-concepts/05-ThreadCommunicationAndSynchronization/Lab-05.html"], "hidden": ["/courses/software-engineering-concepts/06-Multitasking/Lab-06.html","/courses/software-engineering-concepts/07-InterprocessCommunication/Lab-07.html","/courses/software-engineering-concepts/08-CaseStudyMonthlySalesReport/Lab-08.html","/courses/software-engineering-concepts/09-MicroservicesDesignPattern/Lab-09.html","/courses/software-engineering-concepts/10-ScalingMicroservices/Lab-10.html","/courses/software-engineering-concepts/11-BuildEngineering/Lab-11.html","/courses/software-engineering-concepts/12-MultiLanguageIntegration/Lab-12.html","/courses/software-engineering-concepts/13-DomainSpecificLanguages/Lab-13.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

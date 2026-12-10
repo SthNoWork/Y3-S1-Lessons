@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 05 · Project Scheduling and Time Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 05 · Project Scheduling and Time Management  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../04-PlanningAndScopeManagement/Chapter-04.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 04</a>
+  <a href="Lab-05.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-05</a>
+  <span>Chapter 05 · Project Scheduling and Time Management</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">IT Project Management · Chapter 05</p>
+    <h1 class="display-3 fw-bold mb-3">Project Scheduling and Time Management</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Schedule management turns the WBS into a sequence of activities with durations, dependencies and dates that the team can commit to.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">PMBOK Guide 7th ed.</span>
+      <span class="badge text-bg-secondary fs-6">ProjectLibre 1.9</span>
+      <span class="badge text-bg-secondary fs-6">Scrum Guide 2020</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="From the WBS to a schedule">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">From the WBS to a schedule the team can commit to</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Eight steps of schedule development in a loop: work packages, activity list, network, estimates, critical path, resources, Gantt and baseline, control">
+          <rect x="10" y="30" width="140" height="56" rx="8" class="f-box2"/><text x="80" y="53" text-anchor="middle" class="f-txt-b">1 Work packages</text><text x="80" y="71" text-anchor="middle" class="f-mut">from the WBS (Lab-04)</text>
+          <rect x="165" y="30" width="140" height="56" rx="8" class="f-pri"/><text x="235" y="53" text-anchor="middle" class="f-txt-b">2 Activity list</text><text x="235" y="71" text-anchor="middle" class="f-mut">activities + milestones</text>
+          <rect x="320" y="30" width="140" height="56" rx="8" class="f-pri"/><text x="390" y="53" text-anchor="middle" class="f-txt-b">3 Sequence</text><text x="390" y="71" text-anchor="middle" class="f-mut">network diagram</text>
+          <rect x="475" y="30" width="140" height="56" rx="8" class="f-pri"/><text x="545" y="53" text-anchor="middle" class="f-txt-b">4 Estimate</text><text x="545" y="71" text-anchor="middle" class="f-mut">durations, PERT</text>
+          <line x1="150" y1="58" x2="161" y2="58" class="f-line" marker-end="url(#arr)"/>
+          <line x1="305" y1="58" x2="316" y2="58" class="f-line" marker-end="url(#arr)"/>
+          <line x1="460" y1="58" x2="471" y2="58" class="f-line" marker-end="url(#arr)"/>
+          <line x1="545" y1="86" x2="545" y2="166" class="f-line" marker-end="url(#arr)"/>
+          <rect x="475" y="170" width="140" height="56" rx="8" class="f-dan"/><text x="545" y="193" text-anchor="middle" class="f-txt-b">5 Critical path</text><text x="545" y="211" text-anchor="middle" class="f-mut">forward/backward pass</text>
+          <rect x="320" y="170" width="140" height="56" rx="8" class="f-warn"/><text x="390" y="193" text-anchor="middle" class="f-txt-b">6 Resources</text><text x="390" y="211" text-anchor="middle" class="f-mut">level and smooth</text>
+          <rect x="165" y="170" width="140" height="56" rx="8" class="f-suc"/><text x="235" y="193" text-anchor="middle" class="f-txt-b">7 Gantt + baseline</text><text x="235" y="211" text-anchor="middle" class="f-mut">ProjectLibre, dates</text>
+          <rect x="10" y="170" width="140" height="56" rx="8" class="f-info"/><text x="80" y="193" text-anchor="middle" class="f-txt-b">8 Control</text><text x="80" y="211" text-anchor="middle" class="f-mut">variance, re-plan</text>
+          <line x1="475" y1="198" x2="464" y2="198" class="f-line" marker-end="url(#arr)"/>
+          <line x1="320" y1="198" x2="309" y2="198" class="f-line" marker-end="url(#arr)"/>
+          <line x1="165" y1="198" x2="154" y2="198" class="f-line" marker-end="url(#arr)"/>
+          <path d="M80 226 L80 262 L390 262 L390 232" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="235" y="256" text-anchor="middle" class="f-mut">re-plan: back to resources, estimates or scope</text>
+          <text x="320" y="290" text-anchor="middle" class="f-mut">agile teams run the same loop per sprint: backlog, sprint plan, velocity, burndown</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <p class="small">The running example of this chapter is a <strong>teaching subset</strong> of the Realtime Quiz project: ten activities, four students (S1 to S4), 5 working days per week, semester of 14 weeks (70 working days), pilot with 50 students in week 14.</p>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Id</th><th>Activity</th><th>Work package</th><th>Days</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>Write charter</td><td>1.1.1</td><td>4</td></tr>
+            <tr><td>B</td><td>Build WBS and plan</td><td>1.1.2</td><td>5</td></tr>
+            <tr><td>C</td><td>Design DB schema</td><td>1.2.2</td><td>6</td></tr>
+            <tr><td>D</td><td>Build auth API</td><td>1.2.3</td><td>10</td></tr>
+            <tr><td>E</td><td>Build session engine</td><td>1.4.1</td><td>18</td></tr>
+            <tr><td>F</td><td>Build WebSocket client</td><td>1.4.2</td><td>8</td></tr>
+            <tr><td>G</td><td>Build host console</td><td>1.4.3</td><td>9</td></tr>
+            <tr><td>H</td><td>Build student play page</td><td>1.4.4</td><td>7</td></tr>
+            <tr><td>I</td><td>Test and harden</td><td>1.6.1</td><td>10</td></tr>
+            <tr><td>J</td><td>Run pilot (50 students)</td><td>1.6.3</td><td>3</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Every technique in this chapter is worked on these ten activities, so you can check each number by hand.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: DEFINING ACTIVITIES -->
+<section class="slide" data-title="Defining activities" data-topic="Defining activities from work packages and milestones">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Defining activities: from one work package to the work that produces it</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+flowchart LR
+  WP["WP 1.4.1 Session engine<br/>deliverable: STOMP session service"]
+  WP --> E1["E1 Design session state machine<br/>3 d"]
+  WP --> E2["E2 Implement SessionRegistry<br/>and join by code · 5 d"]
+  WP --> E3["E3 Implement question open/close<br/>and server timer · 6 d"]
+  WP --> E4["E4 Unit tests and code review<br/>4 d"]
+  E1 --> E2 --> E3 --> E4
+  E4 --> M2{{"M2 Session runs end to end<br/>milestone · 0 d"}}
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small mb-3">
+          <li><strong>Work package</strong> (Lab-04): the smallest <em>deliverable</em> in the WBS, a noun ("Session engine").</li>
+          <li><strong>Activity</strong>: a unit of <em>work</em> with a duration, a verb phrase ("Implement SessionRegistry"). Several activities produce one work package; an activity never spans two packages.</li>
+          <li><strong>Milestone</strong>: a significant event with zero duration ("Session runs end to end"). Use it for gates, hand-overs and sponsor decisions.</li>
+          <li><strong>Size rule</strong>: 8 to 80 hours per activity (the 8/80 rule); one owner; a testable result.</li>
+          <li><strong>Rolling wave</strong>: detail the next 4 to 6 weeks; keep later work packages as single summary activities and refine them later.</li>
+        </ul>
+<pre><code class="language-plaintext">Activity attributes (one row of the activity list)
+  id           E2
+  name         Implement SessionRegistry and join by code
+  work package 1.4.1 Session engine
+  owner        S1
+  predecessor  E1 (FS, lag 0)
+  duration     5 d   effort 40 h   resource S1 100 %
+  result       POST /api/sessions/{code}/join returns 200
+               and the lobby lists the participant</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1 cont.: ACTIVITY LIST AND MILESTONE LIST -->
+<section class="slide" data-title="Activity list and milestone list">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">The activity list and the milestone list of the Realtime Quiz subset</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">id,name,work_package,predecessors,relationship,lag_days,duration_days
+A,Write charter,1.1.1,,,,4
+B,Build WBS and plan,1.1.2,A,FS,0,5
+C,Design DB schema and migrations,1.2.2,B,FS,0,6
+D,Build auth API (register login JWT),1.2.3,C,FS,0,10
+E,Build session engine (STOMP timer),1.4.1,C,FS,0,18
+F,Build WebSocket client library,1.4.2,E,FS,0,8
+G,Build host console page,1.4.3,"D,F",FS,0,9
+H,Build student play page,1.4.4,"D,F",FS,0,7
+I,Test and harden (100 simulated users),1.6.1,"G,H",FS,0,10
+J,Run pilot with 50 students,1.6.3,I,FS,5,3</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Predecessor cells with two ids are quoted so the CSV stays one column. The 5-day lag before J is the schedule reserve (Topic 7).</p>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Milestone</th><th>Criterion</th><th>Week</th></tr></thead>
+          <tbody>
+            <tr><td>M1 Plan approved</td><td>Sponsor signs charter and baseline</td><td>2</td></tr>
+            <tr><td>M2 Session runs end to end</td><td>Host opens a question, a phone answers, timer closes it</td><td>9</td></tr>
+            <tr><td>M3 Pilot done</td><td>50 students played, results exported</td><td>14</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-2"><i class="bi bi-exclamation-triangle"></i> An activity without a predecessor (except the first) or without a successor (except the last) is <strong>dangling</strong>: the critical path calculation will silently ignore it.</div>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The full Lab-05 list has 18 to 25 activities; this deck keeps ten so every calculation fits on one slide.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: SEQUENCING -->
+<section class="slide" data-title="Precedence relationships" data-topic="Sequencing: precedence relationships (FS, SS, FF, SF), leads and lags">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Sequencing: four precedence relationships, leads and lags</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 330" role="img" aria-label="Six panels: finish-to-start, start-to-start, finish-to-finish, start-to-finish, a lag of five days and a lead of two days, each drawn as two bars with an arrow">
+          <!-- FS -->
+          <rect x="5" y="5" width="206" height="158" rx="8" class="f-box"/>
+          <text x="15" y="23" class="f-txt-b">FS · finish to start</text>
+          <rect x="25" y="40" width="90" height="18" rx="3" class="f-pri"/><text x="70" y="53" text-anchor="middle" class="f-txt-s">A predecessor</text>
+          <rect x="115" y="80" width="80" height="18" rx="3" class="f-suc"/><text x="155" y="93" text-anchor="middle" class="f-txt-s">B successor</text>
+          <line x1="115" y1="58" x2="115" y2="78" class="f-line" marker-end="url(#arr)"/>
+          <text x="15" y="122" class="f-mut">B starts when A finishes</text>
+          <text x="15" y="137" class="f-mut">C DB schema -&gt; D Auth API</text>
+          <text x="15" y="152" class="f-mut">default: 90 % of all links</text>
+          <!-- SS -->
+          <rect x="217" y="5" width="206" height="158" rx="8" class="f-box"/>
+          <text x="227" y="23" class="f-txt-b">SS · start to start</text>
+          <rect x="237" y="40" width="90" height="18" rx="3" class="f-pri"/><text x="282" y="53" text-anchor="middle" class="f-txt-s">A</text>
+          <rect x="237" y="80" width="80" height="18" rx="3" class="f-suc"/><text x="277" y="93" text-anchor="middle" class="f-txt-s">B</text>
+          <line x1="237" y1="58" x2="237" y2="78" class="f-line" marker-end="url(#arr)"/>
+          <text x="227" y="122" class="f-mut">B may start when A starts</text>
+          <text x="227" y="137" class="f-mut">E engine SS+8 d -&gt; F client</text>
+          <text x="227" y="152" class="f-mut">(fast-track option, Topic 8)</text>
+          <!-- FF -->
+          <rect x="429" y="5" width="206" height="158" rx="8" class="f-box"/>
+          <text x="439" y="23" class="f-txt-b">FF · finish to finish</text>
+          <rect x="449" y="40" width="90" height="18" rx="3" class="f-pri"/><text x="494" y="53" text-anchor="middle" class="f-txt-s">A</text>
+          <rect x="469" y="80" width="70" height="18" rx="3" class="f-suc"/><text x="504" y="93" text-anchor="middle" class="f-txt-s">B</text>
+          <line x1="539" y1="58" x2="539" y2="78" class="f-line" marker-end="url(#arr)"/>
+          <text x="439" y="122" class="f-mut">B finishes when A finishes</text>
+          <text x="439" y="137" class="f-mut">I tests -&gt; user guide:</text>
+          <text x="439" y="152" class="f-mut">guide done when tests done</text>
+          <!-- SF -->
+          <rect x="5" y="170" width="206" height="155" rx="8" class="f-box"/>
+          <text x="15" y="188" class="f-txt-b">SF · start to finish (rare)</text>
+          <rect x="105" y="205" width="90" height="18" rx="3" class="f-pri"/><text x="150" y="218" text-anchor="middle" class="f-txt-s">A new pilot server</text>
+          <rect x="25" y="245" width="80" height="18" rx="3" class="f-suc"/><text x="65" y="258" text-anchor="middle" class="f-txt-s">B old demo server</text>
+          <line x1="105" y1="223" x2="105" y2="243" class="f-line" marker-end="url(#arr)"/>
+          <text x="15" y="287" class="f-mut">B finishes when A starts</text>
+          <text x="15" y="302" class="f-mut">old server retired only once</text>
+          <text x="15" y="317" class="f-mut">the new one is up</text>
+          <!-- Lag -->
+          <rect x="217" y="170" width="206" height="155" rx="8" class="f-box"/>
+          <text x="227" y="188" class="f-txt-b">Lag · FS + 5 d</text>
+          <rect x="237" y="205" width="70" height="18" rx="3" class="f-pri"/><text x="272" y="218" text-anchor="middle" class="f-txt-s">I Tests</text>
+          <line x1="307" y1="214" x2="352" y2="214" class="f-line f-dash"/>
+          <text x="330" y="208" text-anchor="middle" class="f-txt-s">+5 d</text>
+          <rect x="352" y="205" width="55" height="18" rx="3" class="f-suc"/><text x="379" y="218" text-anchor="middle" class="f-txt-s">J Pilot</text>
+          <text x="227" y="252" class="f-mut">waiting time inserted</text>
+          <text x="227" y="267" class="f-mut">between finish and start</text>
+          <text x="227" y="287" class="f-mut">here: schedule reserve,</text>
+          <text x="227" y="302" class="f-mut">documented in the plan,</text>
+          <text x="227" y="317" class="f-mut">never a hidden buffer</text>
+          <!-- Lead -->
+          <rect x="429" y="170" width="206" height="155" rx="8" class="f-box"/>
+          <text x="439" y="188" class="f-txt-b">Lead · FS - 2 d</text>
+          <rect x="449" y="205" width="90" height="18" rx="3" class="f-pri"/><text x="494" y="218" text-anchor="middle" class="f-txt-s">F WS client</text>
+          <rect x="519" y="245" width="90" height="18" rx="3" class="f-suc"/><text x="564" y="258" text-anchor="middle" class="f-txt-s">H Play page</text>
+          <line x1="539" y1="223" x2="521" y2="243" class="f-line" marker-end="url(#arr)"/>
+          <text x="439" y="287" class="f-mut">successor starts 2 d before</text>
+          <text x="439" y="302" class="f-mut">the predecessor ends: H</text>
+          <text x="439" y="317" class="f-mut">codes against the mocked API</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Notation</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>C</code> or <code>3FS</code></td><td>finish-to-start from task 3, no lag</td></tr>
+            <tr><td><code>5SS+8d</code></td><td>start 8 days after task 5 starts</td></tr>
+            <tr><td><code>9FS+5d</code></td><td>start 5 days after task 9 finishes (lag)</td></tr>
+            <tr><td><code>6FS-2d</code></td><td>start 2 days before task 6 finishes (lead)</td></tr>
+            <tr><td><code>7FF</code></td><td>finish together with task 7</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-2">
+          <li>Use <strong>FS</strong> unless you can write down <em>why</em> the work can overlap.</li>
+          <li>A <strong>lead</strong> is negative lag: it compresses; it also creates rework risk.</li>
+          <li>ProjectLibre and MS Project use exactly this predecessor syntax (PMBOK Guide 7th ed. calls it the precedence diagramming method).</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Never use a lag to model work ("2 days for the sponsor to review"): make it an activity, so it has an owner and can slip visibly.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2 cont.: DEPENDENCY TYPES -->
+<section class="slide" data-title="Dependency types">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Four kinds of dependency and how they appear in the predecessor table</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Kind</th><th>Meaning</th><th>Realtime Quiz example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Mandatory</strong> (hard logic)</td><td>Physically or legally required</td><td>Schema (C) before auth API (D): the User table must exist</td></tr>
+            <tr><td><strong>Discretionary</strong> (soft logic)</td><td>Team preference, best practice</td><td>Host console (G) before play page (H)? No: the team chose to build them in parallel</td></tr>
+            <tr><td><strong>External</strong></td><td>Outside the team's control</td><td>IT department provisions the Linode VPS before the pilot</td></tr>
+            <tr><td><strong>Internal</strong></td><td>Inside the team's control</td><td>Code review by S2 before merging the session engine</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Discretionary links are the first thing to remove when you must compress the schedule (Topic 8). Mark them, so you can find them later.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">dependencies.csv
+successor,predecessor,kind,relationship,lag_days,reason
+B,A,mandatory,FS,0,plan needs the approved scope of the charter
+C,B,mandatory,FS,0,schema follows the WBS deliverables
+D,C,mandatory,FS,0,User table must exist for register/login
+E,C,mandatory,FS,0,Session and Answer tables must exist
+F,E,discretionary,FS,0,client coded against a finished STOMP API
+F,E,discretionary,SS,8,ALTERNATIVE: start on the agreed contract
+G,D,mandatory,FS,0,console needs login and JWT
+G,F,mandatory,FS,0,console uses the client library
+H,D,mandatory,FS,0,play page needs join + JWT
+H,F,mandatory,FS,0,play page uses the client library
+I,G,mandatory,FS,0,end-to-end tests need both pages
+I,H,mandatory,FS,0,end-to-end tests need both pages
+J,I,mandatory,FS,5,pilot after tests; 5 d schedule reserve
+J,VPS,external,FS,0,VPS provisioned by the IT department</code></pre>
+        <p class="small text-secondary mt-2 mb-0">One row per link. The two rows for F list the baseline choice and the alternative; only one of them is active in the network.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 3: NETWORK DIAGRAMS -->
+<section class="slide" data-title="Network diagram (PDM)" data-topic="Network diagrams and the precedence diagramming method">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">The precedence network: activities on nodes, dependencies on arrows</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  S((Start)) --> A["A Charter<br/>4 d"]
+  A --> B["B WBS and plan<br/>5 d"]
+  B --> C["C DB schema<br/>6 d"]
+  C --> D["D Auth API<br/>10 d"]
+  C --> E["E Session engine<br/>18 d"]
+  E --> F["F WebSocket client<br/>8 d"]
+  D --> G["G Host console<br/>9 d"]
+  F --> G
+  D --> H["H Play page<br/>7 d"]
+  F --> H
+  G --> I["I Tests<br/>10 d"]
+  H --> I
+  I --> J["J Pilot<br/>3 d"]
+  J --> Z((End))
+</pre>
+        <p class="small text-secondary mb-0">Activity-on-node (AON) is what PDM, ProjectLibre and MS Project use. The older activity-on-arrow (AOA) notation with dummy activities is only of historical interest.</p>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">flowchart LR
+  S((Start)) --> A["A Charter&lt;br/&gt;4 d"]
+  A --> B["B WBS and plan&lt;br/&gt;5 d"]
+  B --> C["C DB schema&lt;br/&gt;6 d"]
+  C --> D["D Auth API&lt;br/&gt;10 d"]
+  C --> E["E Session engine&lt;br/&gt;18 d"]
+  E --> F["F WebSocket client&lt;br/&gt;8 d"]
+  D --> G["G Host console&lt;br/&gt;9 d"]
+  F --> G
+  D --> H["H Play page&lt;br/&gt;7 d"]
+  F --> H
+  G --> I["I Tests&lt;br/&gt;10 d"]
+  H --> I
+  I --> J["J Pilot&lt;br/&gt;3 d"]
+  J --> Z((End))</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li>One <strong>Start</strong> and one <strong>End</strong> node; every activity is on a path between them.</li>
+          <li>No loops (a cycle means the logic is wrong) and no conditional branches: the network shows what <em>will</em> happen, not what might.</li>
+          <li>Non-FS links and lags are written on the arrow: <code>E -- SS+8 --&gt; F</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 3 cont.: READING PATHS -->
+<section class="slide" data-title="Paths through the network">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Reading the network: every path from Start to End, and its length</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Path 1: A-B-C-D-G-I-J   4 + 5 + 6 + 10 + 9 + 10 + 3      = 47 d
+Path 2: A-B-C-D-H-I-J   4 + 5 + 6 + 10 + 7 + 10 + 3      = 45 d
+Path 3: A-B-C-E-F-G-I-J 4 + 5 + 6 + 18 + 8 + 9 + 10 + 3  = 63 d  &lt;-- longest
+Path 4: A-B-C-E-F-H-I-J 4 + 5 + 6 + 18 + 8 + 7 + 10 + 3  = 61 d  (near-critical)
+
+Project duration        = length of the longest path      = 63 working days
+Semester                = 14 weeks x 5 days               = 70 working days
+Slack of the project    = 70 - 63                         = 7 days
+Path 4 can absorb       = 63 - 61                         = 2 days before it
+                          becomes critical (H has 2 days of float, Topic 5)</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li>Enumerating paths works for ten activities; for 50 it does not. The <strong>critical path method</strong> (Topic 5) finds the longest path with two passes over the network, whatever its size.</li>
+          <li>A <strong>near-critical</strong> path (Path 4, 2 days shorter) deserves the same attention as the critical one: one slip and it takes over.</li>
+          <li>Merge points (G and H both feed I) are where delays combine: I cannot start before the <em>later</em> of its predecessors.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Check your diagram with three questions: Is there exactly one Start and one End? Does every activity have at least one predecessor and one successor? Can you follow every path without going backwards?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 4: ESTIMATING DURATIONS -->
+<section class="slide" data-title="Estimating durations" data-topic="Estimating durations: expert judgement, analogous, parametric, three-point (PERT)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Estimating durations: four techniques on the same activity</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Technique</th><th>How</th><th>Worked example</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Expert judgement</strong></td><td>Ask who has done it</td><td>S1 built a chat server last year: "about three and a half weeks for the session engine"</td><td>E ≈ 18 d</td></tr>
+            <tr><td><strong>Analogous</strong> (top-down)</td><td>Scale a similar past activity</td><td>Last cohort: 16 d for a simpler engine; ours adds a server timer: 16 × 1.1</td><td>E ≈ 18 d</td></tr>
+            <tr><td><strong>Parametric</strong></td><td>Rate × quantity</td><td>Auth API: 5 endpoints × 1.5 d + 2.5 d security tests</td><td>D = 10 d</td></tr>
+            <tr><td><strong>Bottom-up</strong></td><td>Sum the sub-activities</td><td>E1 + E2 + E3 + E4 = 3 + 5 + 6 + 4</td><td>E = 18 d</td></tr>
+            <tr><td><strong>Three-point (PERT)</strong></td><td>Optimistic, most likely, pessimistic</td><td>O 14, M 18, P 28: (14 + 4×18 + 28) / 6</td><td>E = 19.0 d</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Effort is not duration. 288 h of effort with two people at 8 h/day is 18 days; with one person at 4 h/day (a student with classes) it is 72 days. Always state the calendar and the availability.</div>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">Duration = Effort / (people x hours per day)
+
+E Session engine
+  effort       = 2 people x 18 d x 8 h = 288 h
+  duration     = 288 / (2 x 8)         = 18 d
+
+Same effort, one student, 4 h/day
+  duration     = 288 / (1 x 4)         = 72 d
+
+Accuracy improves with information
+  charter    (week 1): rough order  -25 % to +75 %
+  after WBS  (week 2): budgetary    -10 % to +25 %
+  after E1   (week 4): definitive    -5 % to +10 %</code></pre>
+        <p class="small text-secondary mt-2 mb-0">PMBOK Guide 7th ed. lists these under "estimating"; the same techniques give the cost estimates of Chapter 06.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 4 cont.: PERT -->
+<section class="slide" data-title="Three-point (PERT) estimate">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Three-point estimate: the PERT formula and what the curve means</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="Skewed bell curve of the session engine duration with optimistic 14, most likely 18, expected 19 and pessimistic 28 days marked">
+          <line x1="40" y1="210" x2="610" y2="210" class="f-line" marker-end="url(#arr)"/>
+          <text x="612" y="228" text-anchor="end" class="f-mut">duration (working days)</text>
+          <path d="M80 210 C150 210 170 40 217 40 C270 40 380 210 560 210" class="f-line-p"/>
+          <path d="M80 210 C150 210 170 40 217 40 C270 40 380 210 560 210 Z" style="fill:rgba(13,110,253,.12);stroke:none"/>
+          <line x1="80" y1="210" x2="80" y2="120" class="f-line f-dash"/>
+          <text x="80" y="234" text-anchor="middle" class="f-txt-b">O = 14</text>
+          <text x="80" y="110" text-anchor="middle" class="f-mut">optimistic</text>
+          <line x1="217" y1="210" x2="217" y2="40" class="f-line-s f-dash"/>
+          <text x="217" y="234" text-anchor="middle" class="f-txt-b">M = 18</text>
+          <text x="217" y="30" text-anchor="middle" class="f-mut">most likely (mode)</text>
+          <line x1="251" y1="210" x2="251" y2="62" class="f-line-d"/>
+          <text x="262" y="234" text-anchor="middle" class="f-txt-b">E = 19</text>
+          <text x="300" y="58" class="f-mut">expected (mean), pulled</text>
+          <text x="300" y="72" class="f-mut">towards P by the long tail</text>
+          <line x1="560" y1="210" x2="560" y2="150" class="f-line f-dash"/>
+          <text x="560" y="234" text-anchor="middle" class="f-txt-b">P = 28</text>
+          <text x="560" y="140" text-anchor="middle" class="f-mut">pessimistic</text>
+          <line x1="171" y1="120" x2="331" y2="120" class="f-line-d" marker-start="url(#arr-d)" marker-end="url(#arr-d)"/>
+          <text x="251" y="112" text-anchor="middle" class="f-txt-s">2 sigma = 4.7 d</text>
+          <text x="300" y="256" text-anchor="middle" class="f-mut">sigma = (P - O) / 6: the whole O..P range is taken as six standard deviations</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">PERT (beta) expected duration and standard deviation
+
+  E     = (O + 4M + P) / 6
+  sigma = (P - O) / 6
+  var   = sigma^2
+
+E Session engine: O = 14, M = 18, P = 28
+  E     = (14 + 4 x 18 + 28) / 6 = (14 + 72 + 28) / 6
+        = 114 / 6 = 19.0 d
+  sigma = (28 - 14) / 6 = 14 / 6 = 2.33 d
+  var   = 2.33^2 = 5.44
+
+Triangular alternative (no weighting of M)
+  E     = (O + M + P) / 3 = (14 + 18 + 28) / 3 = 20.0 d</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li>Ask for O and P as "the best and worst you have seen for similar work", not "M minus and plus a bit".</li>
+          <li>Plan with E, not M: the most-likely value is <em>below</em> the mean whenever the pessimistic tail is long (which in software it always is).</li>
+          <li>Standard deviations do not add; <strong>variances add</strong> along a path (next slide).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 4 cont.: PERT TABLE AND PROBABILITY -->
+<section class="slide" data-title="PERT table and finish probability">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">PERT for all ten activities, and the probability of finishing by day 70</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Act   O    M    P   E=(O+4M+P)/6   sigma=(P-O)/6   var
+A     3    4    5       4.00           0.33        0.11
+B     4    5    8       5.33           0.67        0.44
+C     4    6   10       6.33           1.00        1.00
+D     8   10   15      10.50           1.17        1.36
+E    14   18   28      19.00           2.33        5.44
+F     6    8   12       8.33           1.00        1.00
+G     7    9   13       9.33           1.00        1.00
+H     5    7   10       7.17           0.83        0.69
+I     8   10   16      10.67           1.33        1.78
+J     2    3    5       3.17           0.50        0.25
+
+Critical path A-B-C-E-F-G-I-J (found with M durations, Topic 5)
+  expected length = 4.00+5.33+6.33+19.00+8.33+9.33+10.67+3.17 = 66.2 d
+  path variance   = 0.11+0.44+1.00+5.44+1.00+1.00+1.78+0.25  = 11.0
+  path sigma      = sqrt(11.0)                               =  3.3 d</code></pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">Probability of finishing by a target T
+  Z = (T - E_path) / sigma_path, then read P(Z)
+
+T = 70 d (end of week 14, pilot deadline)
+  Z = (70 - 66.2) / 3.3 = 1.15  ->  P = 87 %
+
+T = 63 d (the most-likely plan)
+  Z = (63 - 66.2) / 3.3 = -0.97 ->  P = 17 %
+
+Z table (one-sided):
+  Z  -1.0  -0.5   0.0   0.5   1.0   1.5   2.0
+  P   16 %  31 %  50 %  69 %  84 %  93 %  98 %</code></pre>
+        <div class="alert alert-danger small mt-3 mb-0"><i class="bi bi-exclamation-octagon"></i> A schedule built from most-likely durations has a <strong>17 % chance</strong> of being met. The 7 days between day 63 and day 70 are not luxury: they are the reserve that lifts the probability to 87 %.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 5: FORWARD PASS -->
+<section class="slide" data-title="CPM: forward pass" data-topic="Critical path method: forward pass, backward pass, float">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Critical path method, step 1: the forward pass gives early dates</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+<svg class="fig" viewBox="0 0 904 300" role="img" aria-label="Forward pass: early start and early finish of every activity">
+<line x1="98" y1="150" x2="120" y2="150" class="f-line" marker-end="url(#arr)"/>
+<line x1="212" y1="150" x2="234" y2="150" class="f-line" marker-end="url(#arr)"/>
+<line x1="326" y1="150" x2="348" y2="60" class="f-line" marker-end="url(#arr)"/>
+<line x1="326" y1="150" x2="348" y2="240" class="f-line" marker-end="url(#arr)"/>
+<line x1="440" y1="240" x2="462" y2="240" class="f-line" marker-end="url(#arr)"/>
+<line x1="440" y1="60" x2="576" y2="60" class="f-line" marker-end="url(#arr)"/>
+<line x1="554" y1="240" x2="576" y2="60" class="f-line" marker-end="url(#arr)"/>
+<line x1="440" y1="60" x2="576" y2="240" class="f-line" marker-end="url(#arr)"/>
+<line x1="554" y1="240" x2="576" y2="240" class="f-line" marker-end="url(#arr)"/>
+<line x1="668" y1="60" x2="690" y2="150" class="f-line" marker-end="url(#arr)"/>
+<line x1="668" y1="240" x2="690" y2="150" class="f-line" marker-end="url(#arr)"/>
+<line x1="782" y1="150" x2="804" y2="150" class="f-line" marker-end="url(#arr)"/>
+<rect x="8" y="118" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="8" y1="138" x2="98" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="8" y1="162" x2="98" y2="162" class="f-line" style="stroke-width:.8"/>
+<line x1="38" y1="118" x2="38" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="38" y1="162" x2="38" y2="182" class="f-line" style="stroke-width:.8"/>
+<line x1="68" y1="118" x2="68" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="68" y1="162" x2="68" y2="182" class="f-line" style="stroke-width:.8"/>
+<text x="23" y="132" text-anchor="middle" class="f-txt-s">0</text>
+<text x="53" y="132" text-anchor="middle" class="f-txt-s">4</text>
+<text x="83" y="132" text-anchor="middle" class="f-txt-s">4</text>
+<text x="53" y="154" text-anchor="middle" class="f-txt-b" style="font-size:12px">A · Charter</text>
+<text x="23" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="53" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="83" y="176" text-anchor="middle" class="f-mut">?</text>
+<rect x="122" y="118" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="122" y1="138" x2="212" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="122" y1="162" x2="212" y2="162" class="f-line" style="stroke-width:.8"/>
+<line x1="152" y1="118" x2="152" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="152" y1="162" x2="152" y2="182" class="f-line" style="stroke-width:.8"/>
+<line x1="182" y1="118" x2="182" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="182" y1="162" x2="182" y2="182" class="f-line" style="stroke-width:.8"/>
+<text x="137" y="132" text-anchor="middle" class="f-txt-s">4</text>
+<text x="167" y="132" text-anchor="middle" class="f-txt-s">5</text>
+<text x="197" y="132" text-anchor="middle" class="f-txt-s">9</text>
+<text x="167" y="154" text-anchor="middle" class="f-txt-b" style="font-size:12px">B · Plan</text>
+<text x="137" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="167" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="197" y="176" text-anchor="middle" class="f-mut">?</text>
+<rect x="236" y="118" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="236" y1="138" x2="326" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="236" y1="162" x2="326" y2="162" class="f-line" style="stroke-width:.8"/>
+<line x1="266" y1="118" x2="266" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="266" y1="162" x2="266" y2="182" class="f-line" style="stroke-width:.8"/>
+<line x1="296" y1="118" x2="296" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="296" y1="162" x2="296" y2="182" class="f-line" style="stroke-width:.8"/>
+<text x="251" y="132" text-anchor="middle" class="f-txt-s">9</text>
+<text x="281" y="132" text-anchor="middle" class="f-txt-s">6</text>
+<text x="311" y="132" text-anchor="middle" class="f-txt-s">15</text>
+<text x="281" y="154" text-anchor="middle" class="f-txt-b" style="font-size:12px">C · Schema</text>
+<text x="251" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="281" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="311" y="176" text-anchor="middle" class="f-mut">?</text>
+<rect x="350" y="28" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="350" y1="48" x2="440" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="350" y1="72" x2="440" y2="72" class="f-line" style="stroke-width:.8"/>
+<line x1="380" y1="28" x2="380" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="380" y1="72" x2="380" y2="92" class="f-line" style="stroke-width:.8"/>
+<line x1="410" y1="28" x2="410" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="410" y1="72" x2="410" y2="92" class="f-line" style="stroke-width:.8"/>
+<text x="365" y="42" text-anchor="middle" class="f-txt-s">15</text>
+<text x="395" y="42" text-anchor="middle" class="f-txt-s">10</text>
+<text x="425" y="42" text-anchor="middle" class="f-txt-s">25</text>
+<text x="395" y="64" text-anchor="middle" class="f-txt-b" style="font-size:12px">D · Auth API</text>
+<text x="365" y="86" text-anchor="middle" class="f-mut">?</text>
+<text x="395" y="86" text-anchor="middle" class="f-mut">?</text>
+<text x="425" y="86" text-anchor="middle" class="f-mut">?</text>
+<rect x="350" y="208" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="350" y1="228" x2="440" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="350" y1="252" x2="440" y2="252" class="f-line" style="stroke-width:.8"/>
+<line x1="380" y1="208" x2="380" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="380" y1="252" x2="380" y2="272" class="f-line" style="stroke-width:.8"/>
+<line x1="410" y1="208" x2="410" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="410" y1="252" x2="410" y2="272" class="f-line" style="stroke-width:.8"/>
+<text x="365" y="222" text-anchor="middle" class="f-txt-s">15</text>
+<text x="395" y="222" text-anchor="middle" class="f-txt-s">18</text>
+<text x="425" y="222" text-anchor="middle" class="f-txt-s">33</text>
+<text x="395" y="244" text-anchor="middle" class="f-txt-b" style="font-size:12px">E · Session</text>
+<text x="365" y="266" text-anchor="middle" class="f-mut">?</text>
+<text x="395" y="266" text-anchor="middle" class="f-mut">?</text>
+<text x="425" y="266" text-anchor="middle" class="f-mut">?</text>
+<rect x="464" y="208" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="464" y1="228" x2="554" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="464" y1="252" x2="554" y2="252" class="f-line" style="stroke-width:.8"/>
+<line x1="494" y1="208" x2="494" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="494" y1="252" x2="494" y2="272" class="f-line" style="stroke-width:.8"/>
+<line x1="524" y1="208" x2="524" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="524" y1="252" x2="524" y2="272" class="f-line" style="stroke-width:.8"/>
+<text x="479" y="222" text-anchor="middle" class="f-txt-s">33</text>
+<text x="509" y="222" text-anchor="middle" class="f-txt-s">8</text>
+<text x="539" y="222" text-anchor="middle" class="f-txt-s">41</text>
+<text x="509" y="244" text-anchor="middle" class="f-txt-b" style="font-size:12px">F · WS client</text>
+<text x="479" y="266" text-anchor="middle" class="f-mut">?</text>
+<text x="509" y="266" text-anchor="middle" class="f-mut">?</text>
+<text x="539" y="266" text-anchor="middle" class="f-mut">?</text>
+<rect x="578" y="28" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="578" y1="48" x2="668" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="578" y1="72" x2="668" y2="72" class="f-line" style="stroke-width:.8"/>
+<line x1="608" y1="28" x2="608" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="608" y1="72" x2="608" y2="92" class="f-line" style="stroke-width:.8"/>
+<line x1="638" y1="28" x2="638" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="638" y1="72" x2="638" y2="92" class="f-line" style="stroke-width:.8"/>
+<text x="593" y="42" text-anchor="middle" class="f-txt-s">41</text>
+<text x="623" y="42" text-anchor="middle" class="f-txt-s">9</text>
+<text x="653" y="42" text-anchor="middle" class="f-txt-s">50</text>
+<text x="623" y="64" text-anchor="middle" class="f-txt-b" style="font-size:12px">G · Console</text>
+<text x="593" y="86" text-anchor="middle" class="f-mut">?</text>
+<text x="623" y="86" text-anchor="middle" class="f-mut">?</text>
+<text x="653" y="86" text-anchor="middle" class="f-mut">?</text>
+<rect x="578" y="208" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="578" y1="228" x2="668" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="578" y1="252" x2="668" y2="252" class="f-line" style="stroke-width:.8"/>
+<line x1="608" y1="208" x2="608" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="608" y1="252" x2="608" y2="272" class="f-line" style="stroke-width:.8"/>
+<line x1="638" y1="208" x2="638" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="638" y1="252" x2="638" y2="272" class="f-line" style="stroke-width:.8"/>
+<text x="593" y="222" text-anchor="middle" class="f-txt-s">41</text>
+<text x="623" y="222" text-anchor="middle" class="f-txt-s">7</text>
+<text x="653" y="222" text-anchor="middle" class="f-txt-s">48</text>
+<text x="623" y="244" text-anchor="middle" class="f-txt-b" style="font-size:12px">H · Play page</text>
+<text x="593" y="266" text-anchor="middle" class="f-mut">?</text>
+<text x="623" y="266" text-anchor="middle" class="f-mut">?</text>
+<text x="653" y="266" text-anchor="middle" class="f-mut">?</text>
+<rect x="692" y="118" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="692" y1="138" x2="782" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="692" y1="162" x2="782" y2="162" class="f-line" style="stroke-width:.8"/>
+<line x1="722" y1="118" x2="722" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="722" y1="162" x2="722" y2="182" class="f-line" style="stroke-width:.8"/>
+<line x1="752" y1="118" x2="752" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="752" y1="162" x2="752" y2="182" class="f-line" style="stroke-width:.8"/>
+<text x="707" y="132" text-anchor="middle" class="f-txt-s">50</text>
+<text x="737" y="132" text-anchor="middle" class="f-txt-s">10</text>
+<text x="767" y="132" text-anchor="middle" class="f-txt-s">60</text>
+<text x="737" y="154" text-anchor="middle" class="f-txt-b" style="font-size:12px">I · Tests</text>
+<text x="707" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="737" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="767" y="176" text-anchor="middle" class="f-mut">?</text>
+<rect x="806" y="118" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="806" y1="138" x2="896" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="806" y1="162" x2="896" y2="162" class="f-line" style="stroke-width:.8"/>
+<line x1="836" y1="118" x2="836" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="836" y1="162" x2="836" y2="182" class="f-line" style="stroke-width:.8"/>
+<line x1="866" y1="118" x2="866" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="866" y1="162" x2="866" y2="182" class="f-line" style="stroke-width:.8"/>
+<text x="821" y="132" text-anchor="middle" class="f-txt-s">60</text>
+<text x="851" y="132" text-anchor="middle" class="f-txt-s">3</text>
+<text x="881" y="132" text-anchor="middle" class="f-txt-s">63</text>
+<text x="851" y="154" text-anchor="middle" class="f-txt-b" style="font-size:12px">J · Pilot</text>
+<text x="821" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="851" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="881" y="176" text-anchor="middle" class="f-mut">?</text>
+<text x="8" y="14" class="f-mut">cell layout:  ES | Dur | EF  over  LS | TF | LF   (day numbers, 0 = start of day 1)</text>
+<text x="8" y="296" class="f-mut">forward pass: ES = max(EF of predecessors), EF = ES + duration; project finishes on day 63</text>
+</svg>
+      </div>
+      <div class="col-lg-4">
+<pre><code class="language-plaintext">ES = max(EF of all predecessors)
+EF = ES + duration
+Start activity: ES = 0
+
+A: ES 0,  EF 0 + 4  = 4
+B: ES 4,  EF 4 + 5  = 9
+C: ES 9,  EF 9 + 6  = 15
+D: ES 15, EF 15 + 10 = 25
+E: ES 15, EF 15 + 18 = 33
+F: ES 33, EF 33 + 8  = 41
+G: ES max(25, 41) = 41, EF 50
+H: ES max(25, 41) = 41, EF 48
+I: ES max(50, 48) = 50, EF 60
+J: ES 60, EF 60 + 3  = 63</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Convention: day numbers count elapsed working days, so "EF 4" means the end of day 4. The 1-based convention (ES 1, EF 4, next ES 5) gives the same floats; pick one and state it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 5 cont.: BACKWARD PASS -->
+<section class="slide" data-title="CPM: backward pass and critical path">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Step 2: the backward pass gives late dates, float and the critical path</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+<svg class="fig" viewBox="0 0 904 300" role="img" aria-label="Complete CPM network: early and late dates, total float, critical path highlighted">
+<line x1="98" y1="150" x2="120" y2="150" class="f-line-d" marker-end="url(#arr-d)"/>
+<line x1="212" y1="150" x2="234" y2="150" class="f-line-d" marker-end="url(#arr-d)"/>
+<line x1="326" y1="150" x2="348" y2="60" class="f-line" marker-end="url(#arr)"/>
+<line x1="326" y1="150" x2="348" y2="240" class="f-line-d" marker-end="url(#arr-d)"/>
+<line x1="440" y1="240" x2="462" y2="240" class="f-line-d" marker-end="url(#arr-d)"/>
+<line x1="440" y1="60" x2="576" y2="60" class="f-line" marker-end="url(#arr)"/>
+<line x1="554" y1="240" x2="576" y2="60" class="f-line-d" marker-end="url(#arr-d)"/>
+<line x1="440" y1="60" x2="576" y2="240" class="f-line" marker-end="url(#arr)"/>
+<line x1="554" y1="240" x2="576" y2="240" class="f-line" marker-end="url(#arr)"/>
+<line x1="668" y1="60" x2="690" y2="150" class="f-line-d" marker-end="url(#arr-d)"/>
+<line x1="668" y1="240" x2="690" y2="150" class="f-line" marker-end="url(#arr)"/>
+<line x1="782" y1="150" x2="804" y2="150" class="f-line-d" marker-end="url(#arr-d)"/>
+<rect x="8" y="118" width="90" height="64" rx="6" class="f-dan"/>
+<line x1="8" y1="138" x2="98" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="8" y1="162" x2="98" y2="162" class="f-line" style="stroke-width:.8"/>
+<line x1="38" y1="118" x2="38" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="38" y1="162" x2="38" y2="182" class="f-line" style="stroke-width:.8"/>
+<line x1="68" y1="118" x2="68" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="68" y1="162" x2="68" y2="182" class="f-line" style="stroke-width:.8"/>
+<text x="23" y="132" text-anchor="middle" class="f-txt-s">0</text>
+<text x="53" y="132" text-anchor="middle" class="f-txt-s">4</text>
+<text x="83" y="132" text-anchor="middle" class="f-txt-s">4</text>
+<text x="53" y="154" text-anchor="middle" class="f-txt-b" style="font-size:12px">A · Charter</text>
+<text x="23" y="176" text-anchor="middle" class="f-txt-s">0</text>
+<text x="53" y="176" text-anchor="middle" class="f-txt-s">0</text>
+<text x="83" y="176" text-anchor="middle" class="f-txt-s">4</text>
+<rect x="122" y="118" width="90" height="64" rx="6" class="f-dan"/>
+<line x1="122" y1="138" x2="212" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="122" y1="162" x2="212" y2="162" class="f-line" style="stroke-width:.8"/>
+<line x1="152" y1="118" x2="152" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="152" y1="162" x2="152" y2="182" class="f-line" style="stroke-width:.8"/>
+<line x1="182" y1="118" x2="182" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="182" y1="162" x2="182" y2="182" class="f-line" style="stroke-width:.8"/>
+<text x="137" y="132" text-anchor="middle" class="f-txt-s">4</text>
+<text x="167" y="132" text-anchor="middle" class="f-txt-s">5</text>
+<text x="197" y="132" text-anchor="middle" class="f-txt-s">9</text>
+<text x="167" y="154" text-anchor="middle" class="f-txt-b" style="font-size:12px">B · Plan</text>
+<text x="137" y="176" text-anchor="middle" class="f-txt-s">4</text>
+<text x="167" y="176" text-anchor="middle" class="f-txt-s">0</text>
+<text x="197" y="176" text-anchor="middle" class="f-txt-s">9</text>
+<rect x="236" y="118" width="90" height="64" rx="6" class="f-dan"/>
+<line x1="236" y1="138" x2="326" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="236" y1="162" x2="326" y2="162" class="f-line" style="stroke-width:.8"/>
+<line x1="266" y1="118" x2="266" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="266" y1="162" x2="266" y2="182" class="f-line" style="stroke-width:.8"/>
+<line x1="296" y1="118" x2="296" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="296" y1="162" x2="296" y2="182" class="f-line" style="stroke-width:.8"/>
+<text x="251" y="132" text-anchor="middle" class="f-txt-s">9</text>
+<text x="281" y="132" text-anchor="middle" class="f-txt-s">6</text>
+<text x="311" y="132" text-anchor="middle" class="f-txt-s">15</text>
+<text x="281" y="154" text-anchor="middle" class="f-txt-b" style="font-size:12px">C · Schema</text>
+<text x="251" y="176" text-anchor="middle" class="f-txt-s">9</text>
+<text x="281" y="176" text-anchor="middle" class="f-txt-s">0</text>
+<text x="311" y="176" text-anchor="middle" class="f-txt-s">15</text>
+<rect x="350" y="28" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="350" y1="48" x2="440" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="350" y1="72" x2="440" y2="72" class="f-line" style="stroke-width:.8"/>
+<line x1="380" y1="28" x2="380" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="380" y1="72" x2="380" y2="92" class="f-line" style="stroke-width:.8"/>
+<line x1="410" y1="28" x2="410" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="410" y1="72" x2="410" y2="92" class="f-line" style="stroke-width:.8"/>
+<text x="365" y="42" text-anchor="middle" class="f-txt-s">15</text>
+<text x="395" y="42" text-anchor="middle" class="f-txt-s">10</text>
+<text x="425" y="42" text-anchor="middle" class="f-txt-s">25</text>
+<text x="395" y="64" text-anchor="middle" class="f-txt-b" style="font-size:12px">D · Auth API</text>
+<text x="365" y="86" text-anchor="middle" class="f-txt-s">31</text>
+<text x="395" y="86" text-anchor="middle" class="f-txt-s">16</text>
+<text x="425" y="86" text-anchor="middle" class="f-txt-s">41</text>
+<rect x="350" y="208" width="90" height="64" rx="6" class="f-dan"/>
+<line x1="350" y1="228" x2="440" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="350" y1="252" x2="440" y2="252" class="f-line" style="stroke-width:.8"/>
+<line x1="380" y1="208" x2="380" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="380" y1="252" x2="380" y2="272" class="f-line" style="stroke-width:.8"/>
+<line x1="410" y1="208" x2="410" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="410" y1="252" x2="410" y2="272" class="f-line" style="stroke-width:.8"/>
+<text x="365" y="222" text-anchor="middle" class="f-txt-s">15</text>
+<text x="395" y="222" text-anchor="middle" class="f-txt-s">18</text>
+<text x="425" y="222" text-anchor="middle" class="f-txt-s">33</text>
+<text x="395" y="244" text-anchor="middle" class="f-txt-b" style="font-size:12px">E · Session</text>
+<text x="365" y="266" text-anchor="middle" class="f-txt-s">15</text>
+<text x="395" y="266" text-anchor="middle" class="f-txt-s">0</text>
+<text x="425" y="266" text-anchor="middle" class="f-txt-s">33</text>
+<rect x="464" y="208" width="90" height="64" rx="6" class="f-dan"/>
+<line x1="464" y1="228" x2="554" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="464" y1="252" x2="554" y2="252" class="f-line" style="stroke-width:.8"/>
+<line x1="494" y1="208" x2="494" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="494" y1="252" x2="494" y2="272" class="f-line" style="stroke-width:.8"/>
+<line x1="524" y1="208" x2="524" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="524" y1="252" x2="524" y2="272" class="f-line" style="stroke-width:.8"/>
+<text x="479" y="222" text-anchor="middle" class="f-txt-s">33</text>
+<text x="509" y="222" text-anchor="middle" class="f-txt-s">8</text>
+<text x="539" y="222" text-anchor="middle" class="f-txt-s">41</text>
+<text x="509" y="244" text-anchor="middle" class="f-txt-b" style="font-size:12px">F · WS client</text>
+<text x="479" y="266" text-anchor="middle" class="f-txt-s">33</text>
+<text x="509" y="266" text-anchor="middle" class="f-txt-s">0</text>
+<text x="539" y="266" text-anchor="middle" class="f-txt-s">41</text>
+<rect x="578" y="28" width="90" height="64" rx="6" class="f-dan"/>
+<line x1="578" y1="48" x2="668" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="578" y1="72" x2="668" y2="72" class="f-line" style="stroke-width:.8"/>
+<line x1="608" y1="28" x2="608" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="608" y1="72" x2="608" y2="92" class="f-line" style="stroke-width:.8"/>
+<line x1="638" y1="28" x2="638" y2="48" class="f-line" style="stroke-width:.8"/>
+<line x1="638" y1="72" x2="638" y2="92" class="f-line" style="stroke-width:.8"/>
+<text x="593" y="42" text-anchor="middle" class="f-txt-s">41</text>
+<text x="623" y="42" text-anchor="middle" class="f-txt-s">9</text>
+<text x="653" y="42" text-anchor="middle" class="f-txt-s">50</text>
+<text x="623" y="64" text-anchor="middle" class="f-txt-b" style="font-size:12px">G · Console</text>
+<text x="593" y="86" text-anchor="middle" class="f-txt-s">41</text>
+<text x="623" y="86" text-anchor="middle" class="f-txt-s">0</text>
+<text x="653" y="86" text-anchor="middle" class="f-txt-s">50</text>
+<rect x="578" y="208" width="90" height="64" rx="6" class="f-box2"/>
+<line x1="578" y1="228" x2="668" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="578" y1="252" x2="668" y2="252" class="f-line" style="stroke-width:.8"/>
+<line x1="608" y1="208" x2="608" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="608" y1="252" x2="608" y2="272" class="f-line" style="stroke-width:.8"/>
+<line x1="638" y1="208" x2="638" y2="228" class="f-line" style="stroke-width:.8"/>
+<line x1="638" y1="252" x2="638" y2="272" class="f-line" style="stroke-width:.8"/>
+<text x="593" y="222" text-anchor="middle" class="f-txt-s">41</text>
+<text x="623" y="222" text-anchor="middle" class="f-txt-s">7</text>
+<text x="653" y="222" text-anchor="middle" class="f-txt-s">48</text>
+<text x="623" y="244" text-anchor="middle" class="f-txt-b" style="font-size:12px">H · Play page</text>
+<text x="593" y="266" text-anchor="middle" class="f-txt-s">43</text>
+<text x="623" y="266" text-anchor="middle" class="f-txt-s">2</text>
+<text x="653" y="266" text-anchor="middle" class="f-txt-s">50</text>
+<rect x="692" y="118" width="90" height="64" rx="6" class="f-dan"/>
+<line x1="692" y1="138" x2="782" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="692" y1="162" x2="782" y2="162" class="f-line" style="stroke-width:.8"/>
+<line x1="722" y1="118" x2="722" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="722" y1="162" x2="722" y2="182" class="f-line" style="stroke-width:.8"/>
+<line x1="752" y1="118" x2="752" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="752" y1="162" x2="752" y2="182" class="f-line" style="stroke-width:.8"/>
+<text x="707" y="132" text-anchor="middle" class="f-txt-s">50</text>
+<text x="737" y="132" text-anchor="middle" class="f-txt-s">10</text>
+<text x="767" y="132" text-anchor="middle" class="f-txt-s">60</text>
+<text x="737" y="154" text-anchor="middle" class="f-txt-b" style="font-size:12px">I · Tests</text>
+<text x="707" y="176" text-anchor="middle" class="f-txt-s">50</text>
+<text x="737" y="176" text-anchor="middle" class="f-txt-s">0</text>
+<text x="767" y="176" text-anchor="middle" class="f-txt-s">60</text>
+<rect x="806" y="118" width="90" height="64" rx="6" class="f-dan"/>
+<line x1="806" y1="138" x2="896" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="806" y1="162" x2="896" y2="162" class="f-line" style="stroke-width:.8"/>
+<line x1="836" y1="118" x2="836" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="836" y1="162" x2="836" y2="182" class="f-line" style="stroke-width:.8"/>
+<line x1="866" y1="118" x2="866" y2="138" class="f-line" style="stroke-width:.8"/>
+<line x1="866" y1="162" x2="866" y2="182" class="f-line" style="stroke-width:.8"/>
+<text x="821" y="132" text-anchor="middle" class="f-txt-s">60</text>
+<text x="851" y="132" text-anchor="middle" class="f-txt-s">3</text>
+<text x="881" y="132" text-anchor="middle" class="f-txt-s">63</text>
+<text x="851" y="154" text-anchor="middle" class="f-txt-b" style="font-size:12px">J · Pilot</text>
+<text x="821" y="176" text-anchor="middle" class="f-txt-s">60</text>
+<text x="851" y="176" text-anchor="middle" class="f-txt-s">0</text>
+<text x="881" y="176" text-anchor="middle" class="f-txt-s">63</text>
+<text x="8" y="14" class="f-mut">cell layout:  ES | Dur | EF  over  LS | TF | LF   (day numbers, 0 = start of day 1)</text>
+<text x="8" y="296" class="f-mut">red boxes and arrows: critical path A-B-C-E-F-G-I-J = 63 working days, total float 0</text>
+</svg>
+      </div>
+      <div class="col-lg-4">
+<pre><code class="language-plaintext">LF = min(LS of all successors)
+LS = LF - duration
+End activity: LF = project end = 63
+
+J: LF 63, LS 63 - 3  = 60
+I: LF 60, LS 60 - 10 = 50
+G: LF 50, LS 50 - 9  = 41
+H: LF 50, LS 50 - 7  = 43
+F: LF min(41, 43) = 41, LS 33
+D: LF min(41, 43) = 41, LS 31
+E: LF 33, LS 33 - 18 = 15
+C: LF min(31, 15) = 15, LS 9
+B: LF 9,  LS 4
+A: LF 4,  LS 0
+
+Total float TF = LS - ES = LF - EF
+Critical: TF = 0 -> A B C E F G I J</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 5 cont.: FLOAT TABLE -->
+<section class="slide" data-title="Total float and free float">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Float table: how much each activity may slip, and whom it would disturb</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Act  Dur  ES  EF  LS  LF   TF = LS-ES   FF = min(ES succ) - EF   Critical?
+A     4    0   4   0   4       0            4 - 4   = 0            yes
+B     5    4   9   4   9       0            9 - 9   = 0            yes
+C     6    9  15   9  15       0           15 - 15  = 0            yes
+D    10   15  25  31  41      16       min(41,41) - 25 = 16        no
+E    18   15  33  15  33       0           33 - 33  = 0            yes
+F     8   33  41  33  41       0       min(41,41) - 41 = 0         yes
+G     9   41  50  41  50       0           50 - 50  = 0            yes
+H     7   41  48  43  50       2           50 - 48  = 2            no
+I    10   50  60  50  60       0           60 - 60  = 0            yes
+J     3   60  63  60  63       0           63 - 63  = 0            yes (end)
+
+Critical path: A-B-C-E-F-G-I-J = 63 d.  Near-critical: H (TF 2).
+D may slip 16 days without moving the end date (TF) and without
+delaying G or H (FF), because G and H wait for F anyway.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Term</th><th>Meaning</th><th>Who cares</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Total float</strong></td><td>Delay possible without moving the project end</td><td>Project manager</td></tr>
+            <tr><td><strong>Free float</strong></td><td>Delay possible without moving any successor's ES</td><td>The next activity's owner</td></tr>
+            <tr><td><strong>Critical path</strong></td><td>Longest path; every activity has TF = 0</td><td>Everyone</td></tr>
+            <tr><td><strong>Negative float</strong></td><td>Imposed finish date earlier than EF: the plan is already late</td><td>Sponsor</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-2"><i class="bi bi-lightbulb"></i> Float belongs to the path, not to the person: if D uses 16 days of float, nothing else on that path may slip. Levelling (Topic 6) spends float deliberately.</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Free float is never larger than total float. If your table says otherwise, an ES is wrong.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 6: RESOURCES -->
+<section class="slide" data-title="Resource estimating and levelling" data-topic="Resource estimating, resource levelling and smoothing">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Resource estimating: who does what, and where the calendar breaks</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Act</th><th>Days</th><th>Resources (100 % each)</th><th>Effort h</th><th>Window (days)</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>4</td><td>S1, S2</td><td>64</td><td>0 to 4</td></tr>
+            <tr><td>B</td><td>5</td><td>S1, S2, S3, S4</td><td>160</td><td>4 to 9</td></tr>
+            <tr><td>C</td><td>6</td><td>S1</td><td>48</td><td>9 to 15</td></tr>
+            <tr class="table-danger"><td>D</td><td>10</td><td>S1</td><td>80</td><td>15 to 25</td></tr>
+            <tr class="table-danger"><td>E</td><td>18</td><td>S1, S2</td><td>288</td><td>15 to 33</td></tr>
+            <tr><td>F</td><td>8</td><td>S3</td><td>64</td><td>33 to 41</td></tr>
+            <tr><td>G</td><td>9</td><td>S3</td><td>72</td><td>41 to 50</td></tr>
+            <tr><td>H</td><td>7</td><td>S4</td><td>56</td><td>41 to 48</td></tr>
+            <tr><td>I</td><td>10</td><td>S1, S2, S3, S4</td><td>320</td><td>50 to 60</td></tr>
+            <tr><td>J</td><td>3</td><td>S1, S2, S3, S4</td><td>96</td><td>60 to 63</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Effort = people × days × 8 h. Total 1 248 h; this feeds the budget of Lab-06. S4 works on the quiz-authoring packages (not in the subset) in weeks 3 to 8.</p>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small mb-3">
+          <li><strong>Resource estimating</strong>: for each activity, which skill, how many people, what percentage, from which calendar (a student is not available 40 h a week during exams).</li>
+          <li><strong>Over-allocation</strong>: S1 is assigned to D <em>and</em> E from day 15 to 25: 200 % of one person. The CPM did not notice, because CPM assumes unlimited resources.</li>
+          <li><strong>Resource levelling</strong>: change start dates (and sometimes the end date) so nobody exceeds 100 %. Uses float first; may extend the critical path.</li>
+          <li><strong>Resource smoothing</strong>: adjust only inside the available float; the end date never moves; some over-allocation may remain.</li>
+          <li>Teams level <em>per person</em>: the team histogram (max 20 person-days per week) looked fine while S1 was at 200 %.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> ProjectLibre's automatic levelling delays tasks; it never reassigns people. The reassignment decision is yours (next slide).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 6 cont.: HISTOGRAM BEFORE / AFTER -->
+<section class="slide" data-title="Levelling: histogram before and after">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Resource histogram of S1 before and after levelling, and the decision behind it</h2>
+    <div class="row g-3">
+      <div class="col-lg-4">
+<pre class="mermaid">
+xychart-beta
+  title "S1 before: weeks 4-5 at 200 %"
+  x-axis [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14]
+  y-axis "Load % of a 5-day week" 0 --> 220
+  bar [100, 100, 100, 200, 200, 100, 60, 0, 0, 0, 100, 100, 0, 60]
+  line [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+</pre>
+      </div>
+      <div class="col-lg-4">
+<pre class="mermaid">
+xychart-beta
+  title "S1 after: D reassigned to S3"
+  x-axis [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14]
+  y-axis "Load % of a 5-day week" 0 --> 220
+  bar [100, 100, 100, 100, 100, 100, 60, 0, 0, 0, 100, 100, 0, 60]
+  line [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+</pre>
+      </div>
+      <div class="col-lg-4">
+<pre><code class="language-plaintext">Conflict: S1 on D (10 d) and E (18 d)
+from day 15. E is critical, D has
+TF = 16 d. Three options:
+
+1 Delay D until S1 is free (day 33)
+  D: 33 -&gt; 43, but LF(D) = 41
+  end date slips 2 d (63 -&gt; 65)
+2 Reassign D to S3 (idle days 15-33)
+  S3 is new to Spring Security:
+  duration 10 -&gt; 13 d, D: 15 -&gt; 28
+  28 &lt;= LF 41: no slip, +24 h effort
+3 Split D: 5 d now, 5 d after E
+  D ends day 38 &lt;= 41: no slip,
+  but two context switches for S1
+
+Decision: option 2 (levelling by
+reassignment). Recorded in the
+schedule management plan.</code></pre>
+      </div>
+    </div>
+    <p class="small text-secondary mt-2 mb-0">Red line = capacity (100 %). Weeks 13 and 14 hold the reserve and the pilot (Topic 7). Automatic levelling in ProjectLibre would have chosen option 1 and moved the end date.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 7: GANTT -->
+<section class="slide" data-title="Gantt chart with milestones" data-topic="Gantt charts and milestone charts in ProjectLibre or MS Project">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">The Gantt chart: the levelled schedule on the calendar, with milestones and reserve</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+gantt
+  title Realtime Quiz · schedule baseline v1.0 (weekends excluded)
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  tickInterval 2week
+  excludes weekends
+  section Plan
+  A Charter              :crit, a, 2026-09-28, 4d
+  B WBS and plan         :crit, b, after a, 5d
+  M1 Plan approved       :milestone, m1, after b, 0d
+  section Build
+  C DB schema            :crit, c, after b, 6d
+  D Auth API (S3, 13 d)  :d, after c, 13d
+  E Session engine       :crit, e, after c, 18d
+  F WebSocket client     :crit, f, after e, 8d
+  M2 Session end to end  :milestone, m2, after f, 0d
+  G Host console         :crit, g, after f, 9d
+  H Play page            :h, after f, 7d
+  section Verify
+  I Tests and hardening  :crit, i, after g h, 10d
+  Reserve 5 d            :r, after i, 5d
+  J Pilot 50 students    :crit, j, after r, 3d
+  M3 Pilot done          :milestone, m3, after j, 0d
+</pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">gantt
+  title Realtime Quiz · baseline v1.0
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  excludes weekends
+  section Plan
+  A Charter        :crit, a, 2026-09-28, 4d
+  B WBS and plan   :crit, b, after a, 5d
+  M1 Plan approved :milestone, m1, after b, 0d
+  section Build
+  C DB schema      :crit, c, after b, 6d
+  D Auth API       :d, after c, 13d
+  E Session engine :crit, e, after c, 18d
+  ...
+  I Tests          :crit, i, after g h, 10d
+  Reserve 5 d      :r, after i, 5d
+  J Pilot          :crit, j, after r, 3d</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li>Week 1 starts Mon 28 Sep 2026; the pilot lands on 28 to 30 Dec, week 14, exactly as the charter promised.</li>
+          <li>The <strong>reserve</strong> is a visible task owned by the PM: day 63 to 68 raises the finish probability from 17 % to about 71 % (Z = 0.54).</li>
+          <li>A <strong>milestone chart</strong> is this Gantt with only the diamonds: the sponsor's view.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 7 cont.: PROJECTLIBRE -->
+<section class="slide" data-title="Building the schedule in ProjectLibre">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Building the same schedule in ProjectLibre (MS Project works the same way)</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">1  File &gt; New: name "Realtime Quiz", start 2026-09-28,
+   "Forward scheduled" (dates are computed from the start)
+2  Project &gt; Calendar: Standard, Mon-Fri 8 h; mark holidays and
+   the exam week as non-working; students at 100 % of that calendar
+3  Gantt view: type Name and Duration for each row (4d, 5d, ...);
+   Indent rows under summary tasks 1 Plan, 2 Build, 3 Verify;
+   a milestone is a task with Duration 0d
+4  Predecessors column: "3" means 3FS; "5SS+8d" and "9FS+5d" add
+   the relationship and the lag; leads are negative: "6FS-2d"
+5  Resources view: S1..S4 as Work resources, Max units 100 %,
+   Lecturer 10 %; Task &gt; Information &gt; Resources to assign
+6  View &gt; Resource usage (histogram): red bars = over-allocation
+7  Resources &gt; Level resources: "within available slack" first;
+   if a red bar remains, reassign by hand and re-check the end date
+8  Task &gt; Set baseline (Baseline 0) once the sponsor approves
+9  View &gt; Network diagram to check the critical path (red boxes);
+   View &gt; Tracking Gantt to compare progress with the baseline
+10 File &gt; Save as lab05/schedule.pod; File &gt; Print to PDF or PNG</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>You want to see</th><th>ProjectLibre view</th><th>MS Project</th></tr></thead>
+          <tbody>
+            <tr><td>Bars on a calendar</td><td>Gantt</td><td>Gantt Chart</td></tr>
+            <tr><td>ES/EF/LS/LF, float</td><td>Gantt, add columns Early Start, Late Finish, Total Slack</td><td>Schedule table</td></tr>
+            <tr><td>Critical path</td><td>Network diagram (red)</td><td>Network Diagram</td></tr>
+            <tr><td>Over-allocation</td><td>Resource usage, Resource histogram</td><td>Resource Graph</td></tr>
+            <tr><td>Baseline vs actual</td><td>Tracking Gantt</td><td>Tracking Gantt</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-2"><i class="bi bi-lightbulb"></i> Type durations in <code>d</code> (working days) and let the tool place the dates. Typing dates by hand removes the logic, and the critical path disappears.</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> ProjectLibre shows <em>Total Slack</em> for total float; a negative value means a constraint ("Must finish on") is already violated.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 8: COMPRESSION -->
+<section class="slide" data-title="Crashing and fast-tracking" data-topic="Schedule compression: crashing and fast-tracking revisited">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Schedule compression: fast-tracking buys time with risk, crashing buys time with money</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Three rows of bars for E, F and G: the baseline ending on day 50, the fast-tracked version where F overlaps E and ends on day 42, and the crashed version where E is shortened to 14 days and the chain ends on day 46">
+          <line x1="40" y1="272" x2="560" y2="272" class="f-line"/>
+          <g class="f-mut">
+            <text x="40" y="288" text-anchor="middle">15</text><text x="112.5" y="288" text-anchor="middle">20</text><text x="185" y="288" text-anchor="middle">25</text><text x="257.5" y="288" text-anchor="middle">30</text><text x="330" y="288" text-anchor="middle">35</text><text x="402.5" y="288" text-anchor="middle">40</text><text x="475" y="288" text-anchor="middle">45</text><text x="547.5" y="288" text-anchor="middle">50</text>
+            <text x="600" y="288" text-anchor="middle">day</text>
+          </g>
+          <line x1="547.5" y1="20" x2="547.5" y2="272" class="f-line f-dash"/>
+          <text x="10" y="34" class="f-txt-b">Baseline · E then F then G, ends day 50</text>
+          <rect x="40" y="42" width="261" height="20" rx="3" class="f-pri"/><text x="170" y="56" text-anchor="middle" class="f-txt-s">E Session engine 18 d</text>
+          <rect x="301" y="42" width="116" height="20" rx="3" class="f-info"/><text x="359" y="56" text-anchor="middle" class="f-txt-s">F client 8 d</text>
+          <rect x="417" y="42" width="130.5" height="20" rx="3" class="f-suc"/><text x="482" y="56" text-anchor="middle" class="f-txt-s">G console 9 d</text>
+          <text x="10" y="112" class="f-txt-b">Fast-track · F starts SS+8 on the agreed STOMP contract, ends day 42</text>
+          <rect x="40" y="120" width="261" height="20" rx="3" class="f-pri"/><text x="170" y="134" text-anchor="middle" class="f-txt-s">E Session engine 18 d</text>
+          <rect x="156" y="144" width="116" height="20" rx="3" class="f-info"/><text x="214" y="158" text-anchor="middle" class="f-txt-s">F client 8 d</text>
+          <rect x="301" y="120" width="130.5" height="20" rx="3" class="f-suc"/><text x="366" y="134" text-anchor="middle" class="f-txt-s">G console 9 d</text>
+          <line x1="431.5" y1="130" x2="543" y2="130" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="487" y="124" text-anchor="middle" class="f-txt-s">saves 8 d</text>
+          <text x="440" y="158" class="f-mut">risk: contract changes, F reworked</text>
+          <text x="10" y="200" class="f-txt-b">Crash · third developer on E for 4 weeks: 18 to 14 d, ends day 46</text>
+          <rect x="40" y="208" width="203" height="20" rx="3" class="f-warn"/><text x="141" y="222" text-anchor="middle" class="f-txt-s">E 14 d (+48 h effort)</text>
+          <rect x="243" y="208" width="116" height="20" rx="3" class="f-info"/><text x="301" y="222" text-anchor="middle" class="f-txt-s">F client 8 d</text>
+          <rect x="359" y="208" width="130.5" height="20" rx="3" class="f-suc"/><text x="424" y="222" text-anchor="middle" class="f-txt-s">G console 9 d</text>
+          <line x1="489.5" y1="218" x2="543" y2="218" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="516" y="212" text-anchor="middle" class="f-txt-s">saves 4 d</text>
+          <text x="40" y="248" class="f-mut">cost: 48 h more effort, and a newcomer must learn the code first (Brooks: adding people late makes it later)</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th></th><th>Fast-tracking</th><th>Crashing</th></tr></thead>
+          <tbody>
+            <tr><td>What</td><td>Run sequential activities in parallel (FS becomes SS+lag, or a lead)</td><td>Add resources, overtime or better tools to critical activities</td></tr>
+            <tr><td>Costs</td><td>Rework risk, more coordination</td><td>Money or effort; diminishing returns</td></tr>
+            <tr><td>Where</td><td>Discretionary links on the critical path</td><td>Critical activities with the lowest cost per day saved</td></tr>
+            <tr><td>Limit</td><td>Mandatory logic cannot overlap</td><td>The crash duration; after it, a new path becomes critical</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Compress only the critical path. Shortening D (16 days of float) saves nothing. Re-run the CPM after every step: the critical path moves.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 8 cont.: CRASH COST SLOPE -->
+<section class="slide" data-title="Crash cost per day saved">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Crashing worked example: cheapest day first, and watch the second path</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Crash slope = (crash effort - normal effort) / (normal d - crash d)
+
+Act  Normal d  Crash d  Normal h  Crash h  Slope h/day   Max saving
+C        6        4        48       78     30/2 = 15        2 d
+E       18       14       288      336     48/4 = 12        4 d
+F        8        6        64       84     20/2 = 10        2 d
+G        9        7        72       96     24/2 = 12        2 d
+I       10        7       320      380     60/3 = 20        3 d
+
+Goal: pilot 5 days earlier (63 -&gt; 58 d). Critical path A-B-C-E-F-G-I-J.
+Step 1  F  -2 d (cheapest, 10 h/d)   cost  20 h   duration 61
+        check path 4 (A-B-C-E-F-H-I-J): also -2 -&gt; 59, still shorter
+Step 2  E  -3 d of 4 (12 h/d)        cost  36 h   duration 58   done
+        path 4 -&gt; 56: G stays critical, H keeps 2 d float
+Total: 5 d saved for 56 h  (average 11.2 h per day saved)
+
+Not chosen: G -2 d costs 24 h but after 2 d H (TF 2) becomes critical
+too, so the 3rd day would need G and H together: 12 + 8 = 20 h/d.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li>Crash the critical activity with the <strong>lowest slope</strong> first, one day at a time, up to its maximum saving.</li>
+          <li>After each step recompute every path: when a second path becomes critical, further days must be bought on <em>both</em> paths.</li>
+          <li>Stop when the target is reached or when the slope exceeds what a day is worth to the sponsor (Chapter 06 puts a price on it).</li>
+          <li>Fast-tracking first, crashing second is the usual order: the SS+8 link on F would have saved 8 days for 0 h, at the price of rework risk.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Crashing tests (I) is the most expensive option and the most tempting one, because tests come last. Cutting tests instead of crashing them is a scope change, not a schedule technique.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 9: AGILE SCHEDULING -->
+<section class="slide" data-title="Velocity and sprint planning" data-topic="Agile scheduling: velocity, sprint planning, release burndown and burnup">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Agile scheduling: velocity turns a backlog into a sprint count, not a date</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">Velocity = story points completed per sprint (done = done)
+Backlog of the Realtime Quiz MVP: 120 points, 2-week sprints
+Observed velocity of the team: 20 to 25 points per sprint
+
+Sprints needed = backlog / velocity
+  optimistic    120 / 25 = 4.8  -&gt; 5 sprints -&gt; 10 weeks
+  pessimistic   120 / 20 = 6.0  -&gt; 6 sprints -&gt; 12 weeks
+Sprint 0 (weeks 1-2: charter, WBS, environment) + 5 or 6 sprints
+  -&gt; MVP done in week 12 (best) to week 14 (worst)
+  -&gt; the week-14 pilot holds only if velocity never drops below 20
+
+Sprint planning (Scrum Guide 2020): capacity first, then commit
+  capacity   = 4 students x 10 d x 4 h = 160 h  (half days, classes)
+  focus 75 % = 120 h of sprint work -&gt; about 24 points at 5 h/point
+  commit 22-25 points, never the optimistic 30</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Sprint</th><th>Weeks</th><th>Goal (activities of the subset)</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>1-2</td><td>Charter, WBS, plan, repo (A, B)</td><td>-</td></tr>
+            <tr><td>1</td><td>3-4</td><td>Schema, register and login (C, D)</td><td>22</td></tr>
+            <tr><td>2</td><td>5-6</td><td>Join by code, lobby (E1, E2)</td><td>20</td></tr>
+            <tr><td>3</td><td>7-8</td><td>Question open/close, timer, client (E3, E4, F)</td><td>25</td></tr>
+            <tr><td>4</td><td>9-10</td><td>Host console, play page (G, H)</td><td>23</td></tr>
+            <tr><td>5</td><td>11-12</td><td>Tests, hardening, load test (I)</td><td>24</td></tr>
+            <tr><td>6</td><td>13-14</td><td>Reserve, pilot with 50 students (J)</td><td>16</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-0">
+          <li>The sprint plan and the Gantt describe the <em>same</em> work: sprints are time-boxes, the network still says what can start.</li>
+          <li>Forecast with a <strong>range</strong> (5 to 6 sprints), and update it every sprint from the real velocity.</li>
+          <li>PMI's Agile Practice Guide calls this hybrid: predictive milestones outside, iterations inside.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 9 cont.: BURNDOWN AND BURNUP -->
+<section class="slide" data-title="Burndown and burnup charts">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Sprint burndown (inside a sprint) and release burnup (across sprints)</h2>
+    <div class="row g-3">
+      <div class="col-lg-4">
+<pre class="mermaid">
+xychart-beta
+  title "Sprint 3 burndown: 25 points, 10 days"
+  x-axis [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10]
+  y-axis "Points remaining" 0 --> 30
+  line [25, 22.5, 20, 17.5, 15, 12.5, 10, 7.5, 5, 2.5, 0]
+  bar [25, 25, 22, 22, 17, 17, 14, 9, 9, 4, 0]
+</pre>
+      </div>
+      <div class="col-lg-4">
+<pre class="mermaid">
+xychart-beta
+  title "Release burnup: scope vs done"
+  x-axis [S0, S1, S2, S3, S4, S5, S6]
+  y-axis "Story points" 0 --> 140
+  line [120, 120, 120, 130, 130, 130, 130]
+  line [0, 22, 42, 67, 90, 114, 130]
+</pre>
+      </div>
+      <div class="col-lg-4">
+<pre><code class="language-plaintext">Reading the burndown
+  ideal line: 25 / 10 = 2.5 pts per day
+  bars above the line = behind
+  flat days (d1, d3, d5, d8): stories
+  only count when "done", so the
+  chart drops in steps, not slopes
+
+Reading the burnup (after sprint 4)
+  scope   130 (was 120: +10 in S3,
+          media in questions added)
+  done     90  (22 + 20 + 25 + 23)
+  velocity avg = 90 / 4 = 22.5
+  remaining = 130 - 90 = 40
+  sprints  = 40 / 22.5 = 1.8 -&gt; 2
+  forecast: done end of sprint 6
+  at velocity 20: 2.0 -&gt; still S6
+  at velocity 18: 2.2 -&gt; S7: late</code></pre>
+      </div>
+    </div>
+    <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> A burndown hides scope changes (the line just goes up); the burnup shows them as a separate line. For release forecasts prefer the burnup.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. TOPIC 10: CONTROL -->
+<section class="slide" data-title="Baseline and schedule variance" data-topic="Controlling the schedule: baselines, variance, re-planning">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Controlling the schedule: the baseline is the ruler, the variance is the reading</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+gantt
+  title Week 8 status (Fri 20 Nov): baseline vs actual for the Build phase
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  excludes weekends
+  section Baseline
+  E engine 18 d    :e0, 2026-10-19, 18d
+  F client 8 d     :f0, after e0, 8d
+  G console 9 d    :g0, after f0, 9d
+  section Actual
+  E 22 d done      :done, e1, 2026-10-19, 22d
+  F 3 of 8 d       :active, f1, after e1, 8d
+  G forecast 9 d   :crit, g1, after f1, 9d
+  Status date      :milestone, s, 2026-11-20, 0d
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li><strong>Schedule baseline</strong>: the approved version of the schedule (dates, durations, logic), frozen when the sponsor signs M1. Changed only through integrated change control (Chapter 04).</li>
+          <li><strong>Status date</strong>: the day you measure. Everything left of it is actual; right of it is forecast.</li>
+          <li><strong>Schedule variance in days</strong> = baseline finish − forecast finish. Here E finished 4 days late (timer race conditions), so F, G and everything after them forecast 4 days late.</li>
+          <li>Chapter 06 adds the earned value form: SV = EV − PV in currency and SPI = EV / PV.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Do not "fix" a variance by editing the baseline. The baseline records what was promised; the forecast records what will happen. Both must be visible.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. TOPIC 10 cont.: VARIANCE REPORT AND RE-PLANNING -->
+<section class="slide" data-title="Variance report and re-planning">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">The schedule variance report and the four ways to re-plan</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Schedule status report        status date: Fri 20 Nov 2026 (week 8)
+Baseline: v1.0 approved 9 Oct   Critical path: A-B-C-E-F-G-I-J
+
+Act  Baseline finish  Actual / forecast   Var   Status  Cause
+E    Wed 11 Nov       Tue 17 Nov (actual)  -4 d  done    timer races
+F    Mon 23 Nov       Fri 27 Nov           -4 d  3/8 d   started late
+G    Fri 04 Dec       Thu 10 Dec           -4 d  not st. inherits
+I    Fri 18 Dec       Thu 24 Dec           -4 d  not st. inherits
+Reserve: 5 d planned, 4 d consumed, 1 d left
+J    Wed 30 Dec       Wed 30 Dec            0 d  fixed   pilot date holds
+
+Trend: 4 d lost in 8 weeks on the critical path; 1 d reserve left
+for 6 weeks of remaining work. Probability of the 30 Dec pilot
+without action: Z = (68 - 70.2) / 3.3 = -0.67 -&gt; about 25 %.
+
+Proposed action (decision needed by Mon 23 Nov):
+  fast-track H: start on the mocked client 2 d early (FS-2d)   +2 d
+  drop "media in questions" from I's test scope to Could       +1 d</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Re-planning option</th><th>Changes</th><th>Needs</th></tr></thead>
+          <tbody>
+            <tr><td>Use reserve</td><td>Nothing, until the reserve is gone</td><td>PM decision</td></tr>
+            <tr><td>Compress</td><td>Fast-track or crash remaining critical work</td><td>Risk or effort</td></tr>
+            <tr><td>Reduce scope</td><td>Move Could items after the pilot</td><td>Change request</td></tr>
+            <tr><td>Re-baseline</td><td>New dates become the promise</td><td>Sponsor approval; keep the old baseline for lessons learned</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> A good status report ends with a decision request, a date for the decision and the cost of not deciding. Red without a proposal is just bad news.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. BEST PRACTICES / COMMON MISTAKES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes in scheduling</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-check-circle-fill text-success"></i> Estimate with the team</h6>
+        <p class="card-text small mb-0">The person who will do the work gives O, M and P. Estimates handed down from the PM are commitments nobody made.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-check-circle-fill text-success"></i> One visible reserve</h6>
+        <p class="card-text small mb-0">Size the reserve from the path sigma (here 5 days for about 70 %), own it as PM, and report how much is left every week.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-check-circle-fill text-success"></i> Level per person, then re-run the CPM</h6>
+        <p class="card-text small mb-0">After every levelling or compression step the critical path can move. The float table is only valid for the network it was computed on.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Durations typed as dates</h6>
+        <p class="card-text small mb-0">Entering start and finish dates by hand removes the logic. The tool cannot compute float, and every change becomes manual work.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Padding every estimate</h6>
+        <p class="card-text small mb-0">Ten activities each padded by 20 % make a 63-day plan into 76 days and still leave the critical activity unprotected. Padding hides; a reserve protects.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Students at 100 %</h6>
+        <p class="card-text small mb-0">A student has classes, other labs and exams. Model 4 h/day or 50 % units, or every sprint will "fail" for a reason the plan created.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 28. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-05" data-topic="Lab-05">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Work packages are deliverables; activities are the verb phrases that produce them; milestones have zero duration.</li><li class="list-group-item">FS is the default link; SS, FF, SF, leads and lags each need a written reason, and a lag never models work.</li><li class="list-group-item">PERT: E = (O + 4M + P) / 6 and sigma = (P − O) / 6; add variances, not sigmas, along a path.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Forward pass gives ES and EF, backward pass gives LS and LF; total float = LS − ES; the critical path has zero float.</li><li class="list-group-item">Free float is what an activity can use without disturbing its successors; near-critical paths deserve the same attention.</li><li class="list-group-item">Level per person: reassign or delay inside float before you extend the end date; re-run the CPM afterwards.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Crashing buys days with effort (cheapest slope first); fast-tracking buys days with rework risk; both only on the critical path.</li><li class="list-group-item">Velocity turns a backlog into a range of sprints (120 points at 20 to 25 is 5 to 6 sprints), updated every sprint from the burnup.</li><li class="list-group-item">Baseline once; measure variance against it with a status date; re-plan with options; re-baseline only through change control.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-05.html"><i class="bi bi-flask"></i> Open Lab-05: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../06-CostAndBudgetManagement/Chapter-06.html">06 · Cost and Budget Management</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 05';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'Three-point estimate for the session engine: O = 14, M = 18, P = 28 days. What is the PERT expected duration?',
+      a: ['18.0 days', '19.0 days', '20.0 days', '21.0 days'], c: 1,
+      why: 'E = (O + 4M + P) / 6 = (14 + 72 + 28) / 6 = 114 / 6 = 19.0 days; the triangular mean (O + M + P) / 3 would be 20.' },
+    { q: 'Activity D (Auth API) has ES = 15 and LS = 31. What is its total float?',
+      a: ['0 days', '10 days', '16 days', '46 days'], c: 2,
+      why: 'Total float = LS − ES = 31 − 15 = 16 days (equivalently LF − EF = 41 − 25).' },
+    { q: '"The user guide may finish no earlier than 2 days after the tests finish." Which relationship models this?',
+      a: ['FS + 2 d', 'SS + 2 d', 'FF + 2 d', 'SF − 2 d'], c: 2,
+      why: 'Both activities are constrained by their finishes: finish-to-finish with a 2-day lag.' },
+    { q: 'Which statement about the critical path is correct?',
+      a: ['It is the shortest path through the network', 'Every activity on it has zero total float', 'It never changes once computed', 'It contains only mandatory dependencies'], c: 1,
+      why: 'The critical path is the longest path; its activities have zero total float, and it can move after levelling or compression.' },
+    { q: 'Activity H finishes on day 48 (EF) and its only successor I has ES = 50. What is the free float of H?',
+      a: ['0 days', '2 days', '7 days', '50 days'], c: 1,
+      why: 'Free float = min(ES of successors) − EF = 50 − 48 = 2 days.' },
+    { q: 'Which compression technique shortens the schedule by adding effort or cost to critical activities?',
+      a: ['Fast-tracking', 'Crashing', 'Resource smoothing', 'Rolling wave planning'], c: 1,
+      why: 'Crashing buys time with resources or overtime; fast-tracking overlaps activities and buys time with rework risk.' },
+    { q: 'The MVP backlog holds 120 story points and the team completes 24 points per sprint. How many sprints does the release forecast need?',
+      a: ['4', '5', '6', '24'], c: 1,
+      why: '120 / 24 = 5.0 sprints; with a velocity range of 20 to 25 the forecast is 5 to 6 sprints.' },
+    { q: 'What distinguishes resource smoothing from resource levelling?',
+      a: ['Smoothing may extend the project end date, levelling never does', 'Smoothing adjusts only within the available float, so the end date does not move', 'Smoothing reassigns people, levelling changes durations', 'There is no difference'], c: 1,
+      why: 'Smoothing stays inside float and keeps the end date; levelling resolves all over-allocation and may extend the critical path.' },
+    { q: 'The critical path has an expected length of 66.2 days and a standard deviation of 3.3 days. The probability of finishing within 70 days is about',
+      a: ['17 %', '50 %', '87 %', '99 %'], c: 2,
+      why: 'Z = (70 − 66.2) / 3.3 = 1.15, and the normal table gives about 87 % for Z = 1.15.' },
+    { q: 'During execution the session engine finishes 4 days late. What should the project manager do with the schedule baseline?',
+      a: ['Move the baseline finish dates by 4 days so the variance disappears', 'Keep the baseline, record the variance and the forecast, and propose actions', 'Delete the baseline and set a new one every week', 'Change the baseline only for non-critical activities'], c: 1,
+      why: 'The baseline is the approved promise; it changes only through change control, while the forecast shows what will happen.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the IT Project Management course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/it-project-management/", "folders": ["01-IntroductionToProjectManagement","02-TripleConstraint","03-LifeCycleAndMethodology","04-PlanningAndScopeManagement","05-SchedulingAndTimeManagement","06-CostAndBudgetManagement","07-QualityManagement","08-HumanResourceManagement","09-RiskManagement","10-CommunicationManagement","11-StakeholderManagement","12-ProcurementManagement"], "open": ["/courses/it-project-management/01-IntroductionToProjectManagement/Lab-01.html","/courses/it-project-management/02-TripleConstraint/Lab-02.html","/courses/it-project-management/03-LifeCycleAndMethodology/Lab-03.html"], "hidden": ["/courses/it-project-management/04-PlanningAndScopeManagement/Lab-04.html","/courses/it-project-management/05-SchedulingAndTimeManagement/Lab-05.html","/courses/it-project-management/06-CostAndBudgetManagement/Lab-06.html","/courses/it-project-management/07-QualityManagement/Lab-07.html","/courses/it-project-management/08-HumanResourceManagement/Lab-08.html","/courses/it-project-management/09-RiskManagement/Lab-09.html","/courses/it-project-management/10-CommunicationManagement/Lab-10.html","/courses/it-project-management/11-StakeholderManagement/Lab-11.html","/courses/it-project-management/12-ProcurementManagement/Lab-12.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

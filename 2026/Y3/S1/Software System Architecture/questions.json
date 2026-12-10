@@ -1,5 +1,5 @@
 {
-  "title": "Software System Architecture — All Questions (Weeks 1–7)",
+  "title": "Software System Architecture — All Questions",
   "blueprint": "**Exam Blueprint (`TeachersNode.md`):** Friday **27 November 2026** · Paper-based · **~10 open questions** · **NO QCM** · Worth **30%** · **60% Theory & Concept** (*\"Explain…\"* only, no *\"What is…\"*, e.g., Transactional Outbox) · **40% Practical** (e.g., Event Storming) · Lectures **1 to 7**.",
   "links": [
     {
@@ -126,6 +126,30 @@
         "Kafka orders within a partition; choose the key.",
         "At-least-once + idempotent consumers + a DLQ.",
         "No 2PC: use sagas with compensations and the outbox."
+      ]
+    },
+    {
+      "week": 9,
+      "title": "Week 9: Scalability and Load Balancing",
+      "rememberSlide": "Slide 14",
+      "remember": [
+        "Scale up first, design to scale out.",
+        "Find the bottleneck before adding servers.",
+        "Stateless instances are the condition for horizontal scaling.",
+        "L7 load balancers route by HTTP; least connections is dynamic.",
+        "Autoscale with min, max and cool-down; plan capacity from measured numbers."
+      ]
+    },
+    {
+      "week": 10,
+      "title": "Week 10: Data Storage I — Choosing and Using Databases",
+      "rememberSlide": "Slide 13",
+      "remember": [
+        "Database for records, object storage for files.",
+        "ACID transactions; choose the isolation level per use case.",
+        "Fix lost updates with atomic updates, FOR UPDATE or version checks.",
+        "Pick NoSQL by access pattern; wide-column ≠ columnar analytics.",
+        "Index for your queries, read EXPLAIN ANALYZE, avoid N+1 and OFFSET."
       ]
     }
   ],
@@ -1077,7 +1101,7 @@
         "core"
       ],
       "question": "Explain how a NestJS module shares its service and hides its repository (exports and imports).",
-      "answer": "```typescript\n// src/catalog/catalog.module.ts\n@Module({\n  controllers: [CatalogController],\n  providers:   [CatalogService, CatalogRepository],\n  exports:     [CatalogService],   // public interface\n})\nexport class CatalogModule {}\n\n// src/ordering/ordering.module.ts\n@Module({\n  imports:   [CatalogModule],      // uses its service\n  providers: [OrdersService, ...],\n})\nexport class OrderingModule {}\n```\n\n- **What this gives you:** `exports` is the module's public API; injecting `CatalogRepository` into ordering **fails at startup**; `imports` makes dependencies visible so you can draw them and check there are no cycles.\n- **Why enforcement matters:** Good intentions fade under launch deadlines; NestJS failing at startup when a module touches a private repository makes boundary violations impossible to ship.",
+      "answer": "```typescript\n// src/catalog/catalog.module.ts\n@Module({\n  controllers: [CatalogController],\n  providers:   [CatalogService, CatalogRepository],\n  exports:     [CatalogService],   // public interface\n})\nexport class CatalogModule {}\n\n// src/ordering/ordering.module.ts\n@Module({\n  imports:   [CatalogModule],      // uses its service\n  providers: [OrdersService, ...],\n})\nexport class OrderingModule {}\n```\n\n- **Lines 4–5:** `CatalogModule` keeps `CatalogRepository` private in `providers` and exposes only `CatalogService` via `exports`.\n- **Lines 10–12:** `OrderingModule` imports `CatalogModule` to use `CatalogService`; injecting `CatalogRepository` **fails at startup**, making boundary violations impossible to ship under deadline pressure.",
       "slides": [
         7
       ]
@@ -1121,7 +1145,7 @@
         "practical"
       ],
       "question": "Explain how a port and adapter work in TypeScript so storage can be swapped in one line.",
-      "answer": "```typescript\n// The PORT (no technology inside)\nexport interface OrderRepository {\n  save(order: Order): Promise<void>;\n  get(id: string): Promise<Order | undefined>;\n}\nexport const ORDER_REPOSITORY = Symbol('ORDER_REPOSITORY');\n\n// The core depends only on the port\nconstructor(@Inject(ORDER_REPOSITORY) private orders: OrderRepository) {}\n\n// One line chooses the ADAPTER\nproviders: [{ provide: ORDER_REPOSITORY, useClass: InMemoryOrderRepository }]\n```\n\n- **Notice:** `OrdersService` never mentions `Map`, SQL or PostgreSQL; in Week 10 you change `useClass` to `PostgresOrderRepository` and nothing else changes; tests can pass a fake repository.\n- **Exam answer (which files change?):** Only **two** files change when switching memory → PostgreSQL: (1) add `postgres-order.repository.ts`, and (2) swap 1 line in `ordering.module.ts`. Zero edits to `orders.service.ts` or `orders.controller.ts`.",
+      "answer": "```typescript\n// The PORT (no technology inside)\nexport interface OrderRepository {\n  save(order: Order): Promise<void>;\n  get(id: string): Promise<Order | undefined>;\n}\nexport const ORDER_REPOSITORY = Symbol('ORDER_REPOSITORY');\n\n// The core depends only on the port\nconstructor(@Inject(ORDER_REPOSITORY) private orders: OrderRepository) {}\n\n// One line chooses the ADAPTER\nproviders: [{ provide: ORDER_REPOSITORY, useClass: InMemoryOrderRepository }]\n```\n\n- **Lines 2–6:** Define the technology-free `OrderRepository` port interface and DI token.\n- **Line 9:** `OrdersService` depends only on the port—never mentioning `Map`, SQL, or PostgreSQL.\n- **Line 12:** Swapping `InMemoryOrderRepository` to `PostgresOrderRepository` only adds the new adapter file and changes this 1 line (`useClass`) in `ordering.module.ts`.",
       "slides": [
         9
       ]
@@ -1481,7 +1505,7 @@
         "theory"
       ],
       "question": "Explain what makes a good event and the four rules for changing event schemas.",
-      "answer": "```json\n{\n  \"eventId\":    \"7f3c…\",                // for dedup\n  \"type\":       \"OrderPlaced\",\n  \"version\":    2,                      // schema version\n  \"occurredAt\": \"2026-11-05T11:42:10Z\",\n  \"orderId\":    \"a91e…\",                // partition key\n  \"restaurantId\": 77,\n  \"items\":      [\"amok\", \"lok lak\"],\n  \"totalCents\": 1250                    // added in v2\n}\n```\n\n- **Rules:** (1) Every event has an **ID, type, version and time**; (2) Only **add** optional fields—never rename or remove in place; (3) Breaking change → new version or new event type, support both for a while; (4) Use a schema (JSON Schema, Avro, Protobuf) and a **registry** when events are shared widely.\n- **Safe vs breaking example:** Adding optional `totalCents` is **safe** (old consumers ignore it). Renaming `orderId → id`, deleting `items`, or changing `restaurantId` from number to string **breaks** consumers immediately.",
+      "answer": "```json\n{\n  \"eventId\":    \"7f3c…\",\n  \"type\":       \"OrderPlaced\",\n  \"version\":    2,\n  \"occurredAt\": \"2026-11-05T11:42:10Z\",\n  \"orderId\":    \"a91e…\",\n  \"restaurantId\": 77,\n  \"items\":      [\"amok\", \"lok lak\"],\n  \"totalCents\": 1250\n}\n```\n\n- **Lines 2–5:** Required envelope fields: unique `eventId` (deduplication), `type`, schema `version`, and `occurredAt` timestamp.\n- **Line 6 (`orderId`):** Partition key ensuring per-order ordering in Kafka.\n- **Line 9 (`totalCents`):** Safe **additive** change in `v2` (old consumers ignore it); renaming `orderId → id`, deleting `items`, or changing `restaurantId` type **breaks** consumers.",
       "slides": [
         8
       ]
@@ -3177,7 +3201,314 @@
         "Worked Practice"
       ],
       "question": "Worked Practice: Trace a FoodHub order through the Transactional Outbox + Choreography Saga when the NestJS process crashes right after Postgres commit, and later when Restaurant rejects the order.",
-      "answer": "**1. Crash Recovery (Dual-Write Prevention):**\n- `Ordering` executes `BEGIN; INSERT INTO orders ...; INSERT INTO outbox (event_id, type=\"OrderPlaced\", payload); COMMIT;`.\n- Even if NestJS crashes immediately after `COMMIT`, the `outbox` row is durably saved in Postgres. When the Outbox Relay / Debezium CDC restarts, it publishes `OrderPlaced` to RabbitMQ.\n\n**2. Restaurant Rejection (Saga Compensation):**\n- `Kitchen` rejects -> publishes `OrderRejected` -> `Payment` consumes `OrderRejected`, issues **`RefundIssued`**, and `Ordering` transitions the order to `REJECTED` (idempotently keyed by `event_id`)."
+      "answer": "**1. Crash Recovery (Dual-Write Prevention):**\n```sql\nBEGIN;\nINSERT INTO orders (id, status, total_cents) VALUES ('a91e', 'PLACED', 1250);\nINSERT INTO outbox (event_id, type, payload) VALUES ('7f3c', 'OrderPlaced', '{...}');\nCOMMIT;\n```\n- **Lines 1–4:** `Ordering` writes the domain row (**Line 2**) and `outbox` row (**Line 3**) inside **one local PostgreSQL transaction**.\n- Even if NestJS crashes right after `COMMIT` (**Line 4**), the `outbox` row is durable and the Outbox Relay / Debezium CDC publishes `OrderPlaced` to RabbitMQ upon restart.\n\n**2. Restaurant Rejection (Saga Compensation):**\n- `Kitchen` rejects → publishes `OrderRejected` → `Payment` consumes `OrderRejected`, issues **`RefundIssued`**, and `Ordering` transitions the order to `REJECTED` (idempotently keyed by `event_id`)."
+    },
+    {
+      "id": "study-w9-q1",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        3,
+        4
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "What is scalability, and why do teams \"scale up first, design to scale out\"?",
+      "answer": "- **Scalability:** A system is scalable if it can handle **more load** (requests/sec, data volume, concurrent users, or number of teams) by **adding resources**, while keeping quality targets and a reasonable cost per user.\n- **Vertical (scale up):** Bigger machine (more CPU/RAM/SSD), zero code changes, but hits a hard ceiling, price grows faster than power, remains a single point of failure, and often requires a restart.\n- **Horizontal (scale out):** More identical machines behind a load balancer; near-linear growth, survives losing a machine, but requires **stateless services** and more operational moving parts.\n- **Rule of thumb:** Scale up first (cheap and simple) while designing statelessly so you can scale out later (databases usually scale up longer than app servers)."
+    },
+    {
+      "id": "study-w9-q2",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Explain why you must find the bottleneck before scaling, and name the 4 common bottleneck areas with their fixes.",
+      "answer": "Adding app servers does nothing if the database is the bottleneck—the slowest part sets the speed of the whole system, so **measure before scaling**.\n\n- **CPU:** Heavy computation, JSON parsing, encryption → more cores or more instances.\n- **Memory:** Large in-memory caches or leaks → more RAM or move data out.\n- **Database (usual bottleneck):** Slow queries or lock contention → indexes, read replicas, caching.\n- **Network & I/O:** Bandwidth, disk, slow external APIs → CDN, async calls, timeouts."
+    },
+    {
+      "id": "study-w9-q3",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "What makes a service stateless, where must 4 common types of local state move, and what happens in FoodHub if orders stay in an in-memory `Map`?",
+      "answer": "A **stateless** instance keeps nothing between requests that another instance would need, so any copy can serve any request.\n\n- **Sessions:** Move to a shared store (Redis/DB) or client-held JWT.\n- **Uploaded files:** Move to object storage (S3/MinIO), not local disk.\n- **In-memory data (orders, carts, counters):** Move to a shared database or cache.\n- **Scheduled jobs:** Use a single scheduler or queue so jobs do not run 3× across 3 copies.\n- **FoodHub bug:** If orders sit in a local `Map`, with 3 replicas `GET /orders/{id}` returns **`404` two times out of three**."
+    },
+    {
+      "id": "study-w9-q4",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How do Load Balancers use health checks and connection draining, and how do Layer 4 vs Layer 7 load balancers differ?",
+      "answer": "- **Reliability mechanics:** The LB polls `/health` every few seconds to skip failed instances, uses **connection draining** during deploys to finish in-flight requests before removal, and runs active/passive (or cloud LB) so the LB itself is not a single point of failure.\n- **Layer 4 (Transport):** Inspects IP + TCP/UDP port only; passes TLS through; very fast/low overhead; cannot route by HTTP path. *Examples:* AWS NLB, HAProxy TCP mode (for DBs, game servers).\n- **Layer 7 (Application):** Inspects HTTP URL path (`/api` vs `/`), headers, cookies; usually terminates TLS; slightly more work per request. *Examples:* nginx, AWS ALB, Envoy, Traefik (for web apps/APIs)."
+    },
+    {
+      "id": "study-w9-q5",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Compare Static vs Dynamic load-balancing algorithms, and explain why sticky sessions should only be a temporary measure.",
+      "answer": "- **Static algorithms:** **Round robin** (uniform servers/requests), **Weighted round robin** (bigger servers get more weight), **IP hash** (same client IP → same server; uneven behind shared NAT/campus IPs).\n- **Dynamic algorithms:** **Least connections** (fewest active requests; best when request durations vary), **Least response time** (fewest connections + fastest responses), **Random / two choices** (pick 2 at random, choose less busy; effective at scale).\n- **Sticky sessions vs shared state:** Sticky sessions (cookie/IP hash) hide stateful bugs—creating uneven load, lost sessions if an instance dies, and kicked users on scale-down. Shared state (Redis/DB/JWT) removes the problem completely."
+    },
+    {
+      "id": "study-w9-q6",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        11
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Compare Reactive, Scheduled, and Predictive autoscaling, and why must every policy set `min`, `max`, and `cool-down`?",
+      "answer": "- **Reactive:** Metric rule (`CPU > 70% for 3 min → +1`); handles surprises, but reacts *after* load arrives (`1–3 min` startup lag).\n- **Scheduled:** Pre-scales for known peaks (e.g., `6` instances `11:00–13:30` for lunch); ready early, but misses unexpected spikes.\n- **Predictive:** ML forecast from past weeks; good for regular daily cycles, but needs history and can mispredict.\n- **Guardrails:** Always set **minimum** (`>= 2` for availability), **maximum** (cost cap), and **cool-down** (`3–5 min` wait between scaling changes to prevent rapid flapping)."
+    },
+    {
+      "id": "study-w9-q7",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        12,
+        13
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "question": "Walk through the 5-step Capacity Planning method with FoodHub’s numbers and explain why `p95` and the \"knee\" matter in load tests.",
+      "answer": "**5-step Capacity Planning (FoodHub):**\n1. **Peak load:** `≈ 35 QPS` today (`≈ 350 QPS` in 2 years).\n2. **Instance capacity:** Load test shows `400 QPS` at `p95 < 300 ms`; plan for **60% headroom** = `240 QPS`.\n3. **Divide & round up:** Today `35 ÷ 240 → 1`; in 2 years `350 ÷ 240 → 2`.\n4. **Add redundancy (`N + 1`):** `2` instances today, `3` in 2 years (survives 1 failure/deploy).\n5. **Check downstream limits:** `3 instances × pool of 10 = 30` DB connections.\n\n**Load test metrics:** Measure **RPS**, **p95** (95% faster than this—averages of `50 ms` can hide 5% waiting `3 s`), and **Errors** (`5xx`/timeouts), ramping up to find the **knee** where `p95` suddenly climbs."
+    },
+    {
+      "id": "study-w9-q8",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        12,
+        13
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Problem: Peak traffic is `520 QPS`. One stateless API replica sustains `300 QPS` at `p95 <= 250 ms` before hitting its knee. Using 60% headroom, `N+1` redundancy, and a DB pool of `15` connections per replica (DB max `100`), how many replicas do you deploy and is the DB safe?",
+      "answer": "1. **Usable capacity per replica (60% headroom):** $300 \\times 0.60 = 180\\text{ QPS}$.\n2. **Base replicas needed:** $\\lceil 520 / 180 \\rceil = \\lceil 2.89 \\rceil = 3\\text{ replicas}$.\n3. **With `N + 1` redundancy:** $3 + 1 = \\mathbf{4\\text{ replicas}}$ (if 1 fails or deploys, 3 remain covering $3 \\times 180 = 540\\text{ QPS} > 520\\text{ QPS}$).\n4. **DB connection check:** $4 \\times 15 = 60\\text{ connections} \\le 100$ max (leaves 40 connections for migrations/admin/analytics) → **Safe**."
+    },
+    {
+      "id": "study-w10-q1",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        3
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Compare the 4 storage categories (Database, Object, File, Block) with FoodHub examples.",
+      "answer": "- **Database:** Structured records you query (`PostgreSQL`, `MongoDB`, `Redis`) → FoodHub orders, menus, users.\n- **Object storage:** Unstructured files stored by key over HTTP, virtually unlimited (`S3`, `MinIO`, `GCS`) → FoodHub food photos, receipts.\n- **File storage:** Shared folders/paths mounted by multiple servers (`NFS`, `SMB`) → legacy apps, shared config.\n- **Block storage:** Raw virtual disk attached to one server (`AWS EBS`, VM disk) → what a database engine itself runs on."
+    },
+    {
+      "id": "study-w10-q2",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Explain ACID properties and contrast the 4 SQL isolation levels against Dirty Read, Non-Repeatable Read, Phantom, and Lost Update anomalies.",
+      "answer": "**ACID:** **Atomicity** (order + items all-or-nothing), **Consistency** (FKs, `CHECK`, unique constraints always hold), **Isolation** (concurrent transactions do not see half-finished work), **Durability** (committed data survives crashes via WAL).\n\n**Isolation levels:**\n- **Read Uncommitted** (PostgreSQL treats as Read Committed): all 4 anomalies possible.\n- **Read Committed (PostgreSQL default):** prevents Dirty Reads; Non-repeatable, Phantom, and Lost Update remain possible.\n- **Repeatable Read:** prevents Dirty, Non-repeatable, and Phantom (in Postgres); detects Lost Update with error → retry.\n- **Serializable:** prevents all 4 anomalies at the cost of more waiting or serialization retries."
+    },
+    {
+      "id": "study-w10-q3",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        6
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "question": "Compare the 3 practical SQL fixes for a Lost Update (Atomic Update, `FOR UPDATE`, Optimistic Version Column) and when to use each.",
+      "answer": "```sql\n-- 1. Atomic update (simplest: single SQL statement)\nUPDATE wallets SET balance = balance - 500\nWHERE user_id = 7 AND balance >= 500;\n\n-- 2. Pessimistic lock (FOR UPDATE: short, high-conflict work)\nBEGIN;\nSELECT balance FROM wallets WHERE user_id = 7 FOR UPDATE;\nUPDATE wallets SET balance = 1500 WHERE user_id = 7;\nCOMMIT;\n\n-- 3. Optimistic (version column: rare conflicts, no locks)\nUPDATE menu_items SET price = 450, version = 4\nWHERE id = 12 AND version = 3;\n```\n- **Lines 2–3:** Atomic SQL update checks `balance >= 500` and deducts in one step—use whenever the change fits in one statement.\n- **Lines 6–9:** `FOR UPDATE` (**Line 7**) locks the row until `COMMIT` (**Line 9**) so concurrent writers wait.\n- **Lines 12–13:** Optimistic locking checks `version = 3`; `0` rows updated triggers a retry—ideal for rare conflicts like editing a menu."
+    },
+    {
+      "id": "study-w10-q4",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Match the 5 NoSQL/analytical families to their access patterns, and explain when to normalise vs denormalise.",
+      "answer": "**NoSQL & OLAP families:**\n- **Key-value (`Redis`, `DynamoDB`):** `key → value` for sessions, cache, counters, rate limits.\n- **Document (`MongoDB`, `Firestore`):** JSON documents read as a whole (product catalogue, user profile).\n- **Wide-column (`Cassandra`, `ScyllaDB`):** Huge write volume by key + time (GPS points, IoT).\n- **Graph (`Neo4j`):** Nodes/edges for friends, recommendations, fraud rings.\n- **Analytical / Columnar (`ClickHouse`, `BigQuery`):** Columns stored together for OLAP reports over billions of rows *(not the same as wide-column!)*.\n\n**Modelling:** Normalise by default in relational OLTP (no update anomalies); denormalise on purpose when copying immutable historical facts (like `restaurant_name` and item price at order time)."
+    },
+    {
+      "id": "study-w10-q5",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "question": "How do B-tree, composite, and covering indexes speed up queries, what do they cost, and what do you look for in `EXPLAIN ANALYZE`?",
+      "answer": "- **Index types:** A **B-tree** finds a key in `~4` page reads instead of scanning millions of rows; a **Composite index** `(customer_id, created_at DESC)` filters and sorts in one walk (column order matters: helps `customer_id = ?`, not `created_at > ?` alone); a **Covering index** includes all needed columns so Postgres skips the table heap.\n- **Write cost:** Every index slows writes (`100,000` inserts rose from `0.3 s` with no extra index to `1.8 s` with 3).\n- **`EXPLAIN ANALYZE` clues:** Spot `Seq Scan` on a big selective filter (missing index, e.g. `91.6 ms` → `0.13 ms` with `Bitmap Index Scan`), extra `Sort` steps, or wrong row estimates (fix with `ANALYZE`)."
+    },
+    {
+      "id": "study-w10-q6",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        11,
+        12
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "question": "List the 6 common database performance traps with fixes, and explain Polyglot Persistence in FoodHub.",
+      "answer": "**6 DB traps:**\n1. **N+1 queries:** 1 query + 20 per-row queries → fix with `JOIN` or `WHERE id IN (...)`.\n2. **`OFFSET` pagination:** `OFFSET 100000` reads & discards 100k rows (`17 ms`) → keyset `WHERE id < :last` (`0.04 ms`).\n3. **No connection pool:** New TCP/DB auth costs ms → pool (`max: 10` per instance) within DB limit.\n4. **Row-by-row writes:** 10k `INSERT`s in a loop → batch in one statement/transaction.\n5. **`SELECT *`:** Transfers unused columns & blocks covering indexes.\n6. **Heavy reports on OLTP:** Slows checkout → materialised view, read replica, or analytics store.\n\n**Polyglot persistence:** Start with **1 relational DB** (PostgreSQL as source of truth), and add **Redis** (sessions/cache/GPS), **S3/MinIO** (photos), or **OpenSearch** (inverted full-text index) only when measured—kept in sync via events/CDC."
+    },
+    {
+      "id": "study-w10-q7",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        9,
+        10,
+        11
+      ],
+      "tag": [
+        "practical",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Problem: FoodHub’s order history page runs a slow query and `EXPLAIN ANALYZE` shows a `Parallel Seq Scan` + `Sort`. Redesign the query and index:\n```sql\nSELECT id, total, status, created_at\nFROM orders\nWHERE customer_id = $1\nORDER BY created_at DESC\nLIMIT 20 OFFSET 4000;\n```",
+      "answer": "1. **Replace `OFFSET` with keyset pagination** (using the last seen `(created_at, id)` cursor):\n```sql\nSELECT id, total, status, created_at\nFROM orders\nWHERE customer_id = $1 AND (created_at, id) < ($2, $3)\nORDER BY created_at DESC, id DESC\nLIMIT 20;\n```\n- **Line 3:** Replaces slow `OFFSET 4000` scanning with a direct cursor seek `(created_at, id) < ($2, $3)`.\n\n2. **Add a covering composite index (leftmost `customer_id`):**\n```sql\nCREATE INDEX idx_orders_cust_hist\nON orders (customer_id, created_at DESC, id DESC)\nINCLUDE (total, status);\n```\n- **Line 2:** Matches `WHERE customer_id = $1` first and `ORDER BY created_at DESC, id DESC` in one index walk.\n- **Line 3:** `INCLUDE`s `total, status` so PostgreSQL answers via `Index Only Scan` without visiting the table heap."
+    },
+    {
+      "id": "rem-w9-1",
+      "bank": "remember",
+      "week": 9,
+      "slides": [
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Scaling Rules & Statelessness (Week 9)",
+      "answer": "**Scale up first, design to scale out**; always **measure bottlenecks** (usually the DB) before adding app servers. Keep replicas **stateless** (sessions in Redis/JWT, uploads in S3/MinIO, orders in DB, single scheduler) or `GET /orders/{id}` fails 2/3 of the time."
+    },
+    {
+      "id": "rem-w9-2",
+      "bank": "remember",
+      "week": 9,
+      "slides": [
+        8,
+        9,
+        11,
+        12
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "L4/L7 Load Balancing, Autoscaling & Capacity Math (Week 9)",
+      "answer": "**L7** routes by HTTP path/headers and terminates TLS; **Least Connections** adapts to varying request times. Autoscale with `min >= 2`, `max`, and `3–5 min` cool-down. Plan capacity with **60% headroom + `N+1` redundancy** and check total DB connections."
+    },
+    {
+      "id": "rem-w10-1",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "ACID, Isolation Levels & Lost Update Fixes (Week 10)",
+      "answer": "PostgreSQL defaults to **Read Committed** (stops Dirty Reads, not Lost Updates). Fix Lost Updates with **atomic SQL updates** (1 statement), **`FOR UPDATE`** (pessimistic, short high-conflict), or **`version` column** (optimistic retry, rare conflict)."
+    },
+    {
+      "id": "rem-w10-2",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Indexes, EXPLAIN ANALYZE & DB Traps (Week 10)",
+      "answer": "Composite index column order follows `WHERE` equality then `ORDER BY`; covering indexes avoid table lookups. Read **`EXPLAIN ANALYZE`** for `Seq Scan`/`Sort`, replace `OFFSET` with **keyset** pagination, batch writes, avoid `N+1`/`SELECT *`, and keep 1 RDBMS source of truth."
     }
   ]
 }

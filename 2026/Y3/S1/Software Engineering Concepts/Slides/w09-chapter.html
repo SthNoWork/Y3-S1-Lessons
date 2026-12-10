@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 09 · Microservices design pattern</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 09 · Microservices design pattern  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../08-CaseStudyMonthlySalesReport/Chapter-08.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 08</a>
+  <a href="Lab-09.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-09</a>
+  <span>Chapter 09 · Microservices design pattern</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE (keep) -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Software Engineering Concepts · Chapter 09</p>
+    <h1 class="display-3 fw-bold mb-3">Microservices design pattern</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Your first web service with Spring Boot, then the ideas behind a system of small services that talk over HTTP: how to split, who owns the data, and what to do when another service does not answer. Applied to the Angkor Mart monthly sales report.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">Spring Boot 4.1.2</span>
+      <span class="badge text-bg-primary fs-6">REST · JSON · RestClient</span>
+      <span class="badge text-bg-info fs-6">H2 + JdbcClient · MockMvc</span>
+      <span class="badge text-bg-secondary fs-6">JDK 25 LTS</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA (keep verbatim: filled from data-topic attributes by JS) -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Introduction">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">From one program to two small services</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <h6 class="fw-semibold">What you will learn</h6>
+        <ul class="step-list small">
+          <li>Write a small <strong>web service</strong> with Spring Boot: it answers HTTP requests with JSON.</li>
+          <li>Let one service <strong>call another</strong> service, and stay useful when the other one is slow or down.</li>
+          <li>The main <strong>microservice patterns</strong> as ideas: decomposition, database per service, gateway, discovery, events, sagas, CQRS, circuit breaker, testing.</li>
+        </ul>
+        <h6 class="fw-semibold mt-3">What you need already</h6>
+        <ul class="step-list small mb-2">
+          <li>Java records, interfaces, exceptions, <code>List</code> and <code>Map</code>; Maven commands (<code>mvn test</code>); JUnit tests.</li>
+          <li>HTTP basics from your web course: a URL, GET and POST, what JSON looks like.</li>
+          <li>The Angkor Mart report engine of Chapters 04 to 08 (<code>ReportEngine</code>, <code>MonthlyReport</code>). The lab gives a copy if yours is not finished.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-info-circle"></i> You have <strong>never</strong> used Spring before? Good: this chapter starts from zero. Spring Boot gets six slides of its own.</div>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Chapter 08 monolith on the left becomes two services that talk over HTTP on the right">
+          <text x="140" y="20" text-anchor="middle" class="f-txt-b">Chapter 08: one program</text>
+          <rect x="20" y="32" width="240" height="190" rx="12" class="f-box2"/>
+          <text x="140" y="54" text-anchor="middle" class="f-mut">sales-report.jar, one JVM</text>
+          <rect x="40" y="68" width="90" height="40" rx="6" class="f-suc"/><text x="85" y="93" text-anchor="middle" class="f-txt">ingest</text>
+          <rect x="150" y="68" width="90" height="40" rx="6" class="f-pri"/><text x="195" y="93" text-anchor="middle" class="f-txt">engine</text>
+          <rect x="40" y="124" width="90" height="40" rx="6" class="f-pri"/><text x="85" y="149" text-anchor="middle" class="f-txt">render</text>
+          <rect x="150" y="124" width="90" height="40" rx="6" class="f-box"/><text x="195" y="149" text-anchor="middle" class="f-txt">dashboard</text>
+          <text x="140" y="190" text-anchor="middle" class="f-txt-s">method calls inside one process</text>
+          <text x="140" y="208" text-anchor="middle" class="f-txt-s">one release for everything</text>
+          <line x1="268" y1="127" x2="318" y2="127" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="293" y="117" text-anchor="middle" class="f-mut">Ch. 09</text>
+          <text x="480" y="20" text-anchor="middle" class="f-txt-b">Chapter 09: two services</text>
+          <rect x="330" y="40" width="110" height="36" rx="8" class="f-box2"/><text x="385" y="63" text-anchor="middle" class="f-txt">curl / browser</text>
+          <rect x="330" y="110" width="140" height="62" rx="10" class="f-pri"/>
+          <text x="400" y="134" text-anchor="middle" class="f-txt-b">report-service</text>
+          <text x="400" y="153" text-anchor="middle" class="f-mut">port 8083</text>
+          <rect x="500" y="110" width="130" height="62" rx="10" class="f-suc"/>
+          <text x="565" y="134" text-anchor="middle" class="f-txt-b">ingestion-service</text>
+          <text x="565" y="153" text-anchor="middle" class="f-mut">port 8081</text>
+          <line x1="385" y1="76" x2="385" y2="106" class="f-line" marker-end="url(#arr)"/>
+          <text x="392" y="96" class="f-txt-s">HTTP + JSON</text>
+          <line x1="470" y1="141" x2="496" y2="141" class="f-line" marker-end="url(#arr)"/>
+          <rect x="355" y="200" width="90" height="34" rx="8" class="f-warn"/><text x="400" y="222" text-anchor="middle" class="f-txt-s">report DB</text>
+          <rect x="520" y="200" width="90" height="34" rx="8" class="f-warn"/><text x="565" y="222" text-anchor="middle" class="f-txt-s">ingestion DB</text>
+          <line x1="400" y1="172" x2="400" y2="196" class="f-line"/>
+          <line x1="565" y1="172" x2="565" y2="196" class="f-line"/>
+          <text x="480" y="262" text-anchor="middle" class="f-txt-s">each service: own process, own port, own database,</text>
+          <text x="480" y="280" text-anchor="middle" class="f-txt-s">can be started, changed and restarted alone</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. KEY TERMS -->
+<section class="slide" data-title="Key terms">
+  <div class="slide-inner">
+    <p class="kicker">Introduction · Vocabulary</p>
+    <h2 class="mb-3">Key terms of this chapter</h2>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th style="width:9rem">Term</th><th>Meaning in plain words</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Service</strong></td><td>A program that runs all the time and answers requests from other programs over the network.</td></tr>
+            <tr><td><strong>Monolith</strong></td><td>The whole system is one program that is built, started and released as one piece.</td></tr>
+            <tr><td><strong>Microservice</strong></td><td>A small service that does one business job, owns its data and is released on its own.</td></tr>
+            <tr><td><strong>API</strong></td><td>Application Programming Interface: the list of requests a program accepts and what it answers.</td></tr>
+            <tr><td><strong>HTTP</strong></td><td>HyperText Transfer Protocol: the request/response rules of the web (methods, URLs, status codes).</td></tr>
+            <tr><td><strong>REST</strong></td><td>REpresentational State Transfer: a style of HTTP API built around <em>resources</em> with URLs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th style="width:9rem">Term</th><th>Meaning in plain words</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Endpoint</strong></td><td>One method + URL pair that a service answers, for example <code>GET /api/health</code>.</td></tr>
+            <tr><td><strong>JSON</strong></td><td>JavaScript Object Notation: text like <code>{"status":"UP"}</code>; the usual body of a REST answer.</td></tr>
+            <tr><td><strong>Port</strong></td><td>A number (8081, 8083) that tells the computer which running program gets a network request.</td></tr>
+            <tr><td><strong>Framework</strong></td><td>A library that calls <em>your</em> code at the right moment (you write the methods, it runs them).</td></tr>
+            <tr><td><strong>Spring Boot</strong></td><td>A Java framework that starts a web server and your classes with very little setup.</td></tr>
+            <tr><td><strong>Bean</strong></td><td>An object that Spring creates and gives to the classes that need it.</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">The pattern names in this chapter follow Chris Richardson, <em>Microservices Patterns</em> (2018) and microservices.io; bounded contexts come from Eric Evans, <em>Domain-Driven Design</em> (2003).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 1 -->
+<section class="slide" data-title="One program or many?" data-topic="Monolith, modular monolith and microservices: benefits and costs">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Architectural styles</p>
+    <h2 class="mb-2">Three ways to package the same Angkor Mart system</h2>
+    <svg class="fig" viewBox="0 0 960 270" role="img" aria-label="Monolith, modular monolith and microservices side by side">
+      <text x="155" y="20" text-anchor="middle" class="f-txt-b">Monolith</text>
+      <rect x="10" y="30" width="290" height="150" rx="12" class="f-box2"/>
+      <rect x="25" y="48" width="120" height="36" rx="6" class="f-box"/><text x="85" y="71" text-anchor="middle" class="f-txt">ingest</text>
+      <rect x="165" y="48" width="120" height="36" rx="6" class="f-box"/><text x="225" y="71" text-anchor="middle" class="f-txt">engine</text>
+      <rect x="25" y="110" width="120" height="36" rx="6" class="f-box"/><text x="85" y="133" text-anchor="middle" class="f-txt">render</text>
+      <rect x="165" y="110" width="120" height="36" rx="6" class="f-box"/><text x="225" y="133" text-anchor="middle" class="f-txt">notify</text>
+      <line x1="145" y1="70" x2="165" y2="124" class="f-line f-dash"/>
+      <line x1="165" y1="70" x2="145" y2="124" class="f-line f-dash"/>
+      <line x1="85" y1="84" x2="85" y2="110" class="f-line f-dash"/>
+      <line x1="225" y1="84" x2="225" y2="110" class="f-line f-dash"/>
+      <text x="155" y="168" text-anchor="middle" class="f-mut">any class may call any class</text>
+      <rect x="95" y="196" width="120" height="34" rx="10" class="f-warn"/><text x="155" y="218" text-anchor="middle" class="f-txt-s">one shared database</text>
+      <line x1="155" y1="180" x2="155" y2="196" class="f-line"/>
+
+      <text x="475" y="20" text-anchor="middle" class="f-txt-b">Modular monolith</text>
+      <rect x="330" y="30" width="290" height="150" rx="12" class="f-pri"/>
+      <rect x="345" y="48" width="120" height="36" rx="6" class="f-suc"/><text x="405" y="71" text-anchor="middle" class="f-txt">ingestion</text>
+      <rect x="485" y="48" width="120" height="36" rx="6" class="f-suc"/><text x="545" y="71" text-anchor="middle" class="f-txt">analytics</text>
+      <rect x="345" y="110" width="120" height="36" rx="6" class="f-suc"/><text x="405" y="133" text-anchor="middle" class="f-txt">reporting</text>
+      <rect x="485" y="110" width="120" height="36" rx="6" class="f-suc"/><text x="545" y="133" text-anchor="middle" class="f-txt">notification</text>
+      <line x1="465" y1="66" x2="481" y2="66" class="f-line" marker-end="url(#arr)"/>
+      <line x1="535" y1="84" x2="455" y2="108" class="f-line" marker-end="url(#arr)"/>
+      <line x1="465" y1="128" x2="481" y2="128" class="f-line" marker-end="url(#arr)"/>
+      <text x="475" y="168" text-anchor="middle" class="f-mut">modules call each other only through interfaces</text>
+      <rect x="415" y="196" width="120" height="34" rx="10" class="f-warn"/>
+      <line x1="445" y1="196" x2="445" y2="230" class="f-line f-dash"/><line x1="475" y1="196" x2="475" y2="230" class="f-line f-dash"/><line x1="505" y1="196" x2="505" y2="230" class="f-line f-dash"/>
+      <line x1="475" y1="180" x2="475" y2="196" class="f-line"/>
+
+      <text x="800" y="20" text-anchor="middle" class="f-txt-b">Microservices</text>
+      <rect x="655" y="36" width="135" height="40" rx="8" class="f-info"/><text x="722" y="61" text-anchor="middle" class="f-txt">ingestion-service</text>
+      <rect x="815" y="36" width="135" height="40" rx="8" class="f-info"/><text x="882" y="61" text-anchor="middle" class="f-txt">report-service</text>
+      <rect x="655" y="116" width="135" height="40" rx="8" class="f-info"/><text x="722" y="141" text-anchor="middle" class="f-txt">analytics-service</text>
+      <rect x="815" y="116" width="135" height="40" rx="8" class="f-info"/><text x="882" y="141" text-anchor="middle" class="f-txt">notification-service</text>
+      <line x1="790" y1="56" x2="811" y2="56" class="f-line-d" marker-end="url(#arr-d)"/>
+      <line x1="882" y1="76" x2="882" y2="112" class="f-line-d" marker-end="url(#arr-d)"/>
+      <line x1="815" y1="70" x2="760" y2="112" class="f-line-d" marker-end="url(#arr-d)"/>
+      <text x="800" y="96" text-anchor="middle" class="f-txt-s" style="fill:var(--bs-danger)">HTTP</text>
+      <rect x="665" y="196" width="30" height="24" rx="4" class="f-warn"/><rect x="705" y="196" width="30" height="24" rx="4" class="f-warn"/>
+      <rect x="865" y="196" width="30" height="24" rx="4" class="f-warn"/><rect x="905" y="196" width="30" height="24" rx="4" class="f-warn"/>
+      <text x="800" y="180" text-anchor="middle" class="f-mut">each: own process and own database</text>
+      <text x="155" y="258" text-anchor="middle" class="f-txt-s">1 program · method calls (nanoseconds)</text>
+      <text x="475" y="258" text-anchor="middle" class="f-txt-s">1 program · clear borders inside</text>
+      <text x="800" y="258" text-anchor="middle" class="f-txt-s">N programs · network calls (milliseconds)</text>
+    </svg>
+    <div class="row g-3 mt-1">
+      <div class="col-md-4"><p class="small mb-0"><strong>Monolith</strong>: simple to build, run and debug. Problem when it grows: every small change means testing and releasing everything.</p></div>
+      <div class="col-md-4"><p class="small mb-0"><strong>Modular monolith</strong>: still one program, but each module has a clear interface and its own tables. A good first step: the borders are ready if you split later.</p></div>
+      <div class="col-md-4"><p class="small mb-0"><strong>Microservices</strong>: each part is a separate program. Teams change and release their part alone, but every call now crosses the network.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Benefits and costs">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · Benefits and costs</p>
+    <h2 class="mb-3">Microservices buy independence; you pay with network problems</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Benefit</th><th>Angkor Mart example</th></tr></thead>
+          <tbody>
+            <tr><td>Release one part alone</td><td>The report layout changes every week; ingestion does not need a new release.</td></tr>
+            <tr><td>Scale one part alone</td><td>On the 1st of the month only ingestion needs more CPUs.</td></tr>
+            <tr><td>A failure stays inside one part</td><td>If e-mail sending breaks, reports are still produced.</td></tr>
+            <tr><td>One team per service</td><td>Each team knows its code and its data well.</td></tr>
+          </tbody>
+        </table>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Cost</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td>Network calls</td><td>Slower than a method call, and they can fail or hang.</td></tr>
+            <tr><td>Data in many databases</td><td>No single SQL transaction over all data (see sagas).</td></tr>
+            <tr><td>More to run</td><td>N programs to start, watch, log and update.</td></tr>
+            <tr><td>Harder testing</td><td>You must test how the services work together.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <h6 class="fw-semibold">Worked example: availability of a chain of calls</h6>
+<pre><code class="language-plaintext">GET /api/reports/2026-09/summary needs BOTH services.
+Each one is up 99 % of the time (A = 0.99).
+
+  A(total) = 0.99 x 0.99 = 0.9801   (about 98 %)
+
+One 30-day month has 720 hours:
+  one service   : 1 % of 720 h = 7.2 h down
+  two in a chain: 2 % of 720 h = 14.4 h down
+
+Every extra synchronous hop multiplies in another 0.99.</code></pre>
+        <div class="alert alert-warning small mt-3 mb-2"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake</strong>: "microservices make the program faster". They do not. Our report is CPU work; splitting it only adds network time. Choose microservices for <strong>independence</strong>, not for speed.</div>
+        <div class="alert alert-success small mb-0"><i class="bi bi-lightbulb"></i> Rule of thumb: start with a (modular) monolith. Split a part out when you have a real reason: a different release speed, a different load, or a failure that must not stop the rest.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 2 -->
+<section class="slide" data-title="HTTP in one picture" data-topic="HTTP and REST in a nutshell: resources, methods, status codes, JSON">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · HTTP</p>
+    <h2 class="mb-3">One HTTP request, one HTTP response</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 310" role="img" aria-label="Anatomy of an HTTP request and response between curl and report-service">
+          <rect x="10" y="120" width="90" height="60" rx="10" class="f-box2"/>
+          <text x="55" y="146" text-anchor="middle" class="f-txt-b">client</text>
+          <text x="55" y="164" text-anchor="middle" class="f-mut">curl, browser</text>
+          <rect x="540" y="120" width="90" height="60" rx="10" class="f-pri"/>
+          <text x="585" y="146" text-anchor="middle" class="f-txt-b">server</text>
+          <text x="585" y="164" text-anchor="middle" class="f-mut">report-service</text>
+          <rect x="120" y="10" width="400" height="110" rx="8" class="f-box"/>
+          <text x="132" y="32" class="f-txt-b">Request</text>
+          <text x="132" y="54" class="f-txt"><tspan style="fill:var(--bs-primary);font-weight:600">GET</tspan> /api/reports/2026-09/branches/PNH HTTP/1.1</text>
+          <text x="132" y="74" class="f-txt">Host: localhost:8083</text>
+          <text x="132" y="94" class="f-txt">Accept: application/json</text>
+          <text x="132" y="112" class="f-mut">(a GET request has no body)</text>
+          <line x1="100" y1="132" x2="536" y2="132" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="536" y1="168" x2="104" y2="168" class="f-line-s" marker-end="url(#arr-s)"/>
+          <rect x="120" y="180" width="400" height="120" rx="8" class="f-box"/>
+          <text x="132" y="202" class="f-txt-b">Response</text>
+          <text x="132" y="224" class="f-txt">HTTP/1.1 <tspan style="fill:var(--bs-success);font-weight:600">200</tspan></text>
+          <text x="132" y="244" class="f-txt">Content-Type: application/json</text>
+          <text x="132" y="264" class="f-mut">(empty line)</text>
+          <text x="132" y="286" class="f-txt">{"branch":"PNH","revenue":41239.80,"receipts":2010,...}</text>
+          <text x="530" y="56" class="f-txt-s" text-anchor="end" style="fill:var(--bs-primary)">method + path</text>
+          <text x="530" y="84" class="f-txt-s" text-anchor="end">headers</text>
+          <text x="512" y="226" class="f-txt-s" text-anchor="end" style="fill:var(--bs-success)">status code</text>
+          <text x="512" y="250" class="f-txt-s" text-anchor="end">headers</text>
+          <text x="512" y="270" class="f-txt-s" text-anchor="end">body (JSON)</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>The <strong>client</strong> opens a connection to a host and a <strong>port</strong> and sends a <strong>request</strong>: a <strong>method</strong> (GET), a <strong>path</strong>, some <strong>headers</strong> and sometimes a body.</li>
+          <li>The <strong>server</strong> sends one <strong>response</strong>: a <strong>status code</strong> (200), headers, and a body. Our bodies are JSON.</li>
+          <li>HTTP is <strong>text</strong>: you can read every request with your own eyes. The tool <code>curl -i</code> prints the status line and headers too.</li>
+        </ul>
+<pre><code class="language-bash">curl -i localhost:8083/api/health</code></pre>
+<pre class="mt-2"><code class="language-plaintext">HTTP/1.1 200
+Content-Type: application/json
+Content-Length: 42
+
+{"status":"UP","service":"report-service"}</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Windows PowerShell: type <code>curl.exe</code>, because <code>curl</code> there is another command.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="REST: resources, methods, status codes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · REST</p>
+    <h2 class="mb-3">REST: every "thing" is a resource with a URL</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <p class="small mb-2">A <strong>resource</strong> is a thing the API talks about: a monthly report, a branch summary, an ingestion check. Its URL uses <strong>nouns</strong>; the HTTP <strong>method</strong> says what to do with it.</p>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Request</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /api/reports/2026-09</code></td><td>read the report of September 2026</td></tr>
+            <tr><td><code>GET /api/reports/2026-09/branches/PNH</code></td><td>read one part of it (Phnom Penh)</td></tr>
+            <tr><td><code>GET /api/ingestion/2026-09</code></td><td>read the file check of the month</td></tr>
+            <tr><td><code>POST /api/reports/2026-09/publish</code></td><td>ask the server to do something new</td></tr>
+          </tbody>
+        </table>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Method</th><th>Use</th><th>Safe to repeat?</th></tr></thead>
+          <tbody>
+            <tr><td>GET</td><td>read, never change</td><td>yes</td></tr>
+            <tr><td>POST</td><td>create or start something</td><td>not always</td></tr>
+            <tr><td>PUT</td><td>replace a resource</td><td>yes (same result)</td></tr>
+            <tr><td>DELETE</td><td>remove a resource</td><td>yes (same result)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Status code</th><th>Meaning</th><th>Example in our services</th></tr></thead>
+          <tbody>
+            <tr><td class="text-success">200 OK</td><td>it worked, here is the body</td><td>report found</td></tr>
+            <tr><td class="text-success">201 Created</td><td>a new resource was made</td><td>(not used in the lab)</td></tr>
+            <tr><td class="text-warning">400 Bad Request</td><td>the client sent nonsense</td><td><code>/api/reports/2026-13</code></td></tr>
+            <tr><td class="text-warning">404 Not Found</td><td>no such resource</td><td>branch <code>KEP</code>, month without files</td></tr>
+            <tr><td class="text-danger">500 Internal Server Error</td><td>a bug or crash in the server</td><td>an exception nobody caught</td></tr>
+            <tr><td class="text-danger">503 Service Unavailable</td><td>server cannot answer now</td><td>overloaded, try later</td></tr>
+          </tbody>
+        </table>
+        <p class="small mb-1">Rule: <strong>4xx</strong> = the client made a mistake (do not retry), <strong>5xx</strong> = the server had a problem (a retry may help).</p>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistakes</strong>: verbs in URLs (<code>/api/getReport?m=9</code>); answering <code>200</code> with <code>{"error":"not found"}</code> in the body. Use the status code: programs read it before the body.</div>
+        <p class="small text-secondary mt-2 mb-0">REST comes from Roy Fielding's PhD thesis (2000); status codes are defined in RFC 9110.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 3 -->
+<section class="slide" data-title="What is Spring Boot?" data-topic="Your first Spring Boot service">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Spring Boot · 1 of 6</p>
+    <h2 class="mb-3">Spring Boot: a ready-made web server that calls your methods</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 290" role="img" aria-label="A request goes through embedded Tomcat and Spring MVC to the controller method; the returned record is turned into JSON">
+          <rect x="10" y="110" width="80" height="54" rx="10" class="f-box2"/><text x="50" y="142" text-anchor="middle" class="f-txt-b">curl</text>
+          <rect x="120" y="20" width="510" height="250" rx="14" class="f-box2"/>
+          <text x="375" y="42" text-anchor="middle" class="f-txt-b">report-service: one JVM, started with mvn spring-boot:run</text>
+          <rect x="140" y="62" width="140" height="70" rx="8" class="f-warn"/>
+          <text x="210" y="88" text-anchor="middle" class="f-txt-b">Tomcat</text>
+          <text x="210" y="106" text-anchor="middle" class="f-txt-s">embedded web server</text>
+          <text x="210" y="122" text-anchor="middle" class="f-mut">listens on port 8083</text>
+          <rect x="310" y="62" width="140" height="70" rx="8" class="f-info"/>
+          <text x="380" y="88" text-anchor="middle" class="f-txt-b">Spring MVC</text>
+          <text x="380" y="106" text-anchor="middle" class="f-txt-s">finds the method for</text>
+          <text x="380" y="122" text-anchor="middle" class="f-txt-s">GET /api/health</text>
+          <rect x="480" y="62" width="135" height="70" rx="8" class="f-suc"/>
+          <text x="547" y="88" text-anchor="middle" class="f-txt-b">your code</text>
+          <text x="547" y="106" text-anchor="middle" class="f-txt-s">HealthController</text>
+          <text x="547" y="122" text-anchor="middle" class="f-txt-s">.health()</text>
+          <rect x="310" y="170" width="140" height="62" rx="8" class="f-info"/>
+          <text x="380" y="196" text-anchor="middle" class="f-txt-b">Jackson</text>
+          <text x="380" y="214" text-anchor="middle" class="f-txt-s">record → JSON text</text>
+          <rect x="480" y="170" width="135" height="62" rx="8" class="f-pri"/>
+          <text x="547" y="196" text-anchor="middle" class="f-txt-s">new Health("UP",</text>
+          <text x="547" y="212" text-anchor="middle" class="f-txt-s">"report-service")</text>
+          <line x1="90" y1="125" x2="136" y2="100" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="280" y1="97" x2="306" y2="97" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="450" y1="97" x2="476" y2="97" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="547" y1="132" x2="547" y2="166" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="480" y1="201" x2="454" y2="201" class="f-line-s" marker-end="url(#arr-s)"/>
+          <path d="M 310 210 C 200 230, 120 200, 94 150" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="190" y="240" text-anchor="middle" class="f-txt-s" style="fill:var(--bs-success)">200 {"status":"UP",...}</text>
+          <text x="375" y="258" text-anchor="middle" class="f-mut">Spring creates Tomcat, MVC, Jackson and your controller at start-up</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Spring</strong> is a big Java framework (since 2003). <strong>Spring Boot</strong> is the easy way to start a Spring program: good default settings, no XML.</li>
+          <li>A <strong>starter</strong> is one Maven dependency that brings a set of libraries. <code>spring-boot-starter-webmvc</code> brings Tomcat, Spring MVC and Jackson (JSON).</li>
+          <li><strong>Auto-configuration</strong>: Boot looks at the jars on the class path and sets them up ("Tomcat is here, so start a web server").</li>
+          <li>Your job: write small classes with <strong>annotations</strong> (<code>@RestController</code>, <code>@GetMapping</code>). Spring creates the objects (<strong>beans</strong>) and calls your methods.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Same idea as JavaFX in Chapter 03: you never call <code>handle(...)</code> yourself; the framework calls your code when an event (here: a request) arrives.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Create the project">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Spring Boot · 2 of 6</p>
+    <h2 class="mb-3">Create the project: start.spring.io or a POM by hand</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <h6 class="fw-semibold">Option A: <a href="https://start.spring.io" target="_blank" rel="noopener">start.spring.io</a> (Spring Initializr)</h6>
+        <table class="table table-sm table-bordered small mb-2">
+          <tbody>
+            <tr><td>Project</td><td>Maven · Language Java</td></tr>
+            <tr><td>Spring Boot</td><td>4.1.2</td></tr>
+            <tr><td>Group · Artifact</td><td><code>edu.itc</code> · <code>report-service</code></td></tr>
+            <tr><td>Package name</td><td><code>edu.itc.salesreport.service.report</code></td></tr>
+            <tr><td>Java</td><td>25</td></tr>
+            <tr><td>Dependencies</td><td><em>Spring Web</em> (add <em>JDBC API</em>, <em>H2</em>, <em>HTTP Client</em> later)</td></tr>
+          </tbody>
+        </table>
+        <p class="small">Click <em>Generate</em>, unzip, open the folder in your IDE. The lab uses option B in a parent POM, with the same content.</p>
+<pre><code class="language-plaintext">report-service/
+├── pom.xml
+└── src/
+    ├── main/java/edu/itc/salesreport/service/report/
+    │   └── ReportServiceApplication.java
+    ├── main/resources/application.properties
+    └── test/java/.../ReportServiceApplicationTests.java</code></pre>
+      </div>
+      <div class="col-lg-7">
+        <h6 class="fw-semibold">Option B: the important parts of <code>pom.xml</code></h6>
+<pre><code class="language-xml">&lt;!-- 1. Spring Boot's parent: tested versions of all libraries --&gt;
+&lt;parent&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+  &lt;version&gt;4.1.2&lt;/version&gt;
+&lt;/parent&gt;
+&lt;properties&gt;
+  &lt;java.version&gt;25&lt;/java.version&gt;
+&lt;/properties&gt;
+&lt;dependencies&gt;
+  &lt;!-- 2. web server + Spring MVC + JSON; no &lt;version&gt; needed --&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;
+  &lt;/dependency&gt;
+  &lt;!-- 3. JUnit 6, MockMvc, AssertJ for the tests --&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-webmvc-test&lt;/artifactId&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;
+&lt;build&gt;&lt;plugins&gt;
+  &lt;!-- 4. adds "mvn spring-boot:run" and a runnable jar --&gt;
+  &lt;plugin&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+  &lt;/plugin&gt;
+&lt;/plugins&gt;&lt;/build&gt;</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Version 4.1.2 is the current Spring Boot release on Maven Central and the default on start.spring.io (checked 2026-11-18). In Boot 4 the web starter is called <code>spring-boot-starter-webmvc</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Main class and first controller">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Spring Boot · 3 of 6</p>
+    <h2 class="mb-3">The main class, a record and a first <code>@RestController</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">package edu.itc.salesreport.service.report;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class ReportServiceApplication {
+
+    public static void main(String[] args) {
+        // creates the beans and starts Tomcat
+        SpringApplication.run(ReportServiceApplication.class, args);
+    }
+}</code></pre>
+<pre class="mt-2"><code class="language-java">// Jackson turns a record into JSON:
+// {"status":"UP","service":"report-service"}
+public record Health(String status, String service) { }</code></pre>
+        <ul class="small mt-2 mb-0">
+          <li><code>@SpringBootApplication</code> = "this is a Spring Boot program; look for my classes in this package and its sub-packages".</li>
+          <li>Put every controller <strong>in or below</strong> this package, or Spring will not find it.</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">package edu.itc.salesreport.service.report;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController       // answers HTTP, returns JSON
+public class HealthController {
+    private final String serviceName;
+
+    // Spring calls this constructor and passes
+    // the value from application.properties
+    public HealthController(
+            @Value("${spring.application.name}")
+            String serviceName) {
+        this.serviceName = serviceName;
+    }
+
+    @GetMapping("/api/health")   // GET + this path
+    public Health health() {
+        return new Health("UP", serviceName);
+    }
+}</code></pre>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake</strong>: <code>@Controller</code> instead of <code>@RestController</code>. A plain <code>@Controller</code> treats the return value as the name of an HTML page and answers 404 or 500.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Run it: properties, spring-boot:run, curl">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Spring Boot · 4 of 6</p>
+    <h2 class="mb-3">Settings in <code>application.properties</code>, start, and call it</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+<pre><code class="language-ini"># src/main/resources/application.properties
+spring.application.name=report-service
+server.port=8083
+
+# our own setting, read with @Value
+report.data-dir=../../data</code></pre>
+        <ul class="small mt-2">
+          <li>Boot reads this file at start-up. <code>server.port</code> and <code>spring.application.name</code> are Boot settings; <code>report.data-dir</code> is ours.</li>
+          <li>You can override any setting when you start the program, without changing the jar:</li>
+        </ul>
+<pre><code class="language-bash">mvn spring-boot:run \
+    -Dspring-boot.run.arguments=--server.port=9083
+# or, after mvn package:
+java -jar target/report-service-0.9.0-SNAPSHOT.jar \
+    --server.port=9083</code></pre>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake</strong>: a second copy of the service is still running. Boot then stops with <code>Web server failed to start. Port 8083 was already in use.</code> Stop the old one with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">$ cd services/report-service
+$ mvn spring-boot:run
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+...
+Starting ReportServiceApplication using Java 25.0.3 with PID 7964
+Tomcat initialized with port 8083 (http)
+Tomcat started on port 8083 (http) with context path '/'
+Started ReportServiceApplication in 2.183 seconds</code></pre>
+        <p class="small mt-2 mb-1">In a second terminal:</p>
+<pre><code class="language-plaintext">$ curl -i localhost:8083/api/health
+HTTP/1.1 200
+Content-Type: application/json
+Content-Length: 42
+
+{"status":"UP","service":"report-service"}
+
+$ curl -i localhost:8083/api/nothing-here
+HTTP/1.1 404</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Output from a real run (log lines shortened). The program keeps running and waits for requests until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>: a service is a program that does not end.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Path variables and JSON from records">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Spring Boot · 5 of 6</p>
+    <h2 class="mb-3">Path variables, the report engine, and JSON from records</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">@RestController
+@RequestMapping("/api/reports")   // prefix for all
+public class ReportController {
+    private final ReportService reports;
+
+    // Spring passes the ReportService bean
+    public ReportController(ReportService reports) {
+        this.reports = reports;
+    }
+
+    // GET /api/reports/2026-09
+    @GetMapping("/{month}")
+    public MonthlyReport month(
+            @PathVariable YearMonth month)
+            throws IOException {
+        return reports.monthlyReport(month);
+    }
+
+    // GET /api/reports/2026-09/branches/PNH
+    @GetMapping("/{month}/branches/{branch}")
+    public BranchSummary branch(
+            @PathVariable YearMonth month,
+            @PathVariable String branch)
+            throws IOException {
+        return reports.branch(month, branch);
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">// in ReportService (@Service, also a bean)
+public BranchSummary branch(YearMonth month,
+        String branch) throws IOException {
+    MonthlyReport r = monthlyReport(month);
+    for (BranchSummary s : r.branches()) {
+        if (s.branch().equals(branch)) {
+            return s;
+        }
+    }
+    // becomes the HTTP status 404
+    throw new ResponseStatusException(
+            HttpStatus.NOT_FOUND, "unknown branch " + branch);
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">$ curl localhost:8083/api/reports/2026-09/branches/PNH
+{"branch":"PNH","revenue":41239.80,"discounts":304.50,
+ "receipts":2010,"revenueByCategory":{"Beverages":2315.00,
+ "Electronics":9107.50,"Grocery":15443.90, ...},
+ "topProducts":[{"sku":"SKU-1001","productName":
+ "Jasmine Rice 5kg","revenue":12133.50,"quantity":1872}, ...],
+ "revenueByPayment":{"CASH":13676.40,"CARD":13258.35,
+ "KHQR":14305.05}}
+
+$ curl -i localhost:8083/api/reports/2026-09/branches/KEP
+HTTP/1.1 404
+$ curl -i localhost:8083/api/reports/2026-13
+HTTP/1.1 400</code></pre>
+        <ul class="small mt-2 mb-0">
+          <li><code>{month}</code> in the path is copied into the parameter <code>month</code>. Spring converts the text <code>2026-09</code> to a <code>YearMonth</code>; <code>2026-13</code> cannot be converted, so the answer is 400.</li>
+          <li>Each record component becomes a JSON field with the same name; nested records and maps become nested JSON. (Generated month, 200 rows per branch per day.)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Test it with MockMvc">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Spring Boot · 6 of 6</p>
+    <h2 class="mb-3">Test a controller without a browser: MockMvc</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-java">import static org.springframework.test.web.servlet
+        .request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet
+        .result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet
+        .result.MockMvcResultMatchers.status;
+
+// starts only the web layer with HealthController,
+// no real server and no port
+@WebMvcTest(HealthController.class)
+class HealthControllerTest {
+
+    @Autowired          // Spring gives us a MockMvc bean
+    MockMvc mvc;
+
+    @Test
+    void healthSaysUp() throws Exception {
+        mvc.perform(get("/api/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.service")
+                        .value("report-service"));
+    }
+}</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>MockMvc</strong> sends a fake HTTP request straight into Spring MVC and lets you check the answer. Fast: no network.</li>
+          <li><code>@WebMvcTest(X.class)</code> starts only controller <code>X</code>. <code>@SpringBootTest</code> + <code>@AutoConfigureMockMvc</code> starts the whole service (with the engine and the database).</li>
+          <li><code>jsonPath("$.status")</code> reads one field of the JSON body: <code>$</code> is the whole body, <code>$.branches.length()</code> the size of a list, <code>$.anomalies[0]</code> the first element.</li>
+        </ul>
+<pre><code class="language-plaintext">$ mvn -q test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+       ... in ...report.HealthControllerTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0</code></pre>
+        <p class="small text-secondary">The 12 tests of the finished lab report-service: health, five report endpoint tests, four client tests, two summary tests.</p>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake</strong>: a test that needs the files in <code>../../data</code>. Tests must bring their own small data, for example three CSV files in <code>src/test/resources/data</code>, so that they pass on every computer.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 4 -->
+<section class="slide" data-title="Calling another service with RestClient" data-topic="Calling another service with RestClient">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Service to service</p>
+    <h2 class="mb-3">report-service asks ingestion-service: <code>RestClient</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre class="mermaid">
+sequenceDiagram
+  participant C as curl
+  participant R as report-service :8083
+  participant I as ingestion-service :8081
+  C->>R: GET /api/reports/2026-09/summary
+  R->>R: engine.generate(2026-09)
+  R->>I: GET /api/ingestion/2026-09
+  I-->>R: 200 files 90, complete true
+  R->>R: save one row in report_run
+  R-->>C: 200 chainRevenue, ingestion COMPLETE
+</pre>
+<pre class="mt-2"><code class="language-plaintext">$ curl localhost:8083/api/reports/2026-09/summary
+{"month":"2026-09","chainRevenue":123333.15,
+ "receipts":6030,"ingestion":"COMPLETE"}</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-java">@Component        // a bean that other beans can use
+public class IngestionClient {
+    private final RestClient http;
+
+    public IngestionClient(RestClient.Builder builder,
+            @Value("${ingestion.base-url}") String url) {
+        this.http = builder.baseUrl(url).build();
+    }
+
+    public IngestionStatus status(YearMonth month) {
+        return http.get()
+                .uri("/api/ingestion/{month}", month)
+                .retrieve()         // 4xx/5xx -&gt; exception
+                .body(IngestionStatus.class); // JSON -&gt; record
+    }
+}
+
+// our own copy of the JSON shape of the other service
+public record IngestionStatus(String month, int files,
+        int expectedFiles, long acceptedRows,
+        long rejectedRows, boolean complete) { }</code></pre>
+        <ul class="small mt-2 mb-0">
+          <li><code>ingestion.base-url=http://localhost:8081</code> lives in <code>application.properties</code>, not in the code.</li>
+          <li>Each service keeps its <strong>own</strong> record for the JSON. Sharing Java classes between services ties their releases together.</li>
+          <li>If ingestion-service is stopped, <code>status(...)</code> throws <code>ResourceAccessException</code>. Topic 12 shows what to do then.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 5 -->
+<section class="slide" data-title="Decomposition and bounded contexts" data-topic="Decomposition by business capability and bounded contexts">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Decomposition</p>
+    <h2 class="mb-3">Split by what the business does, not by technical layer</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Capability map of Angkor Mart reporting with the service that owns each capability, and one word with two meanings">
+          <rect x="10" y="8" width="620" height="32" rx="8" class="f-box2"/>
+          <text x="320" y="29" text-anchor="middle" class="f-txt-b">Angkor Mart head office: monthly sales reporting</text>
+          <rect x="10" y="52" width="196" height="140" rx="10" class="f-suc"/>
+          <text x="108" y="74" text-anchor="middle" class="f-txt-b">Collect sales data</text>
+          <text x="108" y="98" text-anchor="middle" class="f-txt-s">receive branch CSV files</text>
+          <text x="108" y="116" text-anchor="middle" class="f-txt-s">check every row</text>
+          <text x="108" y="134" text-anchor="middle" class="f-txt-s">say when a month is complete</text>
+          <text x="108" y="178" text-anchor="middle" class="f-mut">ingestion-service</text>
+          <rect x="222" y="52" width="196" height="140" rx="10" class="f-pri"/>
+          <text x="320" y="74" text-anchor="middle" class="f-txt-b">Publish reports</text>
+          <text x="320" y="98" text-anchor="middle" class="f-txt-s">compute totals per branch</text>
+          <text x="320" y="116" text-anchor="middle" class="f-txt-s">top products, payments</text>
+          <text x="320" y="134" text-anchor="middle" class="f-txt-s">keep a history of runs</text>
+          <text x="320" y="178" text-anchor="middle" class="f-mut">report-service</text>
+          <rect x="434" y="52" width="196" height="140" rx="10" class="f-box"/>
+          <text x="532" y="74" text-anchor="middle" class="f-txt-b">Communicate</text>
+          <text x="532" y="98" text-anchor="middle" class="f-txt-s">e-mail or Telegram to</text>
+          <text x="532" y="116" text-anchor="middle" class="f-txt-s">head office and managers</text>
+          <text x="532" y="178" text-anchor="middle" class="f-mut">notification-service (later)</text>
+          <text x="10" y="222" class="f-txt-b">One word, two meanings = two bounded contexts</text>
+          <rect x="10" y="232" width="300" height="56" rx="8" class="f-suc"/>
+          <text x="22" y="254" class="f-txt-s">Ingestion: a month is "complete" when</text>
+          <text x="22" y="272" class="f-txt-s">all 3 x 30 = 90 files have arrived</text>
+          <rect x="330" y="232" width="300" height="56" rx="8" class="f-pri"/>
+          <text x="342" y="254" class="f-txt-s">Reporting: a month is "complete" when</text>
+          <text x="342" y="272" class="f-txt-s">its report was checked and published</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>business capability</strong> is something the business does, which stays stable for years: "collect sales data", "publish reports". One service per capability.</li>
+          <li>A <strong>bounded context</strong> is the area in which a word has one exact meaning. Inside a service, every word means one thing. Between services, translate.</li>
+          <li><strong>Good sign</strong>: things that change together live together (the CSV rules and the row check change together, so both are in ingestion).</li>
+          <li><strong>Anti-pattern</strong>: a "database service" or a "validation service" that every feature needs. Every change then touches every service: a <strong>distributed monolith</strong>.</li>
+          <li>Start with a few large services. Split again only when there is a reason.</li>
+        </ul>
+        <p class="small text-secondary mb-0">Richardson (2018), ch. 2; Evans, <em>Domain-Driven Design</em> (2003).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 6 -->
+<section class="slide" data-title="Database per service" data-topic="Database per service and data ownership">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Data ownership</p>
+    <h2 class="mb-3">Each service owns its tables; others ask through its API</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Two services, each with a private database; reading the other database directly is forbidden, calling the API is allowed">
+          <rect x="30" y="20" width="200" height="56" rx="10" class="f-pri"/>
+          <text x="130" y="44" text-anchor="middle" class="f-txt-b">report-service</text>
+          <text x="130" y="62" text-anchor="middle" class="f-mut">ReportRunRepository</text>
+          <rect x="410" y="20" width="200" height="56" rx="10" class="f-suc"/>
+          <text x="510" y="44" text-anchor="middle" class="f-txt-b">ingestion-service</text>
+          <text x="510" y="62" text-anchor="middle" class="f-mut">FileCheckRepository</text>
+          <rect x="45" y="150" width="170" height="80" rx="10" class="f-warn"/>
+          <text x="130" y="174" text-anchor="middle" class="f-txt-b">H2: reportdb</text>
+          <text x="130" y="196" text-anchor="middle" class="f-txt-s">report_run</text>
+          <rect x="425" y="150" width="170" height="80" rx="10" class="f-warn"/>
+          <text x="510" y="174" text-anchor="middle" class="f-txt-b">H2: ingestiondb</text>
+          <text x="510" y="196" text-anchor="middle" class="f-txt-s">ingested_file</text>
+          <line x1="130" y1="76" x2="130" y2="146" class="f-line" marker-end="url(#arr)"/>
+          <line x1="510" y1="76" x2="510" y2="146" class="f-line" marker-end="url(#arr)"/>
+          <line x1="230" y1="40" x2="406" y2="40" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="318" y="32" text-anchor="middle" class="f-txt-s" style="fill:var(--bs-success)">GET /api/ingestion/2026-09</text>
+          <path d="M 230 70 C 320 100, 380 140, 421 170" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <text x="330" y="122" text-anchor="middle" style="fill:var(--bs-danger);font-size:22px;font-weight:700">✗</text>
+          <text x="330" y="146" text-anchor="middle" class="f-txt-s" style="fill:var(--bs-danger)">SELECT * FROM ingested_file</text>
+          <text x="320" y="262" text-anchor="middle" class="f-txt-s">The owner may change its tables at any time. Only its API (and its events)</text>
+          <text x="320" y="280" text-anchor="middle" class="f-txt-s">are a promise to the other services.</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-sql">-- ingestion-service: src/main/resources/schema.sql
+CREATE TABLE IF NOT EXISTS ingested_file (
+  file_name     VARCHAR(40) PRIMARY KEY,
+  sales_month   VARCHAR(7)  NOT NULL,
+  accepted_rows BIGINT      NOT NULL,
+  rejected_rows BIGINT      NOT NULL,
+  checked_at    TIMESTAMP   DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+<pre class="mt-2"><code class="language-java">@Repository
+public class FileCheckRepository {
+    private final JdbcClient jdbc;   // plain SQL, from Spring
+
+    public FileCheckRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public List&lt;FileCheck&gt; findByMonth(String month) {
+        return jdbc.sql("SELECT sales_month, file_name, "
+                        + "accepted_rows, rejected_rows "
+                        + "FROM ingested_file "
+                        + "WHERE sales_month = :month")
+                .param("month", month)
+                .query(FileCheck.class)  // row -&gt; record
+                .list();
+    }
+}</code></pre>
+        <p class="small mt-2 mb-0"><code>spring.datasource.url=jdbc:h2:mem:ingestiondb</code> gives each service its own small in-memory database; Boot runs <code>schema.sql</code> at start-up. Column <code>sales_month</code> fills the record component <code>salesMonth</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 7 -->
+<section class="slide" data-title="API gateway and BFF" data-topic="API gateway and backend for frontend">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Edge patterns</p>
+    <h2 class="mb-3">One front door for all clients</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Clients call an API gateway which routes to the services; a mobile BFF shapes small answers">
+          <rect x="10" y="30" width="130" height="44" rx="8" class="f-box2"/><text x="75" y="57" text-anchor="middle" class="f-txt-s">web dashboard</text>
+          <rect x="10" y="118" width="130" height="44" rx="8" class="f-box2"/><text x="75" y="145" text-anchor="middle" class="f-txt-s">desktop viewer (Ch. 03)</text>
+          <rect x="10" y="222" width="130" height="44" rx="8" class="f-box2"/><text x="75" y="249" text-anchor="middle" class="f-txt-s">manager's phone app</text>
+          <rect x="180" y="20" width="140" height="260" rx="12" class="f-warn"/>
+          <text x="250" y="46" text-anchor="middle" class="f-txt-b">API gateway :8080</text>
+          <text x="250" y="80" text-anchor="middle" class="f-txt-s">/api/reports/** → report</text>
+          <text x="250" y="100" text-anchor="middle" class="f-txt-s">/api/ingestion/** → ingestion</text>
+          <text x="250" y="130" text-anchor="middle" class="f-txt-s">check the login token</text>
+          <text x="250" y="150" text-anchor="middle" class="f-txt-s">limit requests per user</text>
+          <text x="250" y="170" text-anchor="middle" class="f-txt-s">log every request</text>
+          <text x="250" y="200" text-anchor="middle" class="f-mut">no business rules here</text>
+          <line x1="140" y1="52" x2="176" y2="60" class="f-line" marker-end="url(#arr)"/>
+          <line x1="140" y1="140" x2="176" y2="130" class="f-line" marker-end="url(#arr)"/>
+          <line x1="140" y1="244" x2="176" y2="236" class="f-line" marker-end="url(#arr)"/>
+          <rect x="360" y="196" width="110" height="56" rx="8" class="f-info"/><text x="415" y="220" text-anchor="middle" class="f-txt-b">mobile BFF</text><text x="415" y="238" text-anchor="middle" class="f-mut">1 call, small JSON</text>
+          <rect x="500" y="40" width="130" height="50" rx="8" class="f-pri"/><text x="565" y="70" text-anchor="middle" class="f-txt-s">report-service</text>
+          <rect x="500" y="120" width="130" height="50" rx="8" class="f-suc"/><text x="565" y="150" text-anchor="middle" class="f-txt-s">ingestion-service</text>
+          <line x1="320" y1="70" x2="496" y2="65" class="f-line" marker-end="url(#arr)"/>
+          <line x1="320" y1="110" x2="496" y2="143" class="f-line" marker-end="url(#arr)"/>
+          <line x1="320" y1="230" x2="356" y2="226" class="f-line" marker-end="url(#arr)"/>
+          <line x1="470" y1="210" x2="520" y2="94" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="470" y1="226" x2="540" y2="174" class="f-line f-dash" marker-end="url(#arr)"/>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Story</strong>: a hotel has one reception desk. Guests do not walk into the kitchen or the laundry; the desk sends each request to the right place.</li>
+          <li>An <strong>API gateway</strong> is that desk: one address for every client. It <strong>routes</strong> each request by its path and does common work once (login check, limits, logging). Clients do not need to know where each service runs.</li>
+          <li>A <strong>backend for frontend (BFF)</strong> is a small service made for one kind of client. The phone app gets one small answer instead of four big ones.</li>
+          <li><strong>Mistake</strong>: business rules in the gateway. It then becomes a new monolith that every team must change.</li>
+        </ul>
+<pre><code class="language-yaml"># Spring Cloud Gateway (Lab-09 challenge)
+routes:
+  - id: reports
+    uri: http://localhost:8083
+    predicates:
+      - Path=/api/reports/**</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Richardson (2018), ch. 8; Sam Newman, "Backends For Frontends" (2015).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 8 -->
+<section class="slide" data-title="Discovery and configuration" data-topic="Service discovery and externalized configuration">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Discovery and configuration</p>
+    <h2 class="mb-3">Find a service by its name; keep addresses outside the code</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Instances register in a service registry; a caller looks up the name and gets the address list">
+          <rect x="220" y="14" width="200" height="96" rx="10" class="f-warn"/>
+          <text x="320" y="38" text-anchor="middle" class="f-txt-b">service registry</text>
+          <text x="320" y="58" text-anchor="middle" class="f-txt-s">report-service →</text>
+          <text x="320" y="76" text-anchor="middle" class="f-txt-s">10.0.0.5:8083, 10.0.0.6:8083</text>
+          <text x="320" y="96" text-anchor="middle" class="f-mut">like a phone book</text>
+          <rect x="460" y="150" width="170" height="40" rx="8" class="f-pri"/><text x="545" y="175" text-anchor="middle" class="f-txt-s">report-service #1</text>
+          <rect x="460" y="210" width="170" height="40" rx="8" class="f-pri"/><text x="545" y="235" text-anchor="middle" class="f-txt-s">report-service #2</text>
+          <path d="M 545 150 C 545 120, 480 90, 424 70" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="560" y="120" class="f-txt-s">1 register</text>
+          <rect x="10" y="160" width="170" height="60" rx="10" class="f-info"/>
+          <text x="95" y="186" text-anchor="middle" class="f-txt-b">gateway</text>
+          <text x="95" y="206" text-anchor="middle" class="f-mut">needs report-service</text>
+          <path d="M 95 160 C 95 110, 160 80, 216 68" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="40" y="118" class="f-txt-s">2 look up the name</text>
+          <line x1="180" y1="182" x2="456" y2="170" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="180" y1="200" x2="456" y2="228" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="318" y="160" text-anchor="middle" class="f-txt-s">3 call one of them</text>
+          <text x="320" y="282" text-anchor="middle" class="f-mut">Examples: Eureka, Consul, Kubernetes DNS (Chapter 10)</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small">
+          <li>Services start, stop and move to other machines. A <strong>service registry</strong> keeps the current list of addresses for each service <em>name</em>. This is <strong>service discovery</strong>.</li>
+          <li><strong>Externalized configuration</strong>: one jar, many places. The address of ingestion-service is different on your laptop, on the test server and in production, so it must not be written in the Java code.</li>
+        </ul>
+<pre><code class="language-ini"># application.properties: the environment variable
+# INGESTION_URL wins; without it, use localhost:8081
+ingestion.base-url=${INGESTION_URL:http://localhost:8081}</code></pre>
+<pre class="mt-2"><code class="language-bash"># production: same jar, other address
+INGESTION_URL=http://10.0.0.7:8081 java -jar report-service.jar</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-0">
+          <thead class="table-active"><tr><th>Who wins (highest first)</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>1. command-line argument</td><td><code>--server.port=9083</code></td></tr>
+            <tr><td>2. environment variable</td><td><code>SERVER_PORT=9083</code></td></tr>
+            <tr><td>3. <code>application.properties</code> in the jar</td><td><code>server.port=8083</code></td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mt-2 mb-0">The Twelve-Factor App, factor III "Config" (Wiggins, 2011). Passwords never go into Git: use environment variables.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 9 -->
+<section class="slide" data-title="Asynchronous events" data-topic="Asynchronous events between services">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Events</p>
+    <h2 class="mb-3">Tell, do not ask: services that publish events</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+<pre class="mermaid">
+sequenceDiagram
+  participant I as ingestion-service
+  participant B as message broker
+  participant R as report-service
+  participant N as notification-service
+  I->>B: publish MonthIngested 2026-09
+  Note over I: does not wait for anyone
+  B-->>R: deliver MonthIngested
+  B-->>N: deliver MonthIngested
+  R->>R: build the report
+  N->>N: e-mail head office
+</pre>
+        <ul class="small mt-2 mb-0">
+          <li><strong>Story</strong>: a notice board. You pin a note "September data is complete" and go home. Whoever needs it reads it, even later.</li>
+          <li>An <strong>event</strong> is a fact that already happened, named in the past tense. A <strong>message broker</strong> (RabbitMQ, Kafka, Chapter 07) stores and delivers it: <strong>publish-subscribe</strong>.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-java">record MonthIngested(String eventId, String month,
+                     int files, Instant at) { }
+
+static class ReportListener {
+    private final Set&lt;String&gt; seen = new HashSet&lt;&gt;();
+    private int reportsBuilt = 0;
+
+    void on(MonthIngested event) {
+        if (!seen.add(event.eventId())) {   // seen before?
+            System.out.println("duplicate " + event.eventId()
+                    + ": ignored");
+            return;
+        }
+        reportsBuilt++;
+        System.out.println("build report for " + event.month());
+    }
+}
+
+// the broker delivers "at least once": maybe twice
+for (MonthIngested delivered : List.of(e, e)) {
+    listener.on(delivered);
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">build report for 2026-09
+duplicate e-41: ignored
+reports built: 1</code></pre>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> Brokers usually deliver <strong>at least once</strong>, so the same event can arrive twice. A listener must be <strong>idempotent</strong>: handling an event twice gives the same result as once. Without the <code>seen</code> check, the report is built twice.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 10 -->
+<section class="slide" data-title="Sagas" data-topic="Distributed transactions: sagas">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Sagas</p>
+    <h2 class="mb-3">No transaction across databases: a saga of small steps with undo</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Story</strong>: you book a trip to Siem Reap: bus ticket, then hotel, then a temple pass. The temple pass is sold out. You cancel the hotel and then the bus ticket. Each booking was done; you <em>undo</em> it with a new action.</li>
+          <li>One SQL transaction cannot cover the databases of two services. A <strong>saga</strong> is a list of <strong>local transactions</strong>, one per service. If a step fails, the steps already done are undone by <strong>compensating actions</strong>, in reverse order.</li>
+          <li><strong>Orchestration</strong>: one class tells each service what to do next (below). <strong>Choreography</strong>: each service reacts to the events of the others; there is no boss.</li>
+        </ul>
+<pre class="mermaid">
+flowchart LR
+  A["1 lock month"] --> B["2 save draft"]
+  B --> C{"3 counts equal?"}
+  C -->|yes| D["4 publish"]
+  C -->|no| U1["undo 2: delete draft"]
+  U1 --> U2["undo 1: unlock month"]
+</pre>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-java">// one local transaction in one service, and how to undo it
+record Step(String name, Runnable action, Runnable undo) { }
+
+static void runSaga(List&lt;Step&gt; steps) {
+    Deque&lt;Step&gt; done = new ArrayDeque&lt;&gt;();   // a stack
+    for (Step step : steps) {
+        try {
+            step.action().run();
+            System.out.println("done: " + step.name());
+            done.push(step);
+        } catch (RuntimeException e) {
+            System.out.println("FAILED: " + step.name());
+            while (!done.isEmpty()) {     // undo in reverse order
+                Step s = done.pop();
+                s.undo().run();
+                System.out.println("undone: " + s.name());
+            }
+            return;
+        }
+    }
+    System.out.println("saga completed");
+}</code></pre>
+<pre class="mt-2"><code class="language-plaintext">done: lock month
+done: save draft report
+FAILED: check row counts
+undone: save draft report
+undone: lock month</code></pre>
+        <p class="small mb-0">In real services each <code>action</code> and <code>undo</code> is an HTTP call, for example <code>PUT</code> and <code>DELETE /api/ingestion/2026-09/lock</code>. An undo must be safe to repeat. Garcia-Molina and Salem, "Sagas" (1987); Richardson (2018), ch. 4.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 11 -->
+<section class="slide" data-title="CQRS and event sourcing" data-topic="CQRS and event sourcing in brief">
+  <div class="slide-inner">
+    <p class="kicker">Topic 11 · CQRS and event sourcing</p>
+    <h2 class="mb-3">Separate writing from reading; store what happened</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="CQRS: commands update the write model, events update a read model that answers queries">
+          <text x="320" y="18" text-anchor="middle" class="f-txt-b">CQRS: Command Query Responsibility Segregation</text>
+          <rect x="10" y="40" width="130" height="44" rx="8" class="f-box2"/><text x="75" y="67" text-anchor="middle" class="f-txt-s">command: add sales</text>
+          <rect x="190" y="34" width="180" height="56" rx="10" class="f-pri"/>
+          <text x="280" y="58" text-anchor="middle" class="f-txt-b">write model</text>
+          <text x="280" y="76" text-anchor="middle" class="f-mut">rules, checks, many tables</text>
+          <line x1="140" y1="62" x2="186" y2="62" class="f-line" marker-end="url(#arr)"/>
+          <rect x="420" y="40" width="210" height="44" rx="8" class="f-info"/><text x="525" y="67" text-anchor="middle" class="f-txt-s">event: SalesAdded</text>
+          <line x1="370" y1="62" x2="416" y2="62" class="f-line" marker-end="url(#arr)"/>
+          <rect x="420" y="150" width="210" height="56" rx="10" class="f-suc"/>
+          <text x="525" y="174" text-anchor="middle" class="f-txt-b">read model</text>
+          <text x="525" y="192" text-anchor="middle" class="f-mut">one ready table per screen</text>
+          <line x1="525" y1="84" x2="525" y2="146" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="535" y="122" class="f-txt-s">update</text>
+          <rect x="190" y="156" width="180" height="44" rx="8" class="f-box2"/><text x="280" y="183" text-anchor="middle" class="f-txt-s">query: dashboard</text>
+          <line x1="370" y1="178" x2="416" y2="178" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="236" text-anchor="middle" class="f-txt-s">The read model is a little late (eventually consistent):</text>
+          <text x="320" y="254" text-anchor="middle" class="f-txt-s">it shows the new numbers a moment after the event arrives.</text>
+          <text x="320" y="282" text-anchor="middle" class="f-mut">Greg Young, "CQRS Documents" (2010); Fowler, "Event Sourcing" (2005)</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small">
+          <li><strong>CQRS</strong>: the code that <em>changes</em> data (commands) and the code that <em>reads</em> data (queries) use different models. The dashboard reads one simple, prepared table and never slows down the writers.</li>
+          <li><strong>Event sourcing</strong>: instead of storing only the current total, store <strong>every event</strong>. The current state is computed by replaying them, like a bank account: the statement is the list of events, the balance is the sum.</li>
+        </ul>
+<pre><code class="language-java">record SaleEvent(String type, BigDecimal amount) { }
+
+List&lt;SaleEvent&gt; events = List.of(
+        new SaleEvent("SOLD", new BigDecimal("13.00")),
+        new SaleEvent("SOLD", new BigDecimal("4.50")),
+        new SaleEvent("REFUNDED", new BigDecimal("4.50")),
+        new SaleEvent("SOLD", new BigDecimal("2.50")));
+
+BigDecimal revenue = BigDecimal.ZERO;   // replay
+for (SaleEvent e : events) {
+    if (e.type().equals("SOLD")) {
+        revenue = revenue.add(e.amount());
+    } else {
+        revenue = revenue.subtract(e.amount());
+    }
+}
+// prints: events: 4, revenue now: 15.50</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Benefits: a full history ("what did we know on 1 October?"). Costs: more code, and events can never be changed later. Use both ideas only where they really help.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 12 -->
+<section class="slide" data-title="Timeout, retry and fallback" data-topic="Resilience patterns: timeout, retry, circuit breaker, bulkhead">
+  <div class="slide-inner">
+    <p class="kicker">Topic 12 · Resilience · 1 of 2</p>
+    <h2 class="mb-3">Timeout, retry with a pause, then a fallback</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 200" role="img" aria-label="Timeline: three attempts of 2 seconds each with pauses of 200 and 400 milliseconds, then the fallback at 6.6 seconds">
+          <text x="10" y="18" class="f-txt-b">ingestion-service is slow (answers after 5 s)</text>
+          <rect x="40" y="36" width="170" height="26" rx="4" class="f-dan"/><text x="125" y="54" text-anchor="middle" class="f-txt-s">attempt 1: timeout 2 s</text>
+          <rect x="227" y="36" width="170" height="26" rx="4" class="f-dan"/><text x="312" y="54" text-anchor="middle" class="f-txt-s">attempt 2: timeout 2 s</text>
+          <rect x="431" y="36" width="170" height="26" rx="4" class="f-dan"/><text x="516" y="54" text-anchor="middle" class="f-txt-s">attempt 3: timeout 2 s</text>
+          <text x="218" y="84" text-anchor="middle" class="f-mut">200 ms</text>
+          <text x="414" y="84" text-anchor="middle" class="f-mut">400 ms</text>
+          <line x1="601" y1="30" x2="601" y2="110" class="f-line-s"/>
+          <text x="596" y="126" text-anchor="end" class="f-txt-s" style="fill:var(--bs-success)">fallback "UNKNOWN" at 6.6 s</text>
+          <line x1="40" y1="100" x2="620" y2="100" class="f-line"/>
+          <line x1="40" y1="96" x2="40" y2="104" class="f-line"/><text x="40" y="146" text-anchor="middle" class="f-mut">0 s</text>
+          <line x1="125" y1="96" x2="125" y2="104" class="f-line"/><text x="125" y="146" text-anchor="middle" class="f-mut">1</text>
+          <line x1="210" y1="96" x2="210" y2="104" class="f-line"/><text x="210" y="146" text-anchor="middle" class="f-mut">2</text>
+          <line x1="295" y1="96" x2="295" y2="104" class="f-line"/><text x="295" y="146" text-anchor="middle" class="f-mut">3</text>
+          <line x1="380" y1="96" x2="380" y2="104" class="f-line"/><text x="380" y="146" text-anchor="middle" class="f-mut">4</text>
+          <line x1="465" y1="96" x2="465" y2="104" class="f-line"/><text x="465" y="146" text-anchor="middle" class="f-mut">5</text>
+          <line x1="550" y1="96" x2="550" y2="104" class="f-line"/><text x="550" y="146" text-anchor="middle" class="f-mut">6 s</text>
+          <text x="10" y="176" class="f-txt-s">2 + 0.2 + 2 + 0.4 + 2 = 6.6 s. Without a timeout, the first attempt waits</text>
+          <text x="10" y="194" class="f-txt-s">as long as the other service wants, and the user waits too.</text>
+        </svg>
+        <table class="table table-sm table-bordered small mt-2 mb-1">
+          <thead class="table-active"><tr><th>GET .../2026-09/summary when ingestion is</th><th>Answer</th><th>Time</th></tr></thead>
+          <tbody>
+            <tr><td>running</td><td>COMPLETE</td><td>0.08 s</td></tr>
+            <tr><td>stopped (connection refused)</td><td>UNKNOWN</td><td>0.63 s</td></tr>
+            <tr><td>slow (5 s delay injected)</td><td>UNKNOWN</td><td>6.63 s</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Median of 5 curl runs after 1 warm-up, lab services on one PC (Intel i7-13700F, 16 cores, Windows 11, JDK 25).</p>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-ini"># never wait forever for another service
+spring.http.clients.connect-timeout=1s
+spring.http.clients.read-timeout=2s</code></pre>
+<pre class="mt-2"><code class="language-java">public Optional&lt;IngestionStatus&gt; statusOrEmpty(
+        YearMonth month) {
+    long pauseMs = 200;
+    for (int attempt = 1; attempt &lt;= 3; attempt++) {
+        try {
+            return Optional.of(status(month));
+        } catch (ResourceAccessException
+                | HttpServerErrorException e) {
+            // no connection, timeout or 5xx: try again
+            if (attempt &lt; 3) {
+                pause(pauseMs);
+                pauseMs = pauseMs * 2;   // 200, then 400
+            }
+        } catch (RestClientException e) {
+            return Optional.empty();     // 4xx: do not retry
+        }
+    }
+    return Optional.empty();   // fallback: "no answer"
+}</code></pre>
+        <ul class="small mt-2 mb-0">
+          <li><strong>Timeout</strong>: give up waiting after a fixed time. <strong>Retry</strong>: try again a few times, with a growing pause (<strong>backoff</strong>). <strong>Fallback</strong>: a useful answer when all tries failed: the report is still shown, with ingestion <code>UNKNOWN</code>.</li>
+          <li>Retry only errors that may go away (no connection, timeout, 5xx) and only requests that are safe to repeat (GET).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Circuit breaker and bulkhead">
+  <div class="slide-inner">
+    <p class="kicker">Topic 12 · Resilience · 2 of 2</p>
+    <h2 class="mb-3">Circuit breaker and bulkhead: stop calling a broken service</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> CLOSED
+  CLOSED --> OPEN: 3 failures in a row
+  OPEN --> HALF_OPEN: after 10 s
+  HALF_OPEN --> CLOSED: trial call works
+  HALF_OPEN --> OPEN: trial call fails
+</pre>
+        <ul class="small mt-2 mb-0">
+          <li><strong>Story</strong>: the circuit breaker in your house. When a cable is short-circuited, it switches off so the house does not burn. Later you switch it on again to test.</li>
+          <li><strong>CLOSED</strong>: calls go through. <strong>OPEN</strong>: no calls; answer the fallback at once (<strong>fail fast</strong>). <strong>HALF_OPEN</strong>: let one trial call through.</li>
+          <li>Why: a dead service is not hit again and again, and our users do not wait 6.6 s for each request.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">// BreakerDemo: a tiny breaker that opens after 3 failures
+request 1: UNKNOWN, remote calls so far: 1
+request 2: UNKNOWN, remote calls so far: 2
+request 3: UNKNOWN, remote calls so far: 3
+request 4: UNKNOWN, remote calls so far: 3   &lt;- OPEN, fail fast
+request 5: UNKNOWN, remote calls so far: 3</code></pre>
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">
+            <h6 class="fw-semibold">Bulkhead</h6>
+            <p class="small mb-0">A ship has walls (bulkheads) between its rooms: water in one room does not sink the ship. In a service: allow at most, say, 20 calls to ingestion at the same time. If ingestion hangs, only those 20 threads wait; the other endpoints keep answering.</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="fw-semibold">Worked example: retries multiply</h6>
+<pre><code class="language-plaintext">gateway retries 3 times
+  each try reaches report-service,
+  which retries 3 times:
+  3 x 3 = 9 calls on ingestion
+for ONE user request.</code></pre>
+            <p class="small mt-1 mb-0">Retry in one place only.</p>
+          </div>
+        </div>
+        <div class="alert alert-info small mt-3 mb-0"><i class="bi bi-lightbulb"></i> You do not need to write these yourself in real projects: the library <strong>Resilience4j</strong> gives timeout, retry, circuit breaker and bulkhead as annotations (see "Going further"). Michael Nygard, <em>Release It!</em> (2nd ed., 2018).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== TOPIC 13 -->
+<section class="slide" data-title="Testing microservices" data-topic="Testing microservices: controller tests and contract tests">
+  <div class="slide-inner">
+    <p class="kicker">Topic 13 · Testing</p>
+    <h2 class="mb-3">Test each service alone, and test the promise between two services</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Test pyramid: many unit tests, controller tests, client and contract tests, few end-to-end tests">
+          <polygon points="320,20 380,90 260,90" class="f-dan"/>
+          <text x="320" y="78" text-anchor="middle" class="f-txt-s">end-to-end</text>
+          <polygon points="260,96 380,96 440,166 200,166" class="f-warn"/>
+          <text x="320" y="136" text-anchor="middle" class="f-txt-s">client + contract tests</text>
+          <polygon points="200,172 440,172 500,232 140,232" class="f-info"/>
+          <text x="320" y="207" text-anchor="middle" class="f-txt-s">controller tests (MockMvc)</text>
+          <polygon points="140,238 500,238 560,292 80,292" class="f-suc"/>
+          <text x="320" y="270" text-anchor="middle" class="f-txt-s">unit tests (plain JUnit)</text>
+          <text x="560" y="40" class="f-mut">few, slow</text>
+          <text x="560" y="280" class="f-mut">many, fast</text>
+        </svg>
+        <table class="table table-sm table-bordered small mt-2 mb-0">
+          <thead class="table-active"><tr><th>Test</th><th>Lab-09 example</th></tr></thead>
+          <tbody>
+            <tr><td>Controller</td><td><code>ReportControllerTest</code>: status codes and JSON fields</td></tr>
+            <tr><td>Client</td><td><code>IngestionClientTest</code>: our client reads the other service's JSON; retry and fallback</td></tr>
+            <tr><td>Contract</td><td>the JSON shape both teams agree on, checked on both sides</td></tr>
+            <tr><td>End-to-end</td><td>both services running, one <code>curl</code> through everything</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-java">// MockRestServiceServer answers instead of ingestion-service
+@RestClientTest(IngestionClient.class)
+class IngestionClientTest {
+    static final String URL =
+            "http://localhost:8081/api/ingestion/2026-09";
+    @Autowired IngestionClient client;
+    @Autowired MockRestServiceServer server;
+
+    @Test
+    void retriesTwiceThenSucceeds() {
+        server.expect(times(2), requestTo(URL))
+                .andRespond(withServerError());       // 500, 500
+        server.expect(requestTo(URL))
+                .andRespond(withSuccess(JSON,
+                        MediaType.APPLICATION_JSON)); // then 200
+
+        Optional&lt;IngestionStatus&gt; status =
+                client.statusOrEmpty(YearMonth.of(2026, 9));
+
+        assertTrue(status.isPresent());
+        server.verify();          // exactly 3 requests were made
+    }
+}</code></pre>
+        <ul class="small mt-2 mb-0">
+          <li>A <strong>contract</strong> is the agreed request and answer between a <strong>consumer</strong> (report-service) and a <strong>provider</strong> (ingestion-service). In a <strong>contract test</strong>, the consumer writes down what it reads; the provider's build checks that it still sends exactly that. A renamed JSON field then fails a test, not production.</li>
+          <li>Keep end-to-end tests few: they are slow and break for many reasons. Ian Robinson, "Consumer-Driven Contracts" (2006).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== GOING FURTHER -->
+<section class="slide" data-title="Going further (optional)">
+  <div class="slide-inner">
+    <p class="kicker">Going further · optional, not in the quiz</p>
+    <h2 class="mb-3">Tools that real microservice systems use</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Name</th><th>What it does</th><th>Replaces in this chapter</th></tr></thead>
+          <tbody>
+            <tr><td>Apache Kafka, RabbitMQ</td><td>message brokers for events; Spring Kafka gives <code>@KafkaListener</code></td><td>the list in <code>EventsDemo</code></td></tr>
+            <tr><td>gRPC + Protocol Buffers</td><td>fast binary calls between services, typed contracts in <code>.proto</code> files</td><td>JSON over HTTP inside the system</td></tr>
+            <tr><td>Resilience4j</td><td><code>@Retry</code>, <code>@CircuitBreaker</code>, <code>@TimeLimiter</code>, <code>@Bulkhead</code> with settings in properties</td><td>our retry loop and <code>BreakerDemo</code></td></tr>
+            <tr><td>Spring Cloud Gateway</td><td>routes, filters, rate limits, login checks at the edge</td><td>the lab challenge</td></tr>
+            <tr><td>Eureka, Consul, Spring Cloud Config</td><td>service registry; one server that hands out configuration</td><td>fixed URLs in properties</td></tr>
+            <tr><td>Pact, Spring Cloud Contract</td><td>consumer-driven contract tests with a contract file</td><td>our client test</td></tr>
+            <tr><td>Transactional outbox</td><td>save the event in the same database transaction, send it later</td><td>"save, then publish" (can lose events)</td></tr>
+            <tr><td>Spring Modulith</td><td>checks the module borders of a modular monolith in tests</td><td>discipline only</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>Chapter 10 adds Docker, a load balancer, Kubernetes and monitoring on top of the two lab services.</li>
+          <li>Real event sourcing systems also need snapshots (do not replay a million events every time) and event versions (old events must still be readable).</li>
+          <li>Orchestrated sagas in production keep a <strong>saga log</strong> in a table, so a restarted orchestrator can continue or undo.</li>
+          <li>Read further: Chris Richardson, <em>Microservices Patterns</em> (2018, 2nd ed. in progress) and microservices.io; Sam Newman, <em>Building Microservices</em> (2nd ed., 2021).</li>
+        </ul>
+        <div class="alert alert-secondary small mb-0">Nothing on this slide is needed for the lab or asked in the quiz. Spring Cloud 2025.1.4 is the release that matches Spring Boot 4.1.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Checklist</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Start simple</h6>
+        <p class="card-text small mb-0">A modular monolith first. Split a service out only for a real reason: release speed, load, or failure isolation.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Use HTTP well</h6>
+        <p class="card-text small mb-0">Nouns in URLs, the right method, the right status code: 404 for "not found", 400 for bad input, never 200 with an error inside.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Own your data</h6>
+        <p class="card-text small mb-0">One database per service. Other services ask through the API or listen to events; nobody reads another service's tables.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> A timeout on every call</h6>
+        <p class="card-text small mb-0">Connect and read timeouts, a few retries with a pause, then a fallback. Retry only safe requests and errors that can go away.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Configuration outside the code</h6>
+        <p class="card-text small mb-0">Ports, URLs and folders in <code>application.properties</code> or environment variables; passwords never in Git.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Tests with their own data</h6>
+        <p class="card-text small mb-0">MockMvc tests with small CSV files in <code>src/test/resources</code>; a fake server for the other service.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Distributed monolith</h6>
+        <p class="card-text small mb-0">Services that share a database, share Java classes, or must be released together: all the costs and none of the benefits.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Spring beginner traps</h6>
+        <p class="card-text small mb-0"><code>@Controller</code> instead of <code>@RestController</code>; a controller outside the main package; port already in use; forgetting <code>@PathVariable</code>.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Duplicate events counted twice</h6>
+        <p class="card-text small mb-0">Brokers deliver at least once. Remember the event ids you handled; a duplicate must never double the revenue.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== QUIZ (keep verbatim; questions live in the JS array below) -->
+<section class="slide dense" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== SUMMARY / LAB (keep structure) -->
+<section class="slide center" data-title="Summary &amp; Lab-09" data-topic="Lab-09">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Microservices give independent release, scaling and failure isolation; they cost network calls, many databases and more to run. Start with a (modular) monolith.</li><li class="list-group-item">HTTP: method + path in, status code + JSON body out. REST names resources with nouns; 4xx is the client's mistake, 5xx the server's.</li><li class="list-group-item">Spring Boot: a starter POM, <code>@SpringBootApplication</code>, <code>@RestController</code> + <code>@GetMapping</code>, records become JSON, settings in <code>application.properties</code>, <code>mvn spring-boot:run</code>.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Test controllers with MockMvc and small test data; test a client with a fake server.</li><li class="list-group-item"><code>RestClient</code> calls another service and turns its JSON into your own record; never share classes between services.</li><li class="list-group-item">Split by business capability; each service owns its data (database per service) and others use its API or events.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A gateway is the front door; discovery finds services by name; configuration stays outside the jar.</li><li class="list-group-item">Events decouple services but arrive at least once: idempotent listeners. Sagas undo finished steps in reverse order; CQRS and event sourcing separate reads and keep history.</li><li class="list-group-item">Every remote call: timeout, a few retries with backoff, fallback; a circuit breaker fails fast; a bulkhead limits the damage.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-09.html"><i class="bi bi-flask"></i> Open Lab-09: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../10-ScalingMicroservices/Chapter-10.html">10 · Scaling up microservices system</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/kotlin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/protobuf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/scala.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 09';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'GET /api/reports/2026-09/summary needs both report-service and ingestion-service. Each service is up 99 % of the time. About how often does the whole request work?',
+      a: ['99 %', '98 %', '99.5 %', '100 %'], c: 1,
+      why: 'Both must be up at the same time, so the availabilities multiply: 0.99 × 0.99 = 0.9801, about 98 %.' },
+    { q: 'A client asks for GET /api/reports/2026-09/branches/KEP, but Angkor Mart has no branch KEP. Which status code should report-service answer?',
+      a: ['200 OK with {"error":"not found"} in the body', '404 Not Found', '500 Internal Server Error', '201 Created'], c: 1,
+      why: '404 means "no such resource"; programs read the status code first, so the error must not hide inside a 200 answer.' },
+    { q: 'Which annotation makes a Spring class answer HTTP requests and send the returned objects as JSON?',
+      a: ['@SpringBootApplication', '@Service', '@RestController', '@Value'], c: 2,
+      why: '@RestController marks a class whose methods handle HTTP requests; their return values are written as JSON by Jackson.' },
+    { q: 'The method annotated with @GetMapping("/api/health") returns new Health("UP", "report-service"), where record Health(String status, String service). What body does curl show?',
+      a: ['Health[status=UP, service=report-service]', '{"status":"UP","service":"report-service"}', 'UP report-service', '{"Health":{"UP":"report-service"}}'], c: 1,
+      why: 'Jackson writes each record component as a JSON field with the same name; toString() is not used.' },
+    { q: 'application.properties contains server.port=8083. You start the jar with java -jar report-service.jar --server.port=9083. On which port does the service listen?',
+      a: ['8083', '9083', '8080', 'It fails because the two values differ'], c: 1,
+      why: 'A command-line argument overrides the value in application.properties; that is how one jar runs in many places.' },
+    { q: 'report-service needs to know whether all files of 2026-09 have arrived. ingestion-service keeps this in its table ingested_file. What is the right way to get it?',
+      a: ['Open a JDBC connection to the ingestion database and SELECT from ingested_file',
+          'Call GET /api/ingestion/2026-09 on ingestion-service',
+          'Copy the ingestion database into report-service every night',
+          'Put both services on one shared schema'], c: 1,
+      why: 'With database per service, data leaves a service only through its API (or its events); the owner may change its tables at any time.' },
+    { q: 'The client has a read timeout of 2 s and tries 3 times with pauses of 200 ms and then 400 ms. ingestion-service never answers. About how long until the fallback answer?',
+      a: ['2 s', '6 s', '6.6 s', '0.6 s'], c: 2,
+      why: 'Three attempts of 2 s plus the two pauses: 2 + 0.2 + 2 + 0.4 + 2 = 6.6 s (the lab services measured 6.63 s).' },
+    { q: 'A listener adds the revenue of each SalesImported event to a total. The broker delivers at least once, and the same event arrives twice. What is the bug, and the fix?',
+      a: ['No bug: brokers never send an event twice',
+          'The revenue is counted twice; remember handled event ids and ignore a duplicate (idempotent listener)',
+          'The listener must stop the broker after each event',
+          'The total must be a double instead of BigDecimal'], c: 1,
+      why: 'At-least-once delivery means duplicates happen; an idempotent listener gives the same result for one or two deliveries.' },
+    { q: 'A saga runs: 1 lock month, 2 save draft report, 3 check row counts. Step 3 fails. What does the orchestrator do?',
+      a: ['Undo step 1, then undo step 2', 'Undo step 2 (delete the draft), then undo step 1 (unlock the month)', 'Nothing: the database rolls everything back', 'Retry step 1'], c: 1,
+      why: 'Finished steps are undone by compensating actions in reverse order; there is no single database transaction to roll back.' },
+    { q: 'The circuit breaker in front of ingestion-service is OPEN. What happens to the next call?',
+      a: ['It is sent to ingestion-service as usual',
+          'It waits until ingestion-service is back',
+          'It returns the fallback at once without calling ingestion-service (fail fast)',
+          'It restarts ingestion-service'], c: 2,
+      why: 'OPEN means "do not call": the breaker answers immediately; after a wait it lets one trial call through (HALF_OPEN).' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Software Engineering Concepts course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/software-engineering-concepts/", "folders": ["01-IntroductionToSoftwareEngineeringConcepts","02-ModelViewController","03-ModelViewViewModel","04-MultithreadedDesignStructures","05-ThreadCommunicationAndSynchronization","06-Multitasking","07-InterprocessCommunication","08-CaseStudyMonthlySalesReport","09-MicroservicesDesignPattern","10-ScalingMicroservices","11-BuildEngineering","12-MultiLanguageIntegration","13-DomainSpecificLanguages"], "open": ["/courses/software-engineering-concepts/01-IntroductionToSoftwareEngineeringConcepts/Lab-01.html","/courses/software-engineering-concepts/02-ModelViewController/Lab-02.html","/courses/software-engineering-concepts/03-ModelViewViewModel/Lab-03.html","/courses/software-engineering-concepts/04-MultithreadedDesignStructures/Lab-04.html","/courses/software-engineering-concepts/05-ThreadCommunicationAndSynchronization/Lab-05.html"], "hidden": ["/courses/software-engineering-concepts/06-Multitasking/Lab-06.html","/courses/software-engineering-concepts/07-InterprocessCommunication/Lab-07.html","/courses/software-engineering-concepts/08-CaseStudyMonthlySalesReport/Lab-08.html","/courses/software-engineering-concepts/09-MicroservicesDesignPattern/Lab-09.html","/courses/software-engineering-concepts/10-ScalingMicroservices/Lab-10.html","/courses/software-engineering-concepts/11-BuildEngineering/Lab-11.html","/courses/software-engineering-concepts/12-MultiLanguageIntegration/Lab-12.html","/courses/software-engineering-concepts/13-DomainSpecificLanguages/Lab-13.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

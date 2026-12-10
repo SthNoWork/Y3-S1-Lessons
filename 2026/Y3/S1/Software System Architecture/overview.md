@@ -48,6 +48,8 @@
 | **Week 5** | Architectural Styles I: Monolith, Layered, Modular | How to structure one application so it stays easy to change                          |
 | **Week 6** | Architectural Styles II: Microservices and DDD     | Where to draw service boundaries, and whether to split at all                        |
 | **Week 7** | Event-Driven Architecture and Messaging            | Queues, streams, delivery guarantees, sagas and the outbox                           |
+| **Week 9** | Scalability and Load Balancing                     | Scaling up and out, stateless services, load balancers and autoscaling               |
+| **Week 10** | Data Storage I: Choosing and Using Databases      | Storage types, ACID and isolation, NoSQL families, modelling, indexes and query plans |
 
 ---
 
@@ -147,6 +149,14 @@ flowchart TD
 | **Compensating Action (Saga)**     | Multi-step workflow across services where failures trigger explicit undo actions instead of distributed rollback.                                                 | Restaurant rejects after payment → Payment emits `RefundIssued`, order marked `REJECTED`.                         |
 | **CQRS & Event Sourcing**          | **CQRS:** separate write and read models. **Event sourcing:** persist immutable domain events as source of truth and replay for state.                           | Fast read projection for restaurant dashboard; append-only payment ledger for auditability.                       |
 | **DLQ & Prefetch**                 | **DLQ:** dead-letter queue isolating poison messages after bounded retries. **Prefetch:** cap on unacknowledged messages pushed to one worker.                   | `ch.nack(msg, false, false)` routes bad messages to `kitchen.dlq`; `prefetch(1)` balances worker load.            |
+| **L4 vs L7 Load Balancer (W9)**    | **L4** routes by IP + TCP/UDP port (TLS passthrough); **L7** inspects HTTP path/headers/cookies and terminates TLS (`nginx`, ALB).                                | `/api` → NestJS instances, `/` → Vue web app; `GET /health` + connection draining.                                |
+| **Sticky Sessions vs Shared State (W9)** | **Sticky sessions** pin a client to 1 replica (breaks on crash/scale-down); **shared state** (Redis/Postgres/JWT) lets any replica answer.                      | Moving `Map` orders to Postgres fixes 2/3 `404`s across 3 FoodHub replicas.                                       |
+| **Autoscaling Cool-Down (W9)**     | Minimum wait (`3–5 min`) between scale-out/in actions alongside `min >= 2` and `max` caps to prevent oscillation (flapping).                                     | Reactive (`CPU > 70%` for 3 min) + Scheduled (`11:00–13:30` lunch peak) + `N+1` capacity math.                   |
+| **ACID & Isolation Levels (W10)**  | Atomicity, Consistency, Isolation, Durability; Postgres defaults to **Read Committed** (prevents Dirty Reads, not Lost Updates).                                   | Order + items commit together; Repeatable Read detects Lost Updates via retry error.                              |
+| **Optimistic vs Pessimistic Locking (W10)** | **Pessimistic (`FOR UPDATE`):** locks rows so others wait; **Optimistic (`version`):** checks version on `UPDATE` and retries on `0` rows.                    | `FOR UPDATE` for high-conflict wallets; `version` column for rare menu edits.                                     |
+| **Composite & Covering Index (W10)** | **Composite:** multi-column B-tree where leftmost order matters; **Covering:** includes all selected columns so Postgres skips table heap lookups.              | `(customer_id, created_at DESC)` filters & sorts in one index walk (`91.6 ms → 0.13 ms`).                         |
+| **Keyset vs `OFFSET` Pagination (W10)** | Keyset (`WHERE id < :last`) jumps straight to the cursor (`0.04 ms`), whereas `OFFSET 100000` reads and discards 100k rows (`17 ms`).                            | Paginate FoodHub order history by `(created_at, id)` cursor instead of `OFFSET`.                                  |
+| **Polyglot Persistence (W10)**     | Starting with 1 RDBMS source of truth and adding specialized stores (Redis, S3/MinIO, OpenSearch) only when measured, synced via events/CDC.                      | Postgres = orders/menus; Redis = sessions/GPS; S3/MinIO = photos; OpenSearch = dish search.                       |
 
 ---
 

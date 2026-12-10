@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 11 · Stakeholder Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 11 · Stakeholder Management  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../10-CommunicationManagement/Chapter-10.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 10</a>
+  <a href="Lab-11.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-11</a>
+  <span>Chapter 11 · Stakeholder Management</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">IT Project Management · Chapter 11</p>
+    <h1 class="display-3 fw-bold mb-3">Stakeholder Management</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Stakeholders are the people and organisations affected by the project; managing their expectations and engagement is decisive for acceptance of the result.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">PMBOK Guide 7th ed.</span>
+      <span class="badge text-bg-secondary fs-6">PRINCE2 7</span>
+      <span class="badge text-bg-secondary fs-6">Case study: Realtime Quiz pilot</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Delivered is not accepted">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Delivered is not the same as accepted</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Stakeholder</strong> (PMBOK Guide 7th ed.): an individual, group or organisation that may affect, be affected by, or <em>perceive itself</em> to be affected by a decision, activity or outcome of the project.</li>
+          <li>The Realtime Quiz app can pass every test and still fail: if the three pilot lecturers keep handing out paper quizzes in week 14, the project delivered software but produced no outcome.</li>
+          <li>Chapter 10 planned <em>information</em> flows. This chapter plans <em>relationships</em>: who must want the result, who can stop it, and what we do about both.</li>
+          <li>Stakeholder management is a cycle that runs from the charter (Lab-01) to the pilot: identify, analyse, plan, engage, monitor, and back to identify.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 200" role="img" aria-label="Five-step cycle: identify, analyse, plan engagement, engage, monitor, with a dashed loop back to identify">
+          <rect x="10" y="50" width="110" height="54" rx="10" class="f-pri"/><text x="65" y="73" text-anchor="middle" class="f-txt-b">Identify</text><text x="65" y="91" text-anchor="middle" class="f-mut">who is affected?</text>
+          <rect x="135" y="50" width="110" height="54" rx="10" class="f-info"/><text x="190" y="73" text-anchor="middle" class="f-txt-b">Analyse</text><text x="190" y="91" text-anchor="middle" class="f-mut">power, interest, attitude</text>
+          <rect x="260" y="50" width="110" height="54" rx="10" class="f-warn"/><text x="315" y="73" text-anchor="middle" class="f-txt-b">Plan</text><text x="315" y="91" text-anchor="middle" class="f-mut">current to desired</text>
+          <rect x="385" y="50" width="110" height="54" rx="10" class="f-suc"/><text x="440" y="73" text-anchor="middle" class="f-txt-b">Engage</text><text x="440" y="91" text-anchor="middle" class="f-mut">meet, involve, train</text>
+          <rect x="510" y="50" width="110" height="54" rx="10" class="f-box2"/><text x="565" y="73" text-anchor="middle" class="f-txt-b">Monitor</text><text x="565" y="91" text-anchor="middle" class="f-mut">did the level move?</text>
+          <line x1="120" y1="77" x2="131" y2="77" class="f-line" marker-end="url(#arr)"/>
+          <line x1="245" y1="77" x2="256" y2="77" class="f-line" marker-end="url(#arr)"/>
+          <line x1="370" y1="77" x2="381" y2="77" class="f-line" marker-end="url(#arr)"/>
+          <line x1="495" y1="77" x2="506" y2="77" class="f-line" marker-end="url(#arr)"/>
+          <text x="65" y="124" text-anchor="middle" class="f-txt-s">register</text>
+          <text x="190" y="124" text-anchor="middle" class="f-txt-s">grid · salience · influence</text>
+          <text x="315" y="124" text-anchor="middle" class="f-txt-s">engagement plan</text>
+          <text x="440" y="124" text-anchor="middle" class="f-txt-s">demos · workshops · 1:1</text>
+          <text x="565" y="124" text-anchor="middle" class="f-txt-s">assessment matrix</text>
+          <path d="M565,134 L565,165 L65,165 L65,138" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="315" y="185" text-anchor="middle" class="f-mut">stakeholders change: re-identify at every phase gate (W2, W8, W12 of the 14-week semester)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: IDENTIFYING STAKEHOLDERS -->
+<section class="slide" data-title="Who is a stakeholder?" data-topic="Identifying stakeholders: sponsors, users, operations, vendors, regulators, the public">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Identifying stakeholders: rings around the project</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 320" role="img" aria-label="Onion diagram: core team in the centre, then sponsor and governance, users, operations and vendors, regulators and the public in the outer ring">
+          <ellipse cx="320" cy="165" rx="315" ry="150" class="f-box"/>
+          <ellipse cx="320" cy="165" rx="250" ry="118" class="f-box2"/>
+          <ellipse cx="320" cy="165" rx="185" ry="86" class="f-info"/>
+          <ellipse cx="320" cy="165" rx="120" ry="56" class="f-warn"/>
+          <ellipse cx="320" cy="165" rx="60" ry="28" class="f-pri"/>
+          <text x="320" y="35" text-anchor="middle" class="f-txt-b">Regulators · the public</text>
+          <text x="320" y="66" text-anchor="middle" class="f-txt-b">Operations · vendors</text>
+          <text x="320" y="97" text-anchor="middle" class="f-txt-b">Users</text>
+          <text x="320" y="126" text-anchor="middle" class="f-txt-b">Sponsor · governance</text>
+          <text x="320" y="162" text-anchor="middle" class="f-txt-b">Core team</text>
+          <text x="320" y="178" text-anchor="middle" class="f-mut">PM + 4 students</text>
+          <text x="320" y="209" text-anchor="middle" class="f-txt-s">Head of IT (sponsor) · Dean · steering board</text>
+          <text x="320" y="239" text-anchor="middle" class="f-txt-s">3 pilot lecturers · 50 pilot students · SE course coordinator</text>
+          <text x="320" y="271" text-anchor="middle" class="f-txt-s">IT operations (campus network) · Linode VPS · domain registrar</text>
+          <text x="320" y="303" text-anchor="middle" class="f-txt-s">Ministry data-protection rules · parents · other faculties</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li><strong>Sponsor</strong>: pays, decides, defends the project. Realtime Quiz: the Head of the IT department.</li>
+          <li><strong>Users</strong>: people whose daily work changes. Lecturers author and run quizzes; students play them on their phones.</li>
+          <li><strong>Operations</strong>: keep it running after the team leaves. Campus IT must let WebSocket traffic through the proxy.</li>
+          <li><strong>Vendors</strong>: Linode (VPS at gicitc.com, about 25 USD per month), the domain registrar, optional paid tools.</li>
+          <li><strong>Regulators</strong>: rules the project must obey even if nobody from the ministry ever attends a meeting.</li>
+          <li><strong>The public</strong>: parents, other faculties, anyone who reads about the pilot. Low involvement, high reputational reach.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The closer the ring, the more often you talk; the outer rings can still stop the project (a data-protection complaint, a network policy).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1 cont.: TECHNIQUES + WORKSHEET -->
+<section class="slide" data-title="Identification techniques">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Techniques and the first identification worksheet</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Technique</th><th>What you do</th></tr></thead>
+          <tbody>
+            <tr><td>Brainstorm by ring</td><td>Walk the onion ring by ring and ask "who belongs here?"</td></tr>
+            <tr><td>Document review</td><td>Charter (Lab-01), org chart (Lab-08), vendor list, risk register (Lab-09).</td></tr>
+            <tr><td>"Who loses?"</td><td>Every change has a loser: paper-quiz lecturers lose a routine they trust.</td></tr>
+            <tr><td>Snowballing</td><td>Ask each stakeholder "who else should we talk to?" until no new names appear.</td></tr>
+            <tr><td>Regulation scan</td><td>Which rules touch student data, campus networks, procurement?</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Missing a stakeholder is cheap in week 2 and expensive in week 13: the proxy rule request that nobody raised takes IT operations three weeks.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Stakeholder identification worksheet: Realtime Quiz pilot (W2)
+Ring          Candidate                     Source           Keep?
+------------  ----------------------------  ---------------  -----
+Sponsor       Head of IT department         charter          yes
+Governance    Dean of Faculty               org chart        yes
+Governance    SE course coordinator         charter          yes
+Users         3 pilot lecturers             "who loses?"     yes
+Users         50 pilot students             charter          yes
+Users         other lecturers (future)      snowballing      later
+Operations    campus IT operations          risk R-07 proxy  yes
+Vendors       Linode (VPS, 25 USD/month)    budget Lab-06    yes
+Vendors       domain registrar (gicitc.com) budget Lab-06    merge
+Regulators    Ministry data-protection      regulation scan  yes
+Public        parents of pilot students     "who loses?"     yes
+Public        student union                 snowballing      later
+Result: 12 stakeholders in the register (S01..S12), 2 parked.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 2: STAKEHOLDER REGISTER -->
+<section class="slide" data-title="Stakeholder register" data-topic="Stakeholder register and stakeholder analysis attributes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">The stakeholder register: one row per stakeholder <span class="badge text-bg-secondary">worked example</span></h2>
+    <table class="table table-sm table-bordered small mb-2">
+      <thead class="table-active"><tr><th>ID</th><th>Stakeholder</th><th>Ring</th><th>Main expectation</th><th>Power 1-5</th><th>Interest 1-5</th><th>Attitude</th><th>Classification</th></tr></thead>
+      <tbody>
+        <tr><td>S01</td><td>Head of IT department</td><td>Sponsor</td><td>Working pilot in W14, no reputational damage</td><td>5</td><td>5</td><td>+</td><td>Manage closely</td></tr>
+        <tr><td>S02</td><td>Supervising lecturer (PM)</td><td>Core team</td><td>Plan followed, students learn PM by doing</td><td>4</td><td>5</td><td>+</td><td>Manage closely</td></tr>
+        <tr><td>S03</td><td>Student team (4)</td><td>Core team</td><td>Clear scope, fair grade in both courses</td><td>2</td><td>5</td><td>+</td><td>Keep informed</td></tr>
+        <tr><td>S04</td><td>Pilot lecturers (3)</td><td>Users</td><td>Reliable in class, less grading effort</td><td>3</td><td>4</td><td>0 / -</td><td>Manage closely</td></tr>
+        <tr><td>S05</td><td>Pilot students (50)</td><td>Users</td><td>Works on my phone, fair scores, fun</td><td>1</td><td>4</td><td>0</td><td>Keep informed</td></tr>
+        <tr><td>S06</td><td>SE course coordinator</td><td>Governance</td><td>Product meets the SE course rubric</td><td>3</td><td>4</td><td>+</td><td>Manage closely</td></tr>
+        <tr><td>S07</td><td>Dean of Faculty</td><td>Governance</td><td>Teaching quality, no complaints</td><td>4</td><td>2</td><td>0</td><td>Keep satisfied</td></tr>
+        <tr><td>S08</td><td>IT operations (campus network)</td><td>Operations</td><td>No incident; proxy rule documented</td><td>4</td><td>2</td><td>0</td><td>Keep satisfied</td></tr>
+        <tr><td>S09</td><td>Linode and domain registrar</td><td>Vendor</td><td>Invoices paid, fair-use policy respected</td><td>3</td><td>1</td><td>0</td><td>Keep satisfied</td></tr>
+        <tr><td>S10</td><td>Ministry data-protection rules (DPO)</td><td>Regulator</td><td>Student data lawful, minimal, retained per rule</td><td>5</td><td>1</td><td>0</td><td>Keep satisfied</td></tr>
+        <tr><td>S11</td><td>Parents</td><td>Public</td><td>Children's data not exposed, no public shaming</td><td>1</td><td>1</td><td>0</td><td>Monitor</td></tr>
+        <tr><td>S12</td><td>Other lecturers (future users)</td><td>Users</td><td>Hear about it only after a successful pilot</td><td>2</td><td>2</td><td>0</td><td>Monitor</td></tr>
+      </tbody>
+    </table>
+    <p class="small text-secondary mb-0">Full register columns (Lab-11): id, name, ring, role, interest (what they want), influence, expectations, attitude (+ / 0 / -), contact, owner on the team, classification, engagement C and D. The register is <strong>confidential</strong>: attitude ratings are never shown to the stakeholders themselves.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2 cont.: ATTRIBUTES + CUBE -->
+<section class="slide" data-title="Analysis attributes and the stakeholder cube">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">Analysis attributes: what the columns mean</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Stakeholder cube with three axes power, interest and attitude, and a legend naming the eight corners">
+          <polygon points="70,90 230,90 300,40 140,40" class="f-box2"/>
+          <polygon points="230,90 300,40 300,200 230,250" class="f-box2"/>
+          <rect x="70" y="90" width="160" height="160" class="f-pri"/>
+          <line x1="150" y1="90" x2="150" y2="250" class="f-line f-dash"/>
+          <line x1="70" y1="170" x2="230" y2="170" class="f-line f-dash"/>
+          <line x1="105" y1="65" x2="265" y2="65" class="f-line f-dash"/>
+          <line x1="230" y1="170" x2="300" y2="120" class="f-line f-dash"/>
+          <line x1="265" y1="65" x2="265" y2="225" class="f-line f-dash"/>
+          <line x1="45" y1="250" x2="45" y2="92" class="f-line" marker-end="url(#arr)"/>
+          <text x="38" y="170" text-anchor="middle" class="f-txt-s" transform="rotate(-90 38 170)">Power: low to high</text>
+          <line x1="70" y1="270" x2="228" y2="270" class="f-line" marker-end="url(#arr)"/>
+          <text x="150" y="288" text-anchor="middle" class="f-txt-s">Interest: low to high</text>
+          <line x1="240" y1="270" x2="290" y2="234" class="f-line" marker-end="url(#arr)"/>
+          <text x="300" y="272" class="f-txt-s">Attitude: front negative,</text>
+          <text x="300" y="286" class="f-txt-s">back positive</text>
+          <text x="110" y="135" text-anchor="middle" class="f-mut">time bomb</text>
+          <text x="190" y="135" text-anchor="middle" class="f-mut">saboteur</text>
+          <text x="110" y="215" text-anchor="middle" class="f-mut">trip wire</text>
+          <text x="190" y="215" text-anchor="middle" class="f-mut">irritant</text>
+          <text x="345" y="40" class="f-txt-b">Back face (positive attitude)</text>
+          <text x="345" y="62" class="f-txt-s">Champion: P high · I high · use as a voice</text>
+          <text x="345" y="80" class="f-txt-s">Sleeping giant: P high · I low · wake up</text>
+          <text x="345" y="98" class="f-txt-s">Friend: P low · I high · confidant, tester</text>
+          <text x="345" y="116" class="f-txt-s">Acquaintance: P low · I low · keep informed</text>
+          <text x="345" y="150" class="f-txt-b">Front face (negative attitude)</text>
+          <text x="345" y="172" class="f-txt-s">Saboteur: P high · I high · engage first</text>
+          <text x="345" y="190" class="f-txt-s">Time bomb: P high · I low · defuse early</text>
+          <text x="345" y="208" class="f-txt-s">Irritant: P low · I high · listen, contain</text>
+          <text x="345" y="226" class="f-txt-s">Trip wire: P low · I low · watch</text>
+          <text x="345" y="250" class="f-mut">Stakeholder cube after Murray-Webster and Simon (2006)</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Attribute</th><th>Question it answers</th><th>Scale</th></tr></thead>
+          <tbody>
+            <tr><td>Power</td><td>Can they stop, fund or redirect the project?</td><td>1 none .. 5 can cancel</td></tr>
+            <tr><td>Interest</td><td>How much do they care about the outcome?</td><td>1 indifferent .. 5 daily concern</td></tr>
+            <tr><td>Influence</td><td>Whose opinion do they move? (influence map)</td><td>edge weight 0..1</td></tr>
+            <tr><td>Impact</td><td>How much does the project change their work?</td><td>1 none .. 5 job redesigned</td></tr>
+            <tr><td>Attitude</td><td>For, neutral or against, today?</td><td>+ / 0 / -</td></tr>
+            <tr><td>Legitimacy, urgency</td><td>Is their claim proper? Is it time-critical?</td><td>yes / no (salience model)</td></tr>
+          </tbody>
+        </table>
+<pre><code class="language-plaintext">stakeholder-register.csv (header + one row)
+id,name,ring,role,expectation,power,interest,attitude,contact,owner,class
+S04,Pilot lecturers,Users,run quizzes in class,"reliable, less
+ grading",3,4,-,lecturers-list,PM,Manage closely</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 3: POWER / INTEREST GRID -->
+<section class="slide" data-title="Power/interest grid" data-topic="Power/interest grid, salience model and influence maps">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">The power/interest grid: four quadrants, four strategies</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+quadrantChart
+  title Power / interest grid: Realtime Quiz pilot (W2)
+  x-axis Low interest --> High interest
+  y-axis Low power --> High power
+  quadrant-1 Manage closely
+  quadrant-2 Keep satisfied
+  quadrant-3 Monitor
+  quadrant-4 Keep informed
+  Head of IT: [0.90, 0.92]
+  Lecturers: [0.80, 0.58]
+  Students: [0.78, 0.18]
+  IT operations: [0.38, 0.72]
+  Linode: [0.15, 0.55]
+  Ministry data rules: [0.22, 0.88]
+  Parents: [0.28, 0.14]
+</pre>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">quadrantChart
+  title Power / interest grid: Realtime Quiz pilot (W2)
+  x-axis Low interest --> High interest
+  y-axis Low power --> High power
+  quadrant-1 Manage closely
+  quadrant-2 Keep satisfied
+  quadrant-3 Monitor
+  quadrant-4 Keep informed
+  Head of IT: [0.90, 0.92]
+  Lecturers: [0.80, 0.58]
+  Students: [0.78, 0.18]
+  IT operations: [0.38, 0.72]
+  Linode: [0.15, 0.55]
+  Ministry data rules: [0.22, 0.88]
+  Parents: [0.28, 0.14]</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Coordinates: x = interest / 5, y = power / 5 from the register. quadrant-1 is top right, quadrant-2 top left, quadrant-3 bottom left, quadrant-4 bottom right. You will draw this grid in Lab-11, Task 2.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 3 cont.: STRATEGY PER QUADRANT + SALIENCE -->
+<section class="slide" data-title="Quadrant strategies and the salience model">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Strategy per quadrant, and a second lens: salience</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Quadrant</th><th>Realtime Quiz</th><th>Strategy and typical actions</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Manage closely</strong><br>high power, high interest</td><td>Head of IT, pilot lecturers, SE coordinator</td><td>Involve in decisions; steering board seat; demos every two weeks; 1:1 when attitude drops.</td></tr>
+            <tr><td><strong>Keep satisfied</strong><br>high power, low interest</td><td>IT operations, Ministry data rules, Linode, Dean</td><td>Short, precise asks; no surprises; checklist sign-off; brief through the sponsor.</td></tr>
+            <tr><td><strong>Keep informed</strong><br>low power, high interest</td><td>Pilot students, student team</td><td>Announcements, demo quiz, feedback survey; they become your champions or your critics.</td></tr>
+            <tr><td><strong>Monitor</strong><br>low power, low interest</td><td>Parents, other lecturers</td><td>Privacy note on the join page; watch for a move to another quadrant.</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> The grid is a snapshot: a parent who complains publicly moves from Monitor to Manage closely overnight.</div>
+      </div>
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 320" role="img" aria-label="Salience model: three overlapping circles power, legitimacy and urgency, with the seven stakeholder classes and Realtime Quiz examples">
+          <circle cx="230" cy="115" r="95" class="f-pri"/>
+          <circle cx="350" cy="115" r="95" class="f-suc"/>
+          <circle cx="290" cy="210" r="95" class="f-warn"/>
+          <text x="150" y="30" text-anchor="middle" class="f-txt-b">Power</text>
+          <text x="430" y="30" text-anchor="middle" class="f-txt-b">Legitimacy</text>
+          <text x="290" y="318" text-anchor="middle" class="f-txt-b">Urgency</text>
+          <text x="170" y="95" text-anchor="middle" class="f-txt-s">1 Dormant</text>
+          <text x="410" y="95" text-anchor="middle" class="f-txt-s">2 Discretionary</text>
+          <text x="290" y="285" text-anchor="middle" class="f-txt-s">3 Demanding</text>
+          <text x="290" y="80" text-anchor="middle" class="f-txt-s">4 Dominant</text>
+          <text x="218" y="195" text-anchor="middle" class="f-txt-s">5 Dangerous</text>
+          <text x="365" y="195" text-anchor="middle" class="f-txt-s">6 Dependent</text>
+          <text x="290" y="150" text-anchor="middle" class="f-txt-b">7 Definitive</text>
+          <text x="470" y="150" class="f-txt-s">7 Definitive: Head of IT</text>
+          <text x="470" y="168" class="f-txt-s">4 Dominant: Ministry data rules</text>
+          <text x="470" y="186" class="f-txt-s">6 Dependent: pilot students</text>
+          <text x="470" y="204" class="f-txt-s">5 Dangerous: lecturer criticising</text>
+          <text x="470" y="218" class="f-txt-s">   the pilot in public</text>
+          <text x="470" y="236" class="f-txt-s">1 Dormant: Linode</text>
+          <text x="470" y="254" class="f-txt-s">2 Discretionary: parents</text>
+          <text x="470" y="272" class="f-txt-s">3 Demanding: "dark mode now"</text>
+          <text x="470" y="300" class="f-mut">Mitchell, Agle and Wood (1997)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 3 cont.: INFLUENCE MAP -->
+<section class="slide" data-title="Influence map">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Influence map: who moves whom, and by how much</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  DEAN[Dean of Faculty] -->|0.9| HIT[Head of IT · sponsor]
+  DPO[Data-protection officer] -->|0.8| HIT
+  HIT -->|0.7| LEC[Pilot lecturers]
+  HIT -->|0.8| OPS[IT operations]
+  SEC[SE course coordinator] -->|0.6| LEC
+  PM[Project manager] -->|0.5| HIT
+  PM -->|0.6| LEC
+  OPS -->|0.4| PM
+  LEC -->|0.9| STU[Pilot students]
+  STU -.->|0.3| LEC
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li>Nodes are stakeholders, arrows point from influencer to influenced, the weight (0..1) says how much one opinion moves the other.</li>
+          <li>Use it to find the <strong>path</strong> to a stakeholder you cannot convince directly. Path strength = product of the weights.</li>
+          <li>Dotted arrows are weak or informal channels; they still matter in a classroom.</li>
+        </ul>
+<pre><code class="language-plaintext">Goal: move the pilot lecturers (LEC) to Supportive.
+Path A  PM -> LEC                     0.6           = 0.60
+Path B  PM -> HIT -> LEC              0.5 x 0.7     = 0.35
+Path C  DEAN -> HIT -> LEC            0.9 x 0.7     = 0.63
+Path D  SEC -> LEC                    0.6           = 0.60
+Decision: the PM talks directly (A) and asks the sponsor to
+brief the Dean after the W8 demo so that C reinforces A.
+Weak link: STU -> LEC is 0.3; enthusiastic students help
+a little, they do not replace the lecturer conversation.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 4: ENGAGEMENT LEVELS -->
+<section class="slide" data-title="Engagement levels" data-topic="Engagement levels: unaware, resistant, neutral, supportive, leading">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Five engagement levels: from unaware to leading</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 305" role="img" aria-label="Staircase with five steps: unaware, resistant, neutral, supportive, leading; markers C on resistant and D on supportive for the pilot lecturers">
+          <rect x="15" y="250" width="118" height="30" class="f-box2"/><text x="74" y="270" text-anchor="middle" class="f-txt-b">Unaware</text>
+          <text x="74" y="226" text-anchor="middle" class="f-mut">does not know the</text><text x="74" y="240" text-anchor="middle" class="f-mut">project exists</text>
+          <rect x="137" y="205" width="118" height="75" class="f-dan"/><text x="196" y="225" text-anchor="middle" class="f-txt-b">Resistant</text>
+          <text x="196" y="181" text-anchor="middle" class="f-mut">knows, and opposes</text><text x="196" y="195" text-anchor="middle" class="f-mut">the change</text>
+          <rect x="259" y="160" width="118" height="120" class="f-box2"/><text x="318" y="180" text-anchor="middle" class="f-txt-b">Neutral</text>
+          <text x="318" y="136" text-anchor="middle" class="f-mut">knows, neither for</text><text x="318" y="150" text-anchor="middle" class="f-mut">nor against</text>
+          <rect x="381" y="115" width="118" height="165" class="f-suc"/><text x="440" y="135" text-anchor="middle" class="f-txt-b">Supportive</text>
+          <text x="440" y="91" text-anchor="middle" class="f-mut">knows, supports the</text><text x="440" y="105" text-anchor="middle" class="f-mut">work and the outcome</text>
+          <rect x="503" y="70" width="118" height="210" class="f-pri"/><text x="562" y="90" text-anchor="middle" class="f-txt-b">Leading</text>
+          <text x="562" y="46" text-anchor="middle" class="f-mut">actively drives</text><text x="562" y="60" text-anchor="middle" class="f-mut">success, brings others</text>
+          <circle cx="196" cy="253" r="12" class="f-dan"/><text x="196" y="257" text-anchor="middle" class="f-txt-b">C</text>
+          <circle cx="440" cy="163" r="12" class="f-suc"/><text x="440" y="167" text-anchor="middle" class="f-txt-b">D</text>
+          <path d="M208,248 C280,180 360,150 426,166" class="f-line-s f-dash" marker-end="url(#arr-s)"/>
+          <text x="320" y="298" text-anchor="middle" class="f-mut">C = current, D = desired (pilot lecturers, W2): two steps to climb, at least one planned action per step</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Level</th><th>What you hear in the corridor</th></tr></thead>
+          <tbody>
+            <tr><td>Unaware</td><td>"Which quiz app?"</td></tr>
+            <tr><td>Resistant</td><td>"Paper never crashes. I will not use it."</td></tr>
+            <tr><td>Neutral</td><td>"Show me when it works, then we will see."</td></tr>
+            <tr><td>Supportive</td><td>"I will try it in my Tuesday class."</td></tr>
+            <tr><td>Leading</td><td>"I told the other lecturers to join the pilot."</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-book"></i> Levels and the C / D notation follow the PMBOK Guide (stakeholder engagement assessment matrix). Rate on evidence you heard or saw, never on hope.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 4 cont.: ASSESSMENT MATRIX -->
+<section class="slide" data-title="Engagement assessment matrix">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Engagement assessment matrix: current (C) versus desired (D) <span class="badge text-bg-secondary">worked example, W2</span></h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small text-center mb-2">
+          <thead class="table-active"><tr><th class="text-start">Stakeholder</th><th>Unaware</th><th>Resistant</th><th>Neutral</th><th>Supportive</th><th>Leading</th><th>Gap</th></tr></thead>
+          <tbody>
+            <tr><td class="text-start">S01 Head of IT (sponsor)</td><td></td><td></td><td></td><td>C</td><td>D</td><td>1</td></tr>
+            <tr><td class="text-start">S04 Pilot lecturers</td><td></td><td>C</td><td></td><td>D</td><td></td><td>2</td></tr>
+            <tr><td class="text-start">S05 Pilot students</td><td>C</td><td></td><td></td><td>D</td><td></td><td>3</td></tr>
+            <tr><td class="text-start">S06 SE course coordinator</td><td></td><td></td><td></td><td>C D</td><td></td><td>0</td></tr>
+            <tr><td class="text-start">S07 Dean of Faculty</td><td></td><td></td><td>C</td><td>D</td><td></td><td>1</td></tr>
+            <tr><td class="text-start">S08 IT operations</td><td></td><td></td><td>C</td><td>D</td><td></td><td>1</td></tr>
+            <tr><td class="text-start">S09 Linode</td><td></td><td></td><td>C D</td><td></td><td></td><td>0</td></tr>
+            <tr><td class="text-start">S10 Ministry data rules (DPO)</td><td>C</td><td></td><td>D</td><td></td><td></td><td>2</td></tr>
+            <tr><td class="text-start">S11 Parents</td><td>C</td><td></td><td>D</td><td></td><td></td><td>2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small mb-3">
+          <li><strong>C</strong> = where the stakeholder is today, based on what they said or did. <strong>D</strong> = the level the project needs to succeed, not the level you would like.</li>
+          <li>D is not always "Leading": Linode should stay neutral; the Ministry rules only need to be met, so D = Neutral (aware and satisfied).</li>
+          <li>Gap = number of steps between C and D. Gaps of 2 or more get several actions spread over weeks; a gap of 0 still gets maintenance (keep informed).</li>
+          <li>Engagement index = mean level (Unaware 0 .. Leading 4). W2: (3+1+0+3+2+2+2+0+0) / 9 = 1.4; target for W14: 2.7.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> The matrix is confidential (it says "resistant" next to a colleague's name). Store it with the register, not on the project wiki.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 5: ENGAGEMENT PLAN -->
+<section class="slide" data-title="Stakeholder engagement plan" data-topic="Stakeholder engagement plan and engagement assessment matrix">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">The engagement plan: actions that close each gap <span class="badge text-bg-secondary">worked example</span></h2>
+    <table class="table table-sm table-bordered small mb-2">
+      <thead class="table-active"><tr><th>Stakeholder</th><th>C to D</th><th>Engagement actions</th><th>Owner</th><th>When</th><th>Success measure</th></tr></thead>
+      <tbody>
+        <tr><td>S01 Head of IT</td><td>S to L</td><td>Sign the sponsor agreement; open the W8 MVP demo and the W14 pilot; 20-minute 1:1 every two weeks.</td><td>PM</td><td>W2, W8, W14</td><td>Decisions within 3 working days; attends 7 of 7 steering meetings</td></tr>
+        <tr><td>S04 Pilot lecturers</td><td>R to S</td><td>Listening session on paper-quiz concerns; CSV import of existing questions; shadow session with a champion; 1-page quick start; paper fallback pack.</td><td>PM, team lead</td><td>W3, W6, W10, W13</td><td>All 3 run a live quiz in W14; satisfaction at least 4 of 5</td></tr>
+        <tr><td>S05 Pilot students</td><td>U to S</td><td>Class announcement; 10-minute demo quiz; survey after each session; nickname option explained.</td><td>Lecturers, team</td><td>W12, W13, W14</td><td>At least 42 of 50 active in 3 or more sessions</td></tr>
+        <tr><td>S07 Dean</td><td>N to S</td><td>Sponsor briefs the Dean after the MVP demo; invitation to the W14 pilot session.</td><td>Head of IT</td><td>W8, W14</td><td>Dean attends or sends a written note of support</td></tr>
+        <tr><td>S08 IT operations</td><td>N to S</td><td>Seat on the steering board; joint security review; proxy rule request in writing; runbook handover.</td><td>PM</td><td>W2, W11, W12</td><td>Proxy rule approved before W13; runbook accepted</td></tr>
+        <tr><td>S10 Ministry data rules</td><td>U to N</td><td>Data-protection checklist reviewed with the DPO; transparency note published on the join page.</td><td>PM</td><td>W6, W12</td><td>Checklist signed before the pilot</td></tr>
+        <tr><td>S11 Parents</td><td>U to N</td><td>Privacy note visible on the join page; no ranking published outside the class.</td><td>Team</td><td>W12</td><td>Zero complaints during the pilot</td></tr>
+      </tbody>
+    </table>
+    <p class="small text-secondary mb-0">Every action has an owner, a week that exists in the Lab-05 schedule, and a measure you can check. Actions that are pure information (status report, newsletter) belong in the communication plan of Lab-10; the engagement plan refers to them instead of duplicating them.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 5 cont.: WORKFLOW + TEMPLATE -->
+<section class="slide" data-title="From register to plan: workflow and template">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">From register to plan: how the documents feed each other</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+flowchart LR
+  L1[Lab-01 stakeholder list] --> REG[Stakeholder register]
+  REG --> AN[Analysis: grid, salience, influence]
+  AN --> AM[Assessment matrix C / D]
+  AM --> EP[Engagement plan]
+  EP --> CP[Communication plan Lab-10]
+  EP --> MON[Monitor: indicators, reviews]
+  MON -->|update every 2 weeks| REG
+</pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Communication plan = <em>what information</em> goes to whom and when. Engagement plan = <em>what relationship change</em> we need and which actions produce it. One row of the engagement plan may need three rows of the communication plan.</div>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-markdown"># Stakeholder engagement plan (lab11/engagement-plan.md)
+
+| Id  | Stk | C | D | Action               | Owner | Wk  | Measure     | Comm  |
+|-----|-----|---|---|----------------------|-------|-----|-------------|-------|
+| E01 | S04 | R | S | Listening session    | PM    | W3  | 3 concerns  | CP-04 |
+| E02 | S04 | R | S | Import their quizzes | Lead  | W6  | 40 imported | CP-04 |
+| E03 | S05 | U | S | Demo quiz in class   | Lect. | W13 | 50 joined   | CP-07 |
+
+Rules
+- C and D use the five levels: U, R, N, S, L.
+- Week must exist in the Lab-05 schedule; the action is added there as a task.
+- Comm ref points to a row of lab10/communication-plan.md (add one if missing).
+- Review every two weeks in the steering meeting; log changes at the bottom.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 6: EXPECTATIONS, RESISTANCE, CHANGE -->
+<section class="slide" data-title="Expectations and the change curve" data-topic="Managing expectations, resistance and organisational change">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Managing expectations, resistance and organisational change</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Change curve: morale over time dips through shock, denial, frustration and a low point, then rises through experimentation to integration; below, the matching project manager actions">
+          <line x1="50" y1="235" x2="50" y2="28" class="f-line" marker-end="url(#arr)"/>
+          <line x1="50" y1="235" x2="622" y2="235" class="f-line" marker-end="url(#arr)"/>
+          <text x="30" y="130" text-anchor="middle" class="f-mut" transform="rotate(-90 30 130)">morale, productivity</text>
+          <text x="335" y="228" text-anchor="middle" class="f-mut">time since the announcement</text>
+          <path d="M60,100 C95,70 120,105 160,120 C200,135 230,160 280,190 C310,208 340,212 370,200 C400,188 430,130 470,105 C510,80 560,60 610,55" class="f-line-p"/>
+          <text x="100" y="64" text-anchor="middle" class="f-txt-s">Shock</text>
+          <text x="180" y="108" text-anchor="middle" class="f-txt-s">Denial</text>
+          <text x="262" y="172" text-anchor="middle" class="f-txt-s">Frustration</text>
+          <text x="350" y="192" text-anchor="middle" class="f-txt-s">Low point</text>
+          <text x="455" y="90" text-anchor="middle" class="f-txt-s">Experiment</text>
+          <text x="575" y="45" text-anchor="middle" class="f-txt-s">Integration</text>
+          <rect x="60" y="250" width="108" height="42" rx="6" class="f-box2"/><text x="114" y="267" text-anchor="middle" class="f-txt-s">Inform early,</text><text x="114" y="281" text-anchor="middle" class="f-txt-s">honestly</text>
+          <rect x="174" y="250" width="108" height="42" rx="6" class="f-box2"/><text x="228" y="267" text-anchor="middle" class="f-txt-s">Listen,</text><text x="228" y="281" text-anchor="middle" class="f-txt-s">acknowledge</text>
+          <rect x="288" y="250" width="108" height="42" rx="6" class="f-box2"/><text x="342" y="267" text-anchor="middle" class="f-txt-s">Support,</text><text x="342" y="281" text-anchor="middle" class="f-txt-s">quick wins</text>
+          <rect x="402" y="250" width="108" height="42" rx="6" class="f-box2"/><text x="456" y="267" text-anchor="middle" class="f-txt-s">Train,</text><text x="456" y="281" text-anchor="middle" class="f-txt-s">involve</text>
+          <rect x="516" y="250" width="108" height="42" rx="6" class="f-box2"/><text x="570" y="267" text-anchor="middle" class="f-txt-s">Reinforce,</text><text x="570" y="281" text-anchor="middle" class="f-txt-s">celebrate</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li><strong>Expectations</strong> are promises the stakeholder believes you made. Write them down (register column), confirm them back, and correct them early: "the pilot has 50 students, not the whole faculty".</li>
+          <li><strong>No surprises</strong>: the sponsor hears bad news from you within 24 hours, never first in a meeting (Chapter 10).</li>
+          <li><strong>Resistance is information</strong>: it tells you which loss the stakeholder fears (control, time, competence, status). Treat the cause, not the symptom.</li>
+          <li><strong>Organisational change</strong>: people move along the curve at their own pace; the PM's job is to shorten the dip with the five actions below the curve (curve adapted from Kübler-Ross).</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Escalating a resistant lecturer to the sponsor in week 3 turns resistance into hostility. Escalate only after listening and offering options.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 6 cont.: RESISTANCE HANDLING PLAN -->
+<section class="slide" data-title="Resistance handling plan">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Resistance handling plan: lecturers who prefer paper quizzes <span class="badge text-bg-secondary">worked example</span></h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>What we hear</th><th>Underlying concern</th><th>Response action</th><th>Owner</th><th>Week</th></tr></thead>
+          <tbody>
+            <tr><td>"Paper never crashes."</td><td>Reliability, control in front of 50 students</td><td>Paper fallback pack and offline result entry; live rehearsal with 30 students in W10 shown to the lecturers.</td><td>Team lead</td><td>W10</td></tr>
+            <tr><td>"I already have 200 questions on paper."</td><td>Sunk effort, retyping</td><td>CSV and JSON quiz import; the team types the first 40 questions for each lecturer.</td><td>Team</td><td>W6</td></tr>
+            <tr><td>"Phones distract students."</td><td>Classroom discipline</td><td>Question on the projector, phone only for answering, timer per question, lecturer can lock the session and remove a participant.</td><td>PM, lecturer</td><td>W8</td></tr>
+            <tr><td>"I have no time to learn a tool."</td><td>Learning cost</td><td>1-page quick start; 20-minute shadow session where a champion lecturer runs the quiz and the resistant lecturer watches.</td><td>PM</td><td>W13</td></tr>
+            <tr><td>"Scores must be fair."</td><td>Grading trust</td><td>Show the scoring rule (server deadline plus 250 ms grace); export results as CSV so the lecturer can check them.</td><td>Team</td><td>W10</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-4">
+<pre><code class="language-plaintext">Guardrails for the plan
+- Adoption in the pilot is voluntary;
+  the sponsor says so in writing.
+- A champion lecturer speaks to peers;
+  the PM does not "sell".
+- One concern, one action, one owner.
+- Re-assess C after each action:
+  W3 R -> W8 N -> W13 S (target).
+- If still Resistant in W12: keep the
+  paper class out of the pilot, no
+  escalation, revisit next semester.</code></pre>
+        <div class="alert alert-success small mt-2 mb-0"><i class="bi bi-check2-circle"></i> Success: two of three lecturers run a quiz by W13; the third joins after seeing the results CSV.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 7: SPONSOR -->
+<section class="slide" data-title="Sponsor relationship" data-topic="Sponsor relationship and governance boards">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">The sponsor: one page that says what each side commits to <span class="badge text-bg-secondary">worked example</span></h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Sponsor agreement: Realtime Quiz pilot (v1.0, signed W2)
+Sponsor: Head of IT department    Project manager: supervising lecturer
+
+## The sponsor commits to
+1. Chair the steering board every two weeks (W2 to W14), 45 minutes.
+2. Decide on escalations within 3 working days, in writing.
+3. Own the budget: Linode VPS 25 USD/month, domain gicitc.com,
+   about 4 person-months of student and lecturer time.
+4. Champion the pilot: brief the Dean after the W8 MVP demo, invite the
+   three pilot lecturers personally, open the W14 pilot session.
+5. Remove blockers outside the team's reach: proxy rule for WebSocket
+   (IT operations), room booking, data-protection sign-off.
+6. Accept or reject the result against the criteria below, in W14.
+
+## The project manager commits to
+- A two-page status report every second Friday: RAG, top 3 risks,
+  decisions needed. Bad news within 24 hours, never first in a meeting.
+- No scope change without a change request on the steering agenda.
+
+## Acceptance criteria for the pilot (W14)
+- 3 lecturers each run a live quiz with 40 or more students connected.
+- Broadcast latency under 500 ms on the campus LAN; zero lost answers.
+- Student survey median at least 4 of 5; data-protection checklist signed.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li>The sponsor is the <strong>owner of the business case</strong>: provides resources, makes the decisions the PM cannot, and defends the project when it is attacked.</li>
+          <li>A sponsor who is "supportive" but invisible is a risk: decisions wait, the Dean never hears about the pilot, IT operations ignore an unsigned request.</li>
+          <li>The one-page agreement turns goodwill into <strong>observable commitments</strong> (time, decisions, budget, visibility) and gives the PM a polite way to remind.</li>
+          <li>PRINCE2 7 calls this role the <em>executive</em> of the project board, sitting between the <em>senior user</em> and the <em>senior supplier</em>.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Ask the sponsor to write the acceptance criteria in their own words. What they write is what they will accept.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 7 cont.: GOVERNANCE BOARD -->
+<section class="slide" data-title="Governance board">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Governance: the steering board and its terms of reference</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+flowchart TB
+  SP[Sponsor: Head of IT&lt;br&gt;executive, chairs]
+  SU[Senior user: SE course coordinator&lt;br&gt;speaks for lecturers and students]
+  SS[Senior supplier: IT operations rep&lt;br&gt;speaks for hosting and network]
+  SB[Steering board&lt;br&gt;every 2 weeks, 45 min]
+  PM[Project manager&lt;br&gt;supervising lecturer]
+  TL[Team lead + 3 students]
+  UG[User group&lt;br&gt;2 lecturers · 4 students]
+  SP --> SB
+  SU --> SB
+  SS --> SB
+  UG -.->|advises| SU
+  SB -->|decisions, escalations| PM
+  PM -->|status report, RAG| SB
+  PM --> TL
+</pre>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>ToR item</th><th>Realtime Quiz steering board</th></tr></thead>
+          <tbody>
+            <tr><td>Purpose</td><td>Decide scope changes, release the pilot, resolve escalations.</td></tr>
+            <tr><td>Members</td><td>Sponsor (chair), senior user, senior supplier, PM (secretary); team lead attends for demos.</td></tr>
+            <tr><td>Frequency</td><td>Every two weeks, W2 to W14, 45 minutes; extra meeting on a red RAG.</td></tr>
+            <tr><td>Quorum</td><td>Sponsor plus one of senior user or senior supplier.</td></tr>
+            <tr><td>Inputs</td><td>Status report (Lab-10), decision requests, change requests, engagement review.</td></tr>
+            <tr><td>Outputs</td><td>Minutes within 2 working days: decisions, actions, owners, dates.</td></tr>
+            <tr><td>Decision rule</td><td>Sponsor decides after hearing both senior roles; tie goes to the sponsor.</td></tr>
+            <tr><td>Escalation</td><td>PM to sponsor within 24 hours; sponsor to Dean if outside IT authority.</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Board structure after PRINCE2 7 (executive, senior user, senior supplier), sized for a 14-week student project.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 8: USERS AS STAKEHOLDERS -->
+<section class="slide" data-title="Users as stakeholders" data-topic="Users as stakeholders: user involvement, acceptance, training and adoption">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Users as stakeholders: involvement, acceptance, adoption</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Adoption funnel for the 50-student pilot: 60 invited, 55 registered, 50 joined the first session, 42 active in three or more sessions, 38 would recommend">
+          <rect x="100" y="15" width="440" height="40" rx="6" class="f-box2"/><text x="112" y="40" class="f-txt-s">Invited (2 classes)</text><text x="528" y="40" text-anchor="end" class="f-txt-b">60 · 100 %</text>
+          <rect x="118" y="70" width="403" height="40" rx="6" class="f-info"/><text x="130" y="95" class="f-txt-s">Registered an account</text><text x="509" y="95" text-anchor="end" class="f-txt-b">55 · 92 %</text>
+          <text x="532" y="95" class="f-mut">-5 no e-mail account</text>
+          <rect x="136" y="125" width="367" height="40" rx="6" class="f-pri"/><text x="148" y="150" class="f-txt-s">Joined the first live session</text><text x="491" y="150" text-anchor="end" class="f-txt-b">50 · 83 %</text>
+          <text x="514" y="150" class="f-mut">-5 absent that day</text>
+          <rect x="166" y="180" width="308" height="40" rx="6" class="f-suc"/><text x="178" y="205" class="f-txt-s">Active in 3 or more sessions</text><text x="462" y="205" text-anchor="end" class="f-txt-b">42 · 70 %</text>
+          <text x="485" y="205" class="f-mut">-8 phone or network issue</text>
+          <rect x="180" y="235" width="279" height="40" rx="6" class="f-suc"/><text x="192" y="260" class="f-txt-s">Would recommend (survey)</text><text x="447" y="260" text-anchor="end" class="f-txt-b">38 · 63 %</text>
+          <text x="470" y="260" class="f-mut">-4 unsure</text>
+          <text x="320" y="293" text-anchor="middle" class="f-mut">adoption rate = active users / invited = 42 / 60 = 70 % (target for the pilot)</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small mb-3">
+          <li><strong>Involvement</strong>: a user group (2 lecturers, 4 students) sees a demo every two weeks from W4 and tests the play page on their own phones. Users who shaped the product defend it.</li>
+          <li><strong>Acceptance</strong>: the senior user signs acceptance criteria written in user language ("a student who loses Wi-Fi for 10 seconds keeps their score"), not in test-case language.</li>
+          <li><strong>Training</strong>: as short as possible, as late as possible, hands-on: a 45-minute lecturer workshop in W12, a 10-minute demo quiz for students in W13.</li>
+          <li><strong>Adoption</strong> is measured, not assumed: registered, joined, active, would recommend. Each drop in the funnel has a cause and an action.</li>
+        </ul>
+<pre><code class="language-plaintext">Pilot targets (agreed with the senior user, W8)
+registered / invited     >= 90 %   (55 / 60)
+joined first session     >= 80 %   (50 / 60)
+active in 3+ sessions    >= 70 %   (42 / 60)
+survey median            >= 4 / 5
+lecturers running quizzes  3 / 3</code></pre>
+        </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 8 cont.: TRAINING AND ADOPTION PLAN -->
+<section class="slide" data-title="Training and adoption plan">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Training and adoption plan for the 50-student pilot <span class="badge text-bg-secondary">worked example</span></h2>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Phase</th><th>Activity</th><th>Audience</th><th>Week</th><th>Owner</th><th>Measure</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="2">Recruit</td><td>Sponsor invites 3 lecturers personally; each picks one class (about 60 students in total)</td><td>Lecturers</td><td>W11</td><td>Head of IT</td><td>3 lecturers confirmed in writing</td></tr>
+            <tr><td>Class announcement, join-code poster, transparency note</td><td>Students</td><td>W12</td><td>Lecturers</td><td>55 registered</td></tr>
+            <tr><td rowspan="2">Train</td><td>45-minute lecturer workshop: author a 5-question quiz, run a session, export CSV</td><td>Lecturers</td><td>W12</td><td>Team lead</td><td>Each lecturer has authored one quiz</td></tr>
+            <tr><td>10-minute in-class demo quiz "How well do you know the campus?"</td><td>Students</td><td>W13</td><td>Lecturers, team</td><td>50 joined</td></tr>
+            <tr><td rowspan="2">Support</td><td>One team member present in the first two live sessions; chat channel; 1-page guide</td><td>Both</td><td>W13, W14</td><td>Team</td><td>Issues resolved during the session</td></tr>
+            <tr><td>Paper fallback pack and result re-entry procedure</td><td>Lecturers</td><td>W13</td><td>Team</td><td>Fallback ready, used 0 times</td></tr>
+            <tr><td rowspan="2">Feedback</td><td>3-question survey after each session; 30-minute focus group with 6 students</td><td>Students</td><td>W14</td><td>PM</td><td>Median at least 4 of 5; 42 active</td></tr>
+            <tr><td>Lecturer debrief and adoption decision for next semester</td><td>Lecturers, sponsor</td><td>W14</td><td>PM</td><td>Decision recorded in the steering minutes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-4">
+<pre><code class="language-plaintext">After-session survey (1 minute, anonymous)
+1. Joining and answering worked
+   on my device.             1 2 3 4 5
+2. The quiz helped me understand
+   today's topic.            1 2 3 4 5
+3. The leaderboard felt fair.
+                             1 2 3 4 5
+Free text: what should we change
+before next week?</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Training the lecturers <em>before</em> the students protects their status in class: nobody wants to learn a tool in front of 50 students.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 9: MONITORING ENGAGEMENT -->
+<section class="slide" data-title="Monitoring engagement" data-topic="Monitoring engagement and adapting the plan">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Monitoring engagement over time</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+xychart-beta
+  title "Engagement level per steering meeting (0 unaware .. 4 leading)"
+  x-axis [W2, W4, W6, W8, W10, W12, W14]
+  y-axis "Engagement level" 0 --> 4
+  line "Pilot lecturers (D = 3)" [1, 1, 2, 2, 2, 3, 3]
+  line "Pilot students (D = 3)" [0, 0, 0, 0, 1, 2, 3]
+  line "IT operations (D = 3)" [2, 2, 2, 3, 3, 3, 3]
+  line "Head of IT (D = 4)" [3, 3, 3, 4, 4, 4, 4]
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li>Re-rate C for every stakeholder before each steering meeting; the chart is the assessment matrix over time.</li>
+          <li>A flat line on a gap is a signal: lecturers stayed at 2 from W6 to W10, so the plan added a one-to-one with the third lecturer in W9.</li>
+          <li>Rate on evidence: attendance, decisions taken, workshop sign-ins, survey scores, app metrics, tone in the chat channel.</li>
+        </ul>
+<pre><code class="language-plaintext">Engagement index (mean level, 4 tracked stakeholders)
+W2 : (1 + 0 + 2 + 3) / 4 = 1.50
+W8 : (2 + 0 + 3 + 4) / 4 = 2.25
+W14: (3 + 3 + 3 + 4) / 4 = 3.25   target 3.25 reached
+Gap sum W2 = (3-1)+(3-0)+(3-2)+(4-3) = 7 steps
+Gap sum W14 = 0</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 9 cont.: ADAPTING THE PLAN -->
+<section class="slide" data-title="Adapting the plan">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Adapting the plan: indicators, triggers and the review log</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Indicator</th><th>Source</th><th>Target</th><th>Trigger to adapt</th></tr></thead>
+          <tbody>
+            <tr><td>Steering attendance</td><td>Minutes</td><td>Sponsor and ops at every meeting</td><td>One absence: 1:1 within a week</td></tr>
+            <tr><td>Decision lead time</td><td>Decision log</td><td>3 working days or less</td><td>Over 5 days: use the Dean path</td></tr>
+            <tr><td>Engagement index</td><td>Matrix, every 2 weeks</td><td>+1 level per 4 weeks on open gaps</td><td>No movement in 4 weeks: change tactic</td></tr>
+            <tr><td>Workshop attendance</td><td>Sign-in sheet</td><td>3 of 3 lecturers</td><td>Any absent: shadow session</td></tr>
+            <tr><td>Adoption rate</td><td>App metrics (open sessions gauge)</td><td>70 % or more</td><td>Under 60 % after session 2: in-class support</td></tr>
+            <tr><td>Survey median</td><td>After-session survey</td><td>4 of 5 or more</td><td>Under 3.5: focus group within 3 days</td></tr>
+            <tr><td>Public complaints</td><td>Issue tracker, e-mail</td><td>0</td><td>Any: crisis protocol (Lab-11 challenge)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-markdown">## Engagement review W8 (after the MVP demo)
+
+| Stakeholder     | C (W6)    | C (W8)     | D          | Evidence            |
+|-----------------|-----------|------------|------------|---------------------|
+| Pilot lecturers | Resistant | Neutral    | Supportive | CSV import, 2 of 3  |
+| IT operations   | Neutral   | Supportive | Supportive | proxy rule approved |
+| Pilot students  | Unaware   | Unaware    | Supportive | announcement in W12 |
+
+Decisions
+- Keep E03 shadow session (W10); add E07 "1:1 with lecturer 3" (PM, W9).
+- Move S08 IT operations from Keep satisfied to Manage closely until W13.
+- Register updated: S13 "student union" added after a snowballing answer.</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Adapting means changing actions, owners or timing, not lowering D to make the chart look good.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 10: ETHICS -->
+<section class="slide" data-title="Ethics and transparency" data-topic="Ethics and transparency with stakeholders">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Ethics and transparency with stakeholders</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <ul class="step-list small mb-3">
+          <li><strong>PMI Code of Ethics</strong> values: responsibility, respect, fairness, honesty. Stakeholder management is where they are tested first.</li>
+          <li><strong>Honest reporting</strong>: a RAG status that stays green while latency incidents pile up is a lie by omission. Report the incident, the cause and the plan.</li>
+          <li><strong>Respect</strong>: the register calls a colleague "resistant"; treat it as confidential and describe behaviour, not character.</li>
+          <li><strong>Fairness</strong>: the leaderboard motivates, but a public ranking can shame. Students get the nickname option and results stay inside the class.</li>
+          <li><strong>Transparency about data</strong>: students are stakeholders whose data the app collects. Say what, why, who sees it, how long, and how to opt out, before the first session.</li>
+          <li><strong>Conflicts of interest</strong>: the PM grades the team in the SE course; acceptance is signed by the senior user, not by the PM.</li>
+        </ul>
+        <div class="alert alert-danger small mb-0"><i class="bi bi-exclamation-octagon"></i> "Engagement" that hides information to steer a stakeholder towards the answer you want is manipulation, not stakeholder management.</div>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-markdown"># Transparency note for pilot students (join page, W12)
+
+**What we collect.** Your nickname or account name, your answers,
+the time you took, your score and your device type. We do not
+collect your location or your contacts.
+
+**Why.** To show the leaderboard in class and to let your lecturer
+review the results of the session.
+
+**Who sees it.** Your lecturer (all results of the class), you (your
+own results), the project team (anonymised, for bug fixing). The
+ranking is never published outside the class.
+
+**How long.** Results are kept for this semester. You can ask the
+project manager to delete your data at any time.
+
+**Your choice.** You may join with a nickname instead of your name.
+Taking part in the pilot has no effect on your grade.
+
+Questions: project manager, office 2.14, or the #quiz-pilot channel.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. BEST PRACTICES / COMMON MISTAKES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Identify early, then again</h6>
+        <p class="card-text small mb-0">Walk the onion in week 2 and at every phase gate. New stakeholders appear when the product becomes visible.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Ask, do not assume</h6>
+        <p class="card-text small mb-0">Expectations and attitude come from conversations, not from the org chart. Write them down and confirm them back.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Use the influence map</h6>
+        <p class="card-text small mb-0">When a direct path is weak, engage through the Dean, the sponsor or a champion lecturer. Multiply the weights before you choose.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> One sponsor, written commitments</h6>
+        <p class="card-text small mb-0">The one-page agreement turns "supportive" into decisions in 3 days, a chaired board and a briefed Dean.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Involve users before training them</h6>
+        <p class="card-text small mb-0">A user group from W4, acceptance criteria in user language, training short and late, adoption measured through the funnel.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Review every two weeks</h6>
+        <p class="card-text small mb-0">Re-rate C with evidence, log the review, change actions when a line stays flat. Never lower D to look good.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Mistake: one message for everyone</h6>
+        <p class="card-text small mb-0">The same status e-mail to the Dean, the DPO and 50 students engages nobody. Quadrant and level decide the channel and the ask.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Mistake: information instead of engagement</h6>
+        <p class="card-text small mb-0">Sending the plan is not involving people in it. Resistant stakeholders need a conversation, an option and a quick win.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-circle-fill text-danger"></i> Mistake: green-washing the status</h6>
+        <p class="card-text small mb-0">Hiding a latency incident from the sponsor buys one quiet week and costs the trust you need in the crisis.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-11" data-topic="Lab-11">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A stakeholder is anyone who affects, is affected by, or believes they are affected by the project: sponsor, users, operations, vendors, regulators, the public.</li><li class="list-group-item">The register holds one row per stakeholder with expectations, power, interest, attitude and a classification; it is confidential and reviewed at every phase gate.</li><li class="list-group-item">Power/interest gives four strategies (manage closely, keep satisfied, keep informed, monitor); salience adds legitimacy and urgency; the influence map finds the path.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Engagement levels run unaware, resistant, neutral, supportive, leading; the assessment matrix marks current (C) and desired (D) for each stakeholder.</li><li class="list-group-item">The engagement plan closes each gap with actions that have an owner, a week in the schedule and a measure; it refers to the communication plan instead of duplicating it.</li><li class="list-group-item">Resistance is information: find the concern behind it, offer an option and a quick win, and escalate only after listening.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">A one-page sponsor agreement and a steering board with terms of reference turn goodwill into decisions, budget and visibility.</li><li class="list-group-item">Users are involved early, accept in their own words, are trained late and briefly, and adoption is measured through a funnel.</li><li class="list-group-item">Monitor engagement every two weeks with evidence, adapt actions rather than targets, and stay honest and transparent, especially about the data you collect.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-11.html"><i class="bi bi-flask"></i> Open Lab-11: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../12-ProcurementManagement/Chapter-12.html">12 · Procurement Management</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 11';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'According to the PMBOK Guide, who counts as a stakeholder?',
+      a: ['Only people who fund or approve the project', 'Only the users of the product', 'Anyone who may affect, be affected by, or perceive themselves affected by the project', 'Only people listed on the org chart'], c: 2,
+      why: 'Perception counts: a parent who believes their child\'s data is at risk is a stakeholder even if the belief is wrong.' },
+    { q: 'IT operations has high power and low interest in the Realtime Quiz pilot. Which strategy does the power/interest grid suggest?',
+      a: ['Manage closely', 'Keep satisfied', 'Keep informed', 'Monitor'], c: 1,
+      why: 'High power, low interest = keep satisfied: short precise asks, no surprises, checklist sign-off.' },
+    { q: 'In the salience model, a stakeholder with power, legitimacy and urgency is called',
+      a: ['Dominant', 'Dependent', 'Dangerous', 'Definitive'], c: 3,
+      why: 'All three attributes make the stakeholder definitive (class 7); the Head of IT is the example in the chapter.' },
+    { q: 'Influence map: the Dean moves the Head of IT with weight 0.9 and the Head of IT moves the lecturers with weight 0.7. Path strength Dean to lecturers?',
+      a: ['1.6', '0.63', '0.2', '0.9'], c: 1,
+      why: 'Path strength is the product of the weights: 0.9 x 0.7 = 0.63.' },
+    { q: 'Which engagement level lies between Resistant and Supportive?',
+      a: ['Unaware', 'Neutral', 'Leading', 'Dormant'], c: 1,
+      why: 'The five levels are unaware, resistant, neutral, supportive, leading.' },
+    { q: 'In the engagement assessment matrix, C and D stand for',
+      a: ['Cost and duration', 'Current and desired engagement level', 'Communication and decision', 'Champion and detractor'], c: 1,
+      why: 'C marks where the stakeholder is today, D the level the project needs; the gap drives the engagement plan.' },
+    { q: 'Adoption funnel: 60 students invited, 42 active in three or more sessions. Adoption rate?',
+      a: ['42 %', '60 %', '70 %', '84 %'], c: 2,
+      why: 'Adoption rate = active / invited = 42 / 60 = 0.70 = 70 %.' },
+    { q: 'Engagement index with levels Unaware 0 to Leading 4. Four stakeholders are rated 1, 0, 2 and 3. Index?',
+      a: ['1.5', '2.0', '3.0', '6.0'], c: 0,
+      why: 'Mean level = (1 + 0 + 2 + 3) / 4 = 1.5, the W2 value in the monitoring example.' },
+    { q: 'A pilot lecturer says "paper never crashes, I will not use the app". Best first action?',
+      a: ['Escalate to the sponsor so the lecturer is told to comply', 'Find out the concern behind the statement and offer an option such as a paper fallback', 'Remove the lecturer from the register', 'Send the project plan again'], c: 1,
+      why: 'Resistance is information: treat the cause (reliability, control) with a listening session and an option; escalate only after that.' },
+    { q: 'Which practice follows the transparency principle for students in the pilot?',
+      a: ['Publishing the full ranking on the faculty website', 'Telling students what is collected, why, who sees it and how to opt out before the first session', 'Collecting device location to improve latency', 'Keeping the data-collection note until after the pilot'], c: 1,
+      why: 'Students are stakeholders whose data the app collects; the transparency note is shown on the join page before the first session.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the IT Project Management course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/it-project-management/", "folders": ["01-IntroductionToProjectManagement","02-TripleConstraint","03-LifeCycleAndMethodology","04-PlanningAndScopeManagement","05-SchedulingAndTimeManagement","06-CostAndBudgetManagement","07-QualityManagement","08-HumanResourceManagement","09-RiskManagement","10-CommunicationManagement","11-StakeholderManagement","12-ProcurementManagement"], "open": ["/courses/it-project-management/01-IntroductionToProjectManagement/Lab-01.html","/courses/it-project-management/02-TripleConstraint/Lab-02.html","/courses/it-project-management/03-LifeCycleAndMethodology/Lab-03.html"], "hidden": ["/courses/it-project-management/04-PlanningAndScopeManagement/Lab-04.html","/courses/it-project-management/05-SchedulingAndTimeManagement/Lab-05.html","/courses/it-project-management/06-CostAndBudgetManagement/Lab-06.html","/courses/it-project-management/07-QualityManagement/Lab-07.html","/courses/it-project-management/08-HumanResourceManagement/Lab-08.html","/courses/it-project-management/09-RiskManagement/Lab-09.html","/courses/it-project-management/10-CommunicationManagement/Lab-10.html","/courses/it-project-management/11-StakeholderManagement/Lab-11.html","/courses/it-project-management/12-ProcurementManagement/Lab-12.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

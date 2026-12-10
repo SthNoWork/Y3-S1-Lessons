@@ -4,7 +4,7 @@
 
 ## Onboarding Answers
 
-1. **Exam Scope:** Midterm covers **Weeks 1–8** (How the Web & HTTP Work, JS/TS, Node.js, Vue 1 & 2, HTTP/REST & NestJS, PostgreSQL & Prisma, Authentication & Authorisation).
+1. **Exam Scope:** Midterm covers **Weeks 1–8** (How the Web & HTTP Work, JS/TS, Node.js, Vue 1 & 2, HTTP/REST & NestJS, PostgreSQL & Prisma, Authentication & Authorisation). *(Weeks 9–10 `w09-web-security.pdf` and `w10-testing.pdf` are loaded into whole-course `questions.json` for `study` and `what-to-remember`; `Midterm/` remains strictly Weeks 1–8.)*
 2. **Exam Format & Constraints:** Paper-based exam. **All questions are code/reasoning-oriented** (predict output, trace request/click, find & fix bugs, design contracts/schemas/auth).
 3. **Teacher Quizzes:** No quizzes in `Quiz/`.
 4. **Teacher Review File:** `Extra/midterm-review-guide.docx` (`Midterm Review Guide (Weeks 1-8).docx`) is **directly from the teacher**. **`Midterm/midterm-shortcut.json` must consist strictly of questions mapped from `Extra/midterm-review-guide.docx`** (tagged `"review-guide"`).

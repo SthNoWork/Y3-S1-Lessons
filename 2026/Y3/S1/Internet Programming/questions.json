@@ -97,6 +97,30 @@
         "Token (JwtAuthGuard) and role (RolesGuard) checks belong in guards (run before pipes); ownership checks belong in the service.",
         "In Vue, http.ts attaches Authorization: Bearer <token> in one place and logs out on 401 when a token was sent."
       ]
+    },
+    {
+      "id": "w09-web-security",
+      "title": "Week 9: Web Security — Injection, Access Control & Hardening",
+      "week": 9,
+      "remember": [
+        "Every input is controlled by the attacker",
+        "User data only as parameters or as text: never as code",
+        "Check ownership and allowed fields on the server",
+        "Cookies bring CSRF; CORS never protects the server",
+        "Secrets out of Git, helmet, rate limits, plain errors"
+      ]
+    },
+    {
+      "id": "w10-testing",
+      "title": "Week 10: Testing — Unit, API E2E, Vue Component & TDD",
+      "week": 10,
+      "remember": [
+        "Test the rules that would hurt if they broke",
+        "Arrange, act, assert; one rule per test; see it fail",
+        "Unit tests with fakes are fast, but blind to the database",
+        "E2E on a test database catches constraints and races",
+        "Test Vue by what the user sees; names are the spec"
+      ]
     }
   ],
   "questions": [
@@ -174,7 +198,7 @@
         "w03-js.pptx · Slides 6–10 & Review Guide W1 Q7"
       ],
       "question": "Predict the exact output of each JavaScript snippet:\n```js\nconsole.log(\"\" || \"guest\");\nconsole.log(\"\" ?? \"guest\");\nconsole.log(\"5\" == 5, \"5\" === 5);\nconsole.log(typeof [], typeof null, Number.isNaN(NaN));\nconst u = null;\nconsole.log(u?.name);\nconsole.log([10, 1, 3].sort());\n```",
-      "answer": "1. `\"guest\"` (`\"\"` is falsy, so `||` falls back)\n2. `\"\"` (`??` only falls back on `null`/`undefined`)\n3. `true false` (`==` coerces `\"5\"` to `5`; `===` checks type + value)\n4. `\"object\" \"object\" true` (`typeof []` and `typeof null` are `\"object\"`; use `Array.isArray([])`)\n5. `undefined` (optional chaining `?.` short-circuits on `null`)\n6. `[1, 10, 3]` (default `.sort()` sorts lexicographically as strings; use `.toSorted((a, b) => a - b)`)"
+      "answer": "- **Line 1:** `\"guest\"` (`\"\"` is falsy, so `||` falls back).\n- **Line 2:** `\"\"` (`??` only falls back on `null` or `undefined`).\n- **Line 3:** `true false` (`==` coerces `\"5\"` to `5`; `===` checks type + value).\n- **Line 4:** `\"object\" \"object\" true` (`typeof []` and `typeof null` are `\"object\"`; use `Array.isArray([])`).\n- **Lines 5–6:** `undefined` (optional chaining `?.` short-circuits on `null`).\n- **Line 7:** `[1, 10, 3]` (default `.sort()` sorts lexicographically as strings; use `.toSorted((a, b) => a - b)`)."
     },
     {
       "id": "ip-w01-006",
@@ -189,8 +213,8 @@
       "meta": [
         "w03-js.pptx · Slides 12–14 & Review Guide W1 Q8"
       ],
-      "question": "Trace what `hi(\"Dara\")` returns and explain how closures and `this` work here:\n```js\nfunction makeGreeter(greeting) {\n  return (name) => `${greeting}, ${name}!`;\n}\nconst hi = makeGreeter(\"Hi\");\nconst hello = makeGreeter(\"Hello\");\n```\nAlso fix why `setInterval(function () { this.seconds++; }, 1000)` fails inside an object method `timer.start()`.",
-      "answer": "- `hi(\"Dara\")` returns `\"Hi, Dara!\"`.\n- **Closure:** The returned arrow function retains a reference to the lexical scope created by `makeGreeter(\"Hi\")`, keeping `greeting = \"Hi\"` alive even after `makeGreeter` returns. `hello` has its own separate scope (`\"Hello\"`).\n- **`this` bug:** A regular `function ()` gets its own `this` based on how it is called (`undefined` in strict mode when invoked by `setInterval`). **Fix:** Use an arrow function `() => this.seconds++`, which inherits `this` from the surrounding `start()` call (`timer`)."
+      "question": "Trace what `hi(\"Dara\")` returns, explain how closures work here, and fix the `this` bug in the `setInterval` snippet:\n```js\nfunction makeGreeter(greeting) {\n  return (name) => `${greeting}, ${name}!`;\n}\nconst hi = makeGreeter(\"Hi\");\nconst hello = makeGreeter(\"Hello\");\n\n// Fix inside timer.start():\nsetInterval(function () {\n  this.seconds++;\n}, 1000);\n```",
+      "answer": "- **Lines 1–5 (`hi(\"Dara\")`):** Returns `\"Hi, Dara!\"`. **Line 2** returns an arrow function that retains a **closure** over `makeGreeter(\"Hi\")`’s `greeting` (`\"Hi\"`), even after `makeGreeter` returns; **Line 5** creates a separate scope with `\"Hello\"`.\n- **Lines 8–10 (`this` bug):** A regular `function ()` (**Line 8**) gets its own `this` based on how it is called (`undefined` in strict mode when invoked by `setInterval`). **Fix:** Use an arrow function `() => { this.seconds++; }`, which inherits `this` from `timer.start()`."
     },
     {
       "id": "ip-w01-007",
@@ -206,7 +230,7 @@
         "w03-js.pptx · Slides 15–18 & Review Guide W1 Q9–Q10"
       ],
       "question": "Predict the console output and the value of `r`:\n```js\nconst a = [{ n: 1 }];\nconst b = [...a];\nb[0].n = 9;\nb.push({ n: 2 });\nconsole.log(a.length, a[0].n);\n\nconst r = [5, 12, 8, 3]\n  .filter(n => n > 4)\n  .map(n => n * 2)\n  .reduce((sum, n) => sum + n, 0);\n```",
-      "answer": "- `console.log(a.length, a[0].n)` prints **`1 9`**: `[...a]` creates a **shallow copy** (so `b.push` does not change `a.length`), but `b[0]` and `a[0]` still point to the **same object** in memory. Use `structuredClone(a)` for a deep copy.\n- `r` equals **`50`**: `.filter` keeps `[5, 12, 8]`, `.map` doubles to `[10, 24, 16]`, `.reduce` sums to `50`."
+      "answer": "- **Lines 1–5 (`console.log(a.length, a[0].n)`):** Prints **`1 9`**: **Line 2** (`[...a]`) creates a **shallow copy**, **Line 3** mutates the shared object seen by both `a[0]` and `b[0]`, and **Line 4** (`b.push`) only changes `b.length` (use `structuredClone(a)` for a deep copy).\n- **Lines 7–10 (`r`):** Equals **`50`** — **Line 8** filters to `[5, 12, 8]`, **Line 9** maps to `[10, 24, 16]`, and **Line 10** reduces to `50`."
     },
     {
       "id": "ip-w02-008",
@@ -222,7 +246,7 @@
         "w03-js.pptx · Slides 21, 25 & Review Guide W2 Q1–Q2"
       ],
       "question": "Predict the exact print order for both snippets:\n```js\n// Snippet A\nsetTimeout(() => console.log(\"timeout\"), 0);\nconsole.log(\"start\");\nPromise.resolve().then(() => console.log(\"then\"));\nconsole.log(\"end\");\n\n// Snippet B\nasync function f() {\n  console.log(\"in f\");\n  await null;\n  console.log(\"after await\");\n}\nf();\nconsole.log(\"outside\");\n```",
-      "answer": "- **Snippet A:** `start`, `end`, `then`, `timeout` (synchronous code runs first -> microtask queue `.then` drains -> task queue `setTimeout` runs).\n- **Snippet B:** `in f`, `outside`, `after await` (`f()` runs synchronously up to `await null`, then schedules the continuation as a microtask after synchronous `console.log(\"outside\")`).",
+      "answer": "- **Snippet A (`Lines 2–5`):** Prints `start`, `end`, `then`, `timeout` — **Lines 3 & 5** run synchronously first, **Line 4** drains from the microtask queue next, and **Line 2** (`setTimeout`) runs last from the task queue.\n- **Snippet B (`Lines 8–14`):** Prints `in f`, `outside`, `after await` — **Line 13** starts `f()`, **Line 9** runs synchronously, **Line 10** yields at `await null`, **Line 14** runs synchronously, and **Line 11** resumes as a microtask.",
       "components": [
         "js-event-loop.md"
       ]
@@ -240,8 +264,8 @@
       "meta": [
         "w03-js.pptx · Slides 22–24 & Review Guide W2 Q3–Q5"
       ],
-      "question": "Answer these `fetch` and `Promise` questions:\n1. `fetch(\"/api/rooms/99\")` receives a `404`. Does the Promise reject? Write a safe `getJson(url)` helper.\n2. Loading user + notifications takes 1 s each. How long sequentially vs `Promise.all`? Which combinator lets the user still load if notifications fail?\n3. Write a 1-line `Promise.race` wrapper that rejects with `new Error(\"Timeout\")` after 3 seconds.",
-      "answer": "1. **No**, `fetch` only rejects on network/CORS failure; `404` resolves with `res.ok === false`:\n```js\nasync function getJson(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}\n```\n2. **~2 s** sequential (`await` one after another) vs **~1 s** with `Promise.all`. Use **`Promise.allSettled`** when partial failure should not break the whole page.\n3. `Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(\"Timeout\")), 3000))])`."
+      "question": "Answer these `fetch` and `Promise` questions:\n1. `fetch(\"/api/rooms/99\")` receives a `404`. Does the Promise reject? Write a safe `getJson(url)` helper.\n2. Loading user + notifications takes 1 s each. How long sequentially vs `Promise.all`? Which combinator lets the user still load if notifications fail?\n3. Write a `Promise.race` wrapper that rejects with `new Error(\"Timeout\")` after 3 seconds.",
+      "answer": "1. **No**, `fetch` only rejects on network/CORS failure; `404` resolves with `res.ok === false`:\n```js\nasync function getJson(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}\n```\n- **Line 2:** Awaits response headers; **Line 3:** Converts HTTP `4xx`/`5xx` into a thrown error; **Line 4:** Parses JSON body.\n2. **~2 s** sequential (`await` one after another) vs **~1 s** with `Promise.all`. Use **`Promise.allSettled`** when partial failure should not break the whole page.\n3. **Timeout race:**\n```js\nPromise.race([\n  promise,\n  new Promise((_, reject) =>\n    setTimeout(() => reject(new Error(\"Timeout\")), 3000)\n  ),\n]);\n```\n- **Line 2:** Runs the real promise; **Lines 3–5:** Rejects after `3000 ms` if it has not settled first."
     },
     {
       "id": "ip-w02-010",
@@ -257,7 +281,7 @@
         "w03-js.pptx · Slides 26–30 & Review Guide W2 Q6–Q9"
       ],
       "question": "Find the **4 bugs** in `saveNote(note)` and answer the 3 DOM/module/race questions:\n```js\nasync function saveNote(note) {\n  const res = await fetch(\"/api/notes\", { method: \"POST\", body: note });\n  if (res.ok = false) return;\n  return res.json;\n}\n```\nAlso: (a) Why `textContent` instead of `innerHTML`? (b) Why do `<script type=\"module\">` files fail on `file://`? (c) How do you prevent a slow response for User A from overwriting User B?",
-      "answer": "- **4 bugs in `saveNote`:**\n  1. `body` must be `JSON.stringify(note)` with header `headers: { \"Content-Type\": \"application/json\" }`.\n  2. `res.ok = false` assigns instead of comparing — use `if (!res.ok)`.\n  3. `res.json` is not called — use `return await res.json()`.\n  4. Silent `return` returns `undefined` on HTTP error — `throw new Error(...)` so the UI can show an error.\n- **(a) XSS:** `innerHTML` parses HTML/scripts (`<img src=x onerror=...>`); `textContent` renders plain text.\n- **(b) `file://`:** Browsers block ES modules on `file://` for security; serve via HTTP dev server.\n- **(c) Race condition:** Track a request counter (`const call = ++latest;`) and ignore stale responses (`if (call !== latest) return;`)."
+      "answer": "- **4 bugs in `saveNote`:**\n  - **Line 2:** `body` must be `JSON.stringify(note)` with `headers: { \"Content-Type\": \"application/json\" }`.\n  - **Line 3 (bug 1):** `res.ok = false` assigns instead of comparing — use `if (!res.ok)`.\n  - **Line 3 (bug 2):** Silent `return` returns `undefined` on HTTP error — `throw new Error(...)` so the UI can show an error.\n  - **Line 4:** `res.json` is not called — use `return await res.json()`.\n- **(a) XSS:** `innerHTML` parses HTML/scripts (`<img src=x onerror=...>`); `textContent` renders plain text.\n- **(b) `file://`:** Browsers block ES modules on `file://` for security; serve via HTTP dev server.\n- **(c) Race condition:** Track a request counter (`const call = ++latest;`) and ignore stale responses (`if (call !== latest) return;`)."
     },
     {
       "id": "ip-w02-011",
@@ -272,7 +296,7 @@
         "w03-js.pptx · Slide 30 (Activity 4)"
       ],
       "question": "Spot at least **5 defects** in this AI-generated `averageScore(classId)` function (assume `active` is a boolean) and provide the fixed version:\n```js\nasync function averageScore(classId) {\n  const res = fetch(`/api/classes/${classId}/students`);\n  const students = await res.json();\n  var total = 0;\n  for (var i = 0; i <= students.length; i++) {\n    if (students[i].active == \"true\") {\n      total += students[i].score;\n    }\n  }\n  return total / students.length;\n}\n```",
-      "answer": "- **Defects:**\n  1. Missing `await` on `fetch(...)` (`res` is a Promise, so `res.json()` crashes).\n  2. Missing `if (!res.ok) throw ...` HTTP error check.\n  3. `i <= students.length` off-by-one (`students[students.length]` is `undefined` -> `TypeError`).\n  4. `students[i].active == \"true\"` — boolean `true == \"true\"` is `false` in JS (`Number(\"true\")` is `NaN`); use `students[i].active === true`.\n  5. Divides `total` by `students.length` instead of the count of active students (also division by zero if `0` active).\n  6. Uses `var` instead of `const`/`let`.\n- **Fix:**\n```js\nasync function averageScore(classId) {\n  const res = await fetch(`/api/classes/${classId}/students`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  const students = await res.json();\n  const active = students.filter(s => s.active === true);\n  if (active.length === 0) return 0;\n  return active.reduce((sum, s) => sum + s.score, 0) / active.length;\n}\n```"
+      "answer": "- **Defects by line:**\n  - **Line 2:** Missing `await` on `fetch(...)` (`res` is a Promise, so **Line 3** crashes).\n  - **Lines 2–3:** Missing `if (!res.ok) throw ...` HTTP error check.\n  - **Line 4 & Line 5:** Uses `var` instead of `const`/`let`, and `i <= students.length` is off-by-one (`students[students.length]` is `undefined`).\n  - **Line 6:** `students[i].active == \"true\"` — boolean `true == \"true\"` is `false` in JS; use `=== true`.\n  - **Line 10:** Divides `total` by `students.length` instead of the active student count (and risks division by zero).\n- **Fixed version:**\n```js\nasync function averageScore(classId) {\n  const res = await fetch(`/api/classes/${classId}/students`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  const students = await res.json();\n  const active = students.filter(s => s.active === true);\n  if (active.length === 0) return 0;\n  return active.reduce((sum, s) => sum + s.score, 0) / active.length;\n}\n```"
     },
     {
       "id": "ip-w03-012",
@@ -287,8 +311,8 @@
       "meta": [
         "Midterm Review Guide · W3 Q1–Q2"
       ],
-      "question": "With `strict: true`, which lines fail to compile and why? Also describe `Omit<Room, \"id\">`, `Partial<Omit<Room, \"id\">>`, and `Pick<Room, \"id\" | \"name\">` for `interface Room { id: number; name: string; capacity: number; floor?: number }`.\n```ts\nlet n: number = \"3\";\nfunction len(s?: string) { return s.length; }\ntype Size = \"S\" | \"M\"; let x: Size = \"L\";\nconst v: unknown = 5; v.toFixed();\nconst a: any = 5; a.toUpperCase();\n```",
-      "answer": "- **Compile checks:**\n  1. `let n: number = \"3\"` -> **Error:** `string` not assignable to `number`.\n  2. `s.length` -> **Error:** `s` is possibly `undefined` (optional param).\n  3. `let x: Size = \"L\"` -> **Error:** `\"L\"` not in `\"S\" | \"M\"`.\n  4. `v.toFixed()` -> **Error:** `v` is `unknown`; must narrow (`if (typeof v === \"number\")`) first.\n  5. `a.toUpperCase()` -> **Compiles** (`any` disables checking), but **crashes at runtime** (`TypeError`).\n- **Utility types:**\n  - `Omit<Room, \"id\">`: `{ name, capacity, floor? }` — create body (`POST`).\n  - `Partial<Omit<Room, \"id\">>`: all fields optional — update body (`PATCH`).\n  - `Pick<Room, \"id\" | \"name\">`: only `id` and `name` — summary card."
+      "question": "With `strict: true`, which lines fail to compile and why? Also describe `Omit<Room, \"id\">`, `Partial<Omit<Room, \"id\">>`, and `Pick<Room, \"id\" | \"name\">` for `Room`:\n```ts\ninterface Room {\n  id: number;\n  name: string;\n  capacity: number;\n  floor?: number;\n}\n\nlet n: number = \"3\";\nfunction len(s?: string) { return s.length; }\ntype Size = \"S\" | \"M\";\nlet x: Size = \"L\";\nconst v: unknown = 5;\nv.toFixed();\nconst a: any = 5;\na.toUpperCase();\n```",
+      "answer": "- **Compile checks by line:**\n  - **Line 8:** `let n: number = \"3\"` → **Error:** `string` not assignable to `number`.\n  - **Line 9:** `s.length` → **Error:** `s` is possibly `undefined` (optional param).\n  - **Line 11:** `let x: Size = \"L\"` → **Error:** `\"L\"` not in `\"S\" | \"M\"`.\n  - **Line 13:** `v.toFixed()` → **Error:** `v` is `unknown`; must narrow (`if (typeof v === \"number\")`) first.\n  - **Line 15:** `a.toUpperCase()` → **Compiles** (`any` disables checking), but **crashes at runtime** (`TypeError`).\n- **Utility types (`Lines 1–6`):**\n  - `Omit<Room, \"id\">`: `{ name, capacity, floor? }` — create body (`POST`).\n  - `Partial<Omit<Room, \"id\">>`: all fields optional — update body (`PATCH`).\n  - `Pick<Room, \"id\" | \"name\">`: only `id` and `name` — summary card."
     },
     {
       "id": "ip-w03-013",
@@ -304,7 +328,7 @@
         "Midterm Review Guide · W3 Q3–Q5"
       ],
       "question": "Write a discriminated union `SaveState` for a Save button (`idle`, `saving`, `failed` with `message`, or `saved` with `savedAt: Date`) and explain why it beats 3 booleans. Also explain: (a) True/False: \"Our frontend is TypeScript, so the server does not need to validate request bodies.\" (b) What type does `last([\"a\", \"b\"])` have for `function last<T>(xs: T[]): T | undefined`?",
-      "answer": "- **Discriminated union:**\n```ts\ntype SaveState =\n  | { kind: \"idle\" }\n  | { kind: \"saving\" }\n  | { kind: \"error\"; message: string }\n  | { kind: \"saved\"; savedAt: Date };\n```\n  Eliminates impossible states (e.g. `isSaving && isError`), and narrowing `if (s.kind === \"error\")` proves `s.message` exists.\n- **(a) False:** TypeScript types are **erased at build time**; any client (`curl`, modified browser) can send arbitrary JSON, so the server must validate at runtime.\n- **(b) `string | undefined`:** `T` is inferred as `string`, and `| undefined` accounts for an empty array."
+      "answer": "- **Discriminated union:**\n```ts\ntype SaveState =\n  | { kind: \"idle\" }\n  | { kind: \"saving\" }\n  | { kind: \"error\"; message: string }\n  | { kind: \"saved\"; savedAt: Date };\n```\n- **Lines 1–5:** Using `kind` eliminates impossible states (e.g. `isSaving && isError`), and narrowing `if (s.kind === \"error\")` proves `s.message` (**Line 4**) exists.\n- **(a) False:** TypeScript types are **erased at build time**; any client (`curl`, modified browser) can send arbitrary JSON, so the server must validate at runtime.\n- **(b) `string | undefined`:** `T` is inferred as `string`, and `| undefined` accounts for an empty array."
     },
     {
       "id": "ip-w03-014",
@@ -378,7 +402,7 @@
         "w04-vue1.pdf · Slides 11–16 & Review Guide W4 Q1"
       ],
       "question": "Given `stock = 0`, `items = [\"pen\", \"ink\"]`, what does the page show?\n```html\n<button :disabled=\"stock === 0\">Buy</button>\n<p v-if=\"stock > 0\">In stock</p>\n<p v-else>Sold out</p>\n<li v-for=\"i in items\" :key=\"i\">{{ i }}</li>\n<button disabled=\"false\">Help</button>\n```\nAlso contrast `v-if` vs `v-show`, and explain why `v-model.number` is needed for numeric inputs.",
-      "answer": "- **Rendered output:**\n  - `Buy` button is **disabled** (`:disabled=\"true\"`).\n  - `\"Sold out\"` paragraph renders (`v-if` false -> removed from DOM; `v-else` shown).\n  - Two `<li>` items: `pen`, `ink`.\n  - `Help` button is **disabled**! Without `:`, `disabled=\"false\"` is a plain HTML string attribute, whose mere presence disables the button.\n- **`v-if` vs `v-show`:** `v-if` creates/destroys DOM nodes; `v-show` toggles CSS `display: none` (cheaper for frequent toggles).\n- **`.number`:** DOM `<input>` values are always strings; without `.number`, `seats + 1` concatenates (`\"21\"`)."
+      "answer": "- **Rendered output by line:**\n  - **Line 1:** `Buy` button is **disabled** (`:disabled=\"true\"`).\n  - **Lines 2–3:** `\"Sold out\"` paragraph renders (`v-if` false removes **Line 2** from DOM; `v-else` shows **Line 3**).\n  - **Line 4:** Two `<li>` items: `pen`, `ink`.\n  - **Line 5:** `Help` button is **disabled**! Without `:`, `disabled=\"false\"` is a plain HTML string attribute, whose mere presence disables the button.\n- **`v-if` vs `v-show`:** `v-if` creates/destroys DOM nodes; `v-show` toggles CSS `display: none` (cheaper for frequent toggles).\n- **`.number`:** DOM `<input>` values are always strings; without `.number`, `seats + 1` concatenates (`\"21\"`)."
     },
     {
       "id": "ip-w04-019",
@@ -555,7 +579,7 @@
         "w06-http-rest-nestjs.pdf · Slides 29–35 & Review Guide W6 Q7–Q9"
       ],
       "question": "Find **4 problems** in `RoomsController` below. Also: (a) why must a DTO be a `class` and not an `interface`? (b) What happens to `{ \"name\": \"Lab A\", \"isApproved\": true }` (where `isApproved` is not in the DTO) with: no DTO/`Object.assign`, `whitelist: true`, and `whitelist + forbidNonWhitelisted`?\n```ts\n@Controller('rooms')\nexport class RoomsController {\n  constructor(private rooms: RoomsService) {}\n  @Delete(':id')\n  remove(@Param('id') id: number) {\n    const ok = this.rooms.remove(id);\n    if (!ok) return { message: 'not found' };\n    return { message: 'deleted' };\n  }\n  @Patch(':id')\n  update(@Param('id', ParseIntPipe) id: number, @Body() body: any) {\n    return this.rooms.update(id, body);\n  }\n}\n```",
-      "answer": "- **4 controller problems:**\n  1. `@Param('id')` lacks `ParseIntPipe` — `id` is a `string` at runtime (`===` fails, `/rooms/abc` isn't `400`).\n  2. Missing room returns `200` with `{ message: 'not found' }` — service should throw `NotFoundException` (`404`).\n  3. `DELETE` returns `200` with body — add `@HttpCode(204)` and return nothing.\n  4. `@Body() body: any` disables validation and allows mass assignment — use `UpdateRoomDto` (`PartialType(CreateRoomDto)`).\n- **(a) Class vs Interface:** Interfaces are erased at compile time; `class-validator` needs the class + decorators at runtime.\n- **(b) Mass assignment:** No DTO -> `isApproved` saved! `whitelist: true` -> stripped silently (`200`). `+ forbidNonWhitelisted: true` -> **`400 Bad Request`**."
+      "answer": "- **4 controller problems by line:**\n  - **Line 5 (`@Param('id')`):** Lacks `ParseIntPipe` — `id` is a `string` at runtime (`===` fails, `/rooms/abc` isn't `400`).\n  - **Line 7 (`return { message: 'not found' }`):** Returns `200` on missing room — service should throw `NotFoundException` (`404`).\n  - **Lines 4 & 8 (`DELETE`):** Returns `200` with body — add `@HttpCode(204)` and return nothing.\n  - **Line 11 (`@Body() body: any`):** Disables validation and allows mass assignment — use `UpdateRoomDto` (`PartialType(CreateRoomDto)`).\n- **(a) Class vs Interface:** Interfaces are erased at compile time; `class-validator` needs the class + decorators at runtime.\n- **(b) Mass assignment:** No DTO → `isApproved` saved! `whitelist: true` → stripped silently (`200`). `+ forbidNonWhitelisted: true` → **`400 Bad Request`**."
     },
     {
       "id": "ip-w07-030",
@@ -587,7 +611,7 @@
         "w07-postgres-prisma.pdf · Slides 11–15, 18 & Review Guide W7 Q2–Q4"
       ],
       "question": "Given `Room(id, name, floor, capacity)` and `Reservation(id, roomId, userId, hours)`, write SQL for:\n(a) rooms on floor 2 with capacity >= 6, biggest first;\n(b) every room name with its reservation count (including rooms with 0);\n(c) total hours reserved by user 5;\n(d) `roomId`s with more than 3 reservations.\nAlso: if Room A has 2 reservations and Room B has 0, how many rows do `JOIN` vs `LEFT JOIN` return? And name one benefit, one cost, and one non-use case of a B-tree index.",
-      "answer": "- **SQL:**\n```sql\n-- (a)\nSELECT * FROM \"Room\" WHERE floor = 2 AND capacity >= 6 ORDER BY capacity DESC;\n-- (b)\nSELECT r.name, COUNT(v.id) AS reservations FROM \"Room\" r LEFT JOIN \"Reservation\" v ON v.\"roomId\" = r.id GROUP BY r.id, r.name;\n-- (c)\nSELECT SUM(hours) FROM \"Reservation\" WHERE \"userId\" = 5;\n-- (d)\nSELECT \"roomId\", COUNT(*) FROM \"Reservation\" GROUP BY \"roomId\" HAVING COUNT(*) > 3;\n```\n*(Note: `COUNT(v.id)` counts `0` for `NULL`; `COUNT(*)` would count `1`. Group filters use `HAVING`, not `WHERE`.)*\n- **`JOIN` vs `LEFT JOIN`:** `JOIN` returns **2 rows** (A only); `LEFT JOIN` returns **3 rows** (2 for A + 1 for B with `NULL`s).\n- **Index:** Benefit: fast lookups/joins/sorts ($\\approx 20$ steps for 1M rows); Cost: slower writes + storage; No help: tiny tables or `ILIKE '%lab%'` (leading `%`)."
+      "answer": "- **SQL:**\n```sql\n-- (a) floor 2, capacity >= 6, biggest first\nSELECT * FROM \"Room\"\nWHERE floor = 2 AND capacity >= 6\nORDER BY capacity DESC;\n\n-- (b) every room + reservation count (including 0)\nSELECT r.name, COUNT(v.id) AS reservations\nFROM \"Room\" r\nLEFT JOIN \"Reservation\" v ON v.\"roomId\" = r.id\nGROUP BY r.id, r.name;\n\n-- (c) total hours reserved by user 5\nSELECT SUM(hours) FROM \"Reservation\" WHERE \"userId\" = 5;\n\n-- (d) rooms with > 3 reservations\nSELECT \"roomId\", COUNT(*) FROM \"Reservation\"\nGROUP BY \"roomId\" HAVING COUNT(*) > 3;\n```\n- **Lines 2–4 (a):** Filters with `WHERE` and sorts with `ORDER BY ... DESC`.\n- **Lines 7–10 (b):** `LEFT JOIN` keeps 0-count rooms; `COUNT(v.id)` counts `0` for `NULL` (`COUNT(*)` would count `1`).\n- **Lines 16–17 (d):** Group filters use `HAVING`, not `WHERE`.\n- **`JOIN` vs `LEFT JOIN`:** `JOIN` returns **2 rows** (A only); `LEFT JOIN` returns **3 rows** (2 for A + 1 for B with `NULL`s).\n- **Index:** Benefit: fast lookups/joins/sorts ($approx 20$ steps for 1M rows); Cost: slower writes + storage; No help: tiny tables or `ILIKE '%lab%'` (leading `%`)."
     },
     {
       "id": "ip-w07-032",
@@ -603,7 +627,7 @@
         "w07-postgres-prisma.pdf · Slides 16–17, 32–35 & Review Guide W7 Q5–Q6"
       ],
       "question": "A workshop has **1 seat left**. Inside `prisma.$transaction`, the code reads `event`, checks `seats <= capacity - booked` in JS, then updates `booked: event.booked + 1`. Two students click at the exact same moment.\n1. What happens, and why doesn't `$transaction` prevent it?\n2. Write the Prisma conditional update fix.\n3. Why must cancelling a reservation (delete + decrement `booked`) also be inside one transaction?",
-      "answer": "1. **Lost update:** Both transactions read the same `booked` (a plain `SELECT` takes no lock at `READ COMMITTED`), both pass the JS check, and both write — selling **2 seats for 1 spot**.\n2. **Fix (single atomic conditional `UPDATE`):**\n```ts\nconst { count } = await tx.event.updateMany({\n  where: { id, booked: { lte: event.capacity - seats } },\n  data: { booked: { increment: seats } },\n});\nif (count === 0) throw new ConflictException(\"Not enough seats\");\n```\nRow-level lock on `UPDATE` forces the second request to wait and re-check `booked <= capacity - seats`.\n3. **Atomicity (ACID):** If the server crashes between delete and decrement, `$transaction` rolls back both so `booked` never drifts out of sync."
+      "answer": "1. **Lost update:** Both transactions read the same `booked` (a plain `SELECT` takes no lock at `READ COMMITTED`), both pass the JS check, and both write — selling **2 seats for 1 spot**.\n2. **Fix (single atomic conditional `UPDATE`):**\n```ts\nconst { count } = await tx.event.updateMany({\n  where: { id, booked: { lte: event.capacity - seats } },\n  data: { booked: { increment: seats } },\n});\nif (count === 0) throw new ConflictException(\"Not enough seats\");\n```\n- **Lines 1–4:** Atomic conditional `UPDATE` locks the row and checks `booked <= capacity - seats` inside PostgreSQL.\n- **Line 5:** Throws `409 Conflict` if `count === 0` (the concurrent winner already took the last seat).\n3. **Atomicity (ACID):** If the server crashes between delete and decrement, `$transaction` rolls back both so `booked` never drifts out of sync."
     },
     {
       "id": "ip-w07-033",
@@ -651,7 +675,7 @@
         "w08-auth.pdf · Slides 11–17 & Review Guide W8 Q2–Q3, Q8"
       ],
       "question": "Find **5 security/correctness problems** in this `register` method, and explain: (a) why hash (`argon2id`) instead of encrypt or `SHA-256`? (b) If two users pick `password123`, are their `argon2id` hashes identical?\n```ts\nasync register(dto: RegisterDto) {\n  console.log('new user', dto);\n  const user = await this.prisma.user.create({\n    data: {\n      email: dto.email, name: dto.name, role: dto.role,\n      password: createHash('sha256').update(dto.password).digest('hex'),\n    },\n  });\n  return user;\n}\n```",
-      "answer": "- **5 bugs in `register`:**\n  1. Accepts `dto.role` from client — anyone can register as `ADMIN`! Always force default role (`STUDENT`).\n  2. Unsalted fast `SHA-256` — use `await argon2.hash(dto.password)`.\n  3. `console.log(dto)` logs plaintext passwords!\n  4. Returns full `user` (leaking password hash) — strip hash via `toPublicUser(user)`.\n  5. No `dto.email.toLowerCase()` normalisation and no duplicate-email `409 ConflictException` check.\n- **(a) Hashing vs Encryption / SHA-256:** Encryption is two-way (key can leak); SHA-256 is fast (billions of GPU guesses/sec). `argon2id` is one-way, slow, and memory-hard.\n- **(b) Salts:** Each `argon2id` hash generates a unique random **salt**, so identical passwords produce completely different hashes (defeating rainbow tables)."
+      "answer": "- **5 bugs in `register` by line:**\n  - **Line 2 (`console.log`):** Logs plaintext passwords in `dto`.\n  - **Line 5 (`role: dto.role`):** Accepts `role` from client — anyone can register as `ADMIN`! Always force `STUDENT`.\n  - **Line 6 (`createHash('sha256')`):** Unsalted fast SHA-256 — use `await argon2.hash(dto.password)`.\n  - **Line 9 (`return user`):** Leaks password hash in JSON — strip hash via `toPublicUser(user)`.\n  - **Lines 3–8 (missing checks):** No `dto.email.toLowerCase()` normalisation and no duplicate-email `409 ConflictException` check.\n- **(a) Hashing vs Encryption / SHA-256:** Encryption is two-way (key can leak); SHA-256 is fast (billions of GPU guesses/sec). `argon2id` is one-way, slow, and memory-hard.\n- **(b) Salts:** Each `argon2id` hash generates a unique random **salt**, so identical passwords produce completely different hashes (defeating rainbow tables)."
     },
     {
       "id": "ip-w08-036",
@@ -796,6 +820,456 @@
       ],
       "question": "Week 8 Key Takeaways: Authn/Authz, argon2id & JWT",
       "answer": "- **`401`** = who are you (token/login); **`403`** = not allowed (role/ownership).\n- Hash passwords with **`argon2id`** (slow, salted, one-way) — never plain/AES/MD5/SHA-256.\n- **JWT** (`header.payload.signature`) is signed, **not encrypted** — no secrets in payload.\n- Guards check token & role (before pipes); **service** checks record ownership."
+    },
+    {
+      "id": "ip-w09-001",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        4
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slide 4"
+      ],
+      "question": "Why must security checks live in NestJS and PostgreSQL rather than Vue, and what four attacker-controlled inputs must you assume?",
+      "answer": "The Vue frontend is **UX only** and can be skipped completely with `curl` or modified in DevTools. NestJS enforces the real checks and PostgreSQL constraints act as the last line of defense.\n\n**Attacker-controlled inputs:**\n- Request body, query string, URL params, and headers\n- Text displayed to other users (stored comments/names)\n- JWTs (readable by anyone, though not forgeable without the secret)\n- Request volume and speed (brute force / spam)"
+    },
+    {
+      "id": "ip-w09-002",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slide 5"
+      ],
+      "question": "Map the OWASP Top 10 (2021) categories to concrete vulnerabilities in a NestJS + Vue + Prisma stack.",
+      "answer": "OWASP Top 10 ranks the most common real-world mistake categories (not a checklist):\n- **A01 Broken Access Control:** IDOR, mass assignment, missing role check\n- **A02 Cryptographic Failures:** Weak JWT secret, leaked `passwordHash`\n- **A03 Injection (incl. XSS):** `$queryRawUnsafe` string interpolation, `v-html`\n- **A04 Insecure Design:** No rate/business limits planned\n- **A05 Security Misconfiguration:** Open CORS (`origin: true` + credentials), missing `helmet` headers, stack traces in responses\n- **A06 Vulnerable Components:** Old npm packages (`npm audit`)\n- **A07 Authentication Failures:** Unlimited password guessing (no throttler)\n- **A08–A10:** Untrusted scripts/unsigned updates (`A08`), missing logging/monitoring (`A09`), SSRF (`A10`)."
+    },
+    {
+      "id": "ip-w09-003",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        6,
+        7
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slides 6–7"
+      ],
+      "question": "How does SQL injection turn data into SQL code in `$queryRawUnsafe`, and how do Prisma API, `$queryRaw`, and `@IsIn` prevent it?",
+      "answer": "Interpolating user input into a SQL string lets an attacker supply `x' OR '1'='1` or `UNION SELECT ...` to read any table or bypass conditions:\n```ts\n// 1. Vulnerable: string interpolation\nconst sql = `SELECT * FROM \"User\" WHERE email = '${email}'`;\nreturn this.prisma.$queryRawUnsafe(sql);\n\n// 2. Safe: Prisma query API & tagged $queryRaw ($1 param)\nconst users = await this.prisma.user.findMany({\n  where: { name: { contains: q } },\n});\nconst byEmail = await this.prisma.$queryRaw<User[]>`\n  SELECT * FROM \"User\" WHERE email = ${email}\n`;\n```\n- **Lines 2–3:** Vulnerable because user input becomes SQL syntax.\n- **Lines 6–11:** Safe because PostgreSQL receives `email = $1` with `values: [email]` separately from the SQL text.\n- **Dynamic `ORDER BY`:** SQL parameters cannot bind column names, so validate against a fixed allowlist (`@IsIn(['title', 'startsAt'])`)."
+    },
+    {
+      "id": "ip-w09-004",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        8,
+        9
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slides 8–9"
+      ],
+      "question": "Contrast Stored vs Reflected XSS, and explain how Vue escaping, `:href` validation, DOMPurify, and CSP defend against them.",
+      "answer": "- **Stored XSS (worst):** Attacker saves `<img src=\"x\" onerror=\"...\">` in the database; it runs in the origin of every visitor who opens the page (stealing `localStorage` tokens or calling APIs as the victim).\n- **Reflected XSS:** Malicious HTML in a URL query (`/search?q=...`) echoed into the page for anyone who clicks the link.\n- **Defences:** Use Vue `{{ }}` (auto-escapes `<` to `&lt;`) and avoid `v-html` or `innerHTML`; validate URLs bound to `:href` so `javascript:alert(1)` is blocked; sanitize unavoidable HTML with **DOMPurify**; add `Content-Security-Policy: default-src 'self'; script-src 'self'` to block inline scripts and `onerror`."
+    },
+    {
+      "id": "ip-w09-005",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        10
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slide 10 (Activity 1)"
+      ],
+      "question": "Evaluate Activity 1 snippets 1–6: which are safe, which are vulnerable, and what is the attack input + fix for each vulnerable one?\n```ts\n// 1\nprisma.event.findMany({ where: { title: { contains: q } } });\n// 2\nprisma.$queryRaw`SELECT * FROM \"Event\" WHERE location = ${loc}`;\n// 3\nprisma.$queryRawUnsafe(`SELECT * FROM \"Event\" ORDER BY ${sort}`);\n// 4\nprisma.$queryRawUnsafe('SELECT * FROM \"User\" WHERE id = $1', id);\n// 5 (Vue)\n// <a :href=\"user.website\">{{ user.name }}</a>\n// 6 (DOM)\nel.innerHTML = 'Results for ' + route.query.q;\n```",
+      "answer": "- **Line 2 (Snippet 1):** **Safe** — Prisma query API parameterizes `q`.\n- **Line 4 (Snippet 2):** **Safe** — tagged `$queryRaw` sends `${loc}` as `$1`.\n- **Line 6 (Snippet 3):** **Vulnerable (SQLi)** — e.g., `sort = \"id; DROP TABLE \\\"User\\\"\"`; fix with `@IsIn(['title', 'startsAt'])` allowlist.\n- **Line 8 (Snippet 4):** **Safe** — explicit `$1` parameter.\n- **Line 10 (Snippet 5):** **Vulnerable (XSS)** — `user.website = \"javascript:alert(1)\"`; fix by allowing only `https://` / `http://`.\n- **Line 12 (Snippet 6):** **Vulnerable (Reflected XSS)** — `?q=<img src=x onerror=alert(1)>`; fix with `textContent` or Vue `{{ route.query.q }}`."
+    },
+    {
+      "id": "ip-w09-006",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        12
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slide 12"
+      ],
+      "question": "What is IDOR (Insecure Direct Object Reference), and why can `RolesGuard` not stop it?",
+      "answer": "IDOR happens when a user changes an ID in the URL (e.g., `GET /events/3/attendees` using another organiser’s token) and the server returns `200 OK` without checking ownership.\n\n**Why `RolesGuard` is not enough:** A guard only sees the request metadata (`role === \"ORGANISER\"`), not database ownership. Check ownership inside the service (`await this.findOwned(eventId, user)` → `404` if missing, `403` if wrong owner) and filter user lists in the query (`where: { userId: user.id }`)."
+    },
+    {
+      "id": "ip-w09-007",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slides 13–14"
+      ],
+      "question": "How do Mass Assignment and Sensitive Data Exposure occur in NestJS + Prisma, and how do you fix both?",
+      "answer": "- **Mass Assignment:** Passing `@Body() body: any` straight into `prisma.user.update({ data: body })` lets a user send `{\"role\": \"ORGANISER\"}` to escalate privileges. **Fix:** Use a class DTO (`UpdateMeDto` with `@IsString()`) and `new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`, setting `role`/`userId` only on the server.\n- **Sensitive Data Exposure:** Using `include: { user: true }` returns `passwordHash` in JSON. **Fix:** Hiding fields in Vue is useless (JSON is visible in the Network tab); use `select: { name: true }` in Prisma and a `toPublicUser` mapper on every user-returning route."
+    },
+    {
+      "id": "ip-w09-008",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        15
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slide 15"
+      ],
+      "question": "How does CSRF work with session cookies, and why is a Bearer token in an `Authorization` header immune to CSRF?",
+      "answer": "In **CSRF (Cross-Site Request Forgery)**, a malicious page submits a hidden `<form method=\"POST\">` to `https://shop.example/account/email`, and the browser **automatically attaches** the user’s `Cookie: sid=...`.\n\n- **Cookie defences:** Set `SameSite=Lax` (or `Strict`), use a CSRF token, check `Origin` on writes, and never mutate state with `GET`.\n- **Why Bearer headers are not exposed:** No cookie is attached automatically; another site cannot read `localStorage` or set our custom `Authorization: Bearer ...` header."
+    },
+    {
+      "id": "ip-w09-009",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        16,
+        17
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slides 16–17"
+      ],
+      "question": "Why is CORS not a security wall for the server, and what do the 4 attacks in Activity 2 reveal against the Week 8 API?",
+      "answer": "CORS is enforced **only by browsers** (hiding the response from cross-origin JS); `curl` or attackers ignore CORS and the server still executes the request. Configure strict `origin: process.env.WEB_ORIGIN ?? 'http://localhost:5173'` (never `origin: true` with credentials), and rely on guards/ownership/validation.\n\n**Activity 2 outcomes:**\n1. **IDOR (`DELETE /bookings/<id>` by another user):** `403 Forbidden` (ownership check in service).\n2. **Mass assignment (`userId: 1` in body):** `400 Bad Request` (`forbidNonWhitelisted: true`).\n3. **CORS (`Origin: https://evil.example` via `curl`):** `200 OK` with `Access-Control-Allow-Origin: http://localhost:5173`.\n4. **Headers:** Reveals `X-Powered-By: Express` and lacks `helmet` security headers."
+    },
+    {
+      "id": "ip-w09-010",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        19,
+        20
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slides 19–20"
+      ],
+      "question": "What rules govern secrets in NestJS/Vite apps, and what 6 protections does `app.use(helmet())` add?",
+      "answer": "**Secrets rules:** Put `.env` in `.gitignore` and `.env.example` in Git; never use a fallback like `?? 'dev-secret'` (fail startup with `requireSecret(name, 32)`); never put secrets in `VITE_` variables (bundled into browser JS); if `.env` ever appears in `git log --all -- .env`, rotate the secret immediately.\n\n**`helmet()` headers:**\n- `Content-Security-Policy`: blocks external/inline XSS scripts\n- `X-Content-Type-Options: nosniff`: stops MIME-type sniffing\n- `X-Frame-Options: SAMEORIGIN`: stops clickjacking\n- `Strict-Transport-Security`: forces HTTPS for 1 year\n- `Referrer-Policy: no-referrer`: stops URL/ID leaks\n- Removes `X-Powered-By: Express`."
+    },
+    {
+      "id": "ip-w09-011",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        21,
+        22,
+        23
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slides 21–23 (Activity 3)"
+      ],
+      "question": "How does `@nestjs/throttler` (`ttl: 60_000, limit: 5`) behave across Activity 3’s 8 requests, and why must `npm audit` and plain 500 errors be enforced?",
+      "answer": "**Activity 3 predictions (all from Dara’s IP unless noted):**\n1. `12:00:00–08` (`5× POST /auth/login` wrong pw) → `401` (5 attempts used)\n2. `12:00:10` (6th login, wrong pw) → **`429 Too Many Requests`**\n3. `12:00:15` (login, correct pw) → **`429`** (rate limit runs before auth)\n4. `12:00:20` (`POST /auth/register`) → **`429`** (limit is per IP across guarded routes)\n5. `12:00:25` (`20× GET /events`) → **`200`** (no `ThrottlerGuard` on `/events`)\n6. `12:00:30` (classmate’s laptop) → **`200`** (different IP)\n7. `12:03:00` (Dara, > 60 s later) → **`200`** (window expired)\n8. **Behind Nginx without `trust proxy`:** 6th student gets **`429`** because Nest sees Nginx’s single IP for all students!\n\nAlso never leak `e.message`/`e.stack` (use Nest’s plain `500`), commit `package-lock.json`, and run `npm audit --omit=dev`."
+    },
+    {
+      "id": "ip-w09-012",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        24,
+        25
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "w09-web-security.pdf · Slides 24–25"
+      ],
+      "question": "What is the M3 integrated app security checklist before demoing and auditing?",
+      "answer": "- No user data inside SQL strings (`$queryRawUnsafe`) and no `v-html` with user data\n- DTOs with `forbidNonWhitelisted: true` and ownership checks in services\n- No `passwordHash` in any JSON response\n- `.env` not in Git and no secret fallback\n- `helmet()`, strict CORS, and plain `500` error responses\n- Login and register rate-limited (`429`), and `npm audit --omit=dev` checked."
+    },
+    {
+      "id": "ip-w10-001",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "w10-testing.pdf · Slides 4–5"
+      ],
+      "question": "What are the 4 test levels in Campus Events (Unit, Component, API E2E, Full Browser E2E), and what should you test vs skip?",
+      "answer": "Test the business rules that would hurt if they broke (seats, ownership, login, validation)—not trivial getters; remember \"green is not proof\" of untested cases.\n\n- **Unit (`28` API `*.spec.ts`):** 1 class/function; replaces `PrismaService`/`fetch`.\n- **Component (`47` Vue tests in `web/tests/`):** Vue components, router, Pinia in `jsdom`; replaces API with fake `fetch`.\n- **API E2E / Integration (`35` `*.e2e-spec.ts`):** Real Nest app, guards, pipes, Prisma, PostgreSQL via **Supertest**.\n- **Full Browser E2E:** Real browser + API + DB (slowest; not used in this course; Trophy/Pyramid both keep few slow tests at the top)."
+    },
+    {
+      "id": "ip-w10-002",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        6,
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "w10-testing.pdf · Slides 6–8"
+      ],
+      "question": "What are the 4 qualities of a good Vitest test, and how do Stub, Mock, Spy, and Fake test doubles differ?",
+      "answer": "**4 qualities of a good test (using Arrange–Act–Assert):**\n1. Tests **behaviour, not implementation** (survives refactors)\n2. **One reason to fail** (one rule per `it(...)`)\n3. **Independent & repeatable** (fresh fakes/reset DB; no real clock/network)\n4. **Can fail** (see it red once).\n\n**Test doubles:**\n- **Stub:** Returns a fixed answer (`findUnique.mockResolvedValue(anEvent())`)\n- **Mock:** Records calls for assertions (`expect(create).toHaveBeenCalledWith(...)`; one `vi.fn()` often does both)\n- **Spy:** Wraps a real function and records calls (`vi.spyOn(console, 'error')`)\n- **Fake:** A small working in-memory replacement (`mockFetch(routes)` with `vi.stubGlobal('fetch', fn)`)."
+    },
+    {
+      "id": "ip-w10-003",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        9
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w10-testing.pdf · Slide 9 (Activity 1)"
+      ],
+      "question": "In Activity 1 (\"Find the bad test\"), which of tests 1–6 are good or bad, and how do you fix each bad test?",
+      "answer": "- **Test 1:** **Bad** (no `expect(...)` assertion — cannot fail). Fix: assert return value or `updateMany` call.\n- **Test 2:** **Bad** (`expect(...).rejects.toThrow(...)` is not `await`ed, so the promise resolves after the test finishes). Fix: add `await`.\n- **Test 3:** **Good** (returns the Supertest promise checking `403` behaviour).\n- **Test 4:** **Bad** (checks internal `w.vm.submitted` state instead of user-visible DOM or `w.emitted()`). Fix: assert `w.emitted('submit')`.\n- **Test 5:** **Bad** (tests the mock itself, not `BookingsService`). Fix: call `service.create(...)`.\n- **Test 6:** **Bad** (not independent: second test fails if run alone without the first). Fix: seed/create its own event inside the test."
+    },
+    {
+      "id": "ip-w10-004",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        11,
+        12
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w10-testing.pdf · Slides 11–12"
+      ],
+      "question": "How do you unit test `BookingsService` with `Test.createTestingModule` and a fake `PrismaService`?",
+      "answer": "Create a minimal Nest DI container in `beforeEach` with `{ provide: PrismaService, useValue: prisma }` using fresh `createPrismaMock()` and fixture helpers like `anEvent({ booked: 29 })`:\n- **Happy path:** Stub `findUnique`, `updateMany` (`{ count: 1 }`), and `booking.create`, call `await service.create(...)`, and assert `updateMany` received `where: { id: 2, booked: { lte: 28 } }`.\n- **Error path:** Stub `findUnique` to `null`, run `await expect(service.create(...)).rejects.toThrow(NotFoundException)`, and verify `expect(prisma.booking.create).not.toHaveBeenCalled()`."
+    },
+    {
+      "id": "ip-w10-005",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        13,
+        14
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w10-testing.pdf · Slides 13–14"
+      ],
+      "question": "What bugs can mocks never catch, and how do Supertest + `vitest.config.e2e.ts` test the real NestJS + PostgreSQL stack?",
+      "answer": "**What mocks miss:** Wrong `where`/`include` clauses, DB constraints (`@unique`, FKs, `onDelete`), concurrent transaction races, missing migrations, and NestJS wiring (routes, guards, pipes, JSON).\n\n**API E2E setup:**\n- `.env.test` points `DATABASE_URL` to `campus_events_test` (never dev DB)\n- `globalSetup` runs `prisma migrate deploy` once; `fileParallelism: false` runs files sequentially\n- `beforeEach` calls `configureApp(app)` (same pipes/CORS/helmet as `main.ts`), `app.init()`, `request(app.getHttpServer())`, and `resetDatabase()`\n- Supertest verifies `401` (no token) → `403` (student) → `201` (organiser) end-to-end."
+    },
+    {
+      "id": "ip-w10-006",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        15,
+        16
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w10-testing.pdf · Slides 15–16 (Activity 2)"
+      ],
+      "question": "What does `npm run test:cov` measure vs miss, and how do you write Activity 2’s unit test for `ConflictException('Only 1 seat(s) left')`?",
+      "answer": "**Coverage** (`thresholds: { 'src/**/*.service.ts': { lines: 90, branches: 80 } }`) measures which lines and `if` branches executed, but **cannot** measure whether assertions exist, rules you forgot to write, or real SQL constraints.\n\n**Activity 2 solution:**\n```ts\nprisma.event.findUnique.mockResolvedValue(anEvent({ capacity: 30, booked: 29 }));\nprisma.event.updateMany.mockResolvedValue({ count: 0 });\nawait expect(service.create(2, { seats: 2 }, dara))\n  .rejects.toThrow(new ConflictException('Only 1 seat(s) left'));\nexpect(prisma.booking.create).not.toHaveBeenCalled();\n```\n- **Lines 1–2 (Arrange):** Event has `1` seat left (`30 - 29`) and `updateMany` updates `0` rows.\n- **Lines 3–4 (Act + Assert):** Awaits rejection with `ConflictException('Only 1 seat(s) left')`.\n- **Line 5:** Confirms no booking row was created."
+    },
+    {
+      "id": "ip-w10-007",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        18,
+        19,
+        20
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w10-testing.pdf · Slides 18–20"
+      ],
+      "question": "How do `@vue/test-utils`, Pinia, `createMemoryHistory`, `mockFetch`, and `flushPromises()` test Vue components and full pages?",
+      "answer": "- **Single component:** `mount(BookingForm, { props })`, `await w.find('input[name=seats]').setValue('3')`, `await w.find('form').trigger('submit')` (always `await` DOM updates), then assert `w.emitted('submit')` or `.error` text.\n- **Full page:** Wire real `createPinia()`, `makeRouter(createMemoryHistory())`, and `mockFetch(routes)`, then `await flushPromises()` so pending `fetch`/JSON promises settle.\n- **Query by what the user sees:** Use `w.text()`, `[role=alert]`, `input[name=seats]`, and `emitted()`—never `w.vm` internals or CSS layout classes."
+    },
+    {
+      "id": "ip-w10-008",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        21,
+        22,
+        23
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w10-testing.pdf · Slides 21–23"
+      ],
+      "question": "Why is `findFirst` + `insert` racy for \"one booking per student per event\", and how do Red-Green-Refactor + `@@unique` (`P2002`) fix it?",
+      "answer": "With **check-then-insert** (`findFirst` then `book`), two simultaneous double-click requests both see `existing = null` at `t1`/`t2` and both insert `201` at `t3`/`t4`—a sequential test passes while a concurrent double-click test fails.\n\n**Fix (Red → Green → Refactor):**\n1. Draft edge cases with `it.todo(...)` and write the failing concurrent `Promise.all` E2E test.\n2. Add `@@unique([userId, eventId])` in `schema.prisma` + migrate (`CREATE UNIQUE INDEX`).\n3. Catch Prisma error `e.code === 'P2002'` in `BookingsService.create` and throw `ConflictException('You already booked this event')`."
+    },
+    {
+      "id": "ip-w10-009",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        24,
+        25
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "w10-testing.pdf · Slides 24–25 (Activity 3)"
+      ],
+      "question": "In Activity 3, which of the 6 tests (`U1, U2, E1, E2, E3, V1`) catch each of the 5 planted bugs?",
+      "answer": "1. **`@@unique([userId, eventId])` removed from schema:** Caught by **`E2` and `E3`** (unit test `U2` mocks `P2002`, so it stays green!).\n2. **`booked: { lte: ... }` changed to `lt`:** Caught by **`U1` and `E1`** (exact last-seat boundary fails).\n3. **`e.code === 'P2003'` in catch block:** Caught by **`U2`, `E2`, and `E3`** (`P2002` becomes `500` instead of `409`).\n4. **Route renamed to `@Post('events/:id/booking')`:** Caught by **`E1`, `E2`, `E3`** (return `404` on `/bookings`; unit tests `U1`/`U2` and mocked `V1` miss route renames).\n5. **`EventDetailPage` always shows `\"Booking failed.\"`:** Caught by **`V1`** (Vue test checking `[role=alert]` text)."
+    },
+    {
+      "id": "ip-rem-009a",
+      "bank": "remember",
+      "week": 9,
+      "slides": [
+        6,
+        7,
+        9
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 9 Core"
+      ],
+      "question": "SQL Injection & XSS Rules in Prisma + Vue (W9)",
+      "answer": "Never pass user input into `$queryRawUnsafe` string interpolation (use Prisma API or tagged `$queryRaw` template; allowlist `ORDER BY` columns). In Vue, use `{{ }}`, avoid `v-html`/`innerHTML`, block `javascript:` in `:href`, and add `helmet()` CSP."
+    },
+    {
+      "id": "ip-rem-009b",
+      "bank": "remember",
+      "week": 9,
+      "slides": [
+        12,
+        13,
+        15,
+        16
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 9 Core"
+      ],
+      "question": "IDOR, Mass Assignment, CSRF & CORS (W9)",
+      "answer": "`RolesGuard` checks role, **not ownership** (check `findOwned` in service). Stop mass assignment with DTO + `forbidNonWhitelisted: true`. Bearer headers avoid CSRF (cookies need `SameSite`), and **CORS only restricts browsers**—never `curl`."
+    },
+    {
+      "id": "ip-rem-010a",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        8,
+        12,
+        13,
+        14
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 10 Core"
+      ],
+      "question": "Unit Mocks vs Supertest E2E & Coverage (W10)",
+      "answer": "Unit tests (`Test.createTestingModule` + `PrismaMock`) are fast but blind to SQL, `@unique`, races, and wiring. E2E tests (`Supertest` + `.env.test` + `fileParallelism: false` + `resetDatabase()`) test the real app + PostgreSQL."
+    },
+    {
+      "id": "ip-rem-010b",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        18,
+        20,
+        22,
+        23
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 10 Core"
+      ],
+      "question": "Vue Testing & Eliminating Races with `P2002` (W10)",
+      "answer": "Test Vue by what users see (`w.text()`, `[role=alert]`, `emitted()`), never `w.vm` internals; `await` `setValue`/`trigger`/`flushPromises()`. Replace racy `findFirst` + `insert` with DB `@@unique` and map `P2002` → `409 ConflictException`."
     }
   ]
 }

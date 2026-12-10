@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T14:01:58.675Z",
+  "generatedAt": "2026-12-10T16:01:55.288Z",
   "subjects": [
     {
       "name": "Introduction To Software Engineering",
@@ -208,6 +208,18 @@
               "name": "w08-auth.pdf",
               "path": "Slides/w08-auth.pdf",
               "type": "pdf"
+            },
+            {
+              "title": "Week 09 Web Security",
+              "name": "w09-web-security.pdf",
+              "path": "Slides/w09-web-security.pdf",
+              "type": "pdf"
+            },
+            {
+              "title": "Week 10 Testing",
+              "name": "w10-testing.pdf",
+              "path": "Slides/w10-testing.pdf",
+              "type": "pdf"
             }
           ]
         }
@@ -301,6 +313,60 @@
               "title": "Week 03 Chapter",
               "name": "w03-chapter.html",
               "path": "Slides/w03-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 04 Chapter",
+              "name": "w04-chapter.html",
+              "path": "Slides/w04-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 05 Chapter",
+              "name": "w05-chapter.html",
+              "path": "Slides/w05-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 06 Chapter",
+              "name": "w06-chapter.html",
+              "path": "Slides/w06-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 07 Chapter",
+              "name": "w07-chapter.html",
+              "path": "Slides/w07-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 08 Chapter",
+              "name": "w08-chapter.html",
+              "path": "Slides/w08-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 09 Chapter",
+              "name": "w09-chapter.html",
+              "path": "Slides/w09-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 10 Chapter",
+              "name": "w10-chapter.html",
+              "path": "Slides/w10-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 11 Chapter",
+              "name": "w11-chapter.html",
+              "path": "Slides/w11-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 12 Chapter",
+              "name": "w12-chapter.html",
+              "path": "Slides/w12-chapter.html",
               "type": "html"
             }
           ]
@@ -543,6 +609,48 @@
               "name": "w06-chapter.html",
               "path": "Slides/w06-chapter.html",
               "type": "html"
+            },
+            {
+              "title": "Week 07 Chapter",
+              "name": "w07-chapter.html",
+              "path": "Slides/w07-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 08 Chapter",
+              "name": "w08-chapter.html",
+              "path": "Slides/w08-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 09 Chapter",
+              "name": "w09-chapter.html",
+              "path": "Slides/w09-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 10 Chapter",
+              "name": "w10-chapter.html",
+              "path": "Slides/w10-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 11 Chapter",
+              "name": "w11-chapter.html",
+              "path": "Slides/w11-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 12 Chapter",
+              "name": "w12-chapter.html",
+              "path": "Slides/w12-chapter.html",
+              "type": "html"
+            },
+            {
+              "title": "Week 13 Chapter",
+              "name": "w13-chapter.html",
+              "path": "Slides/w13-chapter.html",
+              "type": "html"
             }
           ]
         }
@@ -660,6 +768,18 @@
               "title": "Week 07 Slides",
               "name": "w07-slides.pdf",
               "path": "Slides/w07-slides.pdf",
+              "type": "pdf"
+            },
+            {
+              "title": "Week 09 Slides",
+              "name": "w09-slides.pdf",
+              "path": "Slides/w09-slides.pdf",
+              "type": "pdf"
+            },
+            {
+              "title": "Week 10 Slides",
+              "name": "w10-slides.pdf",
+              "path": "Slides/w10-slides.pdf",
               "type": "pdf"
             }
           ]

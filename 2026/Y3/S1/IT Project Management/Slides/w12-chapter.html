@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 12 · Procurement Management</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 12 · Procurement Management  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../11-StakeholderManagement/Chapter-11.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 11</a>
+  <a href="Lab-12.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-12</a>
+  <span>Chapter 12 · Procurement Management</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">IT Project Management · Chapter 12</p>
+    <h1 class="display-3 fw-bold mb-3">Procurement Management</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">Buying products and services from outside the team, from cloud subscriptions to outsourced development, and the contracts that govern them: deciding what to buy, choosing a seller, agreeing terms, and closing the deal cleanly.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">PMBOK Guide 7th ed.</span>
+      <span class="badge text-bg-secondary fs-6">Case study: Realtime Quiz on Linode · gicitc.com</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Why procurement matters in IT">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Every IT project buys something</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Procurement management</strong> is the work of obtaining products and services from outside the project team, and of managing the agreements that come with them (PMBOK Guide 7th ed., Process Groups Practice Guide: plan, conduct, control procurements).</li>
+          <li>Even a four-student project buys: a <strong>Linode VPS</strong> (about 25 USD per month), the <strong>gicitc.com</strong> domain, perhaps a freelance designer or a paid tool.</li>
+          <li>A purchase creates a <strong>contract</strong>: a legally binding agreement in which the seller promises deliverables and the buyer promises payment. The project manager may not sign it, but must manage it.</li>
+          <li>Buying moves risk, cost and control across the boundary: the chapter is about where that boundary should be and how to keep it under control.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 230" role="img" aria-label="Buyer, contract and seller: the Realtime Quiz project pays a hosting provider, registrar or freelancer; the contract in the middle defines SOW, price, SLA, IP, data and exit; deliverables flow back">
+          <rect x="20" y="70" width="180" height="90" rx="10" class="f-pri"/>
+          <text x="110" y="96" text-anchor="middle" class="f-txt-b">Buyer</text>
+          <text x="110" y="116" text-anchor="middle" class="f-txt-s">Realtime Quiz project</text>
+          <text x="110" y="134" text-anchor="middle" class="f-mut">sponsor: Head of IT signs</text>
+          <rect x="230" y="40" width="180" height="150" rx="10" class="f-warn"/>
+          <text x="320" y="64" text-anchor="middle" class="f-txt-b">Contract</text>
+          <text x="320" y="86" text-anchor="middle" class="f-txt-s">statement of work</text>
+          <text x="320" y="104" text-anchor="middle" class="f-txt-s">price and payment terms</text>
+          <text x="320" y="122" text-anchor="middle" class="f-txt-s">service level (SLA)</text>
+          <text x="320" y="140" text-anchor="middle" class="f-txt-s">IP, data protection</text>
+          <text x="320" y="158" text-anchor="middle" class="f-txt-s">change, dispute, exit</text>
+          <text x="320" y="178" text-anchor="middle" class="f-mut">legally binding for both sides</text>
+          <rect x="440" y="70" width="180" height="90" rx="10" class="f-suc"/>
+          <text x="530" y="96" text-anchor="middle" class="f-txt-b">Seller</text>
+          <text x="530" y="116" text-anchor="middle" class="f-txt-s">hosting provider, registrar</text>
+          <text x="530" y="134" text-anchor="middle" class="f-mut">freelance designer, SaaS</text>
+          <line x1="200" y1="115" x2="226" y2="115" class="f-line" marker-end="url(#arr)"/>
+          <line x1="410" y1="115" x2="436" y2="115" class="f-line" marker-end="url(#arr)"/>
+          <path d="M110 70 C 110 10, 530 10, 530 66" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="320" y="20" text-anchor="middle" class="f-txt-s">money: 25 USD per month, 15 USD per year for the domain</text>
+          <path d="M530 160 C 530 225, 110 225, 110 164" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="320" y="221" text-anchor="middle" class="f-txt-s">deliverables: VPS, DNS, backups, 99.9 % availability</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. TOPIC 1: MAKE-OR-BUY -->
+<section class="slide" data-title="Make-or-buy analysis" data-topic="Make-or-buy analysis for IT components and services">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1</p>
+    <h2 class="mb-3">Make-or-buy: the first procurement decision</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <ul class="step-list">
+          <li><strong>Make</strong>: build or run it with our own people and assets. <strong>Buy</strong>: obtain it from a seller (product, subscription, service, staff).</li>
+          <li>Compare on <strong>total cost of ownership</strong> over a realistic horizon (3 years for IT), never on the first invoice alone.</li>
+          <li><strong>Risk factors</strong>: lead time, availability, vendor lock-in, security and data location, dependency on one supplier.</li>
+          <li><strong>Strategic factors</strong>: is it core to our goal or IP? Do we want the skills in-house? For a student capstone the learning goal is the strategic factor.</li>
+          <li>Output: a <strong>make-or-buy decision memo</strong> per item, with the numbers, the factors and the chosen option; buys feed the procurement plan.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Capacity counts: 560 student hours in 14 weeks are already committed to the app; anything extra must be bought or dropped.</div>
+      </div>
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart TD
+  A([Need identified]) --> B{"Core to the learning goal or to our IP?"}
+  B -- yes --> M[Make: build in-house]
+  B -- no --> C{"Skills and capacity available in time?"}
+  C -- no --> BUY[Buy: procure from a seller]
+  C -- yes --> D{"3-year cost of make lower than buy?"}
+  D -- no --> BUY
+  D -- yes --> E{"Operational risk acceptable?"}
+  E -- yes --> M
+  E -- no --> BUY
+  BUY --> F[Choose contract type, write the SOW]
+  M --> G[Plan the work in the WBS]
+</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1 cont.: HOSTING -->
+<section class="slide" data-title="Worked example: hosting make-or-buy">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · worked example</p>
+    <h2 class="mb-3">Hosting the Realtime Quiz: 3-year total cost of ownership</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Hosting options, 3-year total cost of ownership (USD)
+Row Item                          A Linode VPS  B Univ. server  C PaaS
+ 2  Monthly fee                             25               0      55
+ 3  Months                                  36              36      36
+ 4  Fees              =B2*B3               900               0   1,980
+ 5  Domain gicitc.com  3 x 15               45               0      45
+ 6  Setup effort                             0  20 h x 30 = 600       0
+ 7  Admin hours per month                  1.5             2.0     0.5
+ 8  Admin rate USD/h                        20              30      20
+ 9  Admin effort      =B7*B8*36          1,080           2,160     360
+10  Total             =B4+B5+B6+B9       2,025           2,760   2,385
+
+Rank by cost: A (2,025) &lt; C (2,385) &lt; B (2,760)</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-active"><tr><th>Option</th><th>Risk</th><th>Strategic fit</th></tr></thead>
+          <tbody>
+            <tr><td><strong>A</strong> Linode VPS (buy)</td><td>students administer the server; mitigated by daily backups</td><td>matches the SE course deployment: Docker Compose, Caddy, PostgreSQL</td></tr>
+            <tr><td><strong>B</strong> University server (make)</td><td>6-week lead time, no SLA, holiday shutdowns, firewall exception needed</td><td>data on campus, but nothing learned about cloud operation</td></tr>
+            <tr><td><strong>C</strong> PaaS (buy)</td><td>sticky sessions and Docker Compose limited; region fixed</td><td>least operations work, least learning</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> <strong>Decision: buy A.</strong> Cheapest, fits the learning goal, and its main risk (operations by students) is exactly the skill the course wants to teach. The memo records B and C as fall-backs.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 1 cont.: BUILD VS SAAS -->
+<section class="slide" data-title="Worked example: build the app or subscribe">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · worked example</p>
+    <h2 class="mb-3">Build the quiz app or buy a quiz SaaS at per-student pricing?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">BUILD: our own Realtime Quiz             BUY: quiz SaaS, per-student plan
+Effort 4 students x 10 h x 14 wk = 560 h  Price 3 USD / student / semester
+Notional value 560 h x 15 USD  =  8,400   Pilot 50 students x 2 sem  =  300/yr
+Hosting 3 years (previous slide) = 2,025  Department 600 students x 2 = 3,600/yr
+Cash cost, 3 years            =  2,025    3 years, pilot scale        =    900
+Full cost, 3 years            = 10,425    3 years, department scale   = 10,800
+
+Break-even: 3 USD x 2 sem x N students x 3 yr = 10,425  -&gt;  N = 579 / year
+Cash view:  SaaS wins below 2,025 / 18 = 113 students per year</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Two cost views</strong>: cash only (what leaves the budget) and full cost (effort valued at a notional rate). State which one the memo uses.</li>
+          <li>The 560 hours are <strong>committed anyway</strong> by the Software Engineering course: for this project their opportunity cost is zero, so the cash view applies.</li>
+          <li><strong>Strategic factors</strong>: the capstone is the learning goal; results stay in our PostgreSQL database; custom scoring and CSV export are required.</li>
+          <li><strong>Risk factors</strong>: SaaS price rises per student, data outside our control, features removed at the vendor's discretion.</li>
+        </ul>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> <strong>Decision: make.</strong> Above 579 students per year the build is cheaper even at full cost; below it, the strategic factors decide.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2: PROCUREMENT PLAN -->
+<section class="slide" data-title="Procurement process and plan" data-topic="Procurement management plan and the procurement statement of work">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2</p>
+    <h2 class="mb-3">From plan to close: the procurement process</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+timeline
+  title Hosting procurement of the Realtime Quiz project
+  Week 2 : Make-or-buy analysis : Procurement management plan
+  Week 3 : SOW written : RFP sent to three sellers
+  Week 4 : Proposals received : Weighted evaluation
+  Week 5 : Negotiation : Contract signed
+  Weeks 6-13 : Contract active : SLA monitored monthly
+  Week 14 : Pilot with 50 students : Contract review and closure
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Procurement management plan section</th><th>Realtime Quiz</th></tr></thead>
+          <tbody>
+            <tr><td>Items to procure</td><td>VPS hosting, domain, optional designer</td></tr>
+            <tr><td>Contract type per item</td><td>subscription (monthly), FFP domain, T&amp;M designer</td></tr>
+            <tr><td>Roles and authority</td><td>PM prepares, sponsor signs above 100 USD</td></tr>
+            <tr><td>Timetable and lead times</td><td>contract signed week 5, server live week 6</td></tr>
+            <tr><td>Constraints</td><td>university purchasing rules, cash budget from Lab-06</td></tr>
+            <tr><td>Risks (Lab-09)</td><td>hosting outage, vendor lock-in, data location</td></tr>
+            <tr><td>Metrics</td><td>on-time award, SLA met, spend vs budget</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">PMBOK Guide 7th ed.: plan procurements, conduct procurements (solicit, select, award), control procurements (monitor, change, close).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 2 cont.: SOW -->
+<section class="slide" data-title="Procurement statement of work">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · worked example</p>
+    <h2 class="mb-3">The procurement statement of work: what exactly are we buying?</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Procurement SOW: cloud hosting and domain
+## 1. Background
+Realtime Quiz (Spring Boot 4.1, PostgreSQL 17, Caddy reverse proxy),
+pilot with 50 students in week 14, public address https://gicitc.com.
+## 2. Scope of services
+- Linux VPS: 2 vCPU, 4 GB RAM, 80 GB SSD, public IPv4, root access
+- Docker Engine and Docker Compose v2 available on the image
+- Daily automated backups, 7-day retention, restore on request
+- Domain gicitc.com registered for 1 year, DNS A record to the VPS
+## 3. Requirements
+- Availability 99.9 % per calendar month, measured at the provider edge
+- Data centre region: Europe; data and backups stay in the region
+- Ports 80 and 443 open; WebSocket upgrade passes through
+## 4. Deliverables and acceptance criteria
+| Deliverable      | Acceptance test                                   |
+| VPS credentials  | ssh login works; docker compose version prints v2 |
+| Domain live      | https://gicitc.com returns the login page, valid TLS |
+| Backup restore   | one restore drill in week 5 passes                |
+## 5. Period, price basis, reporting
+Weeks 6 to 14 and 12 months after; monthly fee; cancel with 30 days notice;
+monthly availability report by e-mail to the project manager.</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>The <strong>SOW</strong> describes the part of the project scope that a seller delivers, in enough detail for sellers to price it and for us to accept it.</li>
+          <li>Write <strong>measurable</strong> requirements: "99.9 % per month" and "restore drill passes", not "reliable" and "secure".</li>
+          <li>Separate <strong>scope</strong> (what), <strong>requirements</strong> (how well), <strong>deliverables</strong> (evidence) and <strong>acceptance</strong> (the test we run).</li>
+          <li>State the <strong>period</strong>, the <strong>price basis</strong> (monthly, fixed, hourly) and what the seller must <strong>report</strong>.</li>
+          <li>The SOW becomes an attachment of the contract and the yardstick of contract administration.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> A SOW that copies the seller's brochure buys whatever the seller sells, not what the project needs.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 3: CONTRACT TYPES -->
+<section class="slide" data-title="Contract types and risk allocation" data-topic="Contract types: fixed price, cost reimbursable, time and materials, and their risk allocation">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3</p>
+    <h2 class="mb-3">Contract types: who carries the cost risk?</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="Slider from buyer risk on the left to seller risk on the right with five contract types: CPFF, CPIF, time and materials, FPIF and FFP">
+          <text x="40" y="52" class="f-txt-b">Buyer carries the cost risk</text>
+          <text x="600" y="52" text-anchor="end" class="f-txt-b">Seller carries the cost risk</text>
+          <rect x="40" y="118" width="560" height="26" rx="13" class="f-box2"/>
+          <line x1="70" y1="170" x2="570" y2="170" class="f-line" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="320" y="192" text-anchor="middle" class="f-mut">scope uncertain, evolving  ←  →  scope well defined, stable</text>
+          <circle cx="90" cy="131" r="13" class="f-dan"/><text x="90" y="100" text-anchor="middle" class="f-txt-b">CPFF</text>
+          <text x="90" y="216" text-anchor="middle" class="f-txt-s">cost + fixed fee</text>
+          <text x="90" y="232" text-anchor="middle" class="f-mut">research, unknown scope</text>
+          <circle cx="205" cy="131" r="13" class="f-warn"/><text x="205" y="100" text-anchor="middle" class="f-txt-b">CPIF</text>
+          <text x="205" y="216" text-anchor="middle" class="f-txt-s">cost + fee ± share</text>
+          <text x="205" y="232" text-anchor="middle" class="f-mut">seller rewarded for savings</text>
+          <circle cx="320" cy="131" r="13" class="f-info"/><text x="320" y="100" text-anchor="middle" class="f-txt-b">T&amp;M</text>
+          <text x="320" y="216" text-anchor="middle" class="f-txt-s">hours × rate, NTE cap</text>
+          <text x="320" y="232" text-anchor="middle" class="f-mut">staff augmentation, designer</text>
+          <circle cx="435" cy="131" r="13" class="f-pri"/><text x="435" y="100" text-anchor="middle" class="f-txt-b">FPIF</text>
+          <text x="435" y="216" text-anchor="middle" class="f-txt-s">target, share ratio, ceiling</text>
+          <text x="435" y="232" text-anchor="middle" class="f-mut">setup project with incentive</text>
+          <circle cx="550" cy="131" r="13" class="f-suc"/><text x="550" y="100" text-anchor="middle" class="f-txt-b">FFP</text>
+          <text x="550" y="216" text-anchor="middle" class="f-txt-s">one price, fixed scope</text>
+          <text x="550" y="232" text-anchor="middle" class="f-mut">domain, licence, hosting fee</text>
+          <text x="320" y="260" text-anchor="middle" class="f-mut">PMBOK Guide 7th ed.: fixed-price, cost-reimbursable and time-and-materials families</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Type</th><th>Buyer pays</th><th>Use when</th></tr></thead>
+          <tbody>
+            <tr><td><strong>FFP</strong> firm fixed price</td><td>agreed price, whatever it costs the seller</td><td>scope precise; seller prices in a risk margin</td></tr>
+            <tr><td><strong>FPIF</strong> fixed price incentive fee</td><td>target price ± shared savings/overrun, capped by a ceiling</td><td>scope clear but cost uncertain; reward efficiency</td></tr>
+            <tr><td><strong>CPFF</strong> cost plus fixed fee</td><td>all allowable costs + a fixed fee</td><td>scope unknown; buyer needs flexibility</td></tr>
+            <tr><td><strong>CPIF</strong> cost plus incentive fee</td><td>costs + fee that moves with performance</td><td>uncertain scope, but measurable targets</td></tr>
+            <tr><td><strong>T&amp;M</strong> time and materials</td><td>hours × agreed rate + materials, usually with a not-to-exceed (NTE) cap</td><td>short, small, staff-like work; scope emerges</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Fixed price is not "risk free" for the buyer: unclear scope turns into change orders at the seller's price.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 3 cont.: FPIF / PTA -->
+<section class="slide" data-title="FPIF calculation and point of total assumption">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · worked example</p>
+    <h2 class="mb-3">Fixed price incentive fee: sharing savings, capping overruns</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Line chart: price paid by the buyer rises with the seller's actual cost at 80 percent slope until the point of total assumption at 2,350, then stays flat at the ceiling of 2,480">
+          <line x1="80" y1="260" x2="610" y2="260" class="f-line" marker-end="url(#arr)"/>
+          <line x1="80" y1="260" x2="80" y2="30" class="f-line" marker-end="url(#arr)"/>
+          <text x="600" y="282" text-anchor="end" class="f-txt-s">actual cost of the seller (USD)</text>
+          <text x="20" y="22" class="f-txt-s">price paid by the buyer (USD)</text>
+          <text x="80" y="275" text-anchor="middle" class="f-mut">1,600</text>
+          <text x="253" y="275" text-anchor="middle" class="f-mut">2,000</text>
+          <text x="405" y="275" text-anchor="middle" class="f-mut">2,350</text>
+          <text x="600" y="275" text-anchor="middle" class="f-mut">2,800</text>
+          <text x="72" y="264" text-anchor="end" class="f-mut">1,800</text>
+          <text x="72" y="154" text-anchor="end" class="f-mut">2,200</text>
+          <text x="72" y="77" text-anchor="end" class="f-mut">2,480</text>
+          <line x1="80" y1="73" x2="600" y2="73" class="f-line-d f-dash"/>
+          <text x="590" y="64" text-anchor="end" class="f-txt-s">ceiling price 2,480</text>
+          <line x1="405" y1="73" x2="405" y2="260" class="f-line f-dash"/>
+          <text x="412" y="120" class="f-txt-s">PTA = 2,350</text>
+          <text x="412" y="136" class="f-mut">above it the seller pays</text>
+          <text x="412" y="150" class="f-mut">every extra dollar</text>
+          <polyline points="80,238 405,73 600,73" class="f-line-p"/>
+          <line x1="253" y1="150" x2="253" y2="260" class="f-line-s f-dash"/>
+          <circle cx="253" cy="150" r="5" class="f-suc"/>
+          <text x="245" y="128" text-anchor="end" class="f-txt-s">target: cost 2,000, price 2,200</text>
+          <text x="150" y="230" class="f-mut">slope 0.80 = buyer share</text>
+          <text x="150" y="244" class="f-mut">seller keeps 20 % of savings</text>
+          <circle cx="405" cy="73" r="5" class="f-dan"/>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">FPIF: seller sets up hosting and operates it for 12 months
+Target cost   TC = 2,000     Target fee   TF = 200
+Target price  TP = TC + TF = 2,200
+Ceiling price CP = 2,480     Share ratio  80/20 (buyer/seller)
+
+Point of total assumption:
+PTA = (CP - TP) / buyer share + TC
+    = (2,480 - 2,200) / 0.80 + 2,000 = 350 + 2,000 = 2,350
+
+Actual 1,800: saving 200, fee = 200 + 0.20 x 200 = 240
+              price = 1,800 + 240 = 2,040
+Actual 2,300: overrun 300, fee = 200 - 0.20 x 300 = 140
+              price = 2,300 + 140 = 2,440 (below ceiling)
+Actual 2,600: above PTA, price = ceiling 2,480
+              seller receives 2,480 for 2,600 of cost: loss 120</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Below the PTA both share the outcome; above it the buyer's price is frozen at the ceiling and the seller has assumed the total cost risk.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 4: LICENSING -->
+<section class="slide" data-title="Licensing and subscription models" data-topic="Software licensing, SaaS subscriptions and cloud service agreements">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4</p>
+    <h2 class="mb-3">Licensing and SaaS models: what you pay for and what you may do</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Model</th><th>You pay</th><th>Typical IT example</th><th>Watch for</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Perpetual licence</strong></td><td>once, plus 15 to 25 % per year maintenance</td><td>desktop IDE, on-premise database</td><td>upgrade rights end when maintenance lapses</td></tr>
+            <tr><td><strong>Subscription per seat</strong></td><td>per user per month or year</td><td>Jira Cloud, Microsoft 365</td><td>inactive seats still billed; annual lock-in</td></tr>
+            <tr><td><strong>Usage-based</strong></td><td>per GB, request, message</td><td>object storage, e-mail API, LLM tokens</td><td>runaway bills; set alerts and caps</td></tr>
+            <tr><td><strong>Per learner / per student</strong></td><td>per enrolled user per term</td><td>quiz SaaS, LMS plug-ins</td><td>cost scales with enrolment, not with value</td></tr>
+            <tr><td><strong>IaaS compute</strong></td><td>per hour or month per instance</td><td>Linode VPS 4 GB, about 25 USD per month</td><td>egress, backups and IPs billed separately</td></tr>
+            <tr><td><strong>Open source</strong></td><td>nothing, but obligations</td><td>Spring Boot and Caddy (Apache 2.0), PostgreSQL (PostgreSQL licence)</td><td>copyleft (GPL, AGPL) may oblige you to publish your source</td></tr>
+            <tr><td><strong>Free tier / freemium</strong></td><td>nothing until a limit</td><td>CI minutes, DNS, monitoring</td><td>limits change; migration cost when you outgrow it</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>licence</strong> grants the right to use software under conditions; you do not own the software. Read: number of users or devices, permitted purpose (education, commercial), term, transferability.</li>
+          <li>A <strong>SaaS subscription</strong> bundles software, hosting and operations into one recurring fee: you buy a <em>service</em>, so the SLA and the exit clause replace the licence questions.</li>
+          <li>A <strong>cloud service agreement</strong> is typically a click-through contract: non-negotiable for a small buyer, so the decision is "accept or choose another provider".</li>
+          <li>Keep a <strong>licence and subscription register</strong> in the plan: what, who owns the account, renewal date, cost, exit plan.</li>
+        </ul>
+<pre><code class="language-plaintext">Subscription register (Realtime Quiz)
+Item        Owner      Renews      Cost/yr  Exit
+Linode VPS  sponsor    monthly       300    snapshot + pg_dump
+gicitc.com  lecturer   2027-09-15     15    transfer code
+GitHub org  lecturer   free tier       0    git clone</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 4 cont.: CLOUD SERVICE AGREEMENT -->
+<section class="slide" data-title="Reading a cloud service agreement">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · worked example</p>
+    <h2 class="mb-3">IaaS, PaaS, SaaS: shared responsibility and the agreement review</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Responsibility stack for IaaS, PaaS and SaaS: seven layers from application to network; blue layers are managed by the project, grey layers by the provider. The Realtime Quiz on a Linode VPS is IaaS: the project manages application, data, runtime and operating system.">
+          <text x="225" y="28" text-anchor="middle" class="f-txt-b">IaaS</text>
+          <text x="385" y="28" text-anchor="middle" class="f-txt-b">PaaS</text>
+          <text x="545" y="28" text-anchor="middle" class="f-txt-b">SaaS</text>
+          <text x="140" y="60" text-anchor="end" class="f-txt-s">Application</text>
+          <text x="140" y="90" text-anchor="end" class="f-txt-s">Data</text>
+          <text x="140" y="120" text-anchor="end" class="f-txt-s">Runtime (JRE, Docker)</text>
+          <text x="140" y="150" text-anchor="end" class="f-txt-s">Operating system</text>
+          <text x="140" y="180" text-anchor="end" class="f-txt-s">Virtualisation</text>
+          <text x="140" y="210" text-anchor="end" class="f-txt-s">Servers, storage</text>
+          <text x="140" y="240" text-anchor="end" class="f-txt-s">Network, facility</text>
+          <rect x="150" y="40" width="150" height="28" class="f-pri"/>
+          <rect x="150" y="70" width="150" height="28" class="f-pri"/>
+          <rect x="150" y="100" width="150" height="28" class="f-pri"/>
+          <rect x="150" y="130" width="150" height="28" class="f-pri"/>
+          <rect x="150" y="160" width="150" height="28" class="f-box2"/>
+          <rect x="150" y="190" width="150" height="28" class="f-box2"/>
+          <rect x="150" y="220" width="150" height="28" class="f-box2"/>
+          <rect x="310" y="40" width="150" height="28" class="f-pri"/>
+          <rect x="310" y="70" width="150" height="28" class="f-pri"/>
+          <rect x="310" y="100" width="150" height="28" class="f-box2"/>
+          <rect x="310" y="130" width="150" height="28" class="f-box2"/>
+          <rect x="310" y="160" width="150" height="28" class="f-box2"/>
+          <rect x="310" y="190" width="150" height="28" class="f-box2"/>
+          <rect x="310" y="220" width="150" height="28" class="f-box2"/>
+          <rect x="470" y="40" width="150" height="28" class="f-warn"/>
+          <rect x="470" y="70" width="150" height="28" class="f-box2"/>
+          <rect x="470" y="100" width="150" height="28" class="f-box2"/>
+          <rect x="470" y="130" width="150" height="28" class="f-box2"/>
+          <rect x="470" y="160" width="150" height="28" class="f-box2"/>
+          <rect x="470" y="190" width="150" height="28" class="f-box2"/>
+          <rect x="470" y="220" width="150" height="28" class="f-box2"/>
+          <text x="545" y="59" text-anchor="middle" class="f-mut">only content, users</text>
+          <rect x="150" y="266" width="14" height="14" class="f-pri"/><text x="170" y="277" class="f-mut">we manage and we are liable</text>
+          <rect x="360" y="266" width="14" height="14" class="f-box2"/><text x="380" y="277" class="f-mut">provider manages, SLA applies</text>
+          <text x="320" y="296" text-anchor="middle" class="f-mut">Realtime Quiz on a Linode VPS = IaaS: the OS patches are ours</text>
+        </svg>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">Cloud service agreement review, VPS provider for gicitc.com
+Clause            What the agreement says        Our action
+Service level     99.9 % host and network        ask: credits, how measured
+Data location     region chosen at creation      pick EU region, note in plan
+Backups           paid add-on, daily, 7 days     include in price of option A
+Price changes     30 days notice by e-mail       keep +10 % reserve (Lab-06)
+Suspension        abuse or non-payment           sponsor's card, alerts on
+Termination       any time, billed hourly        exit: snapshot + pg_dump
+Liability cap     fees paid in the last 12 mo    our runbook covers the rest
+Shared duties     OS, app, data are ours         patch schedule, TLS via Caddy
+Governing law     provider's home country        accept: low-value contract</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> The review table goes into the procurement plan: it records what we could not negotiate and how the project compensates for it.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 5: RFI / RFP / RFQ -->
+<section class="slide" data-title="RFI, RFP and RFQ" data-topic="Request for information, request for proposal, request for quotation">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5</p>
+    <h2 class="mb-3">Asking the market: RFI, RFP, RFQ</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 210" role="img" aria-label="Funnel from many sellers through RFI, shortlist, RFP and RFQ to a single award">
+          <rect x="10" y="40" width="100" height="130" rx="8" class="f-box2"/>
+          <text x="60" y="98" text-anchor="middle" class="f-txt-b">Market</text>
+          <text x="60" y="116" text-anchor="middle" class="f-mut">many sellers</text>
+          <rect x="130" y="52" width="110" height="106" rx="8" class="f-info"/>
+          <text x="185" y="92" text-anchor="middle" class="f-txt-b">RFI</text>
+          <text x="185" y="110" text-anchor="middle" class="f-txt-s">what exists?</text>
+          <text x="185" y="126" text-anchor="middle" class="f-mut">no commitment</text>
+          <rect x="260" y="64" width="110" height="82" rx="8" class="f-pri"/>
+          <text x="315" y="96" text-anchor="middle" class="f-txt-b">RFP</text>
+          <text x="315" y="114" text-anchor="middle" class="f-txt-s">how would you solve it?</text>
+          <text x="315" y="130" text-anchor="middle" class="f-mut">3 to 5 sellers</text>
+          <rect x="390" y="76" width="110" height="58" rx="8" class="f-warn"/>
+          <text x="445" y="100" text-anchor="middle" class="f-txt-b">RFQ</text>
+          <text x="445" y="118" text-anchor="middle" class="f-txt-s">what does it cost?</text>
+          <rect x="520" y="86" width="110" height="38" rx="8" class="f-suc"/>
+          <text x="575" y="110" text-anchor="middle" class="f-txt-b">Award</text>
+          <line x1="110" y1="105" x2="126" y2="105" class="f-line" marker-end="url(#arr)"/>
+          <line x1="240" y1="105" x2="256" y2="105" class="f-line" marker-end="url(#arr)"/>
+          <line x1="370" y1="105" x2="386" y2="105" class="f-line" marker-end="url(#arr)"/>
+          <line x1="500" y1="105" x2="516" y2="105" class="f-line" marker-end="url(#arr)"/>
+          <text x="320" y="24" text-anchor="middle" class="f-mut">each step narrows the field and sharpens the specification</text>
+          <text x="320" y="196" text-anchor="middle" class="f-mut">small purchases skip steps: hosting for the Realtime Quiz needs an RFP only</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th></th><th>RFI</th><th>RFP</th><th>RFQ</th></tr></thead>
+          <tbody>
+            <tr><td>Purpose</td><td>learn the market, shape requirements</td><td>get a proposed solution, team and price</td><td>get a price for a precise specification</td></tr>
+            <tr><td>Our input</td><td>problem statement, questions</td><td>SOW, evaluation criteria, contract terms</td><td>exact specification, quantities</td></tr>
+            <tr><td>Seller answer</td><td>capabilities, references, ideas</td><td>technical and management proposal, price</td><td>quotation, lead time, validity</td></tr>
+            <tr><td>Decided on</td><td>nothing yet</td><td>weighted criteria (technical + price)</td><td>mostly price</td></tr>
+            <tr><td>Realtime Quiz</td><td>which quiz SaaS exists, and at what pricing model</td><td>hosting service with SLA and backups</td><td>domain gicitc.com for 1 year</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Fairness rules: same information to every seller, written questions and answers shared with all, a fixed deadline, criteria published before proposals arrive.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 5 cont.: RFP EXAMPLE -->
+<section class="slide" data-title="Worked example: RFP for hosting">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · worked example</p>
+    <h2 class="mb-3">RFP excerpt: hosting for the Realtime Quiz platform</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-markdown"># Request for proposal RFP-2026-01: hosting for Realtime Quiz
+Issued 2026-10-13 by the IT Department (buyer). Questions until 10-17,
+answers published to all bidders 10-20, proposals due 10-24 17:00.
+
+## 1. Purpose and background
+Host a Spring Boot + PostgreSQL web application for live classroom
+quizzes; pilot with 50 students in week 14; up to 2,000 WebSocket clients.
+## 2. Scope of work            -&gt; see attached SOW (2 pages)
+## 3. Proposal contents (max 6 pages)
+1. Technical: server size, region, backup, WebSocket and Docker support
+2. Service: SLA, support hours, incident process, status page
+3. Commercial: monthly price, setup fee, 3-year total, exit costs
+4. References: two education or SME customers
+## 4. Evaluation criteria and weights
+| Criterion                          | Weight |
+| Price (3-year total)               | 30     |
+| SLA and availability history       | 20     |
+| WebSocket, Docker Compose support  | 20     |
+| Data location and security         | 15     |
+| Support quality, documentation     | 10     |
+| Exit and portability               | 5      |
+## 5. Terms: monthly billing, 30-day notice, EU data location mandatory</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>An RFP tells sellers <strong>the problem, the constraints and how they will be judged</strong>, and asks them to propose a solution.</li>
+          <li>Publish the <strong>weights</strong>: sellers then invest in what matters to you, and the evaluation is defensible afterwards.</li>
+          <li>Set a <strong>page limit</strong> and a <strong>structure</strong>: comparable proposals are easier to score.</li>
+          <li>Run a <strong>Q&amp;A round</strong>: questions from one bidder are answered to all, so no bidder has private information.</li>
+          <li>State <strong>mandatory terms</strong> (data location, billing) up front: a proposal that fails them is not scored.</li>
+        </ul>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> For a public university, procurement law may impose thresholds and forms; the RFP structure stays the same.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 6: WEIGHTED EVALUATION -->
+<section class="slide" data-title="Weighted evaluation of proposals" data-topic="Source selection criteria and weighted evaluation of proposals">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6</p>
+    <h2 class="mb-3">Source selection: the weighted evaluation matrix</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2 text-center">
+          <thead class="table-active"><tr><th class="text-start">Criterion</th><th>Weight</th><th>A Linode VPS</th><th>B University</th><th>C PaaS</th></tr></thead>
+          <tbody>
+            <tr><td class="text-start">Price, 3-year total</td><td>30</td><td>5.0</td><td>3.7</td><td>4.2</td></tr>
+            <tr><td class="text-start">SLA and availability</td><td>20</td><td>4</td><td>2</td><td>5</td></tr>
+            <tr><td class="text-start">WebSocket, Docker Compose</td><td>20</td><td>5</td><td>4</td><td>3</td></tr>
+            <tr><td class="text-start">Data location and security</td><td>15</td><td>4</td><td>5</td><td>3</td></tr>
+            <tr><td class="text-start">Support and documentation</td><td>10</td><td>4</td><td>3</td><td>4</td></tr>
+            <tr><td class="text-start">Exit and portability</td><td>5</td><td>5</td><td>4</td><td>2</td></tr>
+            <tr class="table-active fw-semibold"><td class="text-start">Weighted score (max 500)</td><td>100</td><td>455</td><td>356</td><td>381</td></tr>
+            <tr class="fw-semibold"><td class="text-start">Percentage and rank</td><td></td><td class="text-success">91 % · 1</td><td>71 % · 3</td><td>76 % · 2</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mb-0">Scores 1 (poor) to 5 (excellent), agreed in a scoring guide before proposals are opened. Price is scored by formula, the other criteria by two evaluators independently, then reconciled.</p>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">Price score = 5 x lowest price / price
+A: 5 x 2,025 / 2,025 = 5.0
+C: 5 x 2,025 / 2,385 = 4.2
+B: 5 x 2,025 / 2,760 = 3.7
+
+Weighted score = SUM(weight x score)
+A: 30x5.0 + 20x4 + 20x5 + 15x4
+   + 10x4 + 5x5 = 455  -&gt;  455/500 = 91 %
+
+Spreadsheet (weights in B2:B7):
+  C9: =SUMPRODUCT($B$2:$B$7,C2:C7)
+  C10: =C9/(5*SUM($B$2:$B$7))
+  C11: =RANK(C9,$C$9:$E$9)</code></pre>
+        <div class="alert alert-success small mt-2 mb-0"><i class="bi bi-check2-circle"></i> Recommendation: award to A. The matrix explains why to the sponsor and to the losing bidders.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 6 cont.: CRITERIA DESIGN -->
+<section class="slide" data-title="Designing criteria and testing the result">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · continued</p>
+    <h2 class="mb-3">Good criteria, gates, and a sensitivity check</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Kind of criterion</th><th>Examples</th><th>How it is used</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Gate</strong> (pass/fail)</td><td>EU data location, monthly billing, valid company registration</td><td>fail = proposal rejected before scoring</td></tr>
+            <tr><td><strong>Technical</strong></td><td>WebSocket support, backup restore time, capacity 2,000 connections</td><td>weighted 1 to 5 against the SOW</td></tr>
+            <tr><td><strong>Management</strong></td><td>support hours, incident process, named contact</td><td>weighted; evidence from the proposal</td></tr>
+            <tr><td><strong>Past performance</strong></td><td>references, availability history, status page</td><td>weighted; verify by calling a reference</td></tr>
+            <tr><td><strong>Financial</strong></td><td>3-year total cost including exit</td><td>formula score, never the only criterion</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Common errors: weights that do not sum to 100, scoring price by gut feeling, changing weights after the proposals are opened, one evaluator only.</div>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">Sensitivity check: does the winner survive other weights?
+
+Weights           base    price-heavy   quality-heavy
+Price              30         45             15
+SLA                20         20             25
+WebSocket/Docker   20         15             25
+Data, security     15         10             20
+Support            10          5             10
+Exit                5          5              5
+                  ---        ---            ---
+A Linode VPS      455        465            449  (rank 1, 1, 1)
+B University      356        352            366  (rank 3, 3, 3)
+C PaaS            381        394            370  (rank 2, 2, 2)
+
+Ranking unchanged under all three weightings: robust award.
+If two options swap places, discuss the criterion, not the weights.</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 7: NEGOTIATION -->
+<section class="slide" data-title="Negotiation basics" data-topic="Negotiation basics and contract terms that matter in IT (SLA, IP, data protection, exit)">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7</p>
+    <h2 class="mb-3">Negotiation: BATNA, reservation price and the zone of agreement</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 250" role="img" aria-label="Number line of monthly hosting price from 18 to 30 USD. Buyer range from target 20 to walk-away 28; seller range from floor 22 to target 28; the zone of possible agreement is 22 to 28; settlement at 24 with annual prepayment">
+          <line x1="60" y1="140" x2="580" y2="140" class="f-line"/>
+          <g class="f-mut">
+            <text x="60" y="162" text-anchor="middle">18</text>
+            <text x="147" y="162" text-anchor="middle">20</text>
+            <text x="233" y="162" text-anchor="middle">22</text>
+            <text x="320" y="162" text-anchor="middle">24</text>
+            <text x="407" y="162" text-anchor="middle">26</text>
+            <text x="493" y="162" text-anchor="middle">28</text>
+            <text x="580" y="162" text-anchor="middle">30 USD / month</text>
+          </g>
+          <line x1="60" y1="135" x2="60" y2="145" class="f-line"/><line x1="147" y1="135" x2="147" y2="145" class="f-line"/><line x1="233" y1="135" x2="233" y2="145" class="f-line"/><line x1="320" y1="135" x2="320" y2="145" class="f-line"/><line x1="407" y1="135" x2="407" y2="145" class="f-line"/><line x1="493" y1="135" x2="493" y2="145" class="f-line"/><line x1="580" y1="135" x2="580" y2="145" class="f-line"/>
+          <rect x="233" y="60" width="260" height="120" rx="6" class="f-warn f-dash"/>
+          <text x="363" y="52" text-anchor="middle" class="f-txt-b">ZOPA: zone of possible agreement 22 to 28</text>
+          <rect x="147" y="78" width="346" height="24" rx="12" class="f-pri"/>
+          <text x="147" y="72" class="f-txt-s">Buyer target 20</text>
+          <text x="493" y="72" text-anchor="end" class="f-txt-s">Buyer walk-away 28 (BATNA: PaaS offer)</text>
+          <text x="320" y="95" text-anchor="middle" class="f-txt-s">buyer: "we pay from 20, never more than 28"</text>
+          <rect x="233" y="178" width="260" height="24" rx="12" class="f-suc"/>
+          <text x="60" y="220" class="f-txt-s">Seller floor 22 (cost + margin)</text>
+          <text x="580" y="220" text-anchor="end" class="f-txt-s">Seller target 28 (list price 25 + backups)</text>
+          <text x="363" y="195" text-anchor="middle" class="f-txt-s">seller: "we sell from 22"</text>
+          <circle cx="320" cy="140" r="9" class="f-dan"/>
+          <text x="320" y="122" text-anchor="middle" class="f-txt-b">settled: 24</text>
+          <text x="320" y="242" text-anchor="middle" class="f-mut">trade: annual prepayment and a reference quote in exchange for 24 with backups included</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Position</strong>: what a party asks for (20 USD). <strong>Interest</strong>: why (a fixed cash budget, a working pilot in week 14). Negotiate interests, not positions.</li>
+          <li><strong>BATNA</strong>: best alternative to a negotiated agreement. Ours is the PaaS proposal; it sets our <strong>reservation price</strong> (walk-away), 28 USD.</li>
+          <li>The <strong>ZOPA</strong> lies between the two reservation prices. If it is empty, stop and take the BATNA.</li>
+          <li><strong>Trade variables</strong> widen the zone: contract length, payment timing, backups, support level, a reference. Never trade away the SLA or the exit clause for price.</li>
+          <li>Prepare a <strong>negotiation sheet</strong>: our target, our walk-away, their likely floor, three trades we can offer, one we will not.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 7 cont.: CLAUSES -->
+<section class="slide" data-title="Contract terms that matter in IT">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · worked example</p>
+    <h2 class="mb-3">Key IT contract clauses: SLA, IP, data protection, exit</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Clause</th><th>What to write</th><th>Realtime Quiz example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Service level (SLA)</strong></td><td>metric, target, measurement method, reporting, service credits, exclusions</td><td>99.9 % monthly availability at the provider edge; credits 10 to 50 % of the fee; planned maintenance announced 48 h ahead</td></tr>
+            <tr><td><strong>Intellectual property</strong></td><td>who owns deliverables, when ownership passes, licence-back for the seller's generic components, open source disclosure</td><td>designer's mock-ups and logo become university property on payment; app source stays ours; Apache 2.0 components listed</td></tr>
+            <tr><td><strong>Data protection and location</strong></td><td>roles (controller, processor), region, sub-processors, encryption, breach notification time, deletion</td><td>student names and scores are personal data; EU region only; breach notice within 72 h; deletion certificate at exit</td></tr>
+            <tr><td><strong>Exit and data return</strong></td><td>notice period, data export in open formats, transition assistance, deletion after return, no exit fee</td><td>30-day notice; full PostgreSQL dump and volume snapshot within 10 working days; deletion confirmed within 30 days</td></tr>
+            <tr><td><strong>Liability and term</strong></td><td>cap (often 12 months of fees), exclusions, term and renewal, price change rules</td><td>cap accepted; monthly term; 30 days notice of price change</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">7.2 Intellectual property
+All designs, source code and documents
+produced under this contract are made
+for the University; ownership passes
+to the University on payment of each
+invoice. The Supplier keeps the right
+to reuse generic, non-identifying
+components.
+
+9.1 Exit and data return
+Within 10 working days after the end
+date the Supplier delivers a complete
+PostgreSQL dump and volume snapshot in
+open formats, then deletes all copies
+within 30 days and confirms in writing.</code></pre>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> Clauses are drafted by the project, reviewed by legal or the purchasing office, signed by the sponsor. The PM never signs alone.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 7 cont.: SLA METRICS -->
+<section class="slide" data-title="SLA metrics and penalties">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · worked example</p>
+    <h2 class="mb-3">SLA metrics, service credits, and what 99.9 % really means</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Metric</th><th>Target</th><th>Measured by</th><th>Penalty (service credit)</th></tr></thead>
+          <tbody>
+            <tr><td>Availability per month</td><td>99.9 %</td><td>provider monitor at the edge, 1-minute probes</td><td>99.0 to 99.9 %: 10 %; 95 to 99 %: 25 %; below 95 %: 50 % of the monthly fee</td></tr>
+            <tr><td>Incident response (severity 1)</td><td>30 min</td><td>ticket timestamps</td><td>5 % per missed incident</td></tr>
+            <tr><td>Incident resolution (severity 1)</td><td>4 h</td><td>ticket timestamps</td><td>10 % per missed incident</td></tr>
+            <tr><td>Backup success</td><td>100 % of days</td><td>backup log, monthly report</td><td>restore drill at seller's cost</td></tr>
+            <tr><td>Planned maintenance notice</td><td>48 h</td><td>e-mail to PM</td><td>counts as downtime if not announced</td></tr>
+            <tr><td>Monthly report delivered</td><td>by the 5th</td><td>e-mail received</td><td>escalation, no credit</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">Availability = (minutes in month - downtime) / minutes in month
+30-day month = 30 x 24 x 60 = 43,200 minutes
+99.9 % allows 0.001 x 43,200 = 43.2 minutes of downtime
+99.5 % allows 216 minutes;  99.0 % allows 432 minutes (7.2 h)
+
+Incident: 3 h outage during the pilot evening = 180 minutes
+Availability = (43,200 - 180) / 43,200 = 99.58 %
+Credit band 99.0 to 99.9 % = 10 % of the fee = 0.10 x 25 = 2.50 USD
+
+Lesson: a 2.50 USD credit does not repay a lost class session.
+The SLA sets expectations; the project still needs a fallback:
+docker compose up on the lecturer's laptop, local network join.</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Credits are usually capped and must be claimed within a deadline: the monitoring plan (Topic 8) records every incident with start and end time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 8: CONTRACT ADMINISTRATION -->
+<section class="slide" data-title="Contract administration cycle" data-topic="Contract administration: performance monitoring, change control, disputes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8</p>
+    <h2 class="mb-3">Contract administration: the life of a contract</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Drafted
+  Drafted --> Signed : both parties sign
+  Signed --> Active : start date, kick-off
+  Active --> ChangeRequested : change request raised
+  ChangeRequested --> Active : change order signed
+  ChangeRequested --> Disputed : no agreement
+  Active --> Disputed : claim or SLA breach
+  Disputed --> Active : settled, credit paid
+  Disputed --> Terminated : arbitration, termination
+  Active --> Closed : deliverables accepted, final payment
+  Closed --> [*]
+  Terminated --> [*]
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small mb-3">
+          <li><strong>Monitor performance</strong> against the SOW and SLA: monthly report, incident log, deliverable acceptance, invoice check.</li>
+          <li><strong>Change control</strong>: every change to scope, price or dates goes through a written <strong>change order</strong> signed by both sides, linked to the project change process (Lab-04).</li>
+          <li><strong>Records</strong>: contract, change orders, correspondence, acceptance notes, payments. They win disputes.</li>
+          <li><strong>Relationship</strong>: regular contact with a named seller counterpart prevents most disputes.</li>
+        </ul>
+<pre><code class="language-plaintext">stateDiagram-v2
+  [*] --> Drafted
+  Drafted --> Signed : both parties sign
+  Signed --> Active : start date, kick-off
+  Active --> ChangeRequested : change request raised
+  ChangeRequested --> Active : change order signed
+  Active --> Disputed : claim or SLA breach
+  Active --> Closed : accepted, final payment</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 8 cont.: T&M MONITORING -->
+<section class="slide" data-title="Worked example: T&amp;M contract monitoring">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · worked example</p>
+    <h2 class="mb-3">Monitoring a T&amp;M contract: the freelance UI designer</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">T&amp;M contract: freelance UI designer for the Realtime Quiz
+Rate 35 USD/h, estimate 20 h, not-to-exceed (NTE) 800 USD
+Deliverables: style guide, 6 screen mock-ups, logo (SVG)
+Weekly timesheet; written PM approval needed beyond 16 h
+IP passes to the University on payment of each invoice
+
+Week Hours Cum.h  Cost  Delivered        Status
+ 3      6     6    210  style guide      on track
+ 4      8    14    490  4 mock-ups       warn: 70 % hours, 57 % work
+ 5      6    20    700  6 mock-ups       approve +2 h for the logo
+ 6      2    22    770  logo             accepted, 30 USD under NTE
+
+NTE check: 800 / 35 = 22.86 h  -&gt;  at most 22 full hours billable</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>T&amp;M risk</strong>: the buyer pays for hours, not results. The <strong>NTE cap</strong> and an <strong>approval threshold</strong> convert open-ended cost into a bounded one.</li>
+          <li>Monitor <strong>burn versus delivery</strong> every week: in week 4, 70 % of the hours bought 57 % of the work, so the PM asked for a re-estimate before approving more.</li>
+          <li><strong>Acceptance</strong> per deliverable, not per invoice: pay for the logo when the SVG passes the checklist (Lab-07 quality criteria).</li>
+          <li>Small contracts still need a <strong>contract summary sheet</strong>: parties, dates, price basis, deliverables, SLA, contacts, change and exit clauses.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> Verbal "just add another day" agreements are change orders without a record. Write a two-line change order instead.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 8 cont.: DISPUTES -->
+<section class="slide" data-title="Claims and disputes">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · continued</p>
+    <h2 class="mb-3">Claims and disputes: agree the ladder before you need it</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="Escalation ladder of five rising steps: operational talk, management escalation, mediation, arbitration, court; cost and time increase with each step">
+          <rect x="20" y="190" width="112" height="56" rx="8" class="f-suc"/>
+          <text x="76" y="212" text-anchor="middle" class="f-txt-b">1 Talk</text>
+          <text x="76" y="228" text-anchor="middle" class="f-mut">PM and delivery</text>
+          <text x="76" y="240" text-anchor="middle" class="f-mut">manager, 5 days</text>
+          <rect x="146" y="152" width="112" height="56" rx="8" class="f-info"/>
+          <text x="202" y="174" text-anchor="middle" class="f-txt-b">2 Escalate</text>
+          <text x="202" y="190" text-anchor="middle" class="f-mut">sponsor and account</text>
+          <text x="202" y="202" text-anchor="middle" class="f-mut">manager, 10 days</text>
+          <rect x="272" y="114" width="112" height="56" rx="8" class="f-pri"/>
+          <text x="328" y="136" text-anchor="middle" class="f-txt-b">3 Mediate</text>
+          <text x="328" y="152" text-anchor="middle" class="f-mut">neutral third party,</text>
+          <text x="328" y="164" text-anchor="middle" class="f-mut">non-binding</text>
+          <rect x="398" y="76" width="112" height="56" rx="8" class="f-warn"/>
+          <text x="454" y="98" text-anchor="middle" class="f-txt-b">4 Arbitrate</text>
+          <text x="454" y="114" text-anchor="middle" class="f-mut">binding, private,</text>
+          <text x="454" y="126" text-anchor="middle" class="f-mut">named in the contract</text>
+          <rect x="524" y="38" width="100" height="56" rx="8" class="f-dan"/>
+          <text x="574" y="60" text-anchor="middle" class="f-txt-b">5 Court</text>
+          <text x="574" y="76" text-anchor="middle" class="f-mut">governing law</text>
+          <text x="574" y="88" text-anchor="middle" class="f-mut">clause decides where</text>
+          <line x1="132" y1="218" x2="146" y2="180" class="f-line" marker-end="url(#arr)"/>
+          <line x1="258" y1="180" x2="272" y2="142" class="f-line" marker-end="url(#arr)"/>
+          <line x1="384" y1="142" x2="398" y2="104" class="f-line" marker-end="url(#arr)"/>
+          <line x1="510" y1="104" x2="524" y2="66" class="f-line" marker-end="url(#arr)"/>
+          <line x1="40" y1="30" x2="40" y2="170" class="f-line-d" marker-start="url(#arr-d)"/>
+          <text x="52" y="40" class="f-txt-s">cost, time and damage to the relationship</text>
+          <text x="320" y="264" text-anchor="middle" class="f-mut">most IT disputes end at step 1 or 2 when the records are complete</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Step when a claim arises</th><th>Evidence</th></tr></thead>
+          <tbody>
+            <tr><td>1. Describe the breach against the SOW or SLA clause</td><td>clause number, dates, metric values</td></tr>
+            <tr><td>2. Quantify the impact and the remedy asked for</td><td>credit amount, redelivery, deadline</td></tr>
+            <tr><td>3. Notify in writing within the contractual deadline</td><td>e-mail with incident log attached</td></tr>
+            <tr><td>4. Negotiate; record the settlement as a change order</td><td>signed change order, credit on invoice</td></tr>
+            <tr><td>5. Escalate along the ladder only if unresolved</td><td>escalation log, dates of each step</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-lightbulb"></i> Typical hosting claim: "3 h outage on 2026-12-09 19:00 to 22:00, availability 99.58 %, credit 10 % per clause 5.3": short, factual, sourced from the incident log.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 9: OUTSOURCING -->
+<section class="slide" data-title="Outsourcing governance" data-topic="Outsourcing and offshore development: governance and communication">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9</p>
+    <h2 class="mb-3">Outsourcing and offshore development: governance in three layers</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 290" role="img" aria-label="Three governance layers between buyer and seller: strategic (sponsor and vendor executive, quarterly), tactical (project manager and delivery manager, monthly and on change) and operational (team and vendor engineers, daily). Escalation goes up, delegation goes down.">
+          <rect x="60" y="30" width="520" height="70" rx="10" class="f-pri"/>
+          <text x="80" y="55" class="f-txt-b">Strategic</text>
+          <text x="80" y="72" class="f-txt-s">Sponsor (Head of IT)</text>
+          <text x="80" y="88" class="f-mut">contract owner</text>
+          <text x="320" y="55" text-anchor="middle" class="f-txt-s">quarterly review: relationship, renewal, roadmap</text>
+          <text x="320" y="72" text-anchor="middle" class="f-mut">decides: contract changes above 500 USD, termination</text>
+          <text x="560" y="72" text-anchor="end" class="f-txt-s">Vendor executive</text>
+          <text x="560" y="88" text-anchor="end" class="f-mut">account owner</text>
+          <rect x="60" y="112" width="520" height="70" rx="10" class="f-info"/>
+          <text x="80" y="137" class="f-txt-b">Tactical</text>
+          <text x="80" y="154" class="f-txt-s">Project manager</text>
+          <text x="80" y="170" class="f-mut">SLA, change control</text>
+          <text x="320" y="137" text-anchor="middle" class="f-txt-s">monthly service review, change orders, risk log</text>
+          <text x="320" y="154" text-anchor="middle" class="f-mut">decides: priorities, acceptance, small changes</text>
+          <text x="560" y="154" text-anchor="end" class="f-txt-s">Delivery manager</text>
+          <text x="560" y="170" text-anchor="end" class="f-mut">single point of contact</text>
+          <rect x="60" y="194" width="520" height="70" rx="10" class="f-suc"/>
+          <text x="80" y="219" class="f-txt-b">Operational</text>
+          <text x="80" y="236" class="f-txt-s">Student team (4)</text>
+          <text x="80" y="252" class="f-mut">tickets, code review</text>
+          <text x="320" y="219" text-anchor="middle" class="f-txt-s">daily stand-up in the overlap window, shared backlog</text>
+          <text x="320" y="236" text-anchor="middle" class="f-mut">decides: technical detail within the SOW</text>
+          <text x="560" y="236" text-anchor="end" class="f-txt-s">Vendor engineers</text>
+          <text x="560" y="252" text-anchor="end" class="f-mut">offshore, +6 h</text>
+          <line x1="30" y1="260" x2="30" y2="40" class="f-line-d" marker-end="url(#arr-d)"/>
+          <text x="22" y="150" text-anchor="middle" class="f-txt-s" transform="rotate(-90 22 150)">escalation</text>
+          <line x1="610" y1="40" x2="610" y2="260" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="628" y="150" text-anchor="middle" class="f-txt-s" transform="rotate(90 628 150)">delegation</text>
+          <text x="320" y="284" text-anchor="middle" class="f-mut">each layer has a named pair, a cadence, and a decision limit</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Outsourcing</strong> hands a whole function (development, operations, support) to a seller; <strong>offshore</strong> adds distance, time zones, language and legal systems.</li>
+          <li><strong>Governance</strong> answers: who talks to whom, how often, who decides what, and how problems climb. Three layers keep the sponsor out of daily detail and the team out of contract talk.</li>
+          <li><strong>Communication</strong> (Lab-10): fix an <strong>overlap window</strong>, written decisions, one shared backlog, demo every sprint, code in our repository from day one.</li>
+          <li><strong>Knowledge and IP</strong>: documentation as a deliverable, pair sessions, no single vendor person who knows everything.</li>
+          <li><strong>Hidden costs</strong>: management effort of 10 to 15 % of the contract value, travel, rework from misunderstood requirements.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. TOPIC 9 cont.: OFFSHORE EXAMPLE -->
+<section class="slide" data-title="Worked example: offshore feature team">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · worked example</p>
+    <h2 class="mb-3">Outsourcing the PDF and CSV export module to an offshore team</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Forum</th><th>Participants</th><th>Cadence</th><th>Purpose and output</th></tr></thead>
+          <tbody>
+            <tr><td>Kick-off workshop</td><td>PM, team lead, vendor DM, 2 engineers</td><td>once, week 7</td><td>walk through SOW, definition of done, repository access, coding rules</td></tr>
+            <tr><td>Daily stand-up</td><td>student on duty, vendor engineers</td><td>daily 09:15, 15 min, overlap window 09:00 to 11:00</td><td>blockers, ticket status in the shared GitHub Project</td></tr>
+            <tr><td>Code review</td><td>student reviewer, vendor author</td><td>per pull request, 24 h turnaround</td><td>merge only with passing CI and one approval</td></tr>
+            <tr><td>Sprint demo</td><td>team, PM, vendor DM</td><td>every Friday 10:00</td><td>working export shown on staging; acceptance notes</td></tr>
+            <tr><td>Service review</td><td>PM, vendor DM</td><td>monthly</td><td>hours vs NTE, quality metrics, change orders, risks</td></tr>
+            <tr><td>Steering</td><td>sponsor, vendor executive</td><td>end of contract</td><td>relationship review, lessons learned, reference</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">Contract: T&amp;M, 2 engineers x 40 h, 25 USD/h
+NTE 2,000 USD; approval beyond 60 h
+Definition of done for every ticket:
+  - code in our GitHub repo, CI green
+  - unit tests, 80 % coverage on the module
+  - reviewed by a student, merged by us
+  - documented in README and UML (Ch. 7-12)
+Time zone: vendor is +6 h
+  their 15:00 to 17:00 = our 09:00 to 11:00
+Hidden cost: PM effort 6 h/week x 4 weeks
+  = 24 h, about 12 % of the contract</code></pre>
+        <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-exclamation-triangle"></i> "They are cheaper per hour" ignores overlap constraints, review effort and rework. Compare total cost per accepted feature.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. TOPIC 10: CLOSING -->
+<section class="slide" data-title="Closing procurements and lessons learned" data-topic="Closing procurements and lessons learned">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10</p>
+    <h2 class="mb-3">Closing a procurement: nothing is finished until the records say so</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>Closure item</th><th>Evidence</th><th>Owner</th><th>Realtime Quiz hosting</th></tr></thead>
+          <tbody>
+            <tr><td>All deliverables accepted</td><td>signed acceptance notes</td><td>PM</td><td>VPS, domain, restore drill accepted weeks 6 and 5</td></tr>
+            <tr><td>Final invoice checked and paid</td><td>invoice, payment record</td><td>sponsor</td><td>monthly fees reconciled with the Lab-06 budget</td></tr>
+            <tr><td>SLA credits claimed and settled</td><td>incident log, credit note</td><td>PM</td><td>December outage: 2.50 USD credited</td></tr>
+            <tr><td>Data returned or deleted</td><td>export files, deletion certificate</td><td>team lead</td><td>pg_dump and snapshot archived; deletion confirmed</td></tr>
+            <tr><td>Credentials and access revoked or rotated</td><td>access review</td><td>team lead</td><td>ssh keys removed, JWT secret rotated, card removed</td></tr>
+            <tr><td>Licences and domain transferred</td><td>registrar record</td><td>lecturer</td><td>gicitc.com renewal owner named</td></tr>
+            <tr><td>Seller performance rated</td><td>rating in the vendor list</td><td>PM</td><td>4 of 5, would reuse</td></tr>
+            <tr><td>Lessons learned recorded</td><td>entry in the lessons register</td><td>PM</td><td>see template</td></tr>
+            <tr><td>Contract file archived</td><td>repository folder <code>procurement/closed/</code></td><td>PM</td><td>contract, change orders, reports, e-mails</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-markdown"># Procurement lessons learned: hosting
+## What worked
+- Monthly billing kept the exit cheap
+- Restore drill in week 5 found a
+  missing volume in the backup set
+## What did not
+- SLA credit was trivial (2.50 USD)
+- Domain renewal owner was not named
+## Recommendations
+- Name a renewal owner and set a
+  calendar reminder 30 days ahead
+- Keep a local fallback stack ready
+- Publish RFP weights: it shortened
+  the evaluation to two days
+## Seller rating: 4/5, would reuse</code></pre>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Closing a procurement can happen long before the project closes (the designer in week 6) or after it (hosting runs 12 months). Close each contract on its own date.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. BEST PRACTICES / MISTAKES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Decide with a 3-year TCO</h6>
+        <p class="card-text small mb-0">Compare make and buy on total cost, risk and strategy over a realistic horizon, and write the memo even when the answer seems obvious.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> Measurable SOW</h6>
+        <p class="card-text small mb-0">Every requirement has a number and an acceptance test. "Reliable" is not a requirement; "99.9 % per month, restore drill passes" is.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Match the contract type to the uncertainty</h6>
+        <p class="card-text small mb-0">Fixed price for clear scope, T&amp;M with an NTE for small emerging work, incentives when you want the seller to save.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Publish weights, score with two people</h6>
+        <p class="card-text small mb-0">Criteria and weights before proposals open, independent scoring, a sensitivity check, and a written recommendation.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> Read the four clauses</h6>
+        <p class="card-text small mb-0">SLA, IP, data protection and location, exit and data return. If you cannot negotiate them, plan around them and write that down.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Administer, then close</h6>
+        <p class="card-text small mb-0">Log incidents, sign change orders, accept deliverables in writing, claim credits, return data, rate the seller, record lessons.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: buying the brochure</h6>
+        <p class="card-text small mb-0">A SOW copied from the seller's website buys what they sell. Start from your requirements and the Lab-04 scope.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: price-only selection</h6>
+        <p class="card-text small mb-0">The cheapest monthly fee with no backups, no exit and a fixed region costs the most when the pilot fails in week 14.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100 border-danger"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-x-octagon-fill text-danger"></i> Mistake: verbal change orders</h6>
+        <p class="card-text small mb-0">"Just add a day" without a written change order is an unbounded T&amp;M contract. Two lines and two signatures are enough.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. QUIZ -->
+<section class="slide" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 28. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-12" data-topic="Lab-12">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Make-or-buy compares 3-year total cost, risk and strategic fit; the memo records the decision and the fall-backs.</li><li class="list-group-item">The procurement plan says what to buy, with which contract type, who may sign, and when; the SOW says exactly what is bought and how it is accepted.</li><li class="list-group-item">Contract types move cost risk from buyer (CPFF) to seller (FFP); T&amp;M needs a not-to-exceed cap.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">FPIF: PTA = (ceiling − target price) / buyer share + target cost; above it the seller carries every dollar.</li><li class="list-group-item">Licences grant rights, subscriptions buy services, cloud agreements are accept-or-leave: keep a register and plan the exit.</li><li class="list-group-item">RFI learns, RFP asks for a solution, RFQ asks for a price; publish criteria and weights before proposals open.</li></ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small"><li class="list-group-item">Weighted evaluation: SUMPRODUCT(weights, scores), a formula for price, two evaluators, a sensitivity check.</li><li class="list-group-item">Know your BATNA and reservation price; trade term and payment, never the SLA, IP, data or exit clauses.</li><li class="list-group-item">Administer the contract (monitor, change orders, claims) and close it: accept, pay, return data, rate the seller, record lessons.</li></ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-12.html"><i class="bi bi-flask"></i> Open Lab-12: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-1"><a class="link-secondary" href="../01-IntroductionToProjectManagement/Chapter-01.html">Back to Chapter 01</a></p>
+    <p class="text-secondary small mb-0">Course wrap-up: with Lab-12 your project management plan for the Realtime Quiz is complete, from charter to procurement, twelve subsidiary plans in one repository.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 12';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'In the hosting make-or-buy analysis, which factor is a <em>strategic</em> factor rather than a cost or risk factor?',
+      a: ['The 3-year total cost of 2,025 USD', 'The 6-week lead time of the university server', 'The deployment skills the students learn by operating the VPS', 'The daily backup add-on price'], c: 2,
+      why: 'Strategic factors concern goals and capabilities (learning, core competency, IP); cost and lead time are cost and risk factors.' },
+    { q: 'FPIF: target cost 2,000, target fee 200, ceiling price 2,480, share ratio 80/20. What is the point of total assumption?',
+      a: ['2,280', '2,350', '2,480', '2,600'], c: 1,
+      why: 'PTA = (ceiling − target price) / buyer share + target cost = (2,480 − 2,200) / 0.80 + 2,000 = 2,350.' },
+    { q: 'Two criteria weighted 60 and 40; a proposal scores 5 and 3 (scale 1 to 5). What is its weighted percentage?',
+      a: ['80 %', '84 %', '90 %', '96 %'], c: 1,
+      why: '60 × 5 + 40 × 3 = 420 of a maximum 500, that is 84 %.' },
+    { q: 'An SLA promises 99.9 % availability per 30-day month. How much downtime is allowed?',
+      a: ['4.3 minutes', '43.2 minutes', '432 minutes', '7.2 hours'], c: 1,
+      why: '0.001 × 43,200 minutes = 43.2 minutes; 432 minutes would be 99.0 %.' },
+    { q: 'Which contract type leaves the buyer with the largest share of the cost risk?',
+      a: ['Firm fixed price (FFP)', 'Fixed price incentive fee (FPIF)', 'Time and materials with a not-to-exceed cap', 'Cost plus fixed fee (CPFF)'], c: 3,
+      why: 'In CPFF the buyer reimburses all allowable costs; the seller only risks its fee.' },
+    { q: 'When is a request for quotation (RFQ) the right instrument?',
+      a: ['When we do not yet know what the market offers', 'When the specification is precise and price is the main criterion', 'When we want sellers to propose a solution and a team', 'When the contract is being closed'], c: 1,
+      why: 'An RFQ asks for a price against an exact specification; RFI explores, RFP asks for a solution.' },
+    { q: 'A T&amp;M contract pays 35 USD per hour with a not-to-exceed cap of 800 USD. How many full hours can be billed at most?',
+      a: ['20', '22', '23', '25'], c: 1,
+      why: '800 / 35 = 22.86, so at most 22 full hours stay within the cap.' },
+    { q: 'Which clause guarantees that the project can leave the hosting provider with its PostgreSQL data in an open format?',
+      a: ['Liability cap', 'Intellectual property', 'Exit and data return', 'Governing law'], c: 2,
+      why: 'The exit and data return clause defines notice, export formats, deadlines and deletion after return.' },
+    { q: 'In the contract state diagram, a change request on an active contract is raised but the parties cannot agree. Which state follows?',
+      a: ['Closed', 'Signed', 'Disputed', 'Drafted'], c: 2,
+      why: 'ChangeRequested goes back to Active when a change order is signed, and to Disputed when there is no agreement.' },
+    { q: 'Which activity does <em>not</em> belong to closing a procurement?',
+      a: ['Formal acceptance of all deliverables', 'Returning or deleting the seller-held data', 'Recording lessons learned and rating the seller', 'Issuing a new RFP to the same sellers'], c: 3,
+      why: 'Closing settles the existing contract; a new RFP starts a new procurement.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the IT Project Management course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/it-project-management/", "folders": ["01-IntroductionToProjectManagement","02-TripleConstraint","03-LifeCycleAndMethodology","04-PlanningAndScopeManagement","05-SchedulingAndTimeManagement","06-CostAndBudgetManagement","07-QualityManagement","08-HumanResourceManagement","09-RiskManagement","10-CommunicationManagement","11-StakeholderManagement","12-ProcurementManagement"], "open": ["/courses/it-project-management/01-IntroductionToProjectManagement/Lab-01.html","/courses/it-project-management/02-TripleConstraint/Lab-02.html","/courses/it-project-management/03-LifeCycleAndMethodology/Lab-03.html"], "hidden": ["/courses/it-project-management/04-PlanningAndScopeManagement/Lab-04.html","/courses/it-project-management/05-SchedulingAndTimeManagement/Lab-05.html","/courses/it-project-management/06-CostAndBudgetManagement/Lab-06.html","/courses/it-project-management/07-QualityManagement/Lab-07.html","/courses/it-project-management/08-HumanResourceManagement/Lab-08.html","/courses/it-project-management/09-RiskManagement/Lab-09.html","/courses/it-project-management/10-CommunicationManagement/Lab-10.html","/courses/it-project-management/11-StakeholderManagement/Lab-11.html","/courses/it-project-management/12-ProcurementManagement/Lab-12.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 ## Exam Scope
 - **Midterm:** Chapters 1–4 (`w01-chapter.html` – `w04-chapter.html`) and `Practical/lab-01.html` – `lab-04.html`.
-- **Final:** Chapters 5–6+ (`w05-chapter.html`, `w06-chapter.html` already loaded in whole-course `questions.json`; future chapters append here).
+- **Final:** Chapters 5–13 (`w05-chapter.html`–`w13-chapter.html` are all loaded in whole-course `questions.json`; `Midterm/` remains scoped strictly to Chapters 1–4).
 
 ## Teacher & Exam Notes (Verbatim)
 - **Scope:** Chapters 1–4 (`1-4`)

@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 11 · Build engineering</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+<link rel="stylesheet" media="print" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+
+  /* ---------- Deck & slides ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; }
+  .slide { position: absolute; inset: 0; display: none; overflow-y: auto; padding: 3.25rem 1rem 6.5rem; }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: none; } }
+  .slide-inner { width: 100%; max-width: 1320px; margin: 0 auto; }
+  .slide.center .slide-inner { margin: auto; text-align: center; }
+  .slide h2 { font-weight: 700; letter-spacing: -.01em; }
+  .slide h2 .badge { font-size: .5em; vertical-align: middle; }
+  .lead-sm { font-size: 1.05rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .7; }
+
+  /* ---------- Code ---------- */
+  pre { position: relative; margin: 0; border-radius: .6rem; overflow: hidden; }
+  pre code.hljs { padding: 1rem 1.1rem; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { pre code.hljs { font-size: .8rem; } }
+  .slide.dense pre code.hljs { font-size: .78rem; }
+  .copy-btn { position: absolute; top: .4rem; right: .4rem; opacity: 0; transition: opacity .2s; font-size: .7rem; padding: .15rem .45rem; }
+  pre:hover .copy-btn { opacity: 1; }
+
+  /* ---------- Mermaid diagrams (UML chapters) ---------- */
+  pre.mermaid { background: transparent; border-radius: 0; text-align: center; overflow: visible; }
+  pre.mermaid svg { max-width: 100%; height: auto; max-height: 62vh; }
+  /* while Mermaid renders, hidden slides get layout (visibility hidden) so text can be measured */
+  .deck.rendering .slide:not(.active) { display: block; visibility: hidden; }
+
+  /* ---------- Figures (inline SVG) ---------- */
+  svg.fig { width: 100%; height: auto; max-height: 62vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .f-box   { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-box2  { fill: var(--bs-secondary-bg); stroke: var(--bs-border-color); stroke-width: 1.5; }
+  .f-pri   { fill: rgba(13,110,253,.18); stroke: var(--bs-primary); stroke-width: 1.5; }
+  .f-suc   { fill: rgba(25,135,84,.18);  stroke: var(--bs-success); stroke-width: 1.5; }
+  .f-warn  { fill: rgba(255,193,7,.18);  stroke: var(--bs-warning); stroke-width: 1.5; }
+  .f-dan   { fill: rgba(220,53,69,.18);  stroke: var(--bs-danger);  stroke-width: 1.5; }
+  .f-info  { fill: rgba(13,202,240,.18); stroke: var(--bs-info);    stroke-width: 1.5; }
+  .f-txt   { fill: var(--bs-body-color); font-size: 13px; }
+  .f-txt-s { fill: var(--bs-body-color); font-size: 11px; }
+  .f-txt-b { fill: var(--bs-body-color); font-size: 14px; font-weight: 600; }
+  .f-mut   { fill: var(--bs-secondary-color); font-size: 11px; }
+  .f-line  { stroke: var(--bs-body-color); stroke-width: 1.5; fill: none; }
+  .f-line-p{ stroke: var(--bs-primary); stroke-width: 2; fill: none; }
+  .f-line-d{ stroke: var(--bs-danger); stroke-width: 2; fill: none; }
+  .f-line-s{ stroke: var(--bs-success); stroke-width: 2; fill: none; }
+  .f-dash  { stroke-dasharray: 5 4; }
+
+  /* ---------- Chrome ---------- */
+  .progress-top { position: fixed; top: 0; left: 0; height: 4px; background: var(--bs-primary); z-index: 1060; transition: width .3s ease; }
+  .slide-meta { position: fixed; top: .55rem; right: .9rem; z-index: 1055; font-size: .78rem; opacity: .55; }
+  .slide-meta a { text-decoration: none; }
+  .nav-panel {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1050; opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .4rem .6rem; max-width: calc(100vw - 2rem);
+  }
+  .nav-panel:hover, .nav-panel:focus-within, .nav-panel.peek { opacity: 1; }
+  @media (hover: none) { .nav-panel { opacity: .9; } }
+  .course-home {
+    position: fixed; top: .55rem; left: .9rem; z-index: 1055;
+    opacity: .14; transition: opacity .25s ease;
+    background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--bs-border-color); border-radius: 999px;
+    padding: .25rem .7rem; font-size: .85rem; color: var(--bs-body-color); text-decoration: none;
+  }
+  .course-home:hover, .course-home:focus-visible { opacity: 1; color: var(--bs-body-color); }
+  @media (hover: none) { .course-home { opacity: .9; } }
+  .nav-panel .input-group { flex-wrap: nowrap; }
+  .nav-panel .form-control { width: 4.2rem; flex: 0 0 auto; text-align: center; }
+  .nav-panel .btn { white-space: nowrap; color: var(--bs-body-color); }
+  .counter-btn { min-width: 5.5rem; font-variant-numeric: tabular-nums; }
+  .hint-keys kbd { font-size: .8em; }
+  .step-list li { margin-bottom: .35rem; }
+  .table-sm td, .table-sm th { padding: .35rem .5rem; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { border-left: 4px solid var(--bs-border-color); }
+  .quiz-q.correct { border-left-color: var(--bs-success); }
+  .quiz-q.wrong   { border-left-color: var(--bs-danger); }
+  .quiz-q .form-check-label.is-answer { font-weight: 600; color: var(--bs-success); }
+
+  /* ---------- Print / PDF export: one landscape page per slide ---------- */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    html, body { height: auto; overflow: visible; }
+    .deck { height: auto; counter-reset: slide; }
+    .slide {
+      position: static; display: block !important; overflow: visible; animation: none;
+      padding: 0 0 4mm; break-after: page; page-break-after: always; counter-increment: slide;
+      zoom: .72;   /* lay out at screen size, then shrink so a whole slide fits one page */
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .slide.dense { zoom: .64; }   /* add class "dense" to slides that would otherwise split */
+    .slide::after {
+      content: "Chapter 11 · Build engineering  —  slide " counter(slide);
+      display: block; margin-top: 3mm; font-size: 11pt; color: #888; text-align: right;
+    }
+    .slide-inner { max-width: 100%; }
+    .slide.center .slide-inner { margin: 0 auto; padding-top: 35mm; }
+    .slide.center::after { text-align: center; }
+    .progress-top, .slide-meta, .course-home, .nav-panel, .offcanvas, .copy-btn, .hint-keys,
+    #quizCheck, #quizReset, #quizLive { display: none !important; }
+    svg.fig, pre.mermaid svg { max-height: 115mm; }
+    pre { border: 1px solid #d0d7de; }
+    pre.mermaid { border: 0; }
+    pre code.hljs { font-size: 10pt; }
+    #quizForm > div { flex: 0 0 33.333%; max-width: 33.333%; }   /* 10 questions on one page */
+    #quizForm { --bs-gutter-y: .5rem; --bs-gutter-x: .75rem; }
+    #quizForm .card-body { padding: .45rem .7rem !important; }
+    #quizForm .form-check { font-size: .78rem; margin-bottom: 0; }
+    pre, .card, table, svg.fig, .quiz-q { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progress" style="width:0%"></div>
+<a href="/courses" class="course-home" title="Back to the course list"><i class="bi bi-grid-3x3-gap"></i> Courses</a>
+<div class="slide-meta">
+  <a href="../10-ScalingMicroservices/Chapter-10.html" class="link-body-emphasis me-2" title="Previous chapter"><i class="bi bi-arrow-left-short"></i> Ch. 10</a>
+  <a href="Lab-11.html" class="link-body-emphasis me-2"><i class="bi bi-flask"></i> Lab-11</a>
+  <span>Chapter 11 · Build engineering</span>
+</div>
+
+<!-- Shared SVG arrow markers: use marker-end="url(#arr)" / #arr-p / #arr-d / #arr-s on lines and paths -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-body-color)"/></marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-primary)"/></marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-danger)"/></marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" style="fill:var(--bs-success)"/></marker>
+  </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide center" data-title="Title">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Software Engineering Concepts · Chapter 11</p>
+    <h1 class="display-3 fw-bold mb-3">Build engineering</h1>
+    <p class="lead mb-4 mx-auto" style="max-width:48rem">A build turns your source code into a file that you can test, trust and ship. In this chapter you write Maven POMs yourself, split the Angkor Mart report system into modules, make the build give the same bytes every time, and let GitHub check every change.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+      <span class="badge text-bg-primary fs-6">Maven 3.9.16</span>
+      <span class="badge text-bg-primary fs-6">Gradle 9.9.1 (Kotlin DSL)</span>
+      <span class="badge text-bg-secondary fs-6">JDK 25 LTS</span>
+      <span class="badge text-bg-secondary fs-6">Spring Boot 4.1.2</span>
+      <span class="badge text-bg-info fs-6">GitHub Actions · Jib 3.5.2 · CycloneDX</span>
+    </div>
+    <p class="hint-keys text-secondary small">
+      Navigate with <kbd>←</kbd> <kbd>→</kbd> · <kbd>Space</kbd> next · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>G</kbd> jump to slide · <kbd>O</kbd> overview · <kbd>F</kbd> fullscreen<br>
+      Hover the bottom of the screen to reveal the navigation panel.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== 2. AGENDA -->
+<section class="slide" data-title="Agenda">
+  <div class="slide-inner">
+    <p class="kicker">Agenda</p>
+    <h2 class="mb-4">What we will cover</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaA"></ol></div>
+      <div class="col-md-6"><ol class="list-group list-group-numbered" id="agendaB"></ol></div>
+    </div>
+    <p class="text-secondary small mt-3">Click any item to jump directly to that topic.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. INTRODUCTION -->
+<section class="slide" data-title="Introduction">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">From "run the command I was given" to "design the build"</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="card mb-3"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-check2-circle text-success"></i> What you already know</h6>
+          <ul class="mb-0">
+            <li>Running Maven on a POM that was given to you: <code>mvn test</code>, <code>mvn javafx:run</code>, <code>mvn spring-boot:run</code>.</li>
+            <li>JUnit tests, Git commits and branches, the Angkor Mart <code>sales-report</code> project (Labs 04 to 08) and the two Spring Boot services of Lab-09.</li>
+          </ul>
+        </div></div>
+        <div class="card"><div class="card-body small">
+          <h6 class="card-title"><i class="bi bi-mortarboard text-primary"></i> What you will learn today</h6>
+          <ul class="mb-0">
+            <li>Write a POM from scratch and read what <code>mvn package</code> really does.</li>
+            <li>Read a dependency tree and fix a version conflict.</li>
+            <li>Split the project into modules with one parent POM; see the same build in Gradle.</li>
+            <li>Make two builds give identical files, run the build on GitHub for every change, build a container image and a list of everything you ship (SBOM).</li>
+          </ul>
+        </div></div>
+      </div>
+      <div class="col-lg-7">
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Problem in a student team</th><th>What fixes it</th><th>Slide</th></tr></thead>
+          <tbody>
+            <tr><td>"It builds on Dara's laptop, not on Sokha's."</td><td>Versions written in the POM, a build server</td><td>9, 22</td></tr>
+            <tr><td>Two versions of the same library on the class path</td><td>Dependency tree, <code>dependencyManagement</code></td><td>12, 13</td></tr>
+            <tr><td>Every service repeats the same 100 lines of POM</td><td>Parent POM and modules</td><td>15, 16</td></tr>
+            <tr><td>"Is this jar really built from our last commit?"</td><td>Reproducible build, SHA-256</td><td>19, 20</td></tr>
+            <tr><td>"Nobody ran the tests before merging."</td><td>Continuous integration on GitHub</td><td>22, 23</td></tr>
+            <tr><td>"Are we affected by the new security bug?"</td><td>SBOM and vulnerability scan</td><td>25, 26</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-0"><i class="bi bi-book"></i> Background: Humble &amp; Farley, <em>Continuous Delivery</em> (2010), chapters on build scripting and the deployment pipeline; the Apache Maven guides (maven.apache.org); the Reproducible Builds project (reproducible-builds.org).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. KEY TERMS -->
+<section class="slide" data-title="Key terms">
+  <div class="slide-inner">
+    <p class="kicker">Introduction</p>
+    <h2 class="mb-3">Key terms of this chapter</h2>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <tbody>
+            <tr><th style="width:30%">Build</th><td>All the steps that turn source code into a finished file: compile, test, package.</td></tr>
+            <tr><th>Artifact</th><td>A file the build produces and others use: a <code>.jar</code>, a container image, an SBOM.</td></tr>
+            <tr><th>Build tool</th><td>A program that runs the build from a description file: <strong>Maven</strong> (<code>pom.xml</code>), <strong>Gradle</strong> (<code>build.gradle.kts</code>).</td></tr>
+            <tr><th>POM</th><td>Project Object Model: Maven's description of one project, the file <code>pom.xml</code>.</td></tr>
+            <tr><th>Coordinates</th><td><code>groupId:artifactId:version</code>, the unique name of an artifact, for example <code>edu.itc:engine:0.11.0</code>.</td></tr>
+            <tr><th>Repository</th><td>A store of artifacts: your <strong>local</strong> one in <code>~/.m2/repository</code>, <strong>remote</strong> ones such as Maven Central.</td></tr>
+            <tr><th>Dependency</th><td>A library your code needs. A <strong>transitive</strong> dependency is a library that your library needs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <table class="table table-sm table-bordered small mb-0">
+          <tbody>
+            <tr><th style="width:30%">Plugin, goal</th><td>A plugin is a small program for Maven; a goal is one job it can do, such as <code>compiler:compile</code>.</td></tr>
+            <tr><th>Lifecycle, phase</th><td>The fixed list of build steps (phases) such as <code>compile</code>, <code>test</code>, <code>package</code>.</td></tr>
+            <tr><th>Module</th><td>One sub-project of a <strong>multi-module build</strong>, with its own <code>pom.xml</code> and its own jar.</td></tr>
+            <tr><th>Reproducible build</th><td>The same source always gives byte-for-byte the same artifact.</td></tr>
+            <tr><th>SHA-256 hash</th><td>A 64-character fingerprint of a file; one changed byte gives a completely different hash.</td></tr>
+            <tr><th>CI</th><td>Continuous integration: a server builds and tests every change that is pushed.</td></tr>
+            <tr><th>SBOM</th><td>Software bill of materials: the list of every library inside an artifact, with versions.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TOPIC 1: WHAT A BUILD DOES -->
+<section class="slide" data-title="What a build does" data-topic="What a build does: from source code to a trustworthy artifact">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · What a build does</p>
+    <h2 class="mb-3">A build is a chain of steps from source code to an artifact</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <svg class="fig" viewBox="0 0 640 300" role="img" aria-label="Build chain: source code, compile, test, package, artifact; each step has an input above and a check below">
+          <text x="10" y="18" class="f-mut">what goes in</text>
+          <rect x="10" y="26" width="110" height="40" rx="8" class="f-box"/><text x="65" y="43" text-anchor="middle" class="f-txt-s">*.java, pom.xml</text><text x="65" y="58" text-anchor="middle" class="f-mut">one Git commit</text>
+          <rect x="140" y="26" width="110" height="40" rx="8" class="f-box"/><text x="195" y="43" text-anchor="middle" class="f-txt-s">JDK 25 (javac)</text><text x="195" y="58" text-anchor="middle" class="f-mut">libraries</text>
+          <rect x="270" y="26" width="110" height="40" rx="8" class="f-box"/><text x="325" y="43" text-anchor="middle" class="f-txt-s">JUnit tests</text><text x="325" y="58" text-anchor="middle" class="f-mut">src/test/java</text>
+          <rect x="400" y="26" width="110" height="40" rx="8" class="f-box"/><text x="455" y="43" text-anchor="middle" class="f-txt-s">.class files</text><text x="455" y="58" text-anchor="middle" class="f-mut">resources</text>
+          <rect x="530" y="26" width="100" height="40" rx="8" class="f-box"/><text x="580" y="43" text-anchor="middle" class="f-txt-s">coordinates</text><text x="580" y="58" text-anchor="middle" class="f-mut">version</text>
+          <line x1="65" y1="66" x2="65" y2="98" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="195" y1="66" x2="195" y2="98" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="325" y1="66" x2="325" y2="98" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="455" y1="66" x2="455" y2="98" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="580" y1="66" x2="580" y2="98" class="f-line f-dash" marker-end="url(#arr)"/>
+          <rect x="10" y="100" width="110" height="56" rx="10" class="f-box2"/><text x="65" y="124" text-anchor="middle" class="f-txt-b">source</text><text x="65" y="142" text-anchor="middle" class="f-mut">check out</text>
+          <rect x="140" y="100" width="110" height="56" rx="10" class="f-pri"/><text x="195" y="124" text-anchor="middle" class="f-txt-b">compile</text><text x="195" y="142" text-anchor="middle" class="f-mut">.java → .class</text>
+          <rect x="270" y="100" width="110" height="56" rx="10" class="f-pri"/><text x="325" y="124" text-anchor="middle" class="f-txt-b">test</text><text x="325" y="142" text-anchor="middle" class="f-mut">run JUnit</text>
+          <rect x="400" y="100" width="110" height="56" rx="10" class="f-pri"/><text x="455" y="124" text-anchor="middle" class="f-txt-b">package</text><text x="455" y="142" text-anchor="middle" class="f-mut">.class → .jar</text>
+          <rect x="530" y="100" width="100" height="56" rx="10" class="f-suc"/><text x="580" y="124" text-anchor="middle" class="f-txt-b">artifact</text><text x="580" y="142" text-anchor="middle" class="f-mut">engine-0.11.0.jar</text>
+          <line x1="120" y1="128" x2="138" y2="128" class="f-line" marker-end="url(#arr)"/>
+          <line x1="250" y1="128" x2="268" y2="128" class="f-line" marker-end="url(#arr)"/>
+          <line x1="380" y1="128" x2="398" y2="128" class="f-line" marker-end="url(#arr)"/>
+          <line x1="510" y1="128" x2="528" y2="128" class="f-line" marker-end="url(#arr)"/>
+          <line x1="325" y1="156" x2="325" y2="186" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <rect x="255" y="188" width="140" height="34" rx="8" class="f-dan"/><text x="325" y="209" text-anchor="middle" class="f-txt-s">a test fails: STOP, no jar</text>
+          <text x="10" y="250" class="f-txt-b">A trustworthy artifact is:</text>
+          <text x="10" y="272" class="f-txt-s">tested · named with coordinates and a version · built the same way on every computer · its libraries are listed</text>
+          <text x="10" y="292" class="f-mut">The build tool runs the chain; the POM (or build.gradle.kts) describes it.</text>
+        </svg>
+      </div>
+      <div class="col-lg-4">
+        <ul class="step-list small">
+          <li>A <strong>build</strong> is every step needed to go from source code to something you can run or give to others.</li>
+          <li>The result is an <strong>artifact</strong>: for Angkor Mart, <code>engine-0.11.0.jar</code>, the jar of <code>report-service</code>, a container image.</li>
+          <li>Each step needs inputs. If an input is not written down (a library you copied by hand, the JDK on your laptop), the next person gets a different result.</li>
+          <li>A good build is <strong>automatic</strong> (one command), <strong>repeatable</strong> (same result every time) and <strong>fast</strong> enough to run often.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> sending a jar built on your own laptop, with uncommitted changes, to the teacher or the server. Nobody can say which code or which tests are inside.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TOPIC 1: BY HAND -->
+<section class="slide" data-title="Building by hand with javac and jar">
+  <div class="slide-inner">
+    <p class="kicker">Topic 1 · What a build does</p>
+    <h2 class="mb-3">First, build it by hand: <code>javac</code>, <code>jar</code>, <code>java</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">// src/main/java/edu/itc/salesreport/RevenueDemo.java
+package edu.itc.salesreport;
+
+import edu.itc.salesreport.model.PaymentMethod;
+import edu.itc.salesreport.model.SaleTransaction;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+public class RevenueDemo {
+    public static void main(String[] args) {
+        SaleTransaction t = new SaleTransaction("PNH",
+                LocalDate.of(2026, 9, 1), "PNH-000123", "SKU-1001",
+                "Jasmine Rice 5kg", "Grocery", 2,
+                new BigDecimal("6.50"), new BigDecimal("0.00"),
+                PaymentMethod.KHQR);
+        System.out.println("Revenue: " + t.revenue());
+    }
+}</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Uses the <code>SaleTransaction</code> record and <code>PaymentMethod</code> enum of the <code>model</code> package (Lab-04 starter kit).</p>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-bash"># 1. compile every .java file into out/
+javac -d out $(find src -name "*.java")
+# 2. package the .class files into one jar
+jar --create --file revenue.jar \
+    --main-class edu.itc.salesreport.RevenueDemo -C out .
+# 3. run the jar
+java -jar revenue.jar</code></pre>
+<pre class="mt-2"><code class="language-plaintext">$ find out -type f
+out/edu/itc/salesreport/RevenueDemo.class
+out/edu/itc/salesreport/model/PaymentMethod.class
+out/edu/itc/salesreport/model/SaleTransaction.class
+$ java -jar revenue.jar
+Revenue: 13.00</code></pre>
+        <p class="small mt-2 mb-1"><strong>Why not always do this by hand?</strong></p>
+        <ul class="step-list small mb-2">
+          <li>With libraries (JUnit, Spring Boot) you must download about 40 jars and type them all after <code>-cp</code>.</li>
+          <li>Nothing runs the tests; you can forget a step or its order.</li>
+          <li>Each person types slightly different commands, so each gets a different jar.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> you delete or rename a class, but the old <code>.class</code> file stays in <code>out/</code> and still runs. Build tools start again from a clean folder (<code>mvn clean</code>).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TOPIC 2: FIRST POM -->
+<section class="slide" data-title="Your first POM" data-topic="Maven basics: the POM, coordinates, lifecycle and plugins">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Maven basics</p>
+    <h2 class="mb-3">Your first <code>pom.xml</code>, written from scratch</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+  &lt;!-- coordinates: the name of what we build --&gt;
+  &lt;groupId&gt;edu.itc&lt;/groupId&gt;
+  &lt;artifactId&gt;revenue-demo&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
+
+  &lt;properties&gt;
+    &lt;maven.compiler.release&gt;25&lt;/maven.compiler.release&gt;
+    &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+  &lt;/properties&gt;
+
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+        &lt;artifactId&gt;maven-jar-plugin&lt;/artifactId&gt;
+        &lt;version&gt;3.5.1&lt;/version&gt;
+        &lt;configuration&gt;
+          &lt;archive&gt;
+            &lt;manifest&gt;
+              &lt;mainClass&gt;edu.itc.salesreport.RevenueDemo&lt;/mainClass&gt;
+            &lt;/manifest&gt;
+          &lt;/archive&gt;
+        &lt;/configuration&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small">
+          <li><code>modelVersion</code> is always <code>4.0.0</code> for Maven 3.</li>
+          <li>The <strong>coordinates</strong> <code>groupId</code> (your organisation, a reversed domain), <code>artifactId</code> (the project) and <code>version</code> name the artifact everywhere. Short form: <code>edu.itc:revenue-demo:1.0.0-SNAPSHOT</code> ("GAV").</li>
+          <li><code>properties</code> are settings: <code>maven.compiler.release</code> = 25 tells the compiler plugin to run <code class="text-nowrap">javac --release 25</code>.</li>
+          <li><code>build/plugins</code> changes how a step works: the jar plugin writes <code>Main-Class</code> into the jar, so <code class="text-nowrap">java -jar</code> works.</li>
+        </ul>
+        <svg class="fig" viewBox="0 0 640 150" role="img" aria-label="The coordinates groupId, artifactId and version become the folders and file name of the jar in the local repository">
+          <rect x="20" y="8" width="150" height="40" rx="8" class="f-pri"/><text x="95" y="25" text-anchor="middle" class="f-mut">groupId</text><text x="95" y="41" text-anchor="middle" class="f-txt-b">edu.itc</text>
+          <rect x="200" y="8" width="170" height="40" rx="8" class="f-suc"/><text x="285" y="25" text-anchor="middle" class="f-mut">artifactId</text><text x="285" y="41" text-anchor="middle" class="f-txt-b">revenue-demo</text>
+          <rect x="400" y="8" width="180" height="40" rx="8" class="f-warn"/><text x="490" y="25" text-anchor="middle" class="f-mut">version</text><text x="490" y="41" text-anchor="middle" class="f-txt-b">1.0.0-SNAPSHOT</text>
+          <line x1="95" y1="48" x2="140" y2="92" class="f-line" marker-end="url(#arr)"/>
+          <line x1="270" y1="48" x2="205" y2="92" class="f-line" marker-end="url(#arr)"/>
+          <line x1="470" y1="48" x2="300" y2="92" class="f-line" marker-end="url(#arr)"/>
+          <line x1="320" y1="48" x2="450" y2="92" class="f-line f-dash" marker-end="url(#arr)"/>
+          <line x1="520" y1="48" x2="500" y2="92" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="10" y="110" class="f-txt-s" style="font-family:monospace" textLength="112" lengthAdjust="spacingAndGlyphs">~/.m2/repository/</text>
+          <text x="124" y="110" class="f-txt-s" style="font-family:monospace" textLength="53" lengthAdjust="spacingAndGlyphs">edu/itc/</text>
+          <text x="179" y="110" class="f-txt-s" style="font-family:monospace" textLength="86" lengthAdjust="spacingAndGlyphs">revenue-demo/</text>
+          <text x="267" y="110" class="f-txt-s" style="font-family:monospace" textLength="99" lengthAdjust="spacingAndGlyphs">1.0.0-SNAPSHOT/</text>
+          <text x="368" y="110" class="f-txt-s" style="font-family:monospace" textLength="205" lengthAdjust="spacingAndGlyphs">revenue-demo-1.0.0-SNAPSHOT.jar</text>
+          <text x="10" y="138" class="f-mut">The dots of the groupId become folders. This is where "mvn install" puts the jar and where Maven looks for it.</text>
+        </svg>
+        <div class="alert alert-warning small mb-0 mt-2"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> copying a POM for a new project and keeping the old <code>artifactId</code>. Both projects now write the same file in the repository and overwrite each other.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TOPIC 2: LAYOUT + LIFECYCLE -->
+<section class="slide" data-title="Folder layout and the lifecycle">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Maven basics</p>
+    <h2 class="mb-3">Fixed folders, fixed phases: you only say what is different</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">revenue-demo/
+├── pom.xml
+├── src/
+│   ├── main/
+│   │   ├── java/        your classes
+│   │   └── resources/   config files
+│   └── test/
+│       └── java/        JUnit tests
+└── target/              made by the build
+    ├── classes/
+    └── revenue-demo-1.0.0-SNAPSHOT.jar</code></pre>
+        <ul class="step-list small mt-2 mb-2">
+          <li><strong>Convention over configuration</strong>: because every Maven project uses these folders, the 30-line POM is enough.</li>
+          <li>A <strong>lifecycle</strong> is an ordered list of <strong>phases</strong>. When you ask for one phase, Maven runs <em>every phase before it</em> first.</li>
+          <li><code>clean</code> is a separate lifecycle that deletes <code>target/</code>: <code>mvn clean verify</code> = delete, then build from zero.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> typing <code>mvn install</code> every time. It copies your jars into <code>~/.m2</code>, where other projects can later pick up an old copy. <code>mvn verify</code> builds and tests everything and is enough.</div>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="Seven phases of the Maven default lifecycle from validate to deploy, the plugin goal bound to each, and which phases mvn package, verify and install run">
+          <text x="10" y="18" class="f-mut">default lifecycle (7 of its 23 phases)</text>
+          <rect x="10" y="28" width="82" height="36" rx="18" class="f-box2"/><text x="51" y="51" text-anchor="middle" class="f-txt-s">validate</text>
+          <rect x="100" y="28" width="82" height="36" rx="18" class="f-pri"/><text x="141" y="51" text-anchor="middle" class="f-txt-s">compile</text>
+          <rect x="190" y="28" width="82" height="36" rx="18" class="f-pri"/><text x="231" y="51" text-anchor="middle" class="f-txt-s">test</text>
+          <rect x="280" y="28" width="82" height="36" rx="18" class="f-pri"/><text x="321" y="51" text-anchor="middle" class="f-txt-s">package</text>
+          <rect x="370" y="28" width="82" height="36" rx="18" class="f-box2"/><text x="411" y="51" text-anchor="middle" class="f-txt-s">verify</text>
+          <rect x="460" y="28" width="82" height="36" rx="18" class="f-warn"/><text x="501" y="51" text-anchor="middle" class="f-txt-s">install</text>
+          <rect x="550" y="28" width="82" height="36" rx="18" class="f-warn"/><text x="591" y="51" text-anchor="middle" class="f-txt-s">deploy</text>
+          <line x1="92" y1="46" x2="98" y2="46" class="f-line" marker-end="url(#arr)"/>
+          <line x1="182" y1="46" x2="188" y2="46" class="f-line" marker-end="url(#arr)"/>
+          <line x1="272" y1="46" x2="278" y2="46" class="f-line" marker-end="url(#arr)"/>
+          <line x1="362" y1="46" x2="368" y2="46" class="f-line" marker-end="url(#arr)"/>
+          <line x1="452" y1="46" x2="458" y2="46" class="f-line" marker-end="url(#arr)"/>
+          <line x1="542" y1="46" x2="548" y2="46" class="f-line" marker-end="url(#arr)"/>
+          <text x="51" y="84" text-anchor="middle" class="f-mut">checks the POM</text>
+          <text x="141" y="84" text-anchor="middle" class="f-mut">compiler:</text><text x="141" y="98" text-anchor="middle" class="f-mut">compile</text>
+          <text x="231" y="84" text-anchor="middle" class="f-mut">surefire:</text><text x="231" y="98" text-anchor="middle" class="f-mut">test</text>
+          <text x="321" y="84" text-anchor="middle" class="f-mut">jar:jar</text>
+          <text x="411" y="84" text-anchor="middle" class="f-mut">extra checks</text>
+          <text x="501" y="84" text-anchor="middle" class="f-mut">copy to</text><text x="501" y="98" text-anchor="middle" class="f-mut">~/.m2</text>
+          <text x="591" y="84" text-anchor="middle" class="f-mut">upload to a</text><text x="591" y="98" text-anchor="middle" class="f-mut">remote repo</text>
+          <line x1="10" y1="122" x2="362" y2="122" class="f-line-p"/><line x1="10" y1="116" x2="10" y2="128" class="f-line-p"/><line x1="362" y1="116" x2="362" y2="128" class="f-line-p"/>
+          <text x="186" y="140" text-anchor="middle" class="f-txt-s">mvn package: validate, compile, test, package</text>
+          <line x1="10" y1="160" x2="452" y2="160" class="f-line-s"/><line x1="10" y1="154" x2="10" y2="166" class="f-line-s"/><line x1="452" y1="154" x2="452" y2="166" class="f-line-s"/>
+          <text x="231" y="178" text-anchor="middle" class="f-txt-s">mvn verify: ... and verify (the everyday command)</text>
+          <line x1="10" y1="198" x2="542" y2="198" class="f-line-d f-dash"/><line x1="542" y1="192" x2="542" y2="204" class="f-line-d"/>
+          <text x="276" y="216" text-anchor="middle" class="f-txt-s">mvn install: ... and install (only when another build needs your jar)</text>
+          <rect x="10" y="232" width="250" height="30" rx="8" class="f-dan"/><text x="135" y="252" text-anchor="middle" class="f-txt-s">clean lifecycle: mvn clean deletes target/</text>
+          <text x="275" y="252" class="f-mut">Real phases also include resources, test-compile, ...</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. TOPIC 2: PLUGINS -->
+<section class="slide" data-title="Plugins and goals do the work">
+  <div class="slide-inner">
+    <p class="kicker">Topic 2 · Maven basics</p>
+    <h2 class="mb-3">Phases are names; <strong>plugin goals</strong> do the real work</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">$ mvn package          (real output, "[INFO] " removed)
+Building revenue-demo 1.0.0-SNAPSHOT
+--- resources:3.4.0:resources (default-resources) @ revenue-demo ---
+--- compiler:3.15.0:compile (default-compile) @ revenue-demo ---
+--- resources:3.4.0:testResources (default-testResources) @ revenue-demo ---
+--- compiler:3.15.0:testCompile (default-testCompile) @ revenue-demo ---
+--- surefire:3.5.4:test (default-test) @ revenue-demo ---
+No tests to run.
+--- jar:3.5.1:jar (default-jar) @ revenue-demo ---
+Building jar: ...\target\revenue-demo-1.0.0-SNAPSHOT.jar
+BUILD SUCCESS
+$ java -jar target/revenue-demo-1.0.0-SNAPSHOT.jar
+Revenue: 13.00</code></pre>
+        <svg class="fig mt-2" viewBox="0 0 640 110" role="img" aria-label="One line of Maven output split into plugin prefix, plugin version, goal, execution id and module">
+          <text x="10" y="28" class="f-txt-b" style="font-family:monospace" textLength="28" lengthAdjust="spacingAndGlyphs">---</text>
+          <text x="50" y="28" class="f-txt-b" style="font-family:monospace" textLength="70" lengthAdjust="spacingAndGlyphs">compiler</text>
+          <text x="124" y="28" class="f-txt-b" style="font-family:monospace">:</text>
+          <text x="134" y="28" class="f-txt-b" style="font-family:monospace" textLength="52" lengthAdjust="spacingAndGlyphs">3.15.0</text>
+          <text x="190" y="28" class="f-txt-b" style="font-family:monospace">:</text>
+          <text x="200" y="28" class="f-txt-b" style="font-family:monospace" textLength="60" lengthAdjust="spacingAndGlyphs">compile</text>
+          <text x="272" y="28" class="f-txt-b" style="font-family:monospace" textLength="145" lengthAdjust="spacingAndGlyphs">(default-compile)</text>
+          <text x="428" y="28" class="f-txt-b" style="font-family:monospace">@</text>
+          <text x="448" y="28" class="f-txt-b" style="font-family:monospace" textLength="104" lengthAdjust="spacingAndGlyphs">revenue-demo</text>
+          <text x="564" y="28" class="f-txt-b" style="font-family:monospace" textLength="28" lengthAdjust="spacingAndGlyphs">---</text>
+          <line x1="85" y1="36" x2="85" y2="60" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="160" y1="36" x2="160" y2="60" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="230" y1="36" x2="230" y2="60" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="344" y1="36" x2="344" y2="60" class="f-line-p" marker-end="url(#arr-p)"/>
+          <line x1="500" y1="36" x2="500" y2="60" class="f-line-p" marker-end="url(#arr-p)"/>
+          <text x="85" y="78" text-anchor="middle" class="f-txt-s">plugin</text>
+          <text x="160" y="78" text-anchor="middle" class="f-txt-s">version</text>
+          <text x="230" y="78" text-anchor="middle" class="f-txt-s">goal</text>
+          <text x="344" y="78" text-anchor="middle" class="f-txt-s">execution id</text>
+          <text x="500" y="78" text-anchor="middle" class="f-txt-s">module (project)</text>
+          <text x="10" y="102" class="f-mut">"default-..." means: bound to this phase automatically because the packaging is jar.</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li>A <strong>plugin</strong> is a jar that Maven downloads like a library. Each <strong>goal</strong> is one job: <code>compiler:compile</code> runs <code>javac</code>, <code>surefire:test</code> runs JUnit, <code>jar:jar</code> zips <code>target/classes</code>.</li>
+          <li>Maven <strong>binds</strong> goals to phases for you. Your POM can change a goal (the <code>mainClass</code> above) or bind more goals.</li>
+          <li>You can also run a goal directly, outside the lifecycle: <code>mvn dependency:tree</code>, <code>mvn help:effective-pom</code> (the full POM after all defaults are added).</li>
+        </ul>
+        <div class="alert alert-warning small mb-2"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> not writing plugin versions. Our POM did not name <code>resources</code>, <code>compiler</code> or <code>surefire</code>, so Maven 3.9.16 used its own defaults (3.4.0, 3.15.0, 3.5.4). A different Maven version gives different plugins, so a different build.</div>
+        <div class="alert alert-success small mb-0"><i class="bi bi-check2-circle"></i> <strong>Fix:</strong> write every plugin version once in the parent POM (<code>pluginManagement</code>, slide 15). Our parent pins compiler 3.16.0, surefire 3.6.1, jar 3.5.1.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. TOPIC 3: SCOPES -->
+<section class="slide" data-title="Dependencies and scopes" data-topic="Dependencies: scopes, transitive dependencies and conflicts">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Dependencies</p>
+    <h2 class="mb-3">A dependency names a library; its <strong>scope</strong> says where it is needed</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+<pre><code class="language-xml">&lt;!-- report-service/pom.xml (part) --&gt;
+&lt;dependencies&gt;
+  &lt;dependency&gt;                 &lt;!-- scope compile (default) --&gt;
+    &lt;groupId&gt;edu.itc&lt;/groupId&gt;
+    &lt;artifactId&gt;engine&lt;/artifactId&gt;
+    &lt;version&gt;0.11.0-SNAPSHOT&lt;/version&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;                 &lt;!-- the H2 database driver --&gt;
+    &lt;groupId&gt;com.h2database&lt;/groupId&gt;
+    &lt;artifactId&gt;h2&lt;/artifactId&gt;
+    &lt;version&gt;2.4.240&lt;/version&gt;
+    &lt;scope&gt;runtime&lt;/scope&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.junit.jupiter&lt;/groupId&gt;
+    &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+    &lt;version&gt;6.1.3&lt;/version&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+      </div>
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 230" role="img" aria-label="Matrix of four scopes and three class paths: compile scope is on all three, runtime on test and run time, test only on the test class path, provided on compile and test">
+          <text x="10" y="22" class="f-txt-b">scope</text>
+          <text x="270" y="16" text-anchor="middle" class="f-txt-s">compile class path</text><text x="270" y="30" text-anchor="middle" class="f-mut">(src/main/java)</text>
+          <text x="415" y="16" text-anchor="middle" class="f-txt-s">test class path</text><text x="415" y="30" text-anchor="middle" class="f-mut">(src/test/java)</text>
+          <text x="560" y="16" text-anchor="middle" class="f-txt-s">when the app runs</text><text x="560" y="30" text-anchor="middle" class="f-mut">(inside the fat jar)</text>
+          <text x="10" y="64" class="f-txt-b">compile</text><text x="10" y="79" class="f-mut">engine, Spring web</text>
+          <rect x="200" y="44" width="140" height="40" rx="6" class="f-suc"/><text x="270" y="69" text-anchor="middle" class="f-txt-b">yes</text>
+          <rect x="345" y="44" width="140" height="40" rx="6" class="f-suc"/><text x="415" y="69" text-anchor="middle" class="f-txt-b">yes</text>
+          <rect x="490" y="44" width="140" height="40" rx="6" class="f-suc"/><text x="560" y="69" text-anchor="middle" class="f-txt-b">yes</text>
+          <text x="10" y="109" class="f-txt-b">runtime</text><text x="10" y="124" class="f-mut">h2 JDBC driver</text>
+          <rect x="200" y="89" width="140" height="40" rx="6" class="f-box"/><text x="270" y="114" text-anchor="middle" class="f-mut">no</text>
+          <rect x="345" y="89" width="140" height="40" rx="6" class="f-suc"/><text x="415" y="114" text-anchor="middle" class="f-txt-b">yes</text>
+          <rect x="490" y="89" width="140" height="40" rx="6" class="f-suc"/><text x="560" y="114" text-anchor="middle" class="f-txt-b">yes</text>
+          <text x="10" y="154" class="f-txt-b">test</text><text x="10" y="169" class="f-mut">JUnit, MockMvc</text>
+          <rect x="200" y="134" width="140" height="40" rx="6" class="f-box"/><text x="270" y="159" text-anchor="middle" class="f-mut">no</text>
+          <rect x="345" y="134" width="140" height="40" rx="6" class="f-suc"/><text x="415" y="159" text-anchor="middle" class="f-txt-b">yes</text>
+          <rect x="490" y="134" width="140" height="40" rx="6" class="f-box"/><text x="560" y="159" text-anchor="middle" class="f-mut">no</text>
+          <text x="10" y="199" class="f-txt-b">provided</text><text x="10" y="214" class="f-mut">servlet API of a server</text>
+          <rect x="200" y="179" width="140" height="40" rx="6" class="f-suc"/><text x="270" y="204" text-anchor="middle" class="f-txt-b">yes</text>
+          <rect x="345" y="179" width="140" height="40" rx="6" class="f-suc"/><text x="415" y="204" text-anchor="middle" class="f-txt-b">yes</text>
+          <rect x="490" y="179" width="140" height="40" rx="6" class="f-warn"/><text x="560" y="204" text-anchor="middle" class="f-txt-s">no: the server has it</text>
+        </svg>
+        <ul class="step-list small mt-2 mb-2">
+          <li>Maven downloads each dependency from <strong>Maven Central</strong> once, keeps it in <code>~/.m2/repository</code>, and puts it on the right <strong>class path</strong> (the list of jars <code>javac</code> and <code>java</code> search).</li>
+          <li>Use <code>runtime</code> when only the running program needs it (a JDBC driver), <code>test</code> for test libraries.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> forgetting <code>&lt;scope&gt;test&lt;/scope&gt;</code> on JUnit. Your main code can then import test classes, and JUnit is shipped inside the production jar.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TOPIC 3: TRANSITIVE -->
+<section class="slide" data-title="Transitive dependencies and the tree">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Dependencies</p>
+    <h2 class="mb-3">Your libraries bring their own libraries: <code>mvn dependency:tree</code></h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+<pre class="mermaid">
+flowchart LR
+  rs["report-service"] --> eng["engine"]
+  eng --> mod["model"]
+  rs --> web["spring-boot-starter-webmvc 4.1.2"]
+  web --> tom["tomcat-embed-core 11.0.27"]
+  web --> jack["jackson-databind 3.1.7"]
+  web --> mvc["spring-webmvc 7.0.10"]
+  web --> more["... 30 more jars"]
+  rs -. "test scope" .-> junit["junit-jupiter 6.1.3"]
+</pre>
+        <ul class="step-list small mb-2">
+          <li>A <strong>transitive dependency</strong> is a dependency of a dependency. Maven reads the POM of every library and adds what it needs, again and again.</li>
+          <li>The report-service POM names two main dependencies; its SBOM (slide 25) lists <strong>41</strong> jars that ship inside it.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> using a class that you only get transitively (for example from Jackson) without declaring it. When the other library changes, your code stops compiling.</div>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">$ mvn dependency:tree -pl engine,report-service
+edu.itc:report-service:jar:0.11.0-SNAPSHOT
++- edu.itc:engine:jar:0.11.0-SNAPSHOT:compile
+|  \- edu.itc:model:jar:0.11.0-SNAPSHOT:compile
++- org.springframework.boot:spring-boot-starter-webmvc:jar:4.1.2:compile
+|  +- org.springframework.boot:spring-boot-starter:jar:4.1.2:compile
+|  |  +- ...spring-boot-starter-logging, autoconfigure, snakeyaml
+|  +- org.springframework.boot:spring-boot-starter-jackson:jar:4.1.2:compile
+|  |  \- ... tools.jackson.core:jackson-databind:jar:3.1.7:compile
+|  +- org.springframework.boot:spring-boot-starter-tomcat:jar:4.1.2:compile
+|  |  \- ... org.apache.tomcat.embed:tomcat-embed-core:jar:11.0.27
+|  \- ... org.springframework:spring-webmvc:jar:7.0.10:compile
++- org.springframework.boot:spring-boot-starter-webmvc-test:jar:4.1.2:test
+|  \- ... mockito-core, assertj-core, spring-test
+\- org.junit.jupiter:junit-jupiter:jar:6.1.3:test</code></pre>
+        <p class="small text-secondary mt-1 mb-2">Real output, shortened ("..." hides levels; <code>[INFO]</code> removed). Read it like a folder tree: <code>+-</code> is a child, <code>\-</code> the last child, the last word is the scope.</p>
+        <table class="table table-sm table-bordered small mb-0">
+          <tbody>
+            <tr><td><code>mvn dependency:tree -Dincludes=commons-io</code></td><td>only the paths to one library</td></tr>
+            <tr><td><code>mvn dependency:tree -Dverbose</code></td><td>also shows the versions Maven left out (next slide)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. TOPIC 3: CONFLICT -->
+<section class="slide" data-title="Version conflicts: nearest wins">
+  <div class="slide-inner">
+    <p class="kicker">Topic 3 · Dependencies</p>
+    <h2 class="mb-3">Two versions of one library: Maven keeps only one</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="conflict-demo depends on commons-csv and commons-net; both need commons-io at depth 2 with versions 2.20.0 and 2.21.0; the first declared wins">
+          <text x="70" y="18" text-anchor="middle" class="f-mut">depth 0</text>
+          <text x="265" y="18" text-anchor="middle" class="f-mut">depth 1</text>
+          <text x="490" y="18" text-anchor="middle" class="f-mut">depth 2</text>
+          <rect x="10" y="108" width="120" height="44" rx="8" class="f-box2"/><text x="70" y="128" text-anchor="middle" class="f-txt-b">conflict-demo</text><text x="70" y="144" text-anchor="middle" class="f-mut">your POM</text>
+          <rect x="185" y="36" width="160" height="48" rx="8" class="f-pri"/><text x="265" y="56" text-anchor="middle" class="f-txt-s">commons-csv 1.14.1</text><text x="265" y="73" text-anchor="middle" class="f-mut">declared 1st</text>
+          <rect x="185" y="176" width="160" height="48" rx="8" class="f-pri"/><text x="265" y="196" text-anchor="middle" class="f-txt-s">commons-net 3.13.0</text><text x="265" y="213" text-anchor="middle" class="f-mut">declared 2nd</text>
+          <rect x="400" y="36" width="180" height="48" rx="8" class="f-suc"/><text x="490" y="56" text-anchor="middle" class="f-txt-s">commons-io 2.20.0</text><text x="490" y="73" text-anchor="middle" class="f-mut">USED</text>
+          <rect x="400" y="176" width="180" height="48" rx="8" class="f-dan"/><text x="490" y="196" text-anchor="middle" class="f-txt-s">commons-io 2.21.0</text><text x="490" y="213" text-anchor="middle" class="f-mut">omitted for conflict</text>
+          <path d="M130 130 C 160 130, 160 60, 183 60" class="f-line" marker-end="url(#arr)"/>
+          <path d="M130 130 C 160 130, 160 200, 183 200" class="f-line" marker-end="url(#arr)"/>
+          <line x1="345" y1="60" x2="398" y2="60" class="f-line" marker-end="url(#arr)"/>
+          <line x1="345" y1="200" x2="398" y2="200" class="f-line f-dash" marker-end="url(#arr)"/>
+          <text x="10" y="252" class="f-txt-s">Rule: the shortest path wins ("nearest"). Same depth: the one declared first wins.</text>
+          <text x="10" y="268" class="f-mut">Maven does NOT choose the newest version. Swap the two dependencies and 2.21.0 wins.</text>
+        </svg>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">$ mvn dependency:tree -Dverbose      (real output)
+edu.itc:conflict-demo:jar:1.0-SNAPSHOT
++- org.apache.commons:commons-csv:jar:1.14.1:compile
+|  +- commons-io:commons-io:jar:2.20.0:compile
+|  \- commons-codec:commons-codec:jar:1.19.0:compile
+\- commons-net:commons-net:jar:3.13.0:compile
+   \- (commons-io:commons-io:jar:2.21.0:compile
+       - omitted for conflict with 2.20.0)</code></pre>
+        <ul class="step-list small mt-2">
+          <li>One class path can hold only one <code>commons-io</code>. Maven's rule is called <strong>nearest definition</strong>.</li>
+          <li>Here the <em>older</em> 2.20.0 wins. If commons-net 3.13.0 calls a method that is new in 2.21.0, the program compiles but fails at run time with <code>NoSuchMethodError</code>.</li>
+          <li>Gradle uses a different rule: the highest version wins. Neither rule is a decision you made; the next slide shows how to decide.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> running <code>dependency:tree</code> without <code>-Dverbose</code>. Then only the winners appear and the conflict is invisible.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. TOPIC 4: PROPERTIES + DEPENDENCY MANAGEMENT -->
+<section class="slide" data-title="Version properties and dependencyManagement" data-topic="Dependency management with BOMs and version properties">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Dependency management</p>
+    <h2 class="mb-3">Decide the version yourself: a property and <code>dependencyManagement</code></h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-xml">&lt;properties&gt;
+  &lt;!-- one place to change a version --&gt;
+  &lt;commons-io.version&gt;2.22.0&lt;/commons-io.version&gt;
+&lt;/properties&gt;
+
+&lt;dependencyManagement&gt;
+  &lt;!-- a rule: "whoever needs commons-io gets this version" --&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;commons-io&lt;/groupId&gt;
+      &lt;artifactId&gt;commons-io&lt;/artifactId&gt;
+      &lt;version&gt;${commons-io.version}&lt;/version&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;
+
+&lt;dependencies&gt;
+  &lt;!-- commons-csv 1.14.1 and commons-net 3.13.0, unchanged --&gt;
+&lt;/dependencies&gt;</code></pre>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-plaintext">$ mvn dependency:tree -Dverbose            (real output)
+edu.itc:conflict-demo:jar:1.0-SNAPSHOT
++- org.apache.commons:commons-csv:jar:1.14.1:compile
+|  +- commons-io:commons-io:jar:2.22.0:compile
+|  |     (version managed from 2.20.0)
+|  \- commons-codec:commons-codec:jar:1.19.0:compile
+\- commons-net:commons-net:jar:3.13.0:compile
+   \- (commons-io:commons-io:jar:2.22.0:compile
+       - version managed from 2.21.0; omitted for duplicate)</code></pre>
+        <ul class="step-list small mt-2">
+          <li>A <strong>version property</strong> (<code>${commons-io.version}</code>) puts a version in one place. You already used one in Lab-03: <code>${javafx.version}</code>.</li>
+          <li><code>&lt;dependencyManagement&gt;</code> is a list of <strong>rules</strong>, not of dependencies: it wins over the nearest-definition rule, for direct and transitive dependencies.</li>
+          <li>Now both paths agree on 2.22.0, the version <em>you</em> chose (the newest, compatible with both libraries).</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> writing a library only in <code>dependencyManagement</code> and expecting to use it. That section adds nothing to the class path; <code>javac</code> answers "package ... does not exist". Also list it in <code>&lt;dependencies&gt;</code>, without a version.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TOPIC 4: BOM -->
+<section class="slide" data-title="Importing a BOM">
+  <div class="slide-inner">
+    <p class="kicker">Topic 4 · Dependency management</p>
+    <h2 class="mb-3">A <strong>BOM</strong> gives you hundreds of tested versions in one import</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+<pre class="mermaid">
+flowchart TB
+  jb["junit-bom 6.1.3<br/>JUnit: jupiter 6.1.3"] -->|"import 1st"| p["parent POM<br/>dependencyManagement"]
+  sb["spring-boot-dependencies 4.1.2<br/>600+ libraries: Tomcat 11.0.27,<br/>Jackson 3.1.7, H2 2.4.240,<br/>also jupiter 6.0.3"] -->|"import 2nd"| p
+  p --> e["engine<br/>junit-jupiter, no version"]
+  p --> r["report-service<br/>starter-webmvc, h2, no version"]
+</pre>
+        <p class="small text-secondary mb-0">A <strong>BOM</strong> (bill of materials) is a POM that only contains a <code>dependencyManagement</code> list. You import it with <code>type pom</code> and <code>scope import</code>. You already did this in Lab-03 with <code>junit-bom</code>.</p>
+        <div class="alert alert-info small mt-2 mb-0"><i class="bi bi-lightbulb"></i> Our parent POM <em>imports</em> Spring Boot's BOM instead of inheriting <code>spring-boot-starter-parent</code>, because a project has only one parent. You get the versions, but not Boot's plugin settings: add <code>&lt;parameters&gt;true&lt;/parameters&gt;</code> to the compiler plugin and the <code>repackage</code> goal yourself. Without <code>-parameters</code>, our <code>@PathVariable String month</code> failed with "parameter name information not available".</div>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-xml">&lt;dependencyManagement&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.junit&lt;/groupId&gt;
+      &lt;artifactId&gt;junit-bom&lt;/artifactId&gt;
+      &lt;version&gt;6.1.3&lt;/version&gt;
+      &lt;type&gt;pom&lt;/type&gt;
+      &lt;scope&gt;import&lt;/scope&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-dependencies&lt;/artifactId&gt;
+      &lt;version&gt;4.1.2&lt;/version&gt;
+      &lt;type&gt;pom&lt;/type&gt;
+      &lt;scope&gt;import&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-2">
+          <thead class="table-active"><tr><th>Order of the two imports (real test)</th><th>junit-jupiter in the tree</th></tr></thead>
+          <tbody>
+            <tr><td>junit-bom first, Spring Boot second</td><td><strong>6.1.3</strong></td></tr>
+            <tr><td>Spring Boot first, junit-bom second</td><td>6.0.3 (Spring Boot's choice)</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> thinking the last import wins. When two BOMs manage the same library, the <em>first</em> import wins. Put the most specific BOM first.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TOPIC 5: PARENT + MODULES -->
+<section class="slide dense" data-title="Parent POM and modules" data-topic="Multi-module builds with a parent POM">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Multi-module builds</p>
+    <h2 class="mb-3">One parent POM, four modules, one command</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+<pre class="mermaid">
+flowchart TB
+  subgraph parent["sales-report-parent (packaging pom)"]
+    direction TB
+    rs["report-service<br/>Spring Boot, port 8080"]
+    is["ingestion-service<br/>Spring Boot, port 8081"]
+    engine["engine<br/>parser, ReportEngine"]
+    model["model<br/>records"]
+  end
+  rs -->|"depends on"| engine
+  is -->|"depends on"| engine
+  engine -->|"depends on"| model
+</pre>
+<pre class="mt-2"><code class="language-plaintext">sales-report/
+├── pom.xml                 the parent
+├── model/pom.xml           + src/main/java/...
+├── engine/pom.xml
+├── report-service/pom.xml
+└── ingestion-service/pom.xml</code></pre>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-xml">&lt;project xmlns="http://maven.apache.org/POM/4.0.0"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;groupId&gt;edu.itc&lt;/groupId&gt;
+  &lt;artifactId&gt;sales-report-parent&lt;/artifactId&gt;
+  &lt;version&gt;0.11.0-SNAPSHOT&lt;/version&gt;
+  &lt;packaging&gt;pom&lt;/packaging&gt;       &lt;!-- no jar of its own --&gt;
+
+  &lt;modules&gt;                        &lt;!-- build these together --&gt;
+    &lt;module&gt;model&lt;/module&gt;
+    &lt;module&gt;engine&lt;/module&gt;
+    &lt;module&gt;report-service&lt;/module&gt;
+    &lt;module&gt;ingestion-service&lt;/module&gt;
+  &lt;/modules&gt;
+
+  &lt;properties&gt;       &lt;!-- release 25, UTF-8, timestamp ... --&gt;
+  &lt;/properties&gt;
+  &lt;dependencyManagement&gt;
+    &lt;!-- model and engine at ${project.version}, the two BOMs --&gt;
+  &lt;/dependencyManagement&gt;
+  &lt;dependencies&gt;     &lt;!-- junit-jupiter (test) for everybody --&gt;
+  &lt;/dependencies&gt;
+  &lt;build&gt;
+    &lt;pluginManagement&gt;
+      &lt;!-- the version of every plugin, written once --&gt;
+    &lt;/pluginManagement&gt;
+  &lt;/build&gt;
+&lt;/project&gt;</code></pre>
+        <ul class="step-list small mt-2 mb-0">
+          <li>The root POM has two jobs. As <strong>aggregator</strong> (<code>&lt;modules&gt;</code>) it builds all modules with one <code>mvn verify</code>. As <strong>parent</strong> it gives every module its settings: a module inherits properties, dependency rules, plugin versions.</li>
+          <li><code>pluginManagement</code> works like <code>dependencyManagement</code> for plugins: it fixes versions without switching anything on.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TOPIC 5: MODULE POM + REACTOR -->
+<section class="slide" data-title="Module POM and the reactor">
+  <div class="slide-inner">
+    <p class="kicker">Topic 5 · Multi-module builds</p>
+    <h2 class="mb-3">A module POM is short; the <strong>reactor</strong> builds modules in the right order</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+<pre><code class="language-xml">&lt;!-- engine/pom.xml: the whole file --&gt;
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;parent&gt;
+    &lt;groupId&gt;edu.itc&lt;/groupId&gt;
+    &lt;artifactId&gt;sales-report-parent&lt;/artifactId&gt;
+    &lt;version&gt;0.11.0-SNAPSHOT&lt;/version&gt;
+  &lt;/parent&gt;
+  &lt;!-- groupId and version come
+       from the parent --&gt;
+  &lt;artifactId&gt;engine&lt;/artifactId&gt;
+
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;edu.itc&lt;/groupId&gt;
+      &lt;artifactId&gt;model&lt;/artifactId&gt;
+      &lt;!-- no version: managed --&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/project&gt;</code></pre>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-plaintext">$ mvn verify -pl report-service -am     (real, spacing shortened)
+Reactor Build Order:
+Angkor Mart sales report (parent)   [pom]
+model                               [jar]
+engine                              [jar]
+report-service                      [jar]
+...
+Reactor Summary for Angkor Mart sales report (parent):
+Angkor Mart sales report (parent) ..... SUCCESS [  0.035 s]
+model ................................. SUCCESS [  1.054 s]
+engine ................................ SUCCESS [  1.168 s]
+report-service ........................ SUCCESS [  6.268 s]
+BUILD SUCCESS</code></pre>
+        <table class="table table-sm table-bordered small mt-2 mb-2">
+          <thead class="table-active"><tr><th>Command (run in the root folder)</th><th>What it builds</th></tr></thead>
+          <tbody>
+            <tr><td><code>mvn verify</code></td><td>all modules, ordered by their dependencies</td></tr>
+            <tr><td><code>mvn verify -pl report-service -am</code></td><td>one module plus what it needs ("also make")</td></tr>
+            <tr><td><code>mvn verify -pl model -amd</code></td><td>one module plus all modules that use it: what a change can break</td></tr>
+            <tr><td><code>mvn verify -rf :report-service</code></td><td>resume a failed build from that module</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> running <code>mvn verify</code> inside the <code>report-service</code> folder. Maven then looks for engine in <code>~/.m2</code>: "Could not find artifact edu.itc:engine:jar:0.11.0-SNAPSHOT". Run from the root with <code>-pl ... -am</code>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. TOPIC 6: GRADLE KOTLIN DSL -->
+<section class="slide" data-title="The same build in Gradle" data-topic="Gradle and the Kotlin DSL: tasks and incremental builds">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Gradle</p>
+    <h2 class="mb-3">The same <code>model</code> + <code>engine</code> build in Gradle's Kotlin DSL</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-kotlin">// settings.gradle.kts: the list of modules
+rootProject.name = "sales-report"
+include("model", "engine")</code></pre>
+<pre class="mt-2"><code class="language-kotlin">// engine/build.gradle.kts
+plugins {
+    `java-library`          // compile, test and jar tasks
+}
+
+group = "edu.itc"
+version = "0.11.0-SNAPSHOT"
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    api(project(":model"))  // like a compile-scope dependency
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
+}</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <p class="small mb-2"><strong>Gradle</strong> is the other big Java build tool (Android uses it). Its build files are small programs in <strong>Kotlin</strong>; the <strong>Kotlin DSL</strong> (domain specific language) makes them read like settings. <code>model/build.gradle.kts</code> is the same without the <code>api(...)</code> line.</p>
+        <table class="table table-sm table-bordered small mb-2">
+          <thead class="table-active"><tr><th>Maven</th><th>Gradle</th></tr></thead>
+          <tbody>
+            <tr><td><code>pom.xml</code> per module</td><td><code>build.gradle.kts</code> per module, <code>settings.gradle.kts</code></td></tr>
+            <tr><td>scope <code>compile</code></td><td><code>api</code> (users see it) or <code>implementation</code> (hidden)</td></tr>
+            <tr><td>scope <code>test</code> · <code>runtime</code></td><td><code>testImplementation</code> · <code>runtimeOnly</code></td></tr>
+            <tr><td>importing a BOM</td><td><code>platform("...:junit-bom:6.1.3")</code></td></tr>
+            <tr><td>phases + plugin goals</td><td><strong>tasks</strong>: <code>compileJava</code>, <code>test</code>, <code>jar</code>, <code>build</code></td></tr>
+            <tr><td><code>mvn verify</code></td><td><code>./gradlew build</code></td></tr>
+            <tr><td>nearest version wins</td><td>highest version wins</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info small mb-2"><i class="bi bi-terminal"></i> <code>gradlew</code> is the <strong>Gradle wrapper</strong>: a small script in the repository that downloads the exact Gradle version (here 9.9.1) the first time. Everybody uses the same Gradle without installing it.</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> forgetting <code>useJUnitPlatform()</code>. Gradle then finds none of your JUnit tests; Gradle 9 stops with "the test task did not discover any tests to execute" (older versions were green with zero tests run).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. TOPIC 6: TASKS + INCREMENTAL -->
+<section class="slide" data-title="Gradle tasks and incremental builds">
+  <div class="slide-inner">
+    <p class="kicker">Topic 6 · Gradle</p>
+    <h2 class="mb-3">Tasks with inputs and outputs: only what changed runs again</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 250" role="img" aria-label="Gradle tasks after editing one engine file: model tasks are up to date, engine compileJava, jar and test execute">
+          <text x="10" y="18" class="f-mut">module model</text>
+          <rect x="10" y="26" width="160" height="44" rx="8" class="f-box2"/><text x="90" y="45" text-anchor="middle" class="f-txt-s">:model:compileJava</text><text x="90" y="61" text-anchor="middle" class="f-mut">UP-TO-DATE</text>
+          <rect x="200" y="26" width="130" height="44" rx="8" class="f-box2"/><text x="265" y="45" text-anchor="middle" class="f-txt-s">:model:jar</text><text x="265" y="61" text-anchor="middle" class="f-mut">UP-TO-DATE</text>
+          <line x1="170" y1="48" x2="198" y2="48" class="f-line" marker-end="url(#arr)"/>
+          <text x="10" y="112" class="f-mut">module engine</text>
+          <rect x="10" y="120" width="160" height="44" rx="8" class="f-warn"/><text x="90" y="139" text-anchor="middle" class="f-txt-s">:engine:compileJava</text><text x="90" y="155" text-anchor="middle" class="f-mut">executed</text>
+          <rect x="200" y="120" width="130" height="44" rx="8" class="f-warn"/><text x="265" y="139" text-anchor="middle" class="f-txt-s">:engine:jar</text><text x="265" y="155" text-anchor="middle" class="f-mut">executed</text>
+          <rect x="360" y="120" width="130" height="44" rx="8" class="f-warn"/><text x="425" y="139" text-anchor="middle" class="f-txt-s">:engine:test</text><text x="425" y="155" text-anchor="middle" class="f-mut">executed</text>
+          <rect x="520" y="120" width="110" height="44" rx="8" class="f-box"/><text x="575" y="139" text-anchor="middle" class="f-txt-s">:engine:build</text><text x="575" y="155" text-anchor="middle" class="f-mut">done</text>
+          <rect x="360" y="190" width="130" height="44" rx="8" class="f-box2"/><text x="425" y="209" text-anchor="middle" class="f-txt-s">compileTestJava</text><text x="425" y="225" text-anchor="middle" class="f-mut">UP-TO-DATE</text>
+          <path d="M265 70 C 265 95, 150 92, 150 118" class="f-line f-dash" marker-end="url(#arr)"/><text x="280" y="98" class="f-mut">engine compiles against model's jar</text>
+          <line x1="170" y1="142" x2="198" y2="142" class="f-line" marker-end="url(#arr)"/>
+          <line x1="330" y1="142" x2="358" y2="142" class="f-line" marker-end="url(#arr)"/>
+          <line x1="490" y1="142" x2="518" y2="142" class="f-line" marker-end="url(#arr)"/>
+          <line x1="425" y1="190" x2="425" y2="166" class="f-line" marker-end="url(#arr)"/>
+          <text x="10" y="200" class="f-txt-s">You edited one line of</text>
+          <text x="10" y="216" class="f-txt-s">SequentialReportEngine.java.</text>
+          <text x="10" y="240" class="f-mut">Real run: 3 executed, 3 up-to-date.</text>
+        </svg>
+      </div>
+      <div class="col-lg-5">
+<pre><code class="language-plaintext">$ ./gradlew build        (2nd run, no change)
+&gt; Task :model:compileJava UP-TO-DATE
+&gt; Task :engine:compileJava UP-TO-DATE
+&gt; Task :engine:test UP-TO-DATE
+...
+BUILD SUCCESSFUL in 1s
+6 actionable tasks: 6 up-to-date</code></pre>
+        <ul class="step-list small mt-2">
+          <li>Each Gradle <strong>task</strong> declares its <strong>inputs</strong> (source files, class path) and <strong>outputs</strong> (classes, jar). If nothing changed since the last run, the task is <code>UP-TO-DATE</code> and is skipped. This is an <strong>incremental build</strong>.</li>
+          <li>Maven runs every phase again and always runs all tests.</li>
+        </ul>
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-active"><tr><th>model + engine, median of 5 runs</th><th>Maven</th><th>Gradle</th></tr></thead>
+          <tbody>
+            <tr><td>build again, nothing changed</td><td>5.18 s</td><td>1.25 s</td></tr>
+            <tr><td>clean, then build</td><td>6.81 s</td><td>2.74 s</td></tr>
+          </tbody>
+        </table>
+        <p class="small text-secondary mt-1 mb-0">i7-13700F (16 cores), Windows 11, 1 warm-up run, offline. Gradle also keeps a background JVM (the <strong>daemon</strong>) between builds; Maven starts a new JVM each time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. TOPIC 7: WHY HASHES DIFFER -->
+<section class="slide" data-title="Why two builds give different files" data-topic="Reproducible builds">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Reproducible builds</p>
+    <h2 class="mb-3">Same code, two builds, two different jars: the clock got in</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 260" role="img" aria-label="Without a fixed timestamp two builds of one commit give different SHA-256 values; with project.build.outputTimestamp they give the same value">
+          <rect x="10" y="100" width="100" height="50" rx="8" class="f-box2"/><text x="60" y="122" text-anchor="middle" class="f-txt-b">commit</text><text x="60" y="139" text-anchor="middle" class="f-mut">same source</text>
+          <text x="140" y="18" class="f-txt-b">without a fixed timestamp</text>
+          <rect x="140" y="28" width="220" height="40" rx="8" class="f-box"/><text x="150" y="44" class="f-txt-s">build 1 at 19:13</text><text x="150" y="60" class="f-mut">entries dated 19:13 → sha d177b99d…</text>
+          <rect x="140" y="76" width="220" height="40" rx="8" class="f-box"/><text x="150" y="92" class="f-txt-s">build 2, a few seconds later</text><text x="150" y="108" class="f-mut">entries dated 19:13 → sha 8123b97d…</text>
+          <rect x="380" y="50" width="250" height="44" rx="8" class="f-dan"/><text x="505" y="70" text-anchor="middle" class="f-txt-b">DIFFERENT hashes</text><text x="505" y="86" text-anchor="middle" class="f-mut">a zip stores the time of every entry</text>
+          <line x1="360" y1="48" x2="378" y2="64" class="f-line-d" marker-end="url(#arr-d)"/>
+          <line x1="360" y1="96" x2="378" y2="82" class="f-line-d" marker-end="url(#arr-d)"/>
+          <text x="140" y="152" class="f-txt-b">with project.build.outputTimestamp</text>
+          <rect x="140" y="162" width="220" height="40" rx="8" class="f-box"/><text x="150" y="178" class="f-txt-s">build 1</text><text x="150" y="194" class="f-mut">entries dated 2026-11-01 → 5821ddbd…</text>
+          <rect x="140" y="210" width="220" height="40" rx="8" class="f-box"/><text x="150" y="226" class="f-txt-s">build 2</text><text x="150" y="242" class="f-mut">entries dated 2026-11-01 → 5821ddbd…</text>
+          <rect x="380" y="184" width="250" height="44" rx="8" class="f-suc"/><text x="505" y="204" text-anchor="middle" class="f-txt-b">IDENTICAL hashes</text><text x="505" y="220" text-anchor="middle" class="f-mut">byte-for-byte the same model.jar</text>
+          <line x1="360" y1="182" x2="378" y2="198" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="360" y1="230" x2="378" y2="216" class="f-line-s" marker-end="url(#arr-s)"/>
+          <path d="M110 115 C 125 115, 125 72, 138 60" class="f-line" marker-end="url(#arr)"/>
+          <path d="M110 135 C 125 135, 125 190, 138 194" class="f-line" marker-end="url(#arr)"/>
+        </svg>
+<pre class="mt-2"><code class="language-plaintext">$ unzip -l model-0.11.0-SNAPSHOT.jar | head -5      (real, without)
+  Length      Date    Time    Name
+        0  2026-11-18 19:13   META-INF/
+       99  2026-11-18 19:13   META-INF/MANIFEST.MF
+$ unzip -l model-0.11.0-SNAPSHOT.jar | head -5      (real, with)
+        0  2026-11-01 00:00   META-INF/
+       99  2026-11-01 00:00   META-INF/MANIFEST.MF</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <p class="small mb-2">A build is <strong>reproducible</strong> when the same source, the same tools and the same instructions give byte-for-byte the same artifact, on any computer (definition of reproducible-builds.org).</p>
+<pre><code class="language-xml">&lt;!-- parent pom.xml, in &lt;properties&gt; --&gt;
+&lt;project.build.outputTimestamp&gt;
+  2026-11-01T00:00:00Z
+&lt;/project.build.outputTimestamp&gt;</code></pre>
+        <ul class="step-list small mt-2">
+          <li>The jar plugin, the Spring Boot plugin and others use this fixed time instead of "now" for every file in the archive.</li>
+          <li>Other hidden inputs to remove: a different JDK version, plugin versions that are not written down, version ranges, absolute paths or the user name written into files.</li>
+          <li><strong>Why care?</strong> Anyone can rebuild a released jar and check it is really made from the published code; a changed byte means something (or somebody) changed the build.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> thinking "the same code" means "the same file". Without the property, every build has a new hash, so a hash tells you nothing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. TOPIC 7: PROVE IT -->
+<section class="slide" data-title="Prove it: build twice, compare SHA-256">
+  <div class="slide-inner">
+    <p class="kicker">Topic 7 · Reproducible builds</p>
+    <h2 class="mb-3">Prove it: build twice and compare the SHA-256 hashes</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-java">import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+
+/** Prints the SHA-256 of every file given on the command line. */
+public class HashFiles {
+
+    public static void main(String[] args) throws Exception {
+        for (String name : args) {
+            Path file = Path.of(name);
+            MessageDigest sha = MessageDigest.getInstance("SHA-256");
+            byte[] digest = sha.digest(Files.readAllBytes(file));
+            String hex = HexFormat.of().formatHex(digest);
+            System.out.println(hex.substring(0, 16) + "  "
+                    + file.getFileName());
+        }
+    }
+}</code></pre>
+        <p class="small text-secondary mt-2 mb-0">Run a single source file directly: <code>java HashFiles.java a.jar b.jar</code> (no <code>javac</code> needed since JDK 11). Only the first 16 of the 64 hex characters are printed to keep lines short.</p>
+      </div>
+      <div class="col-lg-6">
+<pre><code class="language-bash">mvn clean verify &amp;&amp; mkdir b1 &amp;&amp; cp */target/*.jar b1/
+mvn clean verify &amp;&amp; mkdir b2 &amp;&amp; cp */target/*.jar b2/
+java HashFiles.java b1/*.jar
+java HashFiles.java b2/*.jar</code></pre>
+<pre class="mt-2"><code class="language-plaintext">b1:
+93ebd53de1a9f23e  engine-0.11.0-SNAPSHOT.jar
+8a762e1b9b7f621e  ingestion-service-0.11.0-SNAPSHOT.jar
+5821ddbd2548ce0e  model-0.11.0-SNAPSHOT.jar
+a37bb0b47389e9b8  report-service-0.11.0-SNAPSHOT.jar
+b2:
+93ebd53de1a9f23e  engine-0.11.0-SNAPSHOT.jar
+8a762e1b9b7f621e  ingestion-service-0.11.0-SNAPSHOT.jar
+5821ddbd2548ce0e  model-0.11.0-SNAPSHOT.jar
+a37bb0b47389e9b8  report-service-0.11.0-SNAPSHOT.jar</code></pre>
+        <ul class="step-list small mt-2">
+          <li>Real run: all four jars are identical, even the two Spring Boot "fat jars" of about 20 MB that contain every library. The SBOM files (<code>bom.json</code>) were identical too.</li>
+          <li>Git Bash has <code>sha256sum b1/*.jar</code>; PowerShell has <code>Get-FileHash b1\*.jar</code>. Same 64-character values.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> comparing without <code>clean</code>, or comparing two copies of the <em>same</em> build. Each build must start from an empty <code>target/</code>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TOPIC 8: VERSIONS + REPOSITORIES -->
+<section class="slide dense" data-title="Versions, repositories and releases" data-topic="Versioning, artifact repositories and releases">
+  <div class="slide-inner">
+    <p class="kicker">Topic 8 · Versions and releases</p>
+    <h2 class="mb-3">SNAPSHOT while you work, a fixed release when you ship</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <svg class="fig" viewBox="0 0 640 250" role="img" aria-label="Libraries come from Maven Central into the local repository; mvn install copies your jars there; CI runs mvn deploy into a team repository with a snapshots area that can change and a releases area that never changes">
+          <rect x="10" y="20" width="170" height="54" rx="8" class="f-info"/><text x="95" y="42" text-anchor="middle" class="f-txt-b">Maven Central</text><text x="95" y="60" text-anchor="middle" class="f-mut">public libraries (JUnit, Spring)</text>
+          <rect x="10" y="150" width="170" height="64" rx="8" class="f-box2"/><text x="95" y="172" text-anchor="middle" class="f-txt-b">local repository</text><text x="95" y="189" text-anchor="middle" class="f-mut">~/.m2/repository</text><text x="95" y="204" text-anchor="middle" class="f-mut">on your laptop only</text>
+          <rect x="235" y="80" width="150" height="54" rx="8" class="f-pri"/><text x="310" y="102" text-anchor="middle" class="f-txt-b">your build</text><text x="310" y="120" text-anchor="middle" class="f-mut">laptop or CI</text>
+          <rect x="430" y="20" width="205" height="80" rx="8" class="f-warn"/><text x="532" y="40" text-anchor="middle" class="f-txt-b">snapshots (may change)</text><text x="532" y="58" text-anchor="middle" class="f-mut">0.11.0-SNAPSHOT/</text><text x="532" y="74" text-anchor="middle" class="f-mut">engine-0.11.0-20261119.023132-1.jar</text><text x="532" y="90" text-anchor="middle" class="f-mut">a new file on every deploy</text>
+          <rect x="430" y="130" width="205" height="80" rx="8" class="f-suc"/><text x="532" y="150" text-anchor="middle" class="f-txt-b">releases (never change)</text><text x="532" y="168" text-anchor="middle" class="f-mut">0.11.0/</text><text x="532" y="184" text-anchor="middle" class="f-mut">engine-0.11.0.jar + .pom + .sha1</text><text x="532" y="200" text-anchor="middle" class="f-mut">engine-0.11.0-cyclonedx.json</text>
+          <path d="M95 74 L95 148" class="f-line" marker-end="url(#arr)"/><text x="102" y="112" class="f-mut">download once</text>
+          <path d="M180 182 C 210 182, 210 120, 233 115" class="f-line" marker-end="url(#arr)"/><text x="186" y="150" class="f-mut">read</text>
+          <path d="M235 125 C 215 140, 205 190, 182 196" class="f-line f-dash" marker-end="url(#arr)"/><text x="196" y="222" class="f-mut">mvn install</text>
+          <line x1="385" y1="98" x2="428" y2="66" class="f-line" marker-end="url(#arr)"/>
+          <line x1="385" y1="116" x2="428" y2="164" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="388" y="112" class="f-mut">deploy</text>
+          <text x="430" y="240" class="f-mut">team repository: GitHub Packages, Nexus</text>
+        </svg>
+        <table class="table table-sm table-bordered small mt-2 mb-0">
+          <thead class="table-active"><tr><th>Change in a released <code>model</code> 1.4.2</th><th>Next version (Semantic Versioning)</th></tr></thead>
+          <tbody>
+            <tr><td>Fix a rounding bug in <code>revenue()</code>; no public change</td><td><strong>1.4.3</strong>: PATCH</td></tr>
+            <tr><td>Add a new method <code>BranchSummary.averageBasket()</code></td><td><strong>1.5.0</strong>: MINOR, old code still works</td></tr>
+            <tr><td>Rename the record component <code>sku</code> to <code>productCode</code></td><td><strong>2.0.0</strong>: MAJOR, users must change code</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Semantic Versioning</strong> (semver.org): <code>MAJOR.MINOR.PATCH</code>. Versions <code>0.x</code> mean "not stable yet"; our course project stays at <code>0.11.0</code>.</li>
+          <li><code>-SNAPSHOT</code> means "work in progress": each deploy adds a new timestamped file, and users get the newest. A release such as <code>0.11.0</code> is uploaded <strong>once</strong> and never replaced.</li>
+          <li>An <strong>artifact repository</strong> stores jars by their coordinates. <code>install</code> fills the local one; <code>deploy</code> uploads to the team one.</li>
+        </ul>
+<pre><code class="language-bash"># a release, step by step (real commands)
+mvn versions:set -DnewVersion=0.11.0
+mvn clean verify
+git commit -am "Release 0.11.0"
+git tag v0.11.0
+mvn deploy
+mvn versions:set -DnewVersion=0.12.0-SNAPSHOT
+git commit -am "Start 0.12.0"</code></pre>
+        <div class="alert alert-warning small mb-0 mt-2"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> a release that depends on a <code>-SNAPSHOT</code>. Next week the snapshot changes and the "same" release builds differently.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. TOPIC 9: CI -->
+<section class="slide" data-title="What continuous integration does" data-topic="Continuous integration with GitHub Actions">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Continuous integration</p>
+    <h2 class="mb-3">Every push is built and tested on a clean machine</h2>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+<pre class="mermaid">
+flowchart LR
+  push(["git push or<br/>pull request"]) --> run["GitHub starts a runner:<br/>a fresh Ubuntu machine"]
+  run --> co["check out<br/>the commit"]
+  co --> jdk["install JDK 25,<br/>restore Maven cache"]
+  jdk --> mv["mvn -B verify"]
+  mv --> ok{"all green?"}
+  ok -- yes --> g["green check on the PR:<br/>ready to merge"]
+  ok -- no --> r["red cross on the PR:<br/>fix it first"]
+</pre>
+      </div>
+      <div class="col-lg-5">
+        <ul class="step-list small">
+          <li><strong>Continuous integration</strong> (CI): everybody merges small changes into <code>main</code> often, and a server builds and tests every change automatically (Fowler, "Continuous Integration", 2006; Humble &amp; Farley 2010).</li>
+          <li>The runner is a <strong>clean machine</strong>: nothing from your laptop. If it builds there, it builds for everyone. This kills "works on my laptop".</li>
+          <li><strong>GitHub Actions</strong> is GitHub's CI. A <strong>workflow</strong> file in <code>.github/workflows/</code> lists <strong>jobs</strong>; a job is a list of <strong>steps</strong>.</li>
+          <li><code>-B</code> (batch mode) tells Maven that no person is typing: no colours, no questions.</li>
+        </ul>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> merging a pull request while its check is red, "because it worked on my laptop". The red check is the build telling you what the next person will see.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. TOPIC 9: WORKFLOW -->
+<section class="slide dense" data-title="A GitHub Actions workflow">
+  <div class="slide-inner">
+    <p class="kicker">Topic 9 · Continuous integration</p>
+    <h2 class="mb-3"><code>.github/workflows/build.yml</code>, line by line</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+<pre><code class="language-yaml">name: build
+on:                          # when does it run?
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read             # the job may only read the repository
+jobs:
+  verify:
+    runs-on: ubuntu-latest   # a fresh virtual machine
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+      - name: Install JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven       # keep ~/.m2 between runs
+      - name: Build, test and make the SBOMs
+        run: mvn -B verify
+      - name: Check that the build is reproducible
+        run: |
+          sha256sum */target/*.jar &gt; first.sha256
+          mvn -B -q clean verify -DskipTests
+          sha256sum -c first.sha256
+      - name: Keep the jars and SBOMs
+        uses: actions/upload-artifact@v7
+        with:
+          name: sales-report-${{ github.sha }}
+          path: |
+            */target/*.jar
+            */target/bom.json</code></pre>
+      </div>
+      <div class="col-lg-5">
+        <table class="table table-sm table-bordered small mb-2">
+          <tbody>
+            <tr><th>on</th><td>The events that start the workflow: a push to <code>main</code>, and every pull request.</td></tr>
+            <tr><th>permissions</th><td>What the automatic token may do. Give the least: here read only.</td></tr>
+            <tr><th>runs-on</th><td>The kind of machine (runner).</td></tr>
+            <tr><th>uses</th><td>A ready-made <strong>action</strong> at a fixed major version (<code>@v7</code>).</td></tr>
+            <tr><th>run</th><td>Shell commands, as you would type them. <code>|</code> starts a multi-line block.</td></tr>
+            <tr><th>${{ }}</th><td>An expression GitHub fills in; <code>github.sha</code> is the commit id.</td></tr>
+          </tbody>
+        </table>
+        <ul class="step-list small mb-2">
+          <li>The reproducibility step rebuilds and lets <code>sha256sum -c</code> check every jar against the first build: it fails the job if one byte differs.</li>
+          <li>The uploaded files appear under the run's <em>Artifacts</em> for 90 days.</li>
+        </ul>
+        <div class="alert alert-secondary small mb-2"><i class="bi bi-info-circle"></i> This file was checked as valid YAML and every command in it was run locally; it was not executed on GitHub for this chapter. Action versions checked on 2026-11-18.</div>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> mixing tabs and spaces, or wrong indentation. YAML uses spaces only, and indentation decides the structure.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. TOPIC 10: JIB + BUILDPACKS -->
+<section class="slide dense" data-title="Container images with Jib and Buildpacks" data-topic="Container images from the build: Jib and Buildpacks">
+  <div class="slide-inner">
+    <p class="kicker">Topic 10 · Container images</p>
+    <h2 class="mb-3">A container image straight from Maven, without a Dockerfile</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 520 300" role="img" aria-label="Layers of the report-service image built by Jib: base image with Ubuntu and the Java runtime, then dependencies, project dependencies, resources and classes on top">
+          <text x="10" y="16" class="f-mut">report-service image, top layer first (real sizes, compressed)</text>
+          <rect x="10" y="26" width="360" height="36" rx="6" class="f-warn"/><text x="22" y="49" class="f-txt-b">classes: our code</text><text x="360" y="49" text-anchor="end" class="f-txt-s">1.6 KB</text>
+          <rect x="10" y="68" width="360" height="36" rx="6" class="f-warn"/><text x="22" y="91" class="f-txt-b">resources</text><text x="360" y="91" text-anchor="end" class="f-txt-s">&lt; 1 KB</text>
+          <rect x="10" y="110" width="360" height="36" rx="6" class="f-pri"/><text x="22" y="133" class="f-txt-b">project dependencies: engine, model</text><text x="360" y="133" text-anchor="end" class="f-txt-s">14.5 KB</text>
+          <rect x="10" y="152" width="360" height="36" rx="6" class="f-pri"/><text x="22" y="175" class="f-txt-b">dependencies: Spring, Tomcat ...</text><text x="360" y="175" text-anchor="end" class="f-txt-s">17.9 MB</text>
+          <rect x="10" y="194" width="360" height="80" rx="6" class="f-box2"/><text x="22" y="218" class="f-txt-b">base image eclipse-temurin:25-jre</text><text x="22" y="238" class="f-txt-s">Ubuntu + the Java 25 runtime (JRE)</text><text x="22" y="258" class="f-mut">pinned by digest sha256:945247f9…</text><text x="360" y="218" text-anchor="end" class="f-txt-s">≈ 117 MB</text>
+          <line x1="374" y1="44" x2="398" y2="44" class="f-line-s" marker-end="url(#arr-s)"/>
+          <text x="404" y="40" class="f-txt-s">a code change</text><text x="404" y="56" class="f-txt-s">changes only</text><text x="404" y="72" class="f-txt-s">this small layer</text>
+          <text x="10" y="294" class="f-mut">Layers that did not change are not uploaded again.</text>
+        </svg>
+        <ul class="step-list small mt-2 mb-0">
+          <li>Recap from Chapter 10: an <strong>image</strong> is a packaged file system plus a start command; a <strong>container</strong> is a running image.</li>
+          <li><strong>Jib</strong> builds the image from the classes and jars Maven already has, in layers. <code>jib:buildTar</code> writes a file and needs no Docker; <code>jib:build</code> pushes to a registry.</li>
+          <li>A goal typed on the command line runs in <em>every</em> module, so the parent sets <code>jib.skip</code> to true and only the two services set it to false.</li>
+          <li>We loaded the tar into Docker and ran it: <code>GET /api/health</code> answered <code>{"status":"UP"}</code>.</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-xml">&lt;!-- report-service/pom.xml; its properties set jib.skip=false --&gt;
+&lt;plugin&gt;
+  &lt;groupId&gt;com.google.cloud.tools&lt;/groupId&gt;
+  &lt;artifactId&gt;jib-maven-plugin&lt;/artifactId&gt;
+  &lt;configuration&gt;
+    &lt;from&gt;&lt;image&gt;${base.image}&lt;/image&gt;&lt;/from&gt;
+    &lt;to&gt;
+      &lt;image&gt;angkor-mart/report-service:${project.version}&lt;/image&gt;
+    &lt;/to&gt;
+    &lt;container&gt;
+      &lt;mainClass&gt;
+        edu.itc.salesreport.service.report.ReportServiceApplication
+      &lt;/mainClass&gt;
+      &lt;ports&gt;&lt;port&gt;8080&lt;/port&gt;&lt;/ports&gt;
+    &lt;/container&gt;
+  &lt;/configuration&gt;
+&lt;/plugin&gt;</code></pre>
+<pre class="mt-2"><code class="language-plaintext">$ mvn package jib:buildTar -DskipTests   (real, shortened)
+--- jib:3.5.2:buildTar @ model ---
+Skipping containerization because jib-maven-plugin: skip = true
+--- jib:3.5.2:buildTar @ report-service ---
+Getting manifest for base image eclipse-temurin:25-jre@sha256:9452...
+Building dependencies layer...
+Built image tarball at ...\report-service\target\jib-image.tar
+$ cat report-service/target/jib-image.digest      (build 1 = build 2)
+sha256:18a4ca991af0241895638e2a99875d39481754bdbd8c1047728f09b13d7e91ef</code></pre>
+        <p class="small mt-2 mb-0"><strong>Buildpacks</strong> are the other way without a Dockerfile: <code>mvn -pl report-service spring-boot:build-image</code> lets a ready-made "builder" image choose the OS and the JRE. It needs a running Docker and was not executed here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 25. TOPIC 11: SUPPLY CHAIN + SBOM -->
+<section class="slide dense" data-title="Supply chain and the SBOM" data-topic="Software supply chain: SBOMs and vulnerability scanning">
+  <div class="slide-inner">
+    <p class="kicker">Topic 11 · Software supply chain</p>
+    <h2 class="mb-3">Know what you ship: a software bill of materials (SBOM)</h2>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <svg class="fig" viewBox="0 0 640 270" role="img" aria-label="Supply chain stages libraries, build, artifacts, registry and server, with a threat above and a control below each">
+          <text x="10" y="14" class="f-mut">what can go wrong</text>
+          <rect x="10" y="22" width="118" height="54" rx="8" class="f-dan"/><text x="69" y="44" text-anchor="middle" class="f-txt-s">library with a</text><text x="69" y="60" text-anchor="middle" class="f-txt-s">known bug (CVE)</text>
+          <rect x="138" y="22" width="118" height="54" rx="8" class="f-dan"/><text x="197" y="44" text-anchor="middle" class="f-txt-s">changed workflow,</text><text x="197" y="60" text-anchor="middle" class="f-txt-s">leaked token</text>
+          <rect x="266" y="22" width="118" height="54" rx="8" class="f-dan"/><text x="325" y="44" text-anchor="middle" class="f-txt-s">jar swapped</text><text x="325" y="60" text-anchor="middle" class="f-txt-s">after the build</text>
+          <rect x="394" y="22" width="118" height="54" rx="8" class="f-dan"/><text x="453" y="44" text-anchor="middle" class="f-txt-s">tag "latest"</text><text x="453" y="60" text-anchor="middle" class="f-txt-s">points elsewhere</text>
+          <rect x="522" y="22" width="108" height="54" rx="8" class="f-dan"/><text x="576" y="44" text-anchor="middle" class="f-txt-s">new CVE found</text><text x="576" y="60" text-anchor="middle" class="f-txt-s">next month</text>
+          <rect x="10" y="100" width="118" height="46" rx="10" class="f-pri"/><text x="69" y="121" text-anchor="middle" class="f-txt-b">libraries</text><text x="69" y="137" text-anchor="middle" class="f-mut">Maven Central</text>
+          <rect x="138" y="100" width="118" height="46" rx="10" class="f-pri"/><text x="197" y="121" text-anchor="middle" class="f-txt-b">build</text><text x="197" y="137" text-anchor="middle" class="f-mut">GitHub Actions</text>
+          <rect x="266" y="100" width="118" height="46" rx="10" class="f-pri"/><text x="325" y="121" text-anchor="middle" class="f-txt-b">artifacts</text><text x="325" y="137" text-anchor="middle" class="f-mut">jars, image</text>
+          <rect x="394" y="100" width="118" height="46" rx="10" class="f-pri"/><text x="453" y="121" text-anchor="middle" class="f-txt-b">registry</text><text x="453" y="137" text-anchor="middle" class="f-mut">stores images</text>
+          <rect x="522" y="100" width="108" height="46" rx="10" class="f-pri"/><text x="576" y="121" text-anchor="middle" class="f-txt-b">server</text><text x="576" y="137" text-anchor="middle" class="f-mut">runs it</text>
+          <line x1="128" y1="123" x2="136" y2="123" class="f-line" marker-end="url(#arr)"/>
+          <line x1="256" y1="123" x2="264" y2="123" class="f-line" marker-end="url(#arr)"/>
+          <line x1="384" y1="123" x2="392" y2="123" class="f-line" marker-end="url(#arr)"/>
+          <line x1="512" y1="123" x2="520" y2="123" class="f-line" marker-end="url(#arr)"/>
+          <line x1="69" y1="76" x2="69" y2="98" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <line x1="197" y1="76" x2="197" y2="98" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <line x1="325" y1="76" x2="325" y2="98" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <line x1="453" y1="76" x2="453" y2="98" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <line x1="576" y1="76" x2="576" y2="98" class="f-line-d f-dash" marker-end="url(#arr-d)"/>
+          <line x1="69" y1="146" x2="69" y2="168" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="197" y1="146" x2="197" y2="168" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="325" y1="146" x2="325" y2="168" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="453" y1="146" x2="453" y2="168" class="f-line-s" marker-end="url(#arr-s)"/>
+          <line x1="576" y1="146" x2="576" y2="168" class="f-line-s" marker-end="url(#arr-s)"/>
+          <rect x="10" y="170" width="118" height="54" rx="8" class="f-suc"/><text x="69" y="192" text-anchor="middle" class="f-txt-s">SBOM + scan,</text><text x="69" y="208" text-anchor="middle" class="f-txt-s">Dependabot</text>
+          <rect x="138" y="170" width="118" height="54" rx="8" class="f-suc"/><text x="197" y="192" text-anchor="middle" class="f-txt-s">review workflow,</text><text x="197" y="208" text-anchor="middle" class="f-txt-s">least permissions</text>
+          <rect x="266" y="170" width="118" height="54" rx="8" class="f-suc"/><text x="325" y="192" text-anchor="middle" class="f-txt-s">SHA-256 +</text><text x="325" y="208" text-anchor="middle" class="f-txt-s">reproducible build</text>
+          <rect x="394" y="170" width="118" height="54" rx="8" class="f-suc"/><text x="453" y="192" text-anchor="middle" class="f-txt-s">use the image</text><text x="453" y="208" text-anchor="middle" class="f-txt-s">digest, not a tag</text>
+          <rect x="522" y="170" width="108" height="54" rx="8" class="f-suc"/><text x="576" y="192" text-anchor="middle" class="f-txt-s">scan the old</text><text x="576" y="208" text-anchor="middle" class="f-txt-s">SBOMs again</text>
+          <text x="10" y="246" class="f-mut">what protects you</text>
+          <text x="10" y="264" class="f-txt-s">The supply chain is everything between other people's code and your running service.</text>
+        </svg>
+<pre class="mt-2"><code class="language-xml">&lt;!-- parent pom.xml, &lt;build&gt;&lt;plugins&gt; --&gt;
+&lt;plugin&gt;
+  &lt;groupId&gt;org.cyclonedx&lt;/groupId&gt;
+  &lt;artifactId&gt;cyclonedx-maven-plugin&lt;/artifactId&gt;
+  &lt;executions&gt;
+    &lt;execution&gt;
+      &lt;phase&gt;package&lt;/phase&gt;
+      &lt;goals&gt;&lt;goal&gt;makeBom&lt;/goal&gt;&lt;/goals&gt;
+    &lt;/execution&gt;
+  &lt;/executions&gt;
+  &lt;configuration&gt;
+    &lt;outputFormat&gt;json&lt;/outputFormat&gt;
+  &lt;/configuration&gt;
+&lt;/plugin&gt;</code></pre>
+      </div>
+      <div class="col-lg-7">
+<pre><code class="language-json">{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "metadata": {
+    "component": {
+      "name": "report-service",
+      "version": "0.11.0-SNAPSHOT"
+    }
+  },
+  "components": [
+    {
+      "group": "org.apache.tomcat.embed",
+      "name": "tomcat-embed-core",
+      "version": "11.0.27",
+      "licenses": [ { "license": { "id": "Apache-2.0" } } ],
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.27",
+      "hashes": [ { "alg": "SHA-256", "content": "b71785ff101c0df5..." } ]
+    }
+  ]
+}</code></pre>
+        <p class="small text-secondary mt-1">Excerpt of the real <code>report-service/target/bom.json</code> (shortened and reformatted): 41 components; our <code>engine</code> component has the same SHA-256 as the reproducible jar on slide 20.</p>
+        <ul class="step-list small mb-0">
+          <li>An <strong>SBOM</strong> lists every component inside an artifact with its version, licence, hash and <strong>purl</strong> (package URL, a standard name for a package). Standards: <strong>CycloneDX</strong> (OWASP) and SPDX.</li>
+          <li>The CycloneDX plugin writes <code>target/bom.json</code> for every module in the <code>package</code> phase, and <code>mvn deploy</code> uploads it next to the jar.</li>
+          <li>The Log4Shell bug (CVE-2021-44228, December 2021) showed why: teams with an inventory knew in minutes which services were affected.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 26. TOPIC 11: SCANNING -->
+<section class="slide" data-title="Vulnerability scanning and updates">
+  <div class="slide-inner">
+    <p class="kicker">Topic 11 · Software supply chain</p>
+    <h2 class="mb-3">Scan the SBOM against a vulnerability database, update often</h2>
+    <div class="row g-4">
+      <div class="col-lg-6">
+<pre><code class="language-python"># scan_sbom.py: python scan_sbom.py report-service/target/bom.json
+# Sends every package URL (purl) of a CycloneDX SBOM to the free
+# OSV database (https://osv.dev) and prints known vulnerabilities.
+import json
+import sys
+import urllib.request
+
+bom = json.load(open(sys.argv[1], encoding="utf-8"))
+purls = [c["purl"].split("?")[0] for c in bom.get("components", [])]
+query = {"queries": [{"package": {"purl": p}} for p in purls]}
+request = urllib.request.Request(
+    "https://api.osv.dev/v1/querybatch",
+    data=json.dumps(query).encode(),
+    headers={"Content-Type": "application/json"})
+answer = json.load(urllib.request.urlopen(request, timeout=60))
+
+found = 0
+for purl, result in zip(purls, answer["results"]):
+    for vuln in result.get("vulns", []):
+        found += 1
+        print(purl, vuln["id"])
+print(len(purls), "components checked,", found, "known vulnerabilities")</code></pre>
+<pre class="mt-2"><code class="language-plaintext">$ python scan_sbom.py report-service/target/bom.json   (2026-11-18)
+41 components checked, 0 known vulnerabilities
+$ python scan_sbom.py old-bom.json        (commons-io 2.6 added)
+pkg:maven/commons-io/commons-io@2.6 GHSA-78wr-2p64-hpwj
+pkg:maven/commons-io/commons-io@2.6 GHSA-gwrp-pvrq-jmwv
+42 components checked, 2 known vulnerabilities</code></pre>
+      </div>
+      <div class="col-lg-6">
+        <ul class="step-list small">
+          <li>A <strong>CVE</strong> (Common Vulnerabilities and Exposures) is a public id for one security bug, for example CVE-2021-29425 in commons-io 2.6. Databases such as NVD, the GitHub Advisory Database and <strong>OSV</strong> list which versions are affected (GHSA-gwrp-pvrq-jmwv is the same bug).</li>
+          <li>A <strong>scanner</strong> matches each component of the SBOM against such a database. Run it on every build <em>and</em> again later: new CVEs are found in old versions.</li>
+          <li>For each finding, decide: update the version in <code>dependencyManagement</code> (2.6 → 2.22.0), or write down why your code is not affected.</li>
+        </ul>
+<pre><code class="language-yaml"># .github/dependabot.yml: weekly pull requests with updates
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly</code></pre>
+        <p class="small text-secondary mt-2 mb-2"><strong>Dependabot</strong> (built into GitHub) opens a pull request when a newer version exists; your CI tests it before you merge. Checked as valid YAML, not run on GitHub here. OWASP Dependency-Check (<code>mvn org.owasp:dependency-check-maven:check</code>) is another scanner; it needs a free NVD API key and was not run.</p>
+        <div class="alert alert-warning small mb-0"><i class="bi bi-exclamation-triangle"></i> <strong>Typical mistake:</strong> scanning once before the hand-in and never again. "0 known vulnerabilities" is only true on the day of the scan.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. GOING FURTHER -->
+<section class="slide" data-title="Going further (optional)" data-topic="Going further: build caches, GraalVM native images and signing">
+  <div class="slide-inner">
+    <p class="kicker">Going further · optional, not in the quiz</p>
+    <h2 class="mb-3">Going further: build caches, native images and signing</h2>
+    <div class="row g-3">
+      <div class="col-lg-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-lightning-charge text-warning"></i> Build caches</h6>
+        <p class="mb-2">Gradle can store task outputs in a <strong>build cache</strong> keyed by a hash of the inputs. A later build, even on another machine, restores them and prints <code>FROM-CACHE</code> instead of running the task. CI can share a remote cache with the whole team.</p>
+        <p class="mb-0">Turn it on with <code>org.gradle.caching=true</code> in <code>gradle.properties</code>. Maven has a similar <em>build cache extension</em>. A cache only works well when the build is reproducible.</p>
+      </div></div></div>
+      <div class="col-lg-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-cpu text-primary"></i> GraalVM native images</h6>
+        <p class="mb-2"><code>native-image</code> compiles the whole application ahead of time into one executable for one operating system. It starts in milliseconds and uses less memory, but the build takes minutes and several GB of RAM.</p>
+        <p class="mb-0">It assumes a "closed world": classes used through reflection must be declared. Spring Boot helps with <code>mvn -Pnative native:compile</code> when the build inherits Spring Boot's parent. Not tried here (GraalVM is not installed).</p>
+      </div></div></div>
+      <div class="col-lg-4"><div class="card h-100"><div class="card-body small">
+        <h6 class="card-title"><i class="bi bi-patch-check text-success"></i> Signing and provenance</h6>
+        <p class="mb-2">A <strong>signature</strong> proves who published a file: Maven Central requires GPG signatures (<code>.asc</code> files, <code>maven-gpg-plugin</code>); <code>cosign</code> (Sigstore) signs container images.</p>
+        <p class="mb-0"><strong>Provenance</strong> is a signed statement "this artifact was built from commit X by workflow Y". SLSA (slsa.dev) defines levels for it; GitHub's <code>actions/attest-build-provenance</code> creates one.</p>
+      </div></div></div>
+    </div>
+    <div class="alert alert-secondary small mt-3 mb-0"><i class="bi bi-signpost"></i> Also worth a look later: the Maven Enforcer plugin (fail the build on version conflicts), Maven toolchains (choose the JDK), Gradle version catalogs (<code>libs.versions.toml</code>), dependency locking.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 28. BEST PRACTICES -->
+<section class="slide" data-title="Best practices and common mistakes">
+  <div class="slide-inner">
+    <p class="kicker">Wrap-up</p>
+    <h2 class="mb-3">Best practices and common mistakes</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-1-circle-fill text-primary"></i> Write every version down</h6>
+        <p class="card-text small mb-0">Plugin versions in <code>pluginManagement</code>, library versions in <code>dependencyManagement</code> or a BOM, nothing in module POMs. Commit the Maven wrapper (<code>mvn wrapper:wrapper</code> creates <code>mvnw</code>) so everybody uses Maven 3.9.16.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-2-circle-fill text-primary"></i> One command from the root</h6>
+        <p class="card-text small mb-0"><code>mvn verify</code> in the root folder builds and tests every module in the right order. For one service: <code>-pl report-service -am</code>.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-3-circle-fill text-primary"></i> Read the tree, then decide</h6>
+        <p class="card-text small mb-0">When something strange happens at run time, run <code>mvn dependency:tree -Dverbose</code>. Solve conflicts with a version in <code>dependencyManagement</code>, not by luck of declaration order.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-4-circle-fill text-primary"></i> Same input, same bytes</h6>
+        <p class="card-text small mb-0">Set <code>project.build.outputTimestamp</code>, pin the base image by digest, and let CI compare SHA-256 values on every pull request.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-5-circle-fill text-primary"></i> CI is the referee</h6>
+        <p class="card-text small mb-0">Every pull request runs the workflow; never merge a red check. Give the workflow the least permissions and keep passwords in GitHub secrets, never in a file.</p></div></div></div>
+      <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h6 class="card-title"><i class="bi bi-6-circle-fill text-primary"></i> Know and update what you ship</h6>
+        <p class="card-text small mb-0">An SBOM for every artifact, a scan on every build and again later, Dependabot pull requests every week.</p></div></div></div>
+    </div>
+    <div class="alert alert-danger small mt-3 mb-0"><i class="bi bi-x-octagon"></i> <strong>Common mistakes:</strong> <code>mvn install</code> as a habit · running Maven inside a module folder · JUnit without <code>test</code> scope · a <code>&lt;version&gt;</code> in a module POM · trusting that Maven picks the newest version · a release that uses a <code>-SNAPSHOT</code> · the image tag <code>latest</code> · a token or password in <code>pom.xml</code> or in the workflow file.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 29. QUIZ -->
+<section class="slide dense" data-title="Chapter quiz" data-topic="Chapter Quiz">
+  <div class="slide-inner">
+    <p class="kicker">Check your understanding</p>
+    <h2 class="mb-3">Chapter quiz <span class="badge text-bg-secondary">10 questions</span></h2>
+    <form id="quizForm" class="row g-3"></form>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+      <button type="button" class="btn btn-primary" id="quizCheck"><i class="bi bi-check2-square"></i> Check answers</button>
+      <button type="button" class="btn btn-outline-secondary" id="quizReset">Reset</button>
+      <div id="quizResult" class="fw-semibold"></div>
+    </div>
+    <div id="quizLive" class="alert alert-secondary d-flex flex-wrap align-items-center gap-2 mt-3 small mb-0">
+      <i class="bi bi-broadcast fs-5"></i>
+      <span class="me-auto"><strong>Play this quiz live</strong> with the Realtime Quiz app: download the questions, use <em>Import JSON</em> on the instructor dashboard, then open a session.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="quizDownload"><i class="bi bi-download"></i> Download quiz JSON</button>
+      <a class="btn btn-sm btn-outline-secondary" id="quizAppLink" href="http://localhost:8080/instructor/dashboard.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Realtime Quiz</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 30. SUMMARY / LAB -->
+<section class="slide center" data-title="Summary &amp; Lab-11" data-topic="Lab-11">
+  <div class="slide-inner">
+    <p class="kicker mb-3">Wrap-up</p>
+    <h2 class="display-6 fw-bold mb-4">Summary</h2>
+    <div class="row g-3 text-start justify-content-center mb-4">
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">A build turns source code into a tested, named, repeatable artifact; a build tool runs it from a description file.</li>
+        <li class="list-group-item">A POM gives coordinates (<code>groupId:artifactId:version</code>), properties and plugin settings; Maven knows the folders.</li>
+        <li class="list-group-item">Asking for a phase runs every earlier phase; plugin goals do the work. Use <code>mvn verify</code>.</li>
+      </ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">Scopes decide the class path; transitive dependencies come for free; in a conflict the nearest (then the first declared) wins.</li>
+        <li class="list-group-item">Decide versions with properties, <code>dependencyManagement</code> and imported BOMs; the first import wins.</li>
+        <li class="list-group-item">A parent POM with modules builds the whole system in dependency order; Gradle does the same with tasks and skips what is up to date.</li>
+      </ul></div>
+      <div class="col-md-6 col-lg-4"><ul class="list-group small">
+        <li class="list-group-item">A fixed <code>outputTimestamp</code> makes jars reproducible: two builds, the same SHA-256.</li>
+        <li class="list-group-item">SNAPSHOTs change, releases never do; GitHub Actions builds and tests every push and pull request.</li>
+        <li class="list-group-item">Jib builds images without Docker; an SBOM lists what you ship so a scanner can find known vulnerabilities.</li>
+      </ul></div>
+    </div>
+    <a class="btn btn-lg btn-primary" href="Lab-11.html"><i class="bi bi-flask"></i> Open Lab-11: 5 tasks + 1 challenge</a>
+    <p class="text-secondary small mt-4 mb-0">Next chapter: <a class="link-secondary" href="../12-MultiLanguageIntegration/Chapter-12.html">12 · Integration of multiple programming languages</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================== NAV PANEL (keep verbatim) -->
+<nav class="nav-panel d-flex align-items-center gap-1" id="navPanel" aria-label="Slide navigation">
+  <button class="btn btn-sm border-0" id="btnFirst" title="First slide (Home)"><i class="bi bi-chevron-bar-left"></i></button>
+  <button class="btn btn-sm border-0" id="btnPrev" title="Previous slide (←)"><i class="bi bi-chevron-left"></i></button>
+  <button class="btn btn-sm border-0 counter-btn" id="counter" title="Slide overview (O)">1 / 1</button>
+  <button class="btn btn-sm border-0" id="btnNext" title="Next slide (→)"><i class="bi bi-chevron-right"></i></button>
+  <button class="btn btn-sm border-0" id="btnLast" title="Last slide (End)"><i class="bi bi-chevron-bar-right"></i></button>
+  <span class="vr mx-1 d-none d-sm-inline"></span>
+  <div class="input-group input-group-sm d-none d-sm-flex" style="width:auto">
+    <span class="input-group-text bg-transparent border-0 px-1" title="Jump to slide (G)"><i class="bi bi-skip-end"></i></span>
+    <input type="number" class="form-control form-control-sm" id="jumpInput" min="1" value="1" aria-label="Jump to slide number">
+    <span class="input-group-text bg-transparent border-0 px-1">/ <span id="totalCount">1</span></span>
+  </div>
+  <span class="vr mx-1"></span>
+  <button class="btn btn-sm border-0" id="btnOverview" title="Overview (O)"><i class="bi bi-list-ul"></i></button>
+  <button class="btn btn-sm border-0" id="btnTheme" title="Toggle light/dark (T)"><i class="bi bi-circle-half"></i></button>
+  <button class="btn btn-sm border-0" id="btnFull" title="Fullscreen (F)"><i class="bi bi-arrows-fullscreen"></i></button>
+</nav>
+
+<!-- ===================================================== OVERVIEW OFFCANVAS (keep verbatim) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="overview" aria-labelledby="overviewLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="overviewLabel"><i class="bi bi-list-ul"></i> Slides</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush" id="slideList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/kotlin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/protobuf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/dockerfile.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/groovy.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/scala.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CHAPTER_LABEL = 'Chapter 11';          // used in the browser tab title
+
+  /* ---------- Theme: ?theme=light|dark (used by the PDF export) > saved choice > default dark ---------- */
+  const root = document.documentElement;
+  const forced = new URLSearchParams(location.search).get('theme');
+  try {
+    const saved = forced || localStorage.getItem('se-theme') || localStorage.getItem('ch01-theme');
+    if (saved) root.setAttribute('data-bs-theme', saved);
+  } catch (e) {}
+
+  /* ---------- Mermaid (loaded only when the deck uses it) ---------- */
+  function renderMermaid() {
+    if (!document.querySelector('.mermaid')) return;
+    const dark = root.getAttribute('data-bs-theme') === 'dark';
+    const run = () => {
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'loose',
+        themeVariables: { fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif', fontSize: '14px' } });
+      const deck = document.getElementById('deck');
+      deck.classList.add('rendering');
+      mermaid.run({ querySelector: '.mermaid' })
+        .catch(err => console.error('Mermaid: ' + (err && err.message ? err.message : err)))
+        .finally(() => deck.classList.remove('rendering'));
+    };
+    if (window.mermaid) { run(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+    s.onload = run;
+    document.head.appendChild(s);
+  }
+  document.querySelectorAll('.mermaid').forEach(m => { m.dataset.src = m.textContent; });
+  renderMermaid();
+
+  /* ---------- Syntax highlighting + copy buttons ---------- */
+  hljs.highlightAll();
+  document.querySelectorAll('pre > code').forEach(code => {
+    const pre = code.parentElement;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied!'; }
+      catch (e) { btn.textContent = 'Failed'; }
+      setTimeout(() => btn.textContent = 'Copy', 1200);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---------- Slide engine ---------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = -1;
+
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const jump = document.getElementById('jumpInput');
+  const list = document.getElementById('slideList');
+  const navPanel = document.getElementById('navPanel');
+  document.getElementById('totalCount').textContent = total;
+  jump.max = total;
+
+  const overview = new bootstrap.Offcanvas(document.getElementById('overview'));
+
+  slides.forEach((s, i) => {
+    s.id = 'slide-' + (i + 1);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+    item.innerHTML = '<span class="badge text-bg-secondary rounded-pill">' + (i + 1) + '</span><span>' + (s.dataset.title || 'Slide ' + (i + 1)) + '</span>';
+    item.addEventListener('click', () => { go(i); overview.hide(); });
+    list.appendChild(item);
+  });
+
+  let peekTimer;
+  function peekNav() {
+    navPanel.classList.add('peek');
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => navPanel.classList.remove('peek'), 1400);
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) slides[current].classList.remove('active');
+    current = n;
+    slides[n].classList.add('active');
+    slides[n].scrollTop = 0;
+    counter.textContent = (n + 1) + ' / ' + total;
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    jump.value = n + 1;
+    history.replaceState(null, '', location.search + '#' + (n + 1));
+    Array.from(list.children).forEach((b, i) => b.classList.toggle('active', i === n));
+    document.getElementById('btnPrev').disabled = document.getElementById('btnFirst').disabled = n === 0;
+    document.getElementById('btnNext').disabled = document.getElementById('btnLast').disabled = n === total - 1;
+    document.title = CHAPTER_LABEL + ' · ' + (slides[n].dataset.title || '').replace(/&amp;/g, '&');
+    peekNav();
+  }
+  const next = () => go(current + 1);
+  const prev = () => go(current - 1);
+
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnFirst').addEventListener('click', () => go(0));
+  document.getElementById('btnLast').addEventListener('click', () => go(total - 1));
+  document.getElementById('btnOverview').addEventListener('click', () => overview.toggle());
+  counter.addEventListener('click', () => overview.toggle());
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  /* Jump to slide */
+  function doJump() {
+    const n = parseInt(jump.value, 10);
+    if (!isNaN(n)) { go(n - 1); jump.blur(); }
+  }
+  jump.addEventListener('change', doJump);
+  jump.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+
+  /* Theme toggle (shared key across chapters); re-renders Mermaid in the new theme */
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const t = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-bs-theme', t);
+    try { localStorage.setItem('se-theme', t); localStorage.setItem('ch01-theme', t); } catch (e) {}
+    document.querySelectorAll('.mermaid').forEach(m => { m.removeAttribute('data-processed'); m.textContent = m.dataset.src; });
+    renderMermaid();
+  });
+
+  /* Print: always print in the light theme, then restore */
+  let themeBeforePrint = null;
+  window.addEventListener('beforeprint', () => {
+    themeBeforePrint = root.getAttribute('data-bs-theme');
+    root.setAttribute('data-bs-theme', 'light');
+  });
+  window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) root.setAttribute('data-bs-theme', themeBeforePrint);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { overview.hide(); if (typing) e.target.blur(); return; }
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'n': case 'N': case 'l': case 'L':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': case 'p': case 'P': case 'h': case 'H':
+        e.preventDefault(); prev(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End':  e.preventDefault(); go(total - 1); break;
+      case 'g': case 'G': case 'j': case 'J':
+        e.preventDefault(); jump.focus(); jump.select(); break;
+      case 'o': case 'O': e.preventDefault(); overview.toggle(); break;
+      case 'f': case 'F': e.preventDefault(); document.getElementById('btnFull').click(); break;
+      case 't': case 'T': e.preventDefault(); document.getElementById('btnTheme').click(); break;
+    }
+  });
+
+  /* Touch swipe */
+  let touchX = null, touchY = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    touchX = touchY = null;
+  }, { passive: true });
+
+  /* Hash deep-linking */
+  function fromHash() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* Agenda (built from data-topic slides) */
+  const topics = slides.map((s, i) => ({ i, t: s.dataset.topic })).filter(x => x.t);
+  const agendaA = document.getElementById('agendaA'), agendaB = document.getElementById('agendaB');
+  const half = Math.ceil(topics.length / 2);
+  agendaB.style.counterReset = 'section ' + half;
+  topics.forEach((x, k) => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item list-group-item-action';
+    li.style.cursor = 'pointer';
+    li.textContent = x.t;
+    li.addEventListener('click', () => go(x.i));
+    (k < half ? agendaA : agendaB).appendChild(li);
+  });
+
+  /* ---------- Quiz: exactly 10 questions, 4 options each, c = index of the correct option ---------- */
+  const quiz = [
+    { q: 'In the revenue-demo project you type "mvn package". Which phases run, in this order?',
+      a: ['package only', 'validate, compile, test, package', 'compile, package, install', 'clean, compile, package'], c: 1,
+      why: 'Asking for a phase runs every earlier phase of the default lifecycle; clean is a separate lifecycle and install comes after package.' },
+    { q: 'Which scope should junit-jupiter have in a module POM?',
+      a: ['compile', 'runtime', 'test', 'provided'], c: 2,
+      why: 'The test scope puts JUnit only on the test class path, so main code cannot use it and it is not shipped in the jar.' },
+    { q: 'A POM declares commons-csv 1.14.1 first (it needs commons-io 2.20.0) and commons-net 3.13.0 second (it needs commons-io 2.21.0). There is no dependencyManagement. Which commons-io does Maven use?',
+      a: ['2.21.0, because Maven picks the newest version', '2.20.0, because both are at depth 2 and commons-csv is declared first', 'Both versions, one for each library', 'None: the build stops with a conflict error'], c: 1,
+      why: 'Maven keeps the nearest definition, and at equal depth the one declared first; it does not compare version numbers.' },
+    { q: 'The parent POM imports junit-bom 6.1.3 first and spring-boot-dependencies 4.1.2 second. Spring Boot 4.1.2 manages junit-jupiter 6.0.3. Which junit-jupiter version do the modules get?',
+      a: ['6.1.3', '6.0.3', 'Always the higher of the two', 'Maven stops with a conflict error'], c: 0,
+      why: 'When two imported BOMs manage the same library, the first import wins.' },
+    { q: 'Why does a CI server build every change on a fresh machine instead of on a developer laptop?',
+      a: ['Because a fresh machine is always faster', 'So that nothing from one laptop (old jars in ~/.m2, uncommitted files, another JDK) can hide a problem: a green build works for everybody', 'Because laptops cannot run Maven in batch mode', 'Because GitHub must keep a copy of every jar'], c: 1,
+      why: 'A clean runner has only what is in the repository, so it finds the "works on my laptop" problems before the merge.' },
+    { q: 'In the root folder of sales-report you run "mvn verify -pl report-service -am". Which projects are built?',
+      a: ['Only report-service', 'The parent, model, engine and report-service', 'All five, including ingestion-service', 'report-service and ingestion-service'], c: 1,
+      why: '-am ("also make") adds every module that report-service needs, and the reactor builds them in dependency order.' },
+    { q: 'You run "./gradlew build" twice without changing any file. The second time every task says UP-TO-DATE. What does that mean?',
+      a: ['The tasks failed without an error message', 'The inputs and outputs of each task did not change since the last run, so Gradle skipped the task', 'Gradle downloaded newer library versions', 'The tests ran again, but faster'], c: 1,
+      why: 'Gradle compares the inputs and outputs of each task with the last run and skips the work when nothing changed.' },
+    { q: 'Two clean builds of the same commit give different SHA-256 values for model.jar, and "unzip -l" shows the build time on every entry. What fixes it?',
+      a: ['Run mvn install instead of mvn verify', 'Set project.build.outputTimestamp in the parent POM', 'Delete ~/.m2 before each build', 'Use a newer JDK'], c: 1,
+      why: 'A jar stores a date for every entry, and this property replaces "now" with one fixed time.' },
+    { q: 'Which statement about versions is true?',
+      a: ['A release such as 0.11.0 may be uploaded again when you find a bug', '0.11.0-SNAPSHOT may point to a newer file tomorrow, while 0.11.0 never changes', 'mvn install uploads the jar to GitHub Packages', 'Depending on a SNAPSHOT makes a release reproducible'], c: 1,
+      why: 'Snapshots are work in progress and change with every deploy; a release is uploaded once and never replaced.' },
+    { q: 'A new CVE is published for tomcat-embed-core 11.0.27. What tells you fastest which of your services ship this version?',
+      a: ['The Git log', 'The CycloneDX SBOM (bom.json) of each service', 'The Dockerfile', 'The GitHub Actions workflow file'], c: 1,
+      why: 'An SBOM lists every component inside an artifact with its exact version, so you or a scanner can search it.' }
+  ];
+  const form = document.getElementById('quizForm');
+  quiz.forEach((item, qi) => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    let html = '<div class="card quiz-q h-100" id="q' + qi + '"><div class="card-body py-3"><p class="fw-semibold mb-2">' + (qi + 1) + '. ' + item.q + '</p>';
+    item.a.forEach((opt, oi) => {
+      const id = 'q' + qi + 'o' + oi;
+      html += '<div class="form-check small"><input class="form-check-input" type="radio" name="q' + qi + '" id="' + id + '" value="' + oi + '"><label class="form-check-label" for="' + id + '">' + opt + '</label></div>';
+    });
+    html += '<div class="small text-secondary mt-2 quiz-why" hidden></div></div></div>';
+    col.innerHTML = html;
+    form.appendChild(col);
+  });
+  document.getElementById('quizCheck').addEventListener('click', () => {
+    let score = 0;
+    quiz.forEach((item, qi) => {
+      const card = document.getElementById('q' + qi);
+      const chosen = form.querySelector('input[name="q' + qi + '"]:checked');
+      const ok = chosen && parseInt(chosen.value, 10) === item.c;
+      if (ok) score++;
+      card.classList.toggle('correct', !!ok);
+      card.classList.toggle('wrong', !ok);
+      card.querySelectorAll('.form-check-label').forEach((l, oi) => l.classList.toggle('is-answer', oi === item.c));
+      const why = card.querySelector('.quiz-why');
+      why.textContent = (ok ? '✓ Correct. ' : '✗ ') + item.why;
+      why.hidden = false;
+    });
+    const res = document.getElementById('quizResult');
+    res.textContent = 'Score: ' + score + ' / ' + quiz.length + (score === quiz.length ? ' – excellent!' : score >= 7 ? ' – good, review the marked questions.' : ' – revisit the slides and try again.');
+    res.className = 'fw-semibold ' + (score >= 7 ? 'text-success' : 'text-warning');
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.quiz-q').forEach(c => { c.classList.remove('correct', 'wrong'); c.querySelector('.quiz-why').hidden = true; c.querySelectorAll('.is-answer').forEach(l => l.classList.remove('is-answer')); });
+    document.getElementById('quizResult').textContent = '';
+  });
+
+  /* ---------- Play live: download the quiz in the Realtime Quiz import format ---------- */
+  const QUIZ_APP_URL = 'https://quiz.gicitc.com';   // address of the deployed Realtime Quiz app
+  (function () {
+    const link = document.getElementById('quizAppLink');
+    if (link) link.href = QUIZ_APP_URL.replace(/\/$/, '') + '/instructor/dashboard.html';
+    const btn = document.getElementById('quizDownload');
+    if (!btn) return;
+    const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+    btn.addEventListener('click', () => {
+      const meta = document.querySelector('.slide-meta span');
+      const title = meta ? meta.textContent.trim() : document.title;
+      const quizSlide = slides.findIndex(s => s.querySelector('#quizForm')) + 1;
+      const file = decodeURIComponent(location.pathname.split('/').slice(-2).join('/'));
+      const payload = {
+        title: title,
+        description: '10-question quiz of the Software Engineering Concepts course, ' + title + '. Slides: ' + file + '#' + quizSlide,
+        visibility: 'PRIVATE',
+        questions: quiz.map(item => ({
+          text: decode(item.q), mediaType: 'NONE', type: 'SINGLE', timeLimitSeconds: 30, points: 1000,
+          options: item.a.map((text, i) => ({ text: decode(text), correct: i === item.c }))
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '-quiz.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  })();
+
+  fromHash();
+})();
+</script>
+
+<script data-gic="hidden-labs">
+(function () {
+var cfg = {"base": "/courses/software-engineering-concepts/", "folders": ["01-IntroductionToSoftwareEngineeringConcepts","02-ModelViewController","03-ModelViewViewModel","04-MultithreadedDesignStructures","05-ThreadCommunicationAndSynchronization","06-Multitasking","07-InterprocessCommunication","08-CaseStudyMonthlySalesReport","09-MicroservicesDesignPattern","10-ScalingMicroservices","11-BuildEngineering","12-MultiLanguageIntegration","13-DomainSpecificLanguages"], "open": ["/courses/software-engineering-concepts/01-IntroductionToSoftwareEngineeringConcepts/Lab-01.html","/courses/software-engineering-concepts/02-ModelViewController/Lab-02.html","/courses/software-engineering-concepts/03-ModelViewViewModel/Lab-03.html","/courses/software-engineering-concepts/04-MultithreadedDesignStructures/Lab-04.html","/courses/software-engineering-concepts/05-ThreadCommunicationAndSynchronization/Lab-05.html"], "hidden": ["/courses/software-engineering-concepts/06-Multitasking/Lab-06.html","/courses/software-engineering-concepts/07-InterprocessCommunication/Lab-07.html","/courses/software-engineering-concepts/08-CaseStudyMonthlySalesReport/Lab-08.html","/courses/software-engineering-concepts/09-MicroservicesDesignPattern/Lab-09.html","/courses/software-engineering-concepts/10-ScalingMicroservices/Lab-10.html","/courses/software-engineering-concepts/11-BuildEngineering/Lab-11.html","/courses/software-engineering-concepts/12-MultiLanguageIntegration/Lab-12.html","/courses/software-engineering-concepts/13-DomainSpecificLanguages/Lab-13.html"]};
+var LAB = /^(lab|labs|practical|exercises?|tp)(?:[-_ .]?\d+)?(?:[-_ .].*)?$/i;
+var lower = function (s) { return String(s).toLowerCase(); };
+var base = lower(cfg.base), folders = {}, openFolders = {}, hidden = {};
+cfg.folders.forEach(function (f) { folders[lower(f)] = true; });
+cfg.open.forEach(function (p) { openFolders[lower(p).substring(base.length).split('/')[0]] = true; });
+cfg.hidden.forEach(function (p) { hidden[lower(p)] = true; });
+
+function hiddenLab(href) {
+  var u;
+  try { u = new URL(href, location.href); } catch (e) { return false; }
+  if (u.origin !== location.origin) { return false; }
+  var p = u.pathname;
+  try { p = decodeURIComponent(p); } catch (e) { /* keep it encoded */ }
+  p = lower(p);
+  if (hidden[p]) { return true; }
+  if (p.indexOf(base) !== 0) { return false; }
+  var parts = p.substring(base.length).split('/');
+  return parts.length > 1 && folders[parts[0]] === true && !openFolders[parts[0]] && LAB.test(parts[1]);
+}
+
+function gone(el) {
+  el.style.setProperty('display', 'none', 'important');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('data-lab-hidden', '');
+}
+
+function onlyHidden(el) {
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3 && n.textContent.trim() !== '') { return false; }
+    if (n.nodeType === 1 && !n.hasAttribute('data-lab-hidden')) { return false; }
+  }
+  return true;
+}
+
+function hide(a) {
+  var parent = a.parentElement;
+  if (parent && parent.tagName === 'TD') {
+    var span = document.createElement('span');
+    span.textContent = a.textContent;
+    span.setAttribute('data-lab-text', '');
+    parent.replaceChild(span, a);
+    return;
+  }
+  gone(a);
+  a.setAttribute('tabindex', '-1');
+  if (parent && parent !== document.body && onlyHidden(parent)
+      && (parent.tagName === 'LI' || /(^|\s)(btn-group|btn-toolbar|d-flex|d-grid|d-inline-flex)(\s|$)/.test(parent.className))) {
+    gone(parent);
+  }
+}
+
+function scan(node) {
+  if (!node || node.nodeType !== 1) { return; }
+  var links = node.tagName === 'A' ? [node] : node.querySelectorAll('a[href]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hasAttribute('href') && !a.hasAttribute('data-lab-hidden') && hiddenLab(a.getAttribute('href'))) {
+      hide(a);
+    }
+  }
+}
+
+scan(document.documentElement);
+new MutationObserver(function (mutations) {
+  mutations.forEach(function (m) {
+    if (m.type === 'attributes') { scan(m.target); } else { m.addedNodes.forEach(scan); }
+  });
+}).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
+})();
+</script>
+</body>
+</html>

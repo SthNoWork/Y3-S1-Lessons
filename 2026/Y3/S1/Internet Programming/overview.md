@@ -62,3 +62,11 @@ npx prisma db seed                   # run seed script
 | **N+1 Query Problem** | 1 query for a list + $N$ queries in a loop; fixed with Prisma `include` or `select`. |
 | **Lost Update Race** | Two concurrent read-check-write requests overwrite each other; fixed with atomic conditional `UPDATE`. |
 | **`argon2id` vs JWT** | `argon2id` is a slow, salted one-way password hash; JWT (`header.payload.signature`) is signed, not encrypted. |
+| **SQL Injection / `$queryRaw` (W9)** | User input concatenated into SQL (`$queryRawUnsafe`) becomes executable code; Prisma API or tagged `$queryRaw` template sends data as `$1` parameters (use `@IsIn` for `ORDER BY`). |
+| **Stored vs Reflected XSS & CSP (W9)** | Unescaped HTML (`v-html`, `innerHTML`, `javascript:` `:href`) runs attacker JS in the victim's origin; `{{ }}` escapes by default and `Content-Security-Policy` blocks inline scripts. |
+| **IDOR & Mass Assignment (W9)** | **IDOR:** accessing another user's ID without service ownership checks (`403`). **Mass assignment:** unvalidated body fields (`role`); blocked by DTO + `forbidNonWhitelisted`. |
+| **CSRF & `SameSite` (W9)** | Malicious sites trigger cross-origin requests carrying browser cookies automatically; mitigated by `SameSite=Lax/Strict`, CSRF tokens, or Bearer `Authorization` headers. |
+| **`helmet` & Rate Limiting (`429`) (W9)** | `app.use(helmet())` sets `nosniff`, `X-Frame-Options`, `CSP`, and hides `X-Powered-By`; `@nestjs/throttler` returns `429` after N attempts per IP (needs `trust proxy` behind Nginx). |
+| **Test Doubles (`Stub`/`Mock`/`Spy`/`Fake`) (W10)** | Stubs return fixed answers, Mocks verify calls (`vi.fn()`), Spies wrap real functions (`vi.spyOn`), and Fakes provide working in-memory replacements (`mockFetch`). |
+| **Supertest E2E & `fileParallelism` (W10)** | Supertest sends real HTTP to NestJS in memory against a migrated `.env.test` DB; `fileParallelism: false` prevents parallel files from colliding on `resetDatabase()`. |
+| **Prisma `P2002` Unique Constraint (W10)** | Database `@@unique([userId, eventId])` eliminates check-then-insert double-click races; catch `P2002` to return `409 ConflictException`. |
