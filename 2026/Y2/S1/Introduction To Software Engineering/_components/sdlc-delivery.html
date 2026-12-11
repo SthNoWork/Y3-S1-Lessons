@@ -42,7 +42,7 @@
 <body>
 <div class="bar">
   <div class="grp">
-    <button class="primary" id="playBtn">Play</button>
+    <button id="playBtn">Auto: OFF</button>
     <span>Week: <b id="wkLbl">1</b>/12</span>
     <input id="wkRange" type="range" min="1" max="12" value="1" />
   </div>
@@ -99,11 +99,13 @@ document.getElementById('chgBtn').onclick = () => {
   render();
 };
 document.getElementById('playBtn').onclick = () => {
-  if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; return; }
+  const b = document.getElementById('playBtn');
+  if (timer) { clearInterval(timer); timer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
   if (week >= 12) week = 1;
-  document.getElementById('playBtn').textContent = 'Pause';
+  b.textContent = 'Auto: ON'; b.classList.add('active');
   timer = setInterval(() => {
-    if (week < 12) { week++; render(); } else { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; }
+    week = week < 12 ? week + 1 : 1;
+    render();
   }, 650);
 };
 window.addEventListener('load', render);

@@ -48,7 +48,7 @@
   </div>
   <div class="grp">
     <button class="primary" id="stepBtn">Next Step</button>
-    <button id="playBtn">Auto-Play</button>
+    <button id="playBtn">Auto: OFF</button>
     <button id="resetBtn">Reset</button>
   </div>
 </div>
@@ -127,20 +127,22 @@ function render() {
 
 function next() {
   const max = SNIPPETS[cur].steps.length - 1;
-  if (stepIdx < max) { stepIdx++; render(); } else if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Auto-Play'; }
+  if (stepIdx < max) { stepIdx++; render(); }
+  else if (timer) { stepIdx = -1; render(); }
 }
 document.getElementById('stepBtn').onclick = next;
-document.getElementById('resetBtn').onclick = () => { if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Auto-Play'; } stepIdx = -1; render(); };
+document.getElementById('resetBtn').onclick = () => { if (timer) { clearInterval(timer); timer = null; const b = document.getElementById('playBtn'); b.textContent = 'Auto: OFF'; b.classList.remove('active'); } stepIdx = -1; render(); };
 document.getElementById('playBtn').onclick = () => {
-  if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Auto-Play'; return; }
+  const b = document.getElementById('playBtn');
+  if (timer) { clearInterval(timer); timer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
   if (stepIdx >= SNIPPETS[cur].steps.length - 1) stepIdx = -1;
-  document.getElementById('playBtn').textContent = 'Pause';
+  b.textContent = 'Auto: ON'; b.classList.add('active');
   timer = setInterval(next, 850);
 };
 document.querySelectorAll('.sbtn').forEach(b => b.onclick = () => {
   document.querySelectorAll('.sbtn').forEach(x => x.classList.remove('active'));
   b.classList.add('active'); cur = b.dataset.s; stepIdx = -1;
-  if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Auto-Play'; }
+  if (timer) { clearInterval(timer); timer = null; const p = document.getElementById('playBtn'); p.textContent = 'Auto: OFF'; p.classList.remove('active'); }
   render();
 });
 window.addEventListener('load', render);

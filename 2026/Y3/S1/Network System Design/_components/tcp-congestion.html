@@ -21,6 +21,7 @@
     padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
   }
   button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   button.warn { border-color: var(--warn); color: var(--warn); }
   button.bad { border-color: var(--bad); color: var(--bad); }
   .box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-bottom: 8px; }
@@ -32,7 +33,7 @@
 <body>
 <div class="bar">
   <button class="primary" id="stepBtn">Send Window (+1 RTT)</button>
-  <button id="playBtn">Play</button>
+  <button id="playBtn">Auto: OFF</button>
   <button class="warn" id="dupBtn">3-Dup ACK Loss</button>
   <button class="bad" id="toBtn">Timeout Loss</button>
   <button id="resetBtn">Reset</button>
@@ -149,12 +150,16 @@ document.getElementById('toBtn').onclick = () => {
   });
 };
 document.getElementById('playBtn').onclick = () => {
-  if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; return; }
-  document.getElementById('playBtn').textContent = 'Pause';
-  timer = setInterval(step, 700);
+  const b = document.getElementById('playBtn');
+  if (timer) { clearInterval(timer); timer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: ON'; b.classList.add('active');
+  timer = setInterval(() => {
+    if (cwnd >= 28) document.getElementById('dupBtn').click();
+    else step();
+  }, 700);
 };
 document.getElementById('resetBtn').onclick = () => {
-  if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; }
+  if (timer) { clearInterval(timer); timer = null; const b = document.getElementById('playBtn'); b.textContent = 'Auto: OFF'; b.classList.remove('active'); }
   rtt = 0; cwnd = 1; ssthresh = 16; pts = [{ rtt: 0, cwnd: 1 }];
   lastEvent = 'Start in Slow Start (cwnd doubles each RTT).';
   render();

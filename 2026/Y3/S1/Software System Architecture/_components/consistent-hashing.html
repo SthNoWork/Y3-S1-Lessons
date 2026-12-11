@@ -60,7 +60,7 @@
   </div>
   <div class="grp">
     <button id="remBtn">− Shard</button>
-    <b id="shardLbl">N = 4</b>
+    <b id="shardLbl">N = 3</b>
     <button id="addBtn">+ Shard</button>
     <span style="color:var(--muted); margin-left:4px;">Vnodes/shard:</span>
     <button class="vbtn" data-v="0">0</button>
@@ -82,7 +82,9 @@
 </div>
 <script>
 const COLORS = ['#38bdf8','#34d399','#fbbf24','#a78bfa','#f472b6','#fb7185'];
-let N = 4, vPerShard = 2, animTimer = null, flashShard = -1, hitKey = '';
+let N = 3, vPerShard = 2, animTimer = null, flashShard = -1, hitKey = '';
+let autoTimer = null, autoIdx = 0;
+const AUTO_KEYS = ['order:4242','user:dara','rest:77','rider:19','cart:105','pay:881','menu:33','item:99'];
 let storedKeys = ['order:4242', 'user:dara', 'rest:77', 'rider:19', 'cart:105', 'pay:881'];
 let prevRingAssign = null, prevModAssign = null;
 
@@ -234,6 +236,19 @@ function runRequest(mode) {
 
 document.getElementById('writeBtn').onclick = () => runRequest('WRITE');
 document.getElementById('readBtn').onclick = () => runRequest('READ');
+document.getElementById('autoBtn').onclick = () => {
+  const b = document.getElementById('autoBtn');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: ON'; b.classList.add('active');
+  const tick = () => {
+    const mode = autoIdx % 2 === 0 ? 'WRITE' : 'READ';
+    document.getElementById('keyInput').value = AUTO_KEYS[autoIdx % AUTO_KEYS.length];
+    autoIdx++;
+    runRequest(mode);
+  };
+  tick();
+  autoTimer = setInterval(tick, 1200);
+};
 document.querySelectorAll('.preset').forEach(b => b.onclick = () => { document.getElementById('keyInput').value = b.dataset.k; });
 document.getElementById('addBtn').onclick = () => { if (N < 6) { N++; flashShard = -1; drawRing(); renderTable(); } };
 document.getElementById('remBtn').onclick = () => { if (N > 2) { N--; flashShard = -1; drawRing(); renderTable(); } };

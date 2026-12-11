@@ -22,6 +22,7 @@
     padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
   }
   button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   button.ok { border-color: var(--ok); color: var(--ok); }
   button.bad { border-color: var(--bad); color: var(--bad); }
   .stage { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
@@ -34,7 +35,7 @@
 <div class="bar">
   <div class="grp">
     <button class="primary" id="sendBtn">Send Request</button>
-    <button id="burstBtn">Auto-Burst: OFF</button>
+    <button id="burstBtn">Auto: OFF</button>
     <button id="resetBtn">Reset</button>
   </div>
   <div class="grp">
@@ -153,14 +154,14 @@ document.getElementById('srvBtn').onclick = () => {
 };
 document.getElementById('burstBtn').onclick = () => {
   const b = document.getElementById('burstBtn');
-  if (burstTimer) { clearInterval(burstTimer); burstTimer = null; b.textContent = 'Auto-Burst: OFF'; return; }
-  b.textContent = 'Auto-Burst: ON';
+  if (burstTimer) { clearInterval(burstTimer); burstTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: ON'; b.classList.add('active');
   sendReq();
   burstTimer = setInterval(sendReq, 950);
 };
 document.getElementById('resetBtn').onclick = () => {
   if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
-  if (burstTimer) { clearInterval(burstTimer); burstTimer = null; document.getElementById('burstBtn').textContent = 'Auto-Burst: OFF'; }
+  if (burstTimer) { clearInterval(burstTimer); burstTimer = null; const b = document.getElementById('burstBtn'); b.textContent = 'Auto: OFF'; b.classList.remove('active'); }
   if (pktTimer) { clearInterval(pktTimer); pktTimer = null; pkt = null; }
   state = 'CLOSED'; failures = 0; remoteCalls = 0; totalReqs = 0; cooldown = 0;
   draw('Reset to <b>CLOSED</b>.');

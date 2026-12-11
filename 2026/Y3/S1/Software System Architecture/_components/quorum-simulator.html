@@ -45,6 +45,7 @@
   <div class="grp">
     <button class="write" id="writeBtn">Write Next Version</button>
     <button class="read" id="readBtn">Read Key</button>
+    <button id="autoBtn">Auto: OFF</button>
   </div>
 </div>
 <div class="sliders">
@@ -166,6 +167,18 @@ document.querySelectorAll('.nbtn').forEach(b => b.onclick = () => {
 });
 document.getElementById('wRange').oninput = e => { W = Number(e.target.value); draw(); };
 document.getElementById('rRange').oninput = e => { R = Number(e.target.value); draw(); };
+let autoTimer = null, autoWrite = true;
+document.getElementById('autoBtn').onclick = () => {
+  const b = document.getElementById('autoBtn');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: ON'; b.classList.add('active');
+  const tick = () => {
+    document.getElementById(autoWrite ? 'writeBtn' : 'readBtn').click();
+    autoWrite = !autoWrite;
+  };
+  tick();
+  autoTimer = setInterval(tick, 1300);
+};
 window.addEventListener('load', draw);
 draw();
 </script>
