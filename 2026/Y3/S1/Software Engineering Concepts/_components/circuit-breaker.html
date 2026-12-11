@@ -29,27 +29,45 @@
   svg { width: 100%; height: 130px; display: block; }
   .log { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 12px; line-height: 1.45; }
   .stats { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 700; margin-bottom: 4px; }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="bar">
   <div class="grp">
     <button class="primary" id="sendBtn">Send Request</button>
-    <button id="burstBtn">Auto: OFF</button>
     <button id="resetBtn">Reset</button>
   </div>
   <div class="grp">
     <button class="bad" id="srvBtn">Downstream Service: FAILING</button>
   </div>
 </div>
+<div class="auto-bar">
+  <button id="autoBtn">Auto: OFF</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
+</div>
 <div class="stage"><svg id="svg" viewBox="0 0 540 130"></svg></div>
 <div class="log">
   <div class="stats" id="stats"></div>
-  <div id="msg">Click <b>Send Request</b> or <b>Auto-Burst</b>. After 3 failures, the breaker trips <b>OPEN</b> for 5s.</div>
+  <div id="msg">Click <b>Send Request</b> or <b>Auto</b>. After 3 failures, the breaker trips <b>OPEN</b> for 5s.</div>
 </div>
 <script>
 let state = 'CLOSED', failures = 0, srvFailing = true, remoteCalls = 0, totalReqs = 0;
-let cooldown = 0, cdTimer = null, burstTimer = null, pkt = null, pktTimer = null;
+let cooldown = 0, cdTimer = null, autoTimer = null, pkt = null, pktTimer = null, rps = 1, animSpeed = 1, pendingDone = null;
 
 function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
 setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
@@ -97,51 +115,63 @@ function startCooldown() {
     } else {
       draw();
     }
-  }, 1000);
+  }, Math.max(150, Math.round(1000 / animSpeed)));
 }
 
 function sendReq() {
-  if (pktTimer) return;
+  if (pktTimer) { clearInterval(pktTimer); pktTimer = null; pkt = null; if (pendingDone) { const fn = pendingDone; pendingDone = null; fn(); } }
   totalReqs++;
   if (state === 'OPEN') {
     let s = 0;
+    const finishOpen = () => {
+      draw('<b style="color:var(--warn)">OPEN → Bounced at Gate!</b> Returned fallback <code>UNKNOWN</code> in 0 ms (0 remote calls).');
+    };
+    pendingDone = finishOpen;
+    let frameMs = Math.max(8, Math.round(28 / animSpeed));
+    if (autoTimer) frameMs = Math.min(frameMs, Math.max(8, Math.floor((1000 / rps) / 12 * 0.8)));
     pktTimer = setInterval(() => {
       s++;
       const t = s <= 6 ? s / 6 : 1 - (s - 6) / 6;
       pkt = { x: 100 + 115 * t, color: '#fbbf24' };
       draw();
       if (s >= 12) {
-        clearInterval(pktTimer); pktTimer = null; pkt = null;
-        draw('<b style="color:var(--warn)">OPEN → Bounced at Gate!</b> Returned fallback <code>UNKNOWN</code> in 0 ms (0 remote calls).');
+        clearInterval(pktTimer); pktTimer = null; pkt = null; pendingDone = null;
+        finishOpen();
       }
-    }, 28);
+    }, frameMs);
     return;
   }
 
   remoteCalls++;
   let s = 0;
+  const finishRemote = () => {
+    if (state === 'CLOSED') {
+      if (!srvFailing) {
+        failures = 0;
+        draw('<b style="color:var(--ok)">200 OK</b> from Ingestion (failures reset to 0).');
+      } else {
+        failures++;
+        if (failures >= 3) { state = 'OPEN'; startCooldown(); draw('<b style="color:var(--bad)">Failure 3/3 → Tripped OPEN!</b> Cooldown 5s started.'); }
+        else draw(`<b style="color:var(--bad)">503 Error (${failures}/3)</b> → returned fallback <code>UNKNOWN</code>.`);
+      }
+    } else if (state === 'HALF_OPEN') {
+      if (!srvFailing) { state = 'CLOSED'; failures = 0; draw('<b style="color:var(--ok)">Trial probe succeeded → CLOSED!</b>'); }
+      else { state = 'OPEN'; startCooldown(); draw('<b style="color:var(--bad)">Trial probe failed → back to OPEN!</b>'); }
+    }
+  };
+  pendingDone = finishRemote;
+  let frameMs = Math.max(8, Math.round(26 / animSpeed));
+  if (autoTimer) frameMs = Math.min(frameMs, Math.max(8, Math.floor((1000 / rps) / 20 * 0.8)));
   pktTimer = setInterval(() => {
     s++;
     const t = s <= 10 ? s / 10 : 1 - (s - 10) / 10;
     pkt = { x: 100 + 330 * t, color: srvFailing ? '#f87171' : '#34d399' };
     draw();
     if (s >= 20) {
-      clearInterval(pktTimer); pktTimer = null; pkt = null;
-      if (state === 'CLOSED') {
-        if (!srvFailing) {
-          failures = 0;
-          draw('<b style="color:var(--ok)">200 OK</b> from Ingestion (failures reset to 0).');
-        } else {
-          failures++;
-          if (failures >= 3) { state = 'OPEN'; startCooldown(); draw('<b style="color:var(--bad)">Failure 3/3 → Tripped OPEN!</b> Cooldown 5s started.'); }
-          else draw(`<b style="color:var(--bad)">503 Error (${failures}/3)</b> → returned fallback <code>UNKNOWN</code>.`);
-        }
-      } else if (state === 'HALF_OPEN') {
-        if (!srvFailing) { state = 'CLOSED'; failures = 0; draw('<b style="color:var(--ok)">Trial probe succeeded → CLOSED!</b>'); }
-        else { state = 'OPEN'; startCooldown(); draw('<b style="color:var(--bad)">Trial probe failed → back to OPEN!</b>'); }
-      }
+      clearInterval(pktTimer); pktTimer = null; pkt = null; pendingDone = null;
+      finishRemote();
     }
-  }, 26);
+  }, frameMs);
 }
 
 document.getElementById('sendBtn').onclick = sendReq;
@@ -152,17 +182,30 @@ document.getElementById('srvBtn').onclick = () => {
   b.textContent = 'Downstream Service: ' + (srvFailing ? 'FAILING' : 'HEALTHY');
   draw();
 };
-document.getElementById('burstBtn').onclick = () => {
-  const b = document.getElementById('burstBtn');
-  if (burstTimer) { clearInterval(burstTimer); burstTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  const b = document.getElementById('autoBtn');
+  b.textContent = 'Auto: OFF'; b.classList.remove('active');
+}
+document.getElementById('autoBtn').onclick = () => {
+  if (autoTimer) { stopAuto(); return; }
+  const b = document.getElementById('autoBtn');
   b.textContent = 'Auto: ON'; b.classList.add('active');
   sendReq();
-  burstTimer = setInterval(sendReq, 950);
+  autoTimer = setInterval(sendReq, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(sendReq, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
 };
 document.getElementById('resetBtn').onclick = () => {
   if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
-  if (burstTimer) { clearInterval(burstTimer); burstTimer = null; const b = document.getElementById('burstBtn'); b.textContent = 'Auto: OFF'; b.classList.remove('active'); }
-  if (pktTimer) { clearInterval(pktTimer); pktTimer = null; pkt = null; }
+  stopAuto();
+  if (pktTimer) { clearInterval(pktTimer); pktTimer = null; pkt = null; pendingDone = null; }
   state = 'CLOSED'; failures = 0; remoteCalls = 0; totalReqs = 0; cooldown = 0;
   draw('Reset to <b>CLOSED</b>.');
 };

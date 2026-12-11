@@ -32,6 +32,10 @@
   .verdict { padding: 9px 11px; border-radius: 8px; font-size: 12px; line-height: 1.45; border: 1px solid var(--border); background: var(--card); }
   .verdict.ok { border-color: var(--ok); }
   .verdict.bad { border-color: var(--bad); }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -45,8 +49,22 @@
   <div class="grp">
     <button class="write" id="writeBtn">Write Next Version</button>
     <button class="read" id="readBtn">Read Key</button>
-    <button id="autoBtn">Auto: OFF</button>
   </div>
+</div>
+<div class="auto-bar">
+  <button id="autoBtn">Auto: OFF</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
 </div>
 <div class="sliders">
   <div class="ctrl"><span>Write Quorum <b>W = <span id="wVal">2</span></b></span><input id="wRange" type="range" min="1" max="3" value="2" /></div>
@@ -57,7 +75,7 @@
 <script>
 let N = 3, W = 2, R = 2, latestVer = 1;
 let replicas = [1,1,1,1,1], down = [false,false,false,false,false];
-let activePacket = null, animTimer = null, lastLog = 'Write or Read to animate packets between Client and Replicas.';
+let activePacket = null, animTimer = null, pendingDone = null, lastLog = 'Write or Read to animate packets between Client and Replicas.';
 
 function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
 setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
@@ -115,15 +133,18 @@ function draw() {
 }
 
 function animate(targets, color, onDone) {
-  if (animTimer) clearInterval(animTimer);
+  if (animTimer) { clearInterval(animTimer); animTimer = null; if (pendingDone) { const fn = pendingDone; pendingDone = null; fn(); } }
   let step = 0;
+  pendingDone = onDone;
   activePacket = { targets, color, t: 0 };
+  let frameMs = Math.max(8, Math.round(30 / animSpeed));
+  if (autoTimer) frameMs = Math.min(frameMs, Math.max(8, Math.floor((1000 / rps) / 20 * 0.8)));
   animTimer = setInterval(() => {
     step++;
     activePacket.t = step <= 10 ? step / 10 : 1 - (step - 10) / 10;
     draw();
-    if (step >= 20) { clearInterval(animTimer); animTimer = null; activePacket = null; onDone(); }
-  }, 30);
+    if (step >= 20) { clearInterval(animTimer); animTimer = null; activePacket = null; pendingDone = null; onDone(); }
+  }, frameMs);
 }
 
 window.toggleDown = i => { down[i] = !down[i]; draw(); };
@@ -167,17 +188,30 @@ document.querySelectorAll('.nbtn').forEach(b => b.onclick = () => {
 });
 document.getElementById('wRange').oninput = e => { W = Number(e.target.value); draw(); };
 document.getElementById('rRange').oninput = e => { R = Number(e.target.value); draw(); };
-let autoTimer = null, autoWrite = true;
-document.getElementById('autoBtn').onclick = () => {
+let autoTimer = null, autoWrite = true, rps = 1, animSpeed = 1;
+function autoTick() {
+  document.getElementById(autoWrite ? 'writeBtn' : 'readBtn').click();
+  autoWrite = !autoWrite;
+}
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
   const b = document.getElementById('autoBtn');
-  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: OFF'; b.classList.remove('active');
+}
+document.getElementById('autoBtn').onclick = () => {
+  if (autoTimer) { stopAuto(); return; }
+  const b = document.getElementById('autoBtn');
   b.textContent = 'Auto: ON'; b.classList.add('active');
-  const tick = () => {
-    document.getElementById(autoWrite ? 'writeBtn' : 'readBtn').click();
-    autoWrite = !autoWrite;
-  };
-  tick();
-  autoTimer = setInterval(tick, 1300);
+  autoTick();
+  autoTimer = setInterval(autoTick, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(autoTick, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
 };
 window.addEventListener('load', draw);
 draw();

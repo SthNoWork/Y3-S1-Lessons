@@ -28,15 +28,33 @@
   .flight { height: 52px; width: 100%; display: block; }
   .chart { height: 175px; width: 100%; display: block; }
   .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 12px; }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="bar">
   <button class="primary" id="stepBtn">Send Window (+1 RTT)</button>
-  <button id="playBtn">Auto: OFF</button>
   <button class="warn" id="dupBtn">3-Dup ACK Loss</button>
   <button class="bad" id="toBtn">Timeout Loss</button>
   <button id="resetBtn">Reset</button>
+</div>
+<div class="auto-bar">
+  <button id="autoBtn">Auto: OFF</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
 </div>
 <div class="box">
   <svg class="flight" id="flightSvg" viewBox="0 0 520 52"></svg>
@@ -44,7 +62,7 @@
   <div class="stats" id="stats"></div>
 </div>
 <script>
-let rtt = 0, cwnd = 1, ssthresh = 16, pts = [{ rtt: 0, cwnd: 1 }], timer = null, flightTimer = null, pktX = null, pktCount = 1, pktColor = 'var(--accent)';
+let rtt = 0, cwnd = 1, ssthresh = 16, pts = [{ rtt: 0, cwnd: 1 }], autoTimer = null, flightTimer = null, pendingCb = null, rps = 1, animSpeed = 1, pktX = null, pktCount = 1, pktColor = 'var(--accent)';
 let lastEvent = 'Start in Slow Start (cwnd doubles each RTT).';
 
 function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
@@ -75,16 +93,19 @@ function drawFlight() {
 }
 
 function animateFlight(count, color, dropMid, cb) {
-  if (flightTimer) clearInterval(flightTimer);
+  if (flightTimer) { clearInterval(flightTimer); flightTimer = null; pktX = null; if (pendingCb) { const fn = pendingCb; pendingCb = null; fn(); } }
   pktCount = count; pktColor = color;
   let s = 0, maxS = 14;
+  pendingCb = cb;
+  let frameMs = Math.max(8, Math.round(28 / animSpeed));
+  if (autoTimer) frameMs = Math.min(frameMs, Math.max(8, Math.floor((1000 / rps) / maxS * 0.8)));
   flightTimer = setInterval(() => {
     s++;
     const t = s / maxS;
     pktX = dropMid && t > 0.5 ? 260 : 85 + 350 * t;
     drawFlight();
-    if (s >= maxS) { clearInterval(flightTimer); flightTimer = null; pktX = null; drawFlight(); cb(); }
-  }, 28);
+    if (s >= maxS) { clearInterval(flightTimer); flightTimer = null; pktX = null; drawFlight(); pendingCb = null; cb(); }
+  }, frameMs);
 }
 
 function render() {
@@ -117,7 +138,6 @@ function render() {
 }
 
 function step() {
-  if (flightTimer) return;
   animateFlight(cwnd, 'var(--accent)', false, () => {
     rtt++;
     if (cwnd < ssthresh) {
@@ -149,17 +169,33 @@ document.getElementById('toBtn').onclick = () => {
     render();
   });
 };
-document.getElementById('playBtn').onclick = () => {
-  const b = document.getElementById('playBtn');
-  if (timer) { clearInterval(timer); timer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+function autoTick() {
+  if (cwnd >= 28) document.getElementById('dupBtn').click();
+  else step();
+}
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  const b = document.getElementById('autoBtn');
+  b.textContent = 'Auto: OFF'; b.classList.remove('active');
+}
+document.getElementById('autoBtn').onclick = () => {
+  if (autoTimer) { stopAuto(); return; }
+  const b = document.getElementById('autoBtn');
   b.textContent = 'Auto: ON'; b.classList.add('active');
-  timer = setInterval(() => {
-    if (cwnd >= 28) document.getElementById('dupBtn').click();
-    else step();
-  }, 700);
+  autoTick();
+  autoTimer = setInterval(autoTick, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(autoTick, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
 };
 document.getElementById('resetBtn').onclick = () => {
-  if (timer) { clearInterval(timer); timer = null; const b = document.getElementById('playBtn'); b.textContent = 'Auto: OFF'; b.classList.remove('active'); }
+  stopAuto();
+  if (flightTimer) { clearInterval(flightTimer); flightTimer = null; pktX = null; pendingCb = null; }
   rtt = 0; cwnd = 1; ssthresh = 16; pts = [{ rtt: 0, cwnd: 1 }];
   lastEvent = 'Start in Slow Start (cwnd doubles each RTT).';
   render();

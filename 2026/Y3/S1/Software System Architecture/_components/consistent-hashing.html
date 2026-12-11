@@ -46,6 +46,10 @@
   .kpill { font-family: ui-monospace, monospace; font-size: 10.5px; padding: 1px 6px; border-radius: 4px; background: rgba(148,163,184,.18); }
   .kpill.hit { outline: 2px solid var(--warn); }
   .rebal { margin-top: 8px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -68,6 +72,21 @@
     <button class="vbtn" data-v="4">4</button>
   </div>
 </div>
+<div class="auto-bar">
+  <button id="autoBtn">Auto: OFF</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
+</div>
 <div class="grid">
   <div class="panel">
     <h3>Hash Ring (Shards = Large, Vnodes = Dots) <span class="badge ok" id="ringMoveBadge">0% moved</span></h3>
@@ -83,7 +102,7 @@
 <script>
 const COLORS = ['#38bdf8','#34d399','#fbbf24','#a78bfa','#f472b6','#fb7185'];
 let N = 3, vPerShard = 2, animTimer = null, flashShard = -1, hitKey = '';
-let autoTimer = null, autoIdx = 0;
+let autoTimer = null, autoIdx = 0, rps = 1, animSpeed = 1, pendingFinish = null;
 const AUTO_KEYS = ['order:4242','user:dara','rest:77','rider:19','cart:105','pay:881','menu:33','item:99'];
 let storedKeys = ['order:4242', 'user:dara', 'rest:77', 'rider:19', 'cart:105', 'pay:881'];
 let prevRingAssign = null, prevModAssign = null;
@@ -205,7 +224,7 @@ function renderTable() {
 function runRequest(mode) {
   const key = (document.getElementById('keyInput').value || 'order:4242').trim();
   if (!key) return;
-  if (animTimer) clearInterval(animTimer);
+  if (animTimer) { clearInterval(animTimer); animTimer = null; if (pendingFinish) { const fn = pendingFinish; pendingFinish = null; fn(); } }
   flashShard = -1; hitKey = '';
   const nodes = getNodes();
   const startDeg = hashDeg(key);
@@ -214,6 +233,22 @@ function runRequest(mode) {
   const pktColor = mode === 'WRITE' ? '#34d399' : '#fbbf24';
   let step = 0, steps = 18;
 
+  const finish = () => {
+    if (mode === 'WRITE' && !storedKeys.includes(key)) storedKeys.push(key);
+    flashShard = target.shard;
+    hitKey = key;
+    drawRing(target.deg, pktColor, target.deg);
+    renderTable();
+    const exists = storedKeys.includes(key);
+    document.getElementById('traceBox').innerHTML = mode === 'WRITE'
+      ? `<b>WRITE "${key}"</b> (${startDeg.toFixed(1)}°) → hit <b>${target.label}</b> (${target.deg.toFixed(1)}°) → stored on <b style="color:${COLORS[target.shard]}">Shard S${target.shard+1}</b>.`
+      : `<b>READ "${key}"</b> (${startDeg.toFixed(1)}°) → hit <b>${target.label}</b> → ${exists ? `<b>200 OK</b> from <b style="color:${COLORS[target.shard]}">Shard S${target.shard+1}</b>.` : '<span style="color:var(--bad)">404 Not Found</span> (write it first!).'}`;
+  };
+  pendingFinish = finish;
+
+  let frameMs = Math.max(8, Math.round(30 / animSpeed));
+  if (autoTimer) frameMs = Math.min(frameMs, Math.max(8, Math.floor((1000 / rps) / steps * 0.8)));
+
   document.getElementById('traceBox').innerHTML = `<b>${mode} "${key}"</b> → hashed to <b>${startDeg.toFixed(1)}°</b>, walking clockwise…`;
   animTimer = setInterval(() => {
     step++;
@@ -221,33 +256,39 @@ function runRequest(mode) {
     drawRing(curDeg, pktColor, target.deg);
     if (step >= steps) {
       clearInterval(animTimer); animTimer = null;
-      if (mode === 'WRITE' && !storedKeys.includes(key)) storedKeys.push(key);
-      flashShard = target.shard;
-      hitKey = key;
-      drawRing(target.deg, pktColor, target.deg);
-      renderTable();
-      const exists = storedKeys.includes(key);
-      document.getElementById('traceBox').innerHTML = mode === 'WRITE'
-        ? `<b>WRITE "${key}"</b> (${startDeg.toFixed(1)}°) → hit <b>${target.label}</b> (${target.deg.toFixed(1)}°) → stored on <b style="color:${COLORS[target.shard]}">Shard S${target.shard+1}</b>.`
-        : `<b>READ "${key}"</b> (${startDeg.toFixed(1)}°) → hit <b>${target.label}</b> → ${exists ? `<b>200 OK</b> from <b style="color:${COLORS[target.shard]}">Shard S${target.shard+1}</b>.` : '<span style="color:var(--bad)">404 Not Found</span> (write it first!).'}`;
+      pendingFinish = null;
+      finish();
     }
-  }, 30);
+  }, frameMs);
 }
 
 document.getElementById('writeBtn').onclick = () => runRequest('WRITE');
 document.getElementById('readBtn').onclick = () => runRequest('READ');
-document.getElementById('autoBtn').onclick = () => {
+function autoTick() {
+  const mode = autoIdx % 2 === 0 ? 'WRITE' : 'READ';
+  document.getElementById('keyInput').value = AUTO_KEYS[autoIdx % AUTO_KEYS.length];
+  autoIdx++;
+  runRequest(mode);
+}
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
   const b = document.getElementById('autoBtn');
-  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: OFF'; b.classList.remove('active');
+}
+document.getElementById('autoBtn').onclick = () => {
+  if (autoTimer) { stopAuto(); return; }
+  const b = document.getElementById('autoBtn');
   b.textContent = 'Auto: ON'; b.classList.add('active');
-  const tick = () => {
-    const mode = autoIdx % 2 === 0 ? 'WRITE' : 'READ';
-    document.getElementById('keyInput').value = AUTO_KEYS[autoIdx % AUTO_KEYS.length];
-    autoIdx++;
-    runRequest(mode);
-  };
-  tick();
-  autoTimer = setInterval(tick, 1200);
+  autoTick();
+  autoTimer = setInterval(autoTick, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(autoTick, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
 };
 document.querySelectorAll('.preset').forEach(b => b.onclick = () => { document.getElementById('keyInput').value = b.dataset.k; });
 document.getElementById('addBtn').onclick = () => { if (N < 6) { N++; flashShard = -1; drawRing(); renderTable(); } };

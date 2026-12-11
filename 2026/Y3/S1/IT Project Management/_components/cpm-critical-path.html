@@ -30,6 +30,10 @@
   .dchip { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; display: flex; align-items: center; gap: 5px; font-size: 11.5px; }
   .dchip button { padding: 1px 6px; }
   .summary { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 12px; }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -38,8 +42,22 @@
     <button class="fwd" id="fwdBtn">Animate Forward Pass (ES/EF)</button>
     <button class="bwd" id="bwdBtn">Animate Backward Pass (LS/LF)</button>
   </div>
-  <button id="autoBtn">Auto: OFF</button>
   <button id="resetBtn">Reset</button>
+</div>
+<div class="auto-bar">
+  <button id="autoBtn">Auto: OFF</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
 </div>
 <div class="durs" id="durs"></div>
 <div class="stage"><svg id="svg" viewBox="0 0 560 175"></svg></div>
@@ -107,26 +125,52 @@ function runWave(order, color, label) {
     note = `${label}: visiting ${order[idx].join(', ')}`;
     render();
     idx++;
-    if (idx >= order.length) { clearInterval(timer); timer = null; setTimeout(() => { waveNodes = new Set(); note = ''; render(); }, 900); }
-  }, 550);
+    if (idx >= order.length) { clearInterval(timer); timer = null; setTimeout(() => { waveNodes = new Set(); note = ''; render(); }, Math.max(200, Math.round(900 / animSpeed))); }
+  }, Math.max(100, Math.round(550 / animSpeed)));
 }
 
 window.chg = (k, delta) => { d[k] = Math.max(1, Math.min(15, d[k] + delta)); render(); };
 document.getElementById('fwdBtn').onclick = () => runWave([['A'],['B','C'],['D'],['E']], 'var(--accent)', 'Forward pass (max at D)');
 document.getElementById('bwdBtn').onclick = () => runWave([['E'],['D'],['B','C'],['A']], 'var(--warn)', 'Backward pass (min at A)');
-let autoTimer = null, autoFwd = true;
-document.getElementById('autoBtn').onclick = () => {
+let autoTimer = null, rps = 1, animSpeed = 1, autoStep = 0;
+const AUTO_CYCLE = [
+  { nodes: ['A'], color: 'var(--accent)', note: 'Forward pass (max at D): visiting A' },
+  { nodes: ['A','B','C'], color: 'var(--accent)', note: 'Forward pass (max at D): visiting B, C' },
+  { nodes: ['A','B','C','D'], color: 'var(--accent)', note: 'Forward pass (max at D): visiting D' },
+  { nodes: ['A','B','C','D','E'], color: 'var(--accent)', note: 'Forward pass (max at D): visiting E' },
+  { nodes: ['E'], color: 'var(--warn)', note: 'Backward pass (min at A): visiting E' },
+  { nodes: ['E','D'], color: 'var(--warn)', note: 'Backward pass (min at A): visiting D' },
+  { nodes: ['E','D','B','C'], color: 'var(--warn)', note: 'Backward pass (min at A): visiting B, C' },
+  { nodes: ['E','D','B','C','A'], color: 'var(--warn)', note: 'Backward pass (min at A): visiting A' }
+];
+function autoTick() {
+  const s = AUTO_CYCLE[autoStep % AUTO_CYCLE.length];
+  autoStep++;
+  waveNodes = new Set(s.nodes); waveColor = s.color; note = s.note;
+  render();
+}
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
   const b = document.getElementById('autoBtn');
-  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: OFF'; b.classList.remove('active');
+}
+document.getElementById('autoBtn').onclick = () => {
+  if (autoTimer) { stopAuto(); return; }
+  if (timer) { clearInterval(timer); timer = null; }
+  const b = document.getElementById('autoBtn');
   b.textContent = 'Auto: ON'; b.classList.add('active');
-  const tick = () => {
-    document.getElementById(autoFwd ? 'fwdBtn' : 'bwdBtn').onclick();
-    autoFwd = !autoFwd;
-  };
-  tick();
-  autoTimer = setInterval(tick, 3200);
+  autoTick();
+  autoTimer = setInterval(autoTick, Math.round(1000 / rps));
 };
-document.getElementById('resetBtn').onclick = () => { if (timer) clearInterval(timer); if (autoTimer) { clearInterval(autoTimer); autoTimer = null; const b = document.getElementById('autoBtn'); b.textContent = 'Auto: OFF'; b.classList.remove('active'); } d = { ...DEFAULT }; waveNodes = new Set(); note = ''; render(); };
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(autoTick, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+};
+document.getElementById('resetBtn').onclick = () => { if (timer) { clearInterval(timer); timer = null; } stopAuto(); autoStep = 0; d = { ...DEFAULT }; waveNodes = new Set(); note = ''; render(); };
 window.addEventListener('load', render);
 render();
 </script>

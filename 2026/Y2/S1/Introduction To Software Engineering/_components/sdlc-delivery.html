@@ -29,7 +29,7 @@
   .cells { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin-bottom: 6px; }
   .cell {
     height: 22px; border-radius: 4px; background: rgba(148,163,184,.16);
-    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; transition: all .2s;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; transition: all var(--anim-dur, 0.2s);
   }
   .cell.demo { background: rgba(52,211,153,.28); color: var(--ok); border: 1px solid var(--ok); }
   .cell.work { background: rgba(56,189,248,.22); color: var(--accent); }
@@ -37,21 +37,39 @@
   .cell.now { box-shadow: 0 0 0 2px var(--warn); }
   .meters { display: flex; gap: 12px; font-size: 11px; color: var(--muted); }
   .note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 12px; color: var(--muted); }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="bar">
   <div class="grp">
-    <button id="playBtn">Auto: OFF</button>
     <span>Week: <b id="wkLbl">1</b>/12</span>
     <input id="wkRange" type="range" min="1" max="12" value="1" />
   </div>
   <button id="chgBtn">Inject Scope Change at Week 7: OFF</button>
 </div>
+<div class="auto-bar">
+  <button id="autoBtn">Auto: OFF</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
+</div>
 <div class="rows" id="rows"></div>
 <div class="note" id="note"></div>
 <script>
-let week = 1, chg = false, timer = null;
+let week = 1, chg = false, autoTimer = null, rps = 1, animSpeed = 1;
 function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
 setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
 window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
@@ -85,7 +103,7 @@ function render() {
 
   document.getElementById('note').innerHTML = chg
     ? '<b>Week 7 Change Active:</b> Waterfall triggers heavy rework across Design/Code before any user feedback; Agile adapts cleanly in Sprint 4.'
-    : 'Press <b>Play</b> to watch value ship to the client: <b>Week 2</b> (Agile) vs <b>Week 4</b> (Incremental) vs <b>Week 12</b> (Waterfall).';
+    : 'Press <b>Auto</b> to watch value ship to the client: <b>Week 2</b> (Agile) vs <b>Week 4</b> (Incremental) vs <b>Week 12</b> (Waterfall).';
   parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
 }
 
@@ -98,15 +116,31 @@ document.getElementById('chgBtn').onclick = () => {
   if (chg && week < 7) week = 7;
   render();
 };
-document.getElementById('playBtn').onclick = () => {
-  const b = document.getElementById('playBtn');
-  if (timer) { clearInterval(timer); timer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+function autoTick() {
+  week = week < 12 ? week + 1 : 1;
+  render();
+}
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  const b = document.getElementById('autoBtn');
+  b.textContent = 'Auto: OFF'; b.classList.remove('active');
+}
+document.getElementById('autoBtn').onclick = () => {
+  if (autoTimer) { stopAuto(); return; }
   if (week >= 12) week = 1;
+  const b = document.getElementById('autoBtn');
   b.textContent = 'Auto: ON'; b.classList.add('active');
-  timer = setInterval(() => {
-    week = week < 12 ? week + 1 : 1;
-    render();
-  }, 650);
+  autoTick();
+  autoTimer = setInterval(autoTick, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(autoTick, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+  document.documentElement.style.setProperty('--anim-dur', (0.25 / animSpeed).toFixed(2) + 's');
 };
 window.addEventListener('load', render);
 render();
