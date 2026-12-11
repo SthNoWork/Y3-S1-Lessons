@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Circuit Breaker State Machine</title>
+<title>Circuit Breaker Live Traffic Simulator</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
@@ -14,102 +14,159 @@
     --accent: #0284c7; --ok: #059669; --bad: #dc2626; --warn: #d97706;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 13px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; justify-content: space-between; align-items: center; }
+  .grp { display: flex; gap: 6px; flex-wrap: wrap; }
   button {
     background: var(--card); color: var(--text); border: 1px solid var(--border);
-    padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+    padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
   }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
   button.ok { border-color: var(--ok); color: var(--ok); }
   button.bad { border-color: var(--bad); color: var(--bad); }
-  button.warn { border-color: var(--warn); color: var(--warn); }
-  .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
-  .st {
-    background: var(--card); border: 2px solid var(--border); border-radius: 10px;
-    padding: 10px; text-align: center; transition: all .25s ease; opacity: .55;
-  }
-  .st.active { opacity: 1; transform: translateY(-2px); }
-  .st.CLOSED.active { border-color: var(--ok); }
-  .st.OPEN.active { border-color: var(--bad); }
-  .st.HALF_OPEN.active { border-color: var(--warn); }
-  .st h3 { font-size: 13px; margin-bottom: 4px; }
-  .st p { font-size: 11px; color: var(--muted); }
-  .log { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; line-height: 1.5; }
-  .stats { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 700; margin-bottom: 6px; }
+  .stage { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  svg { width: 100%; height: 130px; display: block; }
+  .log { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 12px; line-height: 1.45; }
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 700; margin-bottom: 4px; }
 </style>
 </head>
 <body>
 <div class="bar">
-  <button class="ok" id="okBtn">Send OK Request</button>
-  <button class="bad" id="failBtn">Send Failing Request</button>
-  <button class="warn" id="waitBtn">Advance 10s Cooldown</button>
-  <button id="resetBtn">Reset</button>
+  <div class="grp">
+    <button class="primary" id="sendBtn">Send Request</button>
+    <button id="burstBtn">Auto-Burst: OFF</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+  <div class="grp">
+    <button class="bad" id="srvBtn">Downstream Service: FAILING</button>
+  </div>
 </div>
-<div class="states">
-  <div class="st CLOSED active" id="stCLOSED"><h3>CLOSED</h3><p>Calls pass through.<br>Trips after 3 consecutive failures.</p></div>
-  <div class="st OPEN" id="stOPEN"><h3>OPEN</h3><p>Fail fast (0 ms) → Fallback.<br>Zero remote calls sent.</p></div>
-  <div class="st HALF_OPEN" id="stHALF_OPEN"><h3>HALF_OPEN</h3><p>Lets 1 trial probe through.<br>OK → CLOSED · Fail → OPEN</p></div>
-</div>
+<div class="stage"><svg id="svg" viewBox="0 0 540 130"></svg></div>
 <div class="log">
   <div class="stats" id="stats"></div>
-  <div id="lastMsg">Ready. Send requests to test threshold = 3 failures.</div>
+  <div id="msg">Click <b>Send Request</b> or <b>Auto-Burst</b>. After 3 failures, the breaker trips <b>OPEN</b> for 5s.</div>
 </div>
 <script>
-let state = 'CLOSED', failures = 0, remoteCalls = 0, totalReqs = 0;
+let state = 'CLOSED', failures = 0, srvFailing = true, remoteCalls = 0, totalReqs = 0;
+let cooldown = 0, cdTimer = null, burstTimer = null, pkt = null, pktTimer = null;
+
 function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
 setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
 window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
 
-function render(msg) {
-  ['CLOSED','OPEN','HALF_OPEN'].forEach(s => {
-    document.getElementById('st' + s).classList.toggle('active', s === state);
-  });
+function draw(lastMsg) {
+  const svg = document.getElementById('svg');
+  const gateColor = state === 'CLOSED' ? 'var(--ok)' : state === 'OPEN' ? 'var(--bad)' : 'var(--warn)';
+  const srvColor = srvFailing ? 'var(--bad)' : 'var(--ok)';
+  let out = `
+    <line x1="95" y1="65" x2="225" y2="65" stroke="var(--border)" stroke-width="3"/>
+    <line x1="315" y1="65" x2="435" y2="65" stroke="${state==='OPEN'?'var(--bad)':'var(--border)'}" stroke-width="3" stroke-dasharray="${state==='OPEN'?'5 5':''}"/>
+    <rect x="20" y="38" width="80" height="54" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="60" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">Client</text>
+    <text x="60" y="78" text-anchor="middle" font-size="10" fill="var(--muted)">report-svc</text>
+
+    <rect x="215" y="32" width="110" height="66" rx="10" fill="var(--bg)" stroke="${gateColor}" stroke-width="2.5"/>
+    <text x="270" y="56" text-anchor="middle" font-size="11.5" font-weight="800" fill="${gateColor}">${state}</text>
+    <text x="270" y="72" text-anchor="middle" font-size="10" fill="var(--muted)">${state==='OPEN' ? 'Cooldown: '+cooldown+'s' : 'Fails: '+failures+'/3'}</text>
+    <text x="270" y="86" text-anchor="middle" font-size="9.5" fill="var(--muted)">${state==='OPEN' ? 'Fail Fast (0ms)' : state==='HALF_OPEN' ? '1 Trial Probe' : 'Pass Through'}</text>
+
+    <rect x="430" y="38" width="90" height="54" rx="8" fill="var(--bg)" stroke="${srvColor}" stroke-width="2"/>
+    <text x="475" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Ingestion</text>
+    <text x="475" y="77" text-anchor="middle" font-size="10.5" font-weight="700" fill="${srvColor}">${srvFailing ? 'DOWN / 503' : 'HEALTHY'}</text>
+  `;
+  if (pkt) {
+    out += `<circle cx="${pkt.x.toFixed(1)}" cy="65" r="7" fill="${pkt.color}" stroke="#fff" stroke-width="2"/>`;
+  }
+  svg.innerHTML = out;
   document.getElementById('stats').innerHTML =
-    `<span>State: <b>${state}</b></span><span>Consecutive Failures: <b>${failures}/3</b></span><span>Remote Calls Sent: <b>${remoteCalls}/${totalReqs}</b></span>`;
-  if (msg) document.getElementById('lastMsg').innerHTML = msg;
+    `<span>State: <b style="color:${gateColor}">${state}</b></span><span>Failures: <b>${failures}/3</b></span><span>Remote Calls: <b>${remoteCalls}/${totalReqs}</b></span>`;
+  if (lastMsg) document.getElementById('msg').innerHTML = lastMsg;
   parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
 }
 
-function send(isOk) {
-  totalReqs++;
-  if (state === 'OPEN') {
-    render('<span style="color:var(--warn)">OPEN → Fail fast!</span> Returned fallback <code>UNKNOWN</code> in 0 ms without calling ingestion-service.');
-    return;
-  }
-  remoteCalls++;
-  if (state === 'CLOSED') {
-    if (isOk) {
-      failures = 0;
-      render('<span style="color:var(--ok)">200 OK</span> from ingestion-service (failures reset to 0).');
+function startCooldown() {
+  if (cdTimer) clearInterval(cdTimer);
+  cooldown = 5;
+  cdTimer = setInterval(() => {
+    cooldown--;
+    if (cooldown <= 0) {
+      clearInterval(cdTimer); cdTimer = null;
+      state = 'HALF_OPEN';
+      draw('<b style="color:var(--warn)">Cooldown ended → HALF_OPEN!</b> Next request sends 1 trial probe.');
     } else {
-      failures++;
-      if (failures >= 3) {
-        state = 'OPEN';
-        render('<span style="color:var(--bad)">Failure 3/3 → Breaker tripped to OPEN!</span> Future requests fail fast for 10s.');
-      } else {
-        render(`<span style="color:var(--bad)">Remote failed (${failures}/3)</span> → returned fallback <code>UNKNOWN</code>.`);
-      }
+      draw();
     }
-  } else if (state === 'HALF_OPEN') {
-    if (isOk) {
-      state = 'CLOSED'; failures = 0;
-      render('<span style="color:var(--ok)">Trial probe succeeded → CLOSED!</span> Normal traffic resumed.');
-    } else {
-      state = 'OPEN';
-      render('<span style="color:var(--bad)">Trial probe failed → back to OPEN!</span> Cooldown restarted.');
-    }
-  }
+  }, 1000);
 }
 
-document.getElementById('okBtn').onclick = () => send(true);
-document.getElementById('failBtn').onclick = () => send(false);
-document.getElementById('waitBtn').onclick = () => {
-  if (state === 'OPEN') { state = 'HALF_OPEN'; render('10s cooldown elapsed → <b>HALF_OPEN</b> (ready for 1 trial probe).'); }
-  else render('Cooldown only applies when state is <b>OPEN</b>.');
+function sendReq() {
+  if (pktTimer) return;
+  totalReqs++;
+  if (state === 'OPEN') {
+    let s = 0;
+    pktTimer = setInterval(() => {
+      s++;
+      const t = s <= 6 ? s / 6 : 1 - (s - 6) / 6;
+      pkt = { x: 100 + 115 * t, color: '#fbbf24' };
+      draw();
+      if (s >= 12) {
+        clearInterval(pktTimer); pktTimer = null; pkt = null;
+        draw('<b style="color:var(--warn)">OPEN → Bounced at Gate!</b> Returned fallback <code>UNKNOWN</code> in 0 ms (0 remote calls).');
+      }
+    }, 28);
+    return;
+  }
+
+  remoteCalls++;
+  let s = 0;
+  pktTimer = setInterval(() => {
+    s++;
+    const t = s <= 10 ? s / 10 : 1 - (s - 10) / 10;
+    pkt = { x: 100 + 330 * t, color: srvFailing ? '#f87171' : '#34d399' };
+    draw();
+    if (s >= 20) {
+      clearInterval(pktTimer); pktTimer = null; pkt = null;
+      if (state === 'CLOSED') {
+        if (!srvFailing) {
+          failures = 0;
+          draw('<b style="color:var(--ok)">200 OK</b> from Ingestion (failures reset to 0).');
+        } else {
+          failures++;
+          if (failures >= 3) { state = 'OPEN'; startCooldown(); draw('<b style="color:var(--bad)">Failure 3/3 → Tripped OPEN!</b> Cooldown 5s started.'); }
+          else draw(`<b style="color:var(--bad)">503 Error (${failures}/3)</b> → returned fallback <code>UNKNOWN</code>.`);
+        }
+      } else if (state === 'HALF_OPEN') {
+        if (!srvFailing) { state = 'CLOSED'; failures = 0; draw('<b style="color:var(--ok)">Trial probe succeeded → CLOSED!</b>'); }
+        else { state = 'OPEN'; startCooldown(); draw('<b style="color:var(--bad)">Trial probe failed → back to OPEN!</b>'); }
+      }
+    }
+  }, 26);
+}
+
+document.getElementById('sendBtn').onclick = sendReq;
+document.getElementById('srvBtn').onclick = () => {
+  srvFailing = !srvFailing;
+  const b = document.getElementById('srvBtn');
+  b.className = srvFailing ? 'bad' : 'ok';
+  b.textContent = 'Downstream Service: ' + (srvFailing ? 'FAILING' : 'HEALTHY');
+  draw();
 };
-document.getElementById('resetBtn').onclick = () => { state = 'CLOSED'; failures = 0; remoteCalls = 0; totalReqs = 0; render('Reset to <b>CLOSED</b>.'); };
-window.addEventListener('load', () => render());
-render();
+document.getElementById('burstBtn').onclick = () => {
+  const b = document.getElementById('burstBtn');
+  if (burstTimer) { clearInterval(burstTimer); burstTimer = null; b.textContent = 'Auto-Burst: OFF'; return; }
+  b.textContent = 'Auto-Burst: ON';
+  sendReq();
+  burstTimer = setInterval(sendReq, 950);
+};
+document.getElementById('resetBtn').onclick = () => {
+  if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+  if (burstTimer) { clearInterval(burstTimer); burstTimer = null; document.getElementById('burstBtn').textContent = 'Auto-Burst: OFF'; }
+  if (pktTimer) { clearInterval(pktTimer); pktTimer = null; pkt = null; }
+  state = 'CLOSED'; failures = 0; remoteCalls = 0; totalReqs = 0; cooldown = 0;
+  draw('Reset to <b>CLOSED</b>.');
+};
+window.addEventListener('load', () => draw());
+draw();
 </script>
 </body>
 </html>

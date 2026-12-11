@@ -3,93 +3,116 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CPM Critical Path Calculator</title>
+<title>CPM Forward/Backward Pass Animator</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
-    --accent: #38bdf8; --crit: #f87171; --ok: #34d399;
+    --accent: #38bdf8; --crit: #f87171; --ok: #34d399; --warn: #fbbf24;
   }
   [data-theme="light"] {
     --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
-    --accent: #0284c7; --crit: #dc2626; --ok: #059669;
+    --accent: #0284c7; --crit: #dc2626; --ok: #059669; --warn: #d97706;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 13px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .grp { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   button {
     background: var(--card); color: var(--text); border: 1px solid var(--border);
-    padding: 4px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+    padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
   }
-  button:hover { border-color: var(--accent); color: var(--accent); }
-  .nodes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
-  @media (max-width: 680px) { .nodes { grid-template-columns: repeat(2, 1fr); } }
-  .node { background: var(--card); border: 2px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
-  .node.crit { border-color: var(--crit); }
-  .title { font-weight: 800; font-size: 13px; margin-bottom: 4px; }
-  .dur { display: flex; justify-content: center; gap: 6px; align-items: center; margin: 5px 0; }
-  .meta { font-size: 11px; color: var(--muted); line-height: 1.45; font-family: ui-monospace, monospace; }
-  .tf { font-weight: 800; margin-top: 3px; font-size: 11.5px; }
-  .summary { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; }
+  button.fwd { border-color: var(--accent); color: var(--accent); }
+  button.bwd { border-color: var(--warn); color: var(--warn); }
+  .stage { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  svg { width: 100%; height: 175px; display: block; }
+  .durs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .dchip { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; display: flex; align-items: center; gap: 5px; font-size: 11.5px; }
+  .dchip button { padding: 1px 6px; }
+  .summary { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 12px; }
 </style>
 </head>
 <body>
 <div class="bar">
-  <div><b>AON Network:</b> <code>A → (B, C) → D → E</code> <span style="color:var(--muted)">(Adjust durations to watch float &amp; critical path update)</span></div>
+  <div class="grp">
+    <button class="fwd" id="fwdBtn">Animate Forward Pass (ES/EF)</button>
+    <button class="bwd" id="bwdBtn">Animate Backward Pass (LS/LF)</button>
+  </div>
   <button id="resetBtn">Reset</button>
 </div>
-<div class="nodes" id="nodes"></div>
+<div class="durs" id="durs"></div>
+<div class="stage"><svg id="svg" viewBox="0 0 560 175"></svg></div>
 <div class="summary" id="summary"></div>
 <script>
 const DEFAULT = { A: 4, B: 6, C: 3, D: 5, E: 2 };
-let d = { ...DEFAULT };
+let d = { ...DEFAULT }, waveNodes = new Set(), waveColor = 'var(--accent)', timer = null, note = '';
+const POS = { A: [65, 88], B: [205, 42], C: [205, 134], D: [350, 88], E: [490, 88] };
+const EDGES = [['A','B'],['A','C'],['B','D'],['C','D'],['D','E']];
+
 function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
 setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
 window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
 
 function compute() {
-  // Forward pass
   const es = { A: 0 }, ef = {};
-  ef.A = es.A + d.A;
-  es.B = ef.A; ef.B = es.B + d.B;
-  es.C = ef.A; ef.C = es.C + d.C;
-  es.D = Math.max(ef.B, ef.C); ef.D = es.D + d.D;
-  es.E = ef.D; ef.E = es.E + d.E;
+  ef.A = d.A; es.B = ef.A; ef.B = es.B + d.B; es.C = ef.A; ef.C = es.C + d.C;
+  es.D = Math.max(ef.B, ef.C); ef.D = es.D + d.D; es.E = ef.D; ef.E = es.E + d.E;
   const total = ef.E;
-
-  // Backward pass
   const lf = { E: total }, ls = {};
-  ls.E = lf.E - d.E;
-  lf.D = ls.E; ls.D = lf.D - d.D;
-  lf.B = ls.D; ls.B = lf.B - d.B;
-  lf.C = ls.D; ls.C = lf.C - d.C;
+  ls.E = lf.E - d.E; lf.D = ls.E; ls.D = lf.D - d.D;
+  lf.B = ls.D; ls.B = lf.B - d.B; lf.C = ls.D; ls.C = lf.C - d.C;
   lf.A = Math.min(ls.B, ls.C); ls.A = lf.A - d.A;
-
-  const tf = {};
-  for (const k of ['A','B','C','D','E']) tf[k] = ls[k] - es[k];
+  const tf = {}; for (const k of ['A','B','C','D','E']) tf[k] = ls[k] - es[k];
   return { es, ef, ls, lf, tf, total };
 }
 
 function render() {
   const { es, ef, ls, lf, tf, total } = compute();
   const critList = ['A','B','C','D','E'].filter(k => tf[k] === 0);
-  document.getElementById('nodes').innerHTML = ['A','B','C','D','E'].map(k => `
-    <div class="node ${tf[k]===0 ? 'crit' : ''}">
-      <div class="title">Task ${k}</div>
-      <div class="dur">
-        <button onclick="chg('${k}',-1)">−</button>
-        <b>${d[k]}d</b>
-        <button onclick="chg('${k}',1)">+</button>
-      </div>
-      <div class="meta">ES:${es[k]} EF:${ef[k]}<br>LS:${ls[k]} LF:${lf[k]}</div>
-      <div class="tf" style="color:${tf[k]===0 ? 'var(--crit)' : 'var(--ok)'}">TF = ${tf[k]}d</div>
-    </div>
+
+  document.getElementById('durs').innerHTML = ['A','B','C','D','E'].map(k => `
+    <div class="dchip"><b>${k}:</b> <button onclick="chg('${k}',-1)">−</button><span>${d[k]}d</span><button onclick="chg('${k}',1)">+</button></div>
   `).join('');
+
+  const svg = document.getElementById('svg');
+  let out = `<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)"/></marker></defs>`;
+  EDGES.forEach(([u, v]) => {
+    const [x1, y1] = POS[u], [x2, y2] = POS[v];
+    const critEdge = tf[u] === 0 && tf[v] === 0;
+    out += `<line x1="${x1+44}" y1="${y1}" x2="${x2-46}" y2="${y2}" stroke="${critEdge?'var(--crit)':'var(--border)'}" stroke-width="${critEdge?2.8:1.6}" marker-end="url(#arr)"/>`;
+  });
+  for (const k of ['A','B','C','D','E']) {
+    const [x, y] = POS[k];
+    const inWave = waveNodes.has(k);
+    const stroke = inWave ? waveColor : (tf[k] === 0 ? 'var(--crit)' : 'var(--border)');
+    out += `<rect x="${x-44}" y="${y-30}" width="88" height="60" rx="8" fill="var(--bg)" stroke="${stroke}" stroke-width="${inWave ? 3 : 2}"/>`;
+    out += `<text x="${x}" y="${y-13}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text)">${k} (${d[k]}d)</text>`;
+    out += `<text x="${x}" y="${y+3}" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--accent)">ES:${es[k]} EF:${ef[k]}</text>`;
+    out += `<text x="${x}" y="${y+16}" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--warn)">LS:${ls[k]} LF:${lf[k]}</text>`;
+    out += `<text x="${x}" y="${y+42}" text-anchor="middle" font-size="10" font-weight="700" fill="${tf[k]===0?'var(--crit)':'var(--ok)'}">TF=${tf[k]}d</text>`;
+  }
+  svg.innerHTML = out;
   document.getElementById('summary').innerHTML =
-    `<b>Project Duration:</b> ${total} days &nbsp;|&nbsp; <b>Critical Path (TF = 0):</b> <span style="color:var(--crit);font-weight:700">${critList.join(' → ')}</span>`;
+    `<b>Project Duration:</b> ${total}d &nbsp;|&nbsp; <b>Critical Path:</b> <span style="color:var(--crit);font-weight:700">${critList.join(' → ')}</span>` + (note ? ` &nbsp;|&nbsp; <span>${note}</span>` : '');
   parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
 }
+
+function runWave(order, color, label) {
+  if (timer) clearInterval(timer);
+  waveNodes = new Set(); waveColor = color;
+  let idx = 0;
+  timer = setInterval(() => {
+    order[idx].forEach(n => waveNodes.add(n));
+    note = `${label}: visiting ${order[idx].join(', ')}`;
+    render();
+    idx++;
+    if (idx >= order.length) { clearInterval(timer); timer = null; setTimeout(() => { waveNodes = new Set(); note = ''; render(); }, 900); }
+  }, 550);
+}
+
 window.chg = (k, delta) => { d[k] = Math.max(1, Math.min(15, d[k] + delta)); render(); };
-document.getElementById('resetBtn').onclick = () => { d = { ...DEFAULT }; render(); };
+document.getElementById('fwdBtn').onclick = () => runWave([['A'],['B','C'],['D'],['E']], 'var(--accent)', 'Forward pass (max at D)');
+document.getElementById('bwdBtn').onclick = () => runWave([['E'],['D'],['B','C'],['A']], 'var(--warn)', 'Backward pass (min at A)');
+document.getElementById('resetBtn').onclick = () => { if (timer) clearInterval(timer); d = { ...DEFAULT }; waveNodes = new Set(); note = ''; render(); };
 window.addEventListener('load', render);
 render();
 </script>

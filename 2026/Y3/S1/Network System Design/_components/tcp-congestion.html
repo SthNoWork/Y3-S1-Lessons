@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TCP Congestion Control (Slow Start & AIMD)</title>
+<title>TCP Congestion Control & Packet Flight</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
@@ -14,55 +14,82 @@
     --accent: #0284c7; --ok: #059669; --warn: #d97706; --bad: #dc2626;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 13px; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
   .bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
   button {
     background: var(--card); color: var(--text); border: 1px solid var(--border);
-    padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+    padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
   }
   button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
   button.warn { border-color: var(--warn); color: var(--warn); }
   button.bad { border-color: var(--bad); color: var(--bad); }
-  .box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-  svg { width: 100%; height: 200px; display: block; }
-  .stats { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 12px; }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-bottom: 8px; }
+  .flight { height: 52px; width: 100%; display: block; }
+  .chart { height: 175px; width: 100%; display: block; }
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 12px; }
 </style>
 </head>
 <body>
 <div class="bar">
-  <button class="primary" id="stepBtn">Step +1 RTT</button>
+  <button class="primary" id="stepBtn">Send Window (+1 RTT)</button>
   <button id="playBtn">Play</button>
   <button class="warn" id="dupBtn">3-Dup ACK Loss</button>
   <button class="bad" id="toBtn">Timeout Loss</button>
   <button id="resetBtn">Reset</button>
 </div>
 <div class="box">
-  <svg id="chart" viewBox="0 0 520 200"></svg>
+  <svg class="flight" id="flightSvg" viewBox="0 0 520 52"></svg>
+  <svg class="chart" id="chart" viewBox="0 0 520 175"></svg>
   <div class="stats" id="stats"></div>
 </div>
 <script>
-let rtt = 0, cwnd = 1, ssthresh = 16, pts = [{ rtt: 0, cwnd: 1, ss: 16 }], timer = null, lastEvent = 'Start in Slow Start (exponential growth).';
+let rtt = 0, cwnd = 1, ssthresh = 16, pts = [{ rtt: 0, cwnd: 1 }], timer = null, flightTimer = null, pktX = null, pktCount = 1, pktColor = 'var(--accent)';
+let lastEvent = 'Start in Slow Start (cwnd doubles each RTT).';
+
 function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
 setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
 window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
 
-function step() {
-  rtt++;
-  if (cwnd < ssthresh) {
-    cwnd = Math.min(ssthresh, cwnd * 2);
-    lastEvent = cwnd >= ssthresh ? 'Reached ssthresh → switching to AIMD Congestion Avoidance (+1 MSS/RTT).' : 'Slow Start: cwnd doubled (exponential).';
-  } else {
-    cwnd = Math.min(32, cwnd + 1);
-    lastEvent = 'AIMD Congestion Avoidance: cwnd += 1 MSS per RTT (linear).';
+function drawFlight() {
+  const svg = document.getElementById('flightSvg');
+  let out = `
+    <line x1="78" y1="26" x2="442" y2="26" stroke="var(--border)" stroke-width="2.5"/>
+    <rect x="10" y="10" width="70" height="32" rx="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="45" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Sender</text>
+    <rect x="225" y="12" width="70" height="28" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="260" y="30" text-anchor="middle" font-size="10" fill="var(--muted)">Router</text>
+    <rect x="440" y="10" width="70" height="32" rx="6" fill="var(--bg)" stroke="var(--ok)" stroke-width="1.5"/>
+    <text x="475" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Receiver</text>
+  `;
+  if (pktX !== null) {
+    const shown = Math.min(8, pktCount);
+    for (let i = 0; i < shown; i++) {
+      const ox = pktX - i * 8;
+      if (ox >= 82 && ox <= 438) {
+        out += `<rect x="${ox.toFixed(1)}" y="${(16 + (i%2)*10)}" width="6" height="10" rx="2" fill="${pktColor}"/>`;
+      }
+    }
   }
-  pts.push({ rtt, cwnd, ss: ssthresh });
-  if (pts.length > 22) pts.shift();
-  render();
+  svg.innerHTML = out;
+}
+
+function animateFlight(count, color, dropMid, cb) {
+  if (flightTimer) clearInterval(flightTimer);
+  pktCount = count; pktColor = color;
+  let s = 0, maxS = 14;
+  flightTimer = setInterval(() => {
+    s++;
+    const t = s / maxS;
+    pktX = dropMid && t > 0.5 ? 260 : 85 + 350 * t;
+    drawFlight();
+    if (s >= maxS) { clearInterval(flightTimer); flightTimer = null; pktX = null; drawFlight(); cb(); }
+  }, 28);
 }
 
 function render() {
+  drawFlight();
   const svg = document.getElementById('chart');
-  const W = 520, H = 200, padL = 34, padB = 24, padT = 12, padR = 12;
+  const W = 520, H = 175, padL = 34, padB = 22, padT = 10, padR = 12;
   const maxY = 32, minR = pts[0].rtt, maxR = Math.max(minR + 12, pts[pts.length - 1].rtt);
   const xOf = r => padL + ((r - minR) / (maxR - minR)) * (W - padL - padR);
   const yOf = v => (H - padB) - (v / maxY) * (H - padB - padT);
@@ -79,9 +106,7 @@ function render() {
 
   const poly = pts.map(p => `${xOf(p.rtt).toFixed(1)},${yOf(p.cwnd).toFixed(1)}`).join(' ');
   out += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${poly}"/>`;
-  pts.forEach(p => {
-    out += `<circle cx="${xOf(p.rtt).toFixed(1)}" cy="${yOf(p.cwnd).toFixed(1)}" r="3.5" fill="var(--accent)"/>`;
-  });
+  pts.forEach(p => { out += `<circle cx="${xOf(p.rtt).toFixed(1)}" cy="${yOf(p.cwnd).toFixed(1)}" r="3.5" fill="var(--accent)"/>`; });
   svg.innerHTML = out;
 
   const phase = cwnd < ssthresh ? '<span style="color:var(--ok)">Slow Start</span>' : '<span style="color:var(--accent)">AIMD Avoidance</span>';
@@ -90,34 +115,48 @@ function render() {
   parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
 }
 
+function step() {
+  if (flightTimer) return;
+  animateFlight(cwnd, 'var(--accent)', false, () => {
+    rtt++;
+    if (cwnd < ssthresh) {
+      cwnd = Math.min(ssthresh, cwnd * 2);
+      lastEvent = cwnd >= ssthresh ? 'Reached ssthresh → AIMD Avoidance (+1 MSS/RTT).' : 'Slow Start: ACK received, cwnd doubled.';
+    } else {
+      cwnd = Math.min(32, cwnd + 1);
+      lastEvent = 'AIMD Avoidance: +1 MSS per RTT.';
+    }
+    pts.push({ rtt, cwnd }); if (pts.length > 22) pts.shift();
+    render();
+  });
+}
+
 document.getElementById('stepBtn').onclick = step;
 document.getElementById('dupBtn').onclick = () => {
-  rtt++;
-  ssthresh = Math.max(2, Math.floor(cwnd / 2));
-  cwnd = ssthresh;
-  pts.push({ rtt, cwnd, ss: ssthresh });
-  if (pts.length > 22) pts.shift();
-  lastEvent = '3-Dup ACK (Fast Recovery): ssthresh = cwnd/2, cwnd = ssthresh.';
-  render();
+  animateFlight(cwnd, 'var(--warn)', true, () => {
+    rtt++; ssthresh = Math.max(2, Math.floor(cwnd / 2)); cwnd = ssthresh;
+    pts.push({ rtt, cwnd }); if (pts.length > 22) pts.shift();
+    lastEvent = '3-Dup ACK: fast recovery halves cwnd to ssthresh=' + ssthresh + '.';
+    render();
+  });
 };
 document.getElementById('toBtn').onclick = () => {
-  rtt++;
-  ssthresh = Math.max(2, Math.floor(cwnd / 2));
-  cwnd = 1;
-  pts.push({ rtt, cwnd, ss: ssthresh });
-  if (pts.length > 22) pts.shift();
-  lastEvent = 'Timeout! ssthresh = cwnd/2, cwnd drops to 1 MSS (back to Slow Start).';
-  render();
+  animateFlight(cwnd, 'var(--bad)', true, () => {
+    rtt++; ssthresh = Math.max(2, Math.floor(cwnd / 2)); cwnd = 1;
+    pts.push({ rtt, cwnd }); if (pts.length > 22) pts.shift();
+    lastEvent = 'Timeout! Packet lost → ssthresh=' + ssthresh + ', cwnd resets to 1 MSS.';
+    render();
+  });
 };
 document.getElementById('playBtn').onclick = () => {
   if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; return; }
   document.getElementById('playBtn').textContent = 'Pause';
-  timer = setInterval(step, 650);
+  timer = setInterval(step, 700);
 };
 document.getElementById('resetBtn').onclick = () => {
   if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; }
-  rtt = 0; cwnd = 1; ssthresh = 16; pts = [{ rtt: 0, cwnd: 1, ss: 16 }];
-  lastEvent = 'Start in Slow Start (exponential growth).';
+  rtt = 0; cwnd = 1; ssthresh = 16; pts = [{ rtt: 0, cwnd: 1 }];
+  lastEvent = 'Start in Slow Start (cwnd doubles each RTT).';
   render();
 };
 window.addEventListener('load', render);

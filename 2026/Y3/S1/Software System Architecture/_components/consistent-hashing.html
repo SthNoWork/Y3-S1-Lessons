@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Consistent Hashing vs Hash mod N</title>
+<title>Consistent Hashing Live Simulator</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
@@ -14,173 +14,238 @@
     --accent: #0284c7; --ok: #059669; --warn: #d97706; --bad: #dc2626;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 13px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  input[type="text"] {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 8px; border-radius: 6px; font-size: 12px; width: 125px; font-family: ui-monospace, monospace;
+  }
   button {
     background: var(--card); color: var(--text); border: 1px solid var(--border);
-    padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+    padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
   }
   button:hover { border-color: var(--accent); color: var(--accent); }
   button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-  .panel h3 { font-size: 13px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  button.write { border-color: var(--ok); color: var(--ok); }
+  button.read { border-color: var(--warn); color: var(--warn); }
+  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px; }
+  @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
+  .panel h3 { font-size: 12.5px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
   .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
   .badge.ok { background: rgba(52,211,153,.15); color: var(--ok); }
   .badge.bad { background: rgba(248,113,113,.15); color: var(--bad); }
-  svg { width: 100%; height: 190px; display: block; }
-  .bars { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-  .row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
-  .row-lbl { width: 58px; font-weight: 600; }
-  .track { flex: 1; height: 14px; background: rgba(148,163,184,.16); border-radius: 4px; overflow: hidden; }
-  .fill { height: 100%; transition: width .35s ease; border-radius: 4px; }
-  .stat { font-size: 11.5px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
-  .moved-dot { transition: all .35s ease; }
+  svg { width: 100%; height: 220px; display: block; }
+  .trace { margin-top: 6px; padding: 7px 9px; border-radius: 6px; background: rgba(148,163,184,.1); font-size: 11.5px; line-height: 1.45; min-height: 36px; }
+  .shards-tbl { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .srow { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); transition: all .25s ease; }
+  .srow.flash { box-shadow: 0 0 0 2px var(--warn); }
+  .sdot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .klist { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+  .kpill { font-family: ui-monospace, monospace; font-size: 10.5px; padding: 1px 6px; border-radius: 4px; background: rgba(148,163,184,.18); }
+  .kpill.hit { outline: 2px solid var(--warn); }
+  .rebal { margin-top: 8px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
 <div class="bar">
-  <div class="controls">
-    <button id="remBtn">− Shard</button>
-    <span id="shardLbl" style="font-weight:700; min-width:74px; text-align:center;">Shards: 4</span>
-    <button id="addBtn">+ Shard</button>
+  <div class="grp">
+    <input id="keyInput" type="text" value="order:4242" placeholder="key (e.g. user:7)" />
+    <button class="write" id="writeBtn">Write Key</button>
+    <button class="read" id="readBtn">Read Key</button>
+    <button class="preset" data-k="user:dara">user:dara</button>
+    <button class="preset" data-k="rest:77">rest:77</button>
+    <button class="preset" data-k="rider:19">rider:19</button>
   </div>
-  <div class="controls">
-    <span style="color:var(--muted); font-size:12px;">Vnodes:</span>
-    <button class="vbtn" data-v="1">1</button>
-    <button class="vbtn" data-v="10">10</button>
-    <button class="vbtn active" data-v="100">100</button>
+  <div class="grp">
+    <button id="remBtn">− Shard</button>
+    <b id="shardLbl">N = 4</b>
+    <button id="addBtn">+ Shard</button>
+    <span style="color:var(--muted); margin-left:4px;">Vnodes/shard:</span>
+    <button class="vbtn" data-v="0">0</button>
+    <button class="vbtn active" data-v="2">2</button>
+    <button class="vbtn" data-v="4">4</button>
   </div>
 </div>
 <div class="grid">
   <div class="panel">
-    <h3>Consistent Hash Ring <span class="badge ok" id="ringMovedBadge">0% moved</span></h3>
-    <svg id="ringSvg" viewBox="0 0 240 190"></svg>
-    <div class="stat" id="ringStat">120 keys distributed across 4 shards.</div>
+    <h3>Hash Ring (Shards = Large, Vnodes = Dots) <span class="badge ok" id="ringMoveBadge">0% moved</span></h3>
+    <svg id="ringSvg" viewBox="0 0 260 220"></svg>
+    <div class="trace" id="traceBox">Click <b>Write Key</b> or <b>Read Key</b> to watch the request hash onto the ring and walk clockwise to the owning shard.</div>
   </div>
   <div class="panel">
-    <h3>hash(key) mod N <span class="badge bad" id="modMovedBadge">0% moved</span></h3>
-    <div class="bars" id="modBars"></div>
-    <div class="stat" id="modStat">Adding a 5th shard remaps ~80% of keys.</div>
+    <h3>Live Shard Storage &amp; Rebalance <span class="badge bad" id="modMoveBadge">mod N: 0%</span></h3>
+    <div class="shards-tbl" id="shardsTbl"></div>
+    <div class="rebal" id="rebalBox"></div>
   </div>
 </div>
 <script>
 const COLORS = ['#38bdf8','#34d399','#fbbf24','#a78bfa','#f472b6','#fb7185'];
-let N = 4, vnodes = 100;
-const KEYS = Array.from({length: 120}, (_, i) => {
-  const h = ((i * 2654435761) >>> 0) % 360;
-  return { id: i, angle: h };
-});
-let prevRingMap = null, prevModMap = null;
+let N = 4, vPerShard = 2, animTimer = null, flashShard = -1, hitKey = '';
+let storedKeys = ['order:4242', 'user:dara', 'rest:77', 'rider:19', 'cart:105', 'pay:881'];
+let prevRingAssign = null, prevModAssign = null;
 
 function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
 setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
 window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
 
-function hashPos(str) {
+function hashDeg(str) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (h >>> 0) % 3600;
+  return ((h >>> 0) % 3600) / 10;
 }
 
-function buildRing(n, v) {
-  const pts = [];
-  for (let s = 0; s < n; s++) {
-    for (let k = 0; k < v; k++) {
-      pts.push({ pos: hashPos(`shard-${s}-v-${k}`) / 10, shard: s });
-    }
-  }
-  pts.sort((a, b) => a.pos - b.pos);
-  return pts;
-}
-
-function render() {
-  document.getElementById('shardLbl').textContent = `Shards: ${N}`;
-  const ringPts = buildRing(N, vnodes);
-  const ringMap = [], modMap = [];
-  const ringCounts = Array(N).fill(0), modCounts = Array(N).fill(0);
-
-  KEYS.forEach((k, idx) => {
-    let assigned = ringPts[0].shard;
-    for (const p of ringPts) { if (p.pos >= k.angle) { assigned = p.shard; break; } }
-    ringMap[idx] = assigned;
-    ringCounts[assigned]++;
-    const m = k.id % N;
-    modMap[idx] = m;
-    modCounts[m]++;
-  });
-
-  let ringMoved = 0, modMoved = 0;
-  if (prevRingMap) {
-    for (let i = 0; i < KEYS.length; i++) {
-      if (ringMap[i] !== prevRingMap[i]) ringMoved++;
-      if (modMap[i] !== prevModMap[i]) modMoved++;
-    }
-  }
-  const ringPct = prevRingMap ? Math.round((ringMoved / KEYS.length) * 100) : 0;
-  const modPct = prevModMap ? Math.round((modMoved / KEYS.length) * 100) : 0;
-  document.getElementById('ringMovedBadge').textContent = `${ringPct}% moved`;
-  document.getElementById('modMovedBadge').textContent = `${modPct}% moved`;
-
-  const ideal = KEYS.length / N;
-  const maxSkew = Math.round(Math.max(...ringCounts.map(c => Math.abs(c - ideal) / ideal)) * 100);
-  document.getElementById('ringStat').innerHTML = `Max skew with <b>${vnodes}</b> vnode(s): <b>${maxSkew}%</b> (theoretical move: ~${Math.round(100/N)}%).`;
-  document.getElementById('modStat').innerHTML = prevModMap
-    ? `Changed <b>N</b> → <b>${modMoved}/${KEYS.length}</b> keys (${modPct}%) relocated across shards.`
-    : `Click <b>+ Shard</b> or <b>− Shard</b> to compare keys moved.`;
-
-  // Draw SVG ring
-  const svg = document.getElementById('ringSvg');
-  const cx = 120, cy = 95, r = 70;
-  let out = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="3"/>`;
-  KEYS.forEach((k, i) => {
-    const rad = (k.angle - 90) * Math.PI / 180;
-    const x = cx + (r - 11) * Math.cos(rad), y = cy + (r - 11) * Math.sin(rad);
-    const moved = prevRingMap && ringMap[i] !== prevRingMap[i];
-    out += `<circle class="moved-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${moved ? 3.2 : 2.1}" fill="${COLORS[ringMap[i]]}" opacity="${moved ? 1 : 0.72}"/>`;
-  });
+function getNodes() {
+  const nodes = [];
   for (let s = 0; s < N; s++) {
-    const first = ringPts.find(p => p.shard === s);
-    const rad = (first.pos - 90) * Math.PI / 180;
-    const x = cx + r * Math.cos(rad), y = cy + r * Math.sin(rad);
-    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${COLORS[s]}" stroke="var(--bg)" stroke-width="2"/>`;
-    out += `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="#0f172a">S${s+1}</text>`;
+    nodes.push({ deg: (s * (360 / N) + 18) % 360, shard: s, isPrimary: true, label: `S${s+1}` });
+    for (let v = 1; v <= vPerShard; v++) {
+      nodes.push({ deg: hashDeg(`shard-${s}-vnode-${v}`), shard: s, isPrimary: false, label: `S${s+1}.v${v}` });
+    }
   }
-  out += `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${N} Shards</text>`;
-  svg.innerHTML = out;
+  nodes.sort((a, b) => a.deg - b.deg);
+  return nodes;
+}
 
-  // Draw mod N bars
-  const bars = document.getElementById('modBars');
-  bars.innerHTML = modCounts.map((cnt, s) => `
-    <div class="row">
-      <span class="row-lbl" style="color:${COLORS[s]}">Shard ${s+1}</span>
-      <div class="track"><div class="fill" style="width:${(cnt/KEYS.length*100*1.8).toFixed(1)}%;background:${COLORS[s]}"></div></div>
-      <span style="width:36px;text-align:right">${cnt}</span>
+function ownerOf(deg, nodes) {
+  for (const n of nodes) { if (n.deg >= deg) return n; }
+  return nodes[0];
+}
+
+function drawRing(packetDeg = null, packetColor = 'var(--warn)', targetDeg = null) {
+  const svg = document.getElementById('ringSvg');
+  const cx = 130, cy = 110, r = 82;
+  const nodes = getNodes();
+  let out = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="3"/>`;
+
+  // Optional clockwise arc highlight from packet start to target
+  if (packetDeg !== null && targetDeg !== null) {
+    const startRad = (packetDeg - 90) * Math.PI / 180;
+    const endRad = (targetDeg - 90) * Math.PI / 180;
+    const x1 = cx + r * Math.cos(startRad), y1 = cy + r * Math.sin(startRad);
+    const x2 = cx + r * Math.cos(endRad), y2 = cy + r * Math.sin(endRad);
+    const diff = (targetDeg - packetDeg + 360) % 360;
+    const large = diff > 180 ? 1 : 0;
+    if (diff > 0.5) {
+      out += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${packetColor}" stroke-width="4" stroke-linecap="round" opacity="0.85"/>`;
+    }
+  }
+
+  // Draw Vnode dots first (smaller, same color as parent shard)
+  nodes.filter(n => !n.isPrimary).forEach(n => {
+    const rad = (n.deg - 90) * Math.PI / 180;
+    const x = cx + r * Math.cos(rad), y = cy + r * Math.sin(rad);
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${COLORS[n.shard]}" stroke="var(--bg)" stroke-width="1.5"/>`;
+  });
+
+  // Draw primary Shard circles (largest, prominent, labeled S1..SN)
+  nodes.filter(n => n.isPrimary).forEach(n => {
+    const rad = (n.deg - 90) * Math.PI / 180;
+    const x = cx + r * Math.cos(rad), y = cy + r * Math.sin(rad);
+    const isHit = n.shard === flashShard;
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isHit ? 14 : 12}" fill="${COLORS[n.shard]}" stroke="${isHit ? '#fff' : 'var(--bg)'}" stroke-width="${isHit ? 3 : 2}"/>`;
+    out += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${n.label}</text>`;
+  });
+
+  // Animated request packet dot
+  if (packetDeg !== null) {
+    const rad = (packetDeg - 90) * Math.PI / 180;
+    const px = cx + r * Math.cos(rad), py = cy + r * Math.sin(rad);
+    out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="${packetColor}" stroke="#fff" stroke-width="2"/>`;
+  }
+
+  out += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${N} Shards</text>`;
+  out += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="10" fill="var(--muted)">+${N * vPerShard} Vnodes</text>`;
+  svg.innerHTML = out;
+}
+
+function renderTable() {
+  const nodes = getNodes();
+  const buckets = Array.from({length: N}, () => []);
+  const ringAssign = {}, modAssign = {};
+  storedKeys.forEach(k => {
+    const d = hashDeg(k);
+    const own = ownerOf(d, nodes);
+    buckets[own.shard].push(k);
+    ringAssign[k] = own.shard;
+    modAssign[k] = Math.round(d * 10) % N;
+  });
+
+  document.getElementById('shardLbl').textContent = `N = ${N}`;
+  document.getElementById('shardsTbl').innerHTML = buckets.map((keys, s) => `
+    <div class="srow ${flashShard === s ? 'flash' : ''}">
+      <span class="sdot" style="background:${COLORS[s]}"></span>
+      <b style="width:28px">S${s+1}</b>
+      <div class="klist">${keys.map(k => `<span class="kpill ${k===hitKey?'hit':''}">${k}</span>`).join('') || '<span style="color:var(--muted);font-size:11px">empty</span>'}</div>
     </div>
   `).join('');
 
-  prevRingMap = ringMap;
-  prevModMap = modMap;
-  reportHeight();
-}
-
-function reportHeight() {
+  if (prevRingAssign) {
+    let rMoved = 0, mMoved = 0;
+    storedKeys.forEach(k => {
+      if (prevRingAssign[k] !== ringAssign[k]) rMoved++;
+      if (prevModAssign[k] !== modAssign[k]) mMoved++;
+    });
+    const rPct = Math.round((rMoved / storedKeys.length) * 100);
+    const mPct = Math.round((mMoved / storedKeys.length) * 100);
+    document.getElementById('ringMoveBadge').textContent = `${rPct}% moved`;
+    document.getElementById('modMoveBadge').textContent = `mod N: ${mPct}% moved`;
+    document.getElementById('rebalBox').innerHTML = `<span>Consistent ring moved <b>${rMoved}/${storedKeys.length}</b> keys; <code>hash % N</code> moved <b>${mMoved}/${storedKeys.length}</b>.</span>`;
+  } else {
+    document.getElementById('rebalBox').innerHTML = `<span>Click <b>+ Shard</b> / <b>− Shard</b> to compare keys relocated.</span>`;
+  }
+  prevRingAssign = ringAssign;
+  prevModAssign = modAssign;
   parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
 }
 
-document.getElementById('addBtn').onclick = () => { if (N < 6) { N++; render(); } };
-document.getElementById('remBtn').onclick = () => { if (N > 2) { N--; render(); } };
+function runRequest(mode) {
+  const key = (document.getElementById('keyInput').value || 'order:4242').trim();
+  if (!key) return;
+  if (animTimer) clearInterval(animTimer);
+  flashShard = -1; hitKey = '';
+  const nodes = getNodes();
+  const startDeg = hashDeg(key);
+  const target = ownerOf(startDeg, nodes);
+  const diff = (target.deg - startDeg + 360) % 360 || 0.5;
+  const pktColor = mode === 'WRITE' ? '#34d399' : '#fbbf24';
+  let step = 0, steps = 18;
+
+  document.getElementById('traceBox').innerHTML = `<b>${mode} "${key}"</b> → hashed to <b>${startDeg.toFixed(1)}°</b>, walking clockwise…`;
+  animTimer = setInterval(() => {
+    step++;
+    const curDeg = (startDeg + (diff * (step / steps))) % 360;
+    drawRing(curDeg, pktColor, target.deg);
+    if (step >= steps) {
+      clearInterval(animTimer); animTimer = null;
+      if (mode === 'WRITE' && !storedKeys.includes(key)) storedKeys.push(key);
+      flashShard = target.shard;
+      hitKey = key;
+      drawRing(target.deg, pktColor, target.deg);
+      renderTable();
+      const exists = storedKeys.includes(key);
+      document.getElementById('traceBox').innerHTML = mode === 'WRITE'
+        ? `<b>WRITE "${key}"</b> (${startDeg.toFixed(1)}°) → hit <b>${target.label}</b> (${target.deg.toFixed(1)}°) → stored on <b style="color:${COLORS[target.shard]}">Shard S${target.shard+1}</b>.`
+        : `<b>READ "${key}"</b> (${startDeg.toFixed(1)}°) → hit <b>${target.label}</b> → ${exists ? `<b>200 OK</b> from <b style="color:${COLORS[target.shard]}">Shard S${target.shard+1}</b>.` : '<span style="color:var(--bad)">404 Not Found</span> (write it first!).'}`;
+    }
+  }, 30);
+}
+
+document.getElementById('writeBtn').onclick = () => runRequest('WRITE');
+document.getElementById('readBtn').onclick = () => runRequest('READ');
+document.querySelectorAll('.preset').forEach(b => b.onclick = () => { document.getElementById('keyInput').value = b.dataset.k; });
+document.getElementById('addBtn').onclick = () => { if (N < 6) { N++; flashShard = -1; drawRing(); renderTable(); } };
+document.getElementById('remBtn').onclick = () => { if (N > 2) { N--; flashShard = -1; drawRing(); renderTable(); } };
 document.querySelectorAll('.vbtn').forEach(b => b.onclick = () => {
   document.querySelectorAll('.vbtn').forEach(x => x.classList.remove('active'));
   b.classList.add('active');
-  vnodes = Number(b.dataset.v);
-  prevRingMap = null; prevModMap = null;
-  render();
+  vPerShard = Number(b.dataset.v);
+  prevRingAssign = null; prevModAssign = null; flashShard = -1;
+  drawRing(); renderTable();
 });
-window.addEventListener('load', render);
-render();
+window.addEventListener('load', () => { drawRing(); renderTable(); });
+drawRing(); renderTable();
 </script>
 </body>
 </html>
