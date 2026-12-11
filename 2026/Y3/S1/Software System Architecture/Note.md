@@ -2,7 +2,7 @@
 
 ## Exam Scope
 - **Midterm:** Lectures 1–7 (`Week 01` – `Week 07`)
-- **Final:** TBD *(Weeks 9–10 `w09-slides.pdf`, `w10-slides.pdf` are loaded into whole-course `questions.json` for `study`, `overview.md`, and `what-to-remember.json`; `Midterm/` remains strictly Lectures 1–7)*
+- **Final:** TBD *(Weeks 9–11 `w09-slides.pdf`–`w11-slides.pdf` are loaded into whole-course `questions.json` for `study`, `overview.md`, and `what-to-remember.json`; `Midterm/` remains strictly Lectures 1–7)*
 
 ## Teacher & Exam Notes (Verbatim)
 - on Friday 27th November 2026

@@ -50,6 +50,7 @@
 | **Week 7** | Event-Driven Architecture and Messaging            | Queues, streams, delivery guarantees, sagas and the outbox                           |
 | **Week 9** | Scalability and Load Balancing                     | Scaling up and out, stateless services, load balancers and autoscaling               |
 | **Week 10** | Data Storage I: Choosing and Using Databases      | Storage types, ACID and isolation, NoSQL families, modelling, indexes and query plans |
+| **Week 11** | Data Storage II: Distributed Data                  | Replication, sharding, CAP and PACELC, quorums, object storage and big data          |
 
 ---
 
@@ -157,6 +158,13 @@ flowchart TD
 | **Composite & Covering Index (W10)** | **Composite:** multi-column B-tree where leftmost order matters; **Covering:** includes all selected columns so Postgres skips table heap lookups.              | `(customer_id, created_at DESC)` filters & sorts in one index walk (`91.6 ms → 0.13 ms`).                         |
 | **Keyset vs `OFFSET` Pagination (W10)** | Keyset (`WHERE id < :last`) jumps straight to the cursor (`0.04 ms`), whereas `OFFSET 100000` reads and discards 100k rows (`17 ms`).                            | Paginate FoodHub order history by `(created_at, id)` cursor instead of `OFFSET`.                                  |
 | **Polyglot Persistence (W10)**     | Starting with 1 RDBMS source of truth and adding specialized stores (Redis, S3/MinIO, OpenSearch) only when measured, synced via events/CDC.                      | Postgres = orders/menus; Redis = sessions/GPS; S3/MinIO = photos; OpenSearch = dish search.                       |
+| **Replication Topologies (W11)**   | **Primary/replica** (1 writer, simple), **Multi-leader** (per-region writes, conflict resolution), **Leaderless** (client quorum to N nodes).                    | Postgres primary/replica for orders; Cassandra/DynamoDB leaderless quorum.                                        |
+| **Read-Your-Writes (W11)**         | Routing a user's own reads to the primary briefly (or until replica LSN catches up) so async replication lag does not hide fresh writes.                           | Customer sees newly placed order immediately despite async read replicas.                                         |
+| **Consistent Hashing & Vnodes (W11)** | Hashing keys + shards onto a ring (virtual nodes spread each shard evenly) so adding a shard moves only `~1/N` keys instead of `~80%`.                        | Scaling 4 → 5 shards moves 17% of keys with 6% max skew (100 vnodes).                                             |
+| **CAP vs PACELC (W11)**            | **CAP:** during a partition (`P`), choose `C` (linearizable) or `A`. **PACELC:** else (`E`), trade latency (`L`) vs consistency (`C`).                            | DynamoDB/Cassandra (`PA/EL`), Postgres sync/Spanner (`PC/EC`), MongoDB (`PA/EC`).                                 |
+| **Quorum ($R + W > N$) (W11)**     | Read set `R` + write set `W` > replicas `N` guarantees at least 1 replica overlaps with the latest write.                                                          | $N=3, W=2, R=2$ (balanced); $W=1, R=3$ (fast writes); $W=3, R=1$ (fast reads).                                    |
+| **Pre-Signed URLs & Lifecycle (W11)** | Short-lived signed S3/MinIO URLs + CDN serve files without hitting the API; lifecycle rules tier `standard → archive → delete`.                                 | Food photos via CDN; delivery proofs archived after 90 days, deleted at 2 years.                                  |
+| **Data Lake / Warehouse / Lakehouse (W11)** | **Lake:** raw files in object storage; **Warehouse:** cleaned SQL tables; **Lakehouse:** warehouse tables over lake storage (Batch vs Stream).            | Nightly Spark/SQL payout batch vs live Kafka Streams/Flink order dashboard.                                       |
 
 ---
 

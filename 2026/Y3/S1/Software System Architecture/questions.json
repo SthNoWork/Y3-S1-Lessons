@@ -151,6 +151,18 @@
         "Pick NoSQL by access pattern; wide-column ≠ columnar analytics.",
         "Index for your queries, read EXPLAIN ANALYZE, avoid N+1 and OFFSET."
       ]
+    },
+    {
+      "week": 11,
+      "title": "Week 11: Data Storage II — Distributed Data",
+      "rememberSlide": "Slide 12",
+      "remember": [
+        "Replicate for availability and reads; watch replication lag.",
+        "Shard to split data; the shard key decides everything.",
+        "Consistent hashing moves ~1/N of keys when a shard is added.",
+        "CAP: during a partition, choose C or A. PACELC: otherwise, latency or consistency.",
+        "R + W > N gives quorum consistency; object storage is strongly consistent."
+      ]
     }
   ],
   "questions": [
@@ -3509,6 +3521,168 @@
       ],
       "question": "Indexes, EXPLAIN ANALYZE & DB Traps (Week 10)",
       "answer": "Composite index column order follows `WHERE` equality then `ORDER BY`; covering indexes avoid table lookups. Read **`EXPLAIN ANALYZE`** for `Seq Scan`/`Sort`, replace `OFFSET` with **keyset** pagination, batch writes, avoid `N+1`/`SELECT *`, and keep 1 RDBMS source of truth."
+    },
+    {
+      "id": "study-w11-q1",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        3
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Why do systems replicate data, and how do Primary/Replica, Multi-Leader, and Leaderless replication compare?",
+      "answer": "Replication keeps copies of the same data on several machines for **availability** (survive a node failure), **read scaling** (more replicas serve more reads), and **latency** (a copy near the user).\n\n- **Primary / replica:** One primary takes all writes; replicas copy its log and serve reads. Simple and most common (`PostgreSQL`, `MySQL`, `Redis`); failover promotes a replica.\n- **Multi-leader:** Several nodes accept writes (e.g., one per region) for low write latency everywhere, but **write conflicts must be resolved**. Used across data centres.\n- **Leaderless:** Client writes to several nodes directly and reads ask several nodes to take the newest; no failover needed (`Cassandra`, `DynamoDB` with quorum)."
+    },
+    {
+      "id": "study-w11-q2",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        4
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Compare Synchronous vs Asynchronous replication, and explain how Read-Your-Writes fixes replication lag.",
+      "answer": "- **Synchronous:** Primary waits for the replica to confirm before replying → **zero data loss** if the primary dies, but slower writes (a slow replica blocks writes). Usually 1 replica is sync and the rest async.\n- **Asynchronous:** Primary replies at once while replicas catch up → **fast writes**, but **replication lag** means replicas can be seconds behind and the last writes can be lost if the primary dies.\n- **Read-your-writes:** After a user writes, route that user’s own reads to the primary for a short window (or wait until the replica reaches that write’s log position)."
+    },
+    {
+      "id": "study-w11-q3",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Compare the 5 sharding strategies, explain Virtual Nodes in Consistent Hashing, and pick a shard key for FoodHub orders.",
+      "answer": "- **Range (`A–F`, `G–M`):** Good for range queries, but creates **hot spots** when new keys all land in one range (e.g., by date).\n- **Hash (`hash(key) mod N`):** Even spread, but range queries hit every shard and changing `N` moves most keys (**`80%`** moved on `4 → 5` in lab).\n- **Consistent hashing:** Keys and shards sit on a ring (key → next shard clockwise); adding a shard moves only **`~1/N`** (**`17%`** moved on `4 → 5`). **Virtual nodes** place each shard at many ring points, cutting max skew from `31%` (1 vnode) to **`6%`** (100 vnodes).\n- **Geographic / Directory:** Geo places Phnom Penh vs Siem Reap data near users (uneven if one city dominates); Directory uses a lookup table (flexible, but the table must be fast and HA).\n- **Shard key choice:** Pick high cardinality, even load, and inclusion in most queries (`customer_id` avoids hot spots from popular restaurants compared to `restaurant_id`)."
+    },
+    {
+      "id": "study-w11-q4",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "State the CAP theorem accurately (with 3 common mistakes), and explain how PACELC extends it.",
+      "answer": "- **CAP:** When a **network partition (`P`)** splits nodes, a distributed database must choose: refuse some requests to stay consistent (**`CP`**), or answer everything and risk stale/conflicting data (**`AP`**).\n- **3 common mistakes:** (1) *\"Pick 2 of 3\"* — partitions are not optional, so `P` is not a choice; (2) Without a partition, you can have both `C` and `A`; (3) CAP’s `C` (**linearizable**) ≠ ACID’s `C` (**constraints**).\n- **PACELC:** Adds the everyday trade-off when healthy (**Else `E`:** Latency **`L`** vs Consistency **`C`**):\n  - **`PA/EL`:** Availability on partition, Latency when healthy (`Cassandra`, `DynamoDB` defaults).\n  - **`PC/EC`:** Consistency in both (`PostgreSQL` with sync replica, `Spanner`, `etcd`).\n  - **`PA/EC`:** Availability on partition, Consistency when healthy (`MongoDB` defaults)."
+    },
+    {
+      "id": "study-w11-q5",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        9
+      ],
+      "tag": [
+        "theory",
+        "formula",
+        "core"
+      ],
+      "question": "How does Quorum ($R + W > N$) guarantee fresh reads, and how do you tune $R$ and $W$ for fast writes vs fast reads?",
+      "answer": "With $N$ replicas per key, a write succeeds after $W$ confirmations and a read queries $R$ replicas and picks the newest version:\n- **Strong quorum ($R + W > N$):** Guarantees the read set and write set **overlap** on at least 1 replica holding the latest write (e.g., $N = 3, W = 2, R = 2 \\Rightarrow 2 + 2 > 3$).\n- **Fast writes:** $W = 1, R = 3$ (still $R + W > N$).\n- **Fast reads:** $W = 3, R = 1$ (every replica has the write, so 1 read suffices).\n- **Eventual consistency ($R + W \\le N$):** e.g., $W = 1, R = 1$ — fastest, but reads can return stale data."
+    },
+    {
+      "id": "study-w11-q6",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        10
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "How does Object Storage (S3/MinIO) store, tier, and serve FoodHub photos and delivery proofs?",
+      "answer": "- **Model:** Stores **objects** (bytes + metadata) in **buckets** by key (e.g., `photos/rest-77/amok.jpg`) with practically unlimited size, high cross-zone durability, and **strong read-after-write consistency** (S3 since 2020).\n- **Tiers & lifecycle rules:** `standard → infrequent access → archive`, with automated rules moving or deleting old objects.\n- **Serving:** Serve via a **CDN** or short-lived **pre-signed URLs**—never stream large files through the API.\n- **FoodHub:** Food photos use `standard + CDN`; delivery proof photos move to `archive` after `90 days` and delete after `2 years`; PostgreSQL stores **only the object key**."
+    },
+    {
+      "id": "study-w11-q7",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        11
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "question": "Contrast Batch vs Stream processing, and distinguish Data Lake, Data Warehouse, and Lakehouse.",
+      "answer": "- **Batch (`Spark`, Warehouse SQL):** Processes a large, **finished** dataset on a schedule (nightly sales report, monthly payouts); simple to rerun, results hours old.\n- **Stream (`Kafka Streams`, `Flink`):** Processes each event **as it arrives** (live order dashboard, fraud alerts); results in seconds, harder to get right.\n- **Stores:** **Data lake** = raw files in object storage; **Warehouse** = cleaned tables for SQL; **Lakehouse** = warehouse-style tables on lake storage.\n- **Big data Vs:** **Volume, Velocity, Variety** (plus Veracity and Value)."
+    },
+    {
+      "id": "study-w11-q8",
+      "bank": "study",
+      "week": 11,
+      "slides": [
+        5,
+        6,
+        9
+      ],
+      "tag": [
+        "practical",
+        "formula",
+        "extra"
+      ],
+      "meta": [
+        "Worked Practice"
+      ],
+      "question": "Worked Problem: A leaderless store has $N = 5$ replicas and requires quorum consistency ($R + W > N$) with the fastest possible reads. (1) Choose $R$ and $W$ and state how many replica failures a write tolerates. (2) If a consistent-hash ring scales from `5 → 6` shards for `120,000` keys, roughly how many keys move?",
+      "answer": "1. **Quorum & fault tolerance:**\n   - Fastest reads set **$R = 1$**; to satisfy $R + W > 5$, **$W = 5$** ($1 + 5 = 6 > 5$), tolerating $5 - 5 = 0$ down nodes on writes (if you need 1 node failure tolerance for writes, use **$W = 4, R = 2$** so $4 + 2 > 5$).\n2. **Consistent-hash resharding (`5 → 6` shards):**\n   - Moving to $N = 6$ shards relocates roughly $\\frac{1}{N} = \\frac{1}{6} \\approx 16.7\\%$ of keys: $120{,}000 / 6 \\approx \\mathbf{20{,}000\\text{ keys}}$ (versus `~83%` under `hash(key) mod N`)."
+    },
+    {
+      "id": "rem-w11-1",
+      "bank": "remember",
+      "week": 11,
+      "slides": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "Replication, Read-Your-Writes & Consistent Hashing (Week 11)",
+      "answer": "Replicate for **availability, reads, latency**; fix async lag with **read-your-writes** on the primary. Shard by high-cardinality, even-load keys; **consistent hashing + virtual nodes** moves only `~1/N` keys when adding a shard."
+    },
+    {
+      "id": "rem-w11-2",
+      "bank": "remember",
+      "week": 11,
+      "slides": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "tag": [
+        "formula",
+        "core"
+      ],
+      "meta": [
+        "Core"
+      ],
+      "question": "CAP, PACELC, Quorums & S3 Object Storage (Week 11)",
+      "answer": "**CAP:** on partition choose `C` or `A`; **PACELC** adds healthy `L` vs `C`. Strong quorum requires **$R + W > N$**. **S3** is strongly consistent (`CDN`/pre-signed URLs, store only keys in DB); **Batch** runs on finished sets, **Stream** on live events."
     }
   ]
 }
