@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quorum R + W > N Simulator</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --bad: #f87171; --warn: #fbbf24;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --bad: #dc2626; --warn: #d97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 13px; }
+  .top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .grp { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  button {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  button.active, button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .ctrl { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }
+  input[type="range"] { width: 110px; accent-color: var(--accent); }
+  .nodes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .node {
+    width: 96px; padding: 10px 8px; border-radius: 10px; border: 2px solid var(--border);
+    background: var(--card); text-align: center; transition: all .25s ease;
+  }
+  .node.written { border-color: var(--accent); }
+  .node.read { box-shadow: 0 0 0 2px var(--warn); }
+  .node.overlap { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok); }
+  .ver { font-size: 15px; font-weight: 800; margin: 4px 0; }
+  .tags { font-size: 10.5px; color: var(--muted); min-height: 14px; }
+  .verdict {
+    padding: 10px 12px; border-radius: 8px; font-size: 12.5px; line-height: 1.45;
+    border: 1px solid var(--border); background: var(--card);
+  }
+  .verdict.ok { border-color: var(--ok); }
+  .verdict.bad { border-color: var(--bad); }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="grp">
+    <span style="color:var(--muted)">Replicas (N):</span>
+    <button class="nbtn active" data-n="3">N = 3</button>
+    <button class="nbtn" data-n="5">N = 5</button>
+  </div>
+  <div class="grp">
+    <button class="primary" id="simBtn">Simulate Write + Read</button>
+  </div>
+</div>
+<div class="sliders">
+  <div class="ctrl">
+    <span>Write Quorum <b>W = <span id="wVal">2</span></b></span>
+    <input id="wRange" type="range" min="1" max="3" value="2" />
+  </div>
+  <div class="ctrl">
+    <span>Read Quorum <b>R = <span id="rVal">2</span></b></span>
+    <input id="rRange" type="range" min="1" max="3" value="2" />
+  </div>
+</div>
+<div class="nodes" id="nodesBox"></div>
+<div class="verdict" id="verdictBox"></div>
+<script>
+let N = 3, W = 2, R = 2, writeSet = new Set([0,1]), readSet = new Set([1,2]);
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+function simulateSets() {
+  const idx = Array.from({length: N}, (_, i) => i);
+  const wArr = [...idx].sort(() => Math.random() - 0.5).slice(0, W);
+  const rArr = R + W <= N
+    ? [...idx].filter(i => !wArr.includes(i)).concat(wArr).slice(0, R) // demonstrate stale risk when disjoint possible
+    : [...idx].sort(() => Math.random() - 0.5).slice(0, R);
+  writeSet = new Set(wArr);
+  readSet = new Set(rArr);
+  render();
+}
+
+function render() {
+  document.getElementById('wVal').textContent = W;
+  document.getElementById('rVal').textContent = R;
+  const box = document.getElementById('nodesBox');
+  let overlapCount = 0;
+  box.innerHTML = Array.from({length: N}, (_, i) => {
+    const isW = writeSet.has(i), isR = readSet.has(i), ov = isW && isR;
+    if (ov) overlapCount++;
+    const cls = ov ? 'node overlap' : isW ? 'node written' : isR ? 'node read' : 'node';
+    const ver = isW ? '<span style="color:var(--ok)">v2 (new)</span>' : '<span style="color:var(--muted)">v1 (stale)</span>';
+    const role = ov ? 'W + R overlap' : isW ? 'Wrote v2' : isR ? 'Read' : 'Idle';
+    return `<div class="${cls}"><div style="font-weight:700">Replica ${i+1}</div><div class="ver">${ver}</div><div class="tags">${role}</div></div>`;
+  }).join('');
+
+  const strong = R + W > N;
+  const vBox = document.getElementById('verdictBox');
+  vBox.className = 'verdict ' + (strong ? 'ok' : 'bad');
+  vBox.innerHTML = strong
+    ? `<b>Strong Quorum (${R} + ${W} &gt; ${N}):</b> Overlap = <b>${overlapCount}</b> replica(s). Read always sees <b>v2</b>.`
+    : `<b>Eventual Consistency Risk (${R} + ${W} &le; ${N}):</b> Read &amp; Write sets can be disjoint (overlap = <b>${overlapCount}</b>) → stale <b>v1</b> returned!`;
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+document.querySelectorAll('.nbtn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.nbtn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  N = Number(b.dataset.n);
+  const wr = document.getElementById('wRange'), rr = document.getElementById('rRange');
+  wr.max = N; rr.max = N;
+  W = Math.min(W, N); R = Math.min(R, N);
+  wr.value = W; rr.value = R;
+  simulateSets();
+});
+document.getElementById('wRange').oninput = e => { W = Number(e.target.value); simulateSets(); };
+document.getElementById('rRange').oninput = e => { R = Number(e.target.value); simulateSets(); };
+document.getElementById('simBtn').onclick = simulateSets;
+window.addEventListener('load', render);
+render();
+</script>
+</body>
+</html>

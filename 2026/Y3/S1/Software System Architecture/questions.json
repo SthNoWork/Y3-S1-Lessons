@@ -3563,7 +3563,10 @@
         "core"
       ],
       "question": "Compare the 5 sharding strategies, explain Virtual Nodes in Consistent Hashing, and pick a shard key for FoodHub orders.",
-      "answer": "- **Range (`A–F`, `G–M`):** Good for range queries, but creates **hot spots** when new keys all land in one range (e.g., by date).\n- **Hash (`hash(key) mod N`):** Even spread, but range queries hit every shard and changing `N` moves most keys (**`80%`** moved on `4 → 5` in lab).\n- **Consistent hashing:** Keys and shards sit on a ring (key → next shard clockwise); adding a shard moves only **`~1/N`** (**`17%`** moved on `4 → 5`). **Virtual nodes** place each shard at many ring points, cutting max skew from `31%` (1 vnode) to **`6%`** (100 vnodes).\n- **Geographic / Directory:** Geo places Phnom Penh vs Siem Reap data near users (uneven if one city dominates); Directory uses a lookup table (flexible, but the table must be fast and HA).\n- **Shard key choice:** Pick high cardinality, even load, and inclusion in most queries (`customer_id` avoids hot spots from popular restaurants compared to `restaurant_id`)."
+      "answer": "- **Range (`A–F`, `G–M`):** Good for range queries, but creates **hot spots** when new keys all land in one range (e.g., by date).\n- **Hash (`hash(key) mod N`):** Even spread, but range queries hit every shard and changing `N` moves most keys (**`80%`** moved on `4 → 5` in lab).\n- **Consistent hashing:** Keys and shards sit on a ring (key → next shard clockwise); adding a shard moves only **`~1/N`** (**`17%`** moved on `4 → 5`). **Virtual nodes** place each shard at many ring points, cutting max skew from `31%` (1 vnode) to **`6%`** (100 vnodes).\n- **Geographic / Directory:** Geo places Phnom Penh vs Siem Reap data near users (uneven if one city dominates); Directory uses a lookup table (flexible, but the table must be fast and HA).\n- **Shard key choice:** Pick high cardinality, even load, and inclusion in most queries (`customer_id` avoids hot spots from popular restaurants compared to `restaurant_id`).",
+      "components": [
+        "_components/consistent-hashing.html"
+      ]
     },
     {
       "id": "study-w11-q4",
@@ -3593,7 +3596,10 @@
         "core"
       ],
       "question": "How does Quorum ($R + W > N$) guarantee fresh reads, and how do you tune $R$ and $W$ for fast writes vs fast reads?",
-      "answer": "With $N$ replicas per key, a write succeeds after $W$ confirmations and a read queries $R$ replicas and picks the newest version:\n- **Strong quorum ($R + W > N$):** Guarantees the read set and write set **overlap** on at least 1 replica holding the latest write (e.g., $N = 3, W = 2, R = 2 \\Rightarrow 2 + 2 > 3$).\n- **Fast writes:** $W = 1, R = 3$ (still $R + W > N$).\n- **Fast reads:** $W = 3, R = 1$ (every replica has the write, so 1 read suffices).\n- **Eventual consistency ($R + W \\le N$):** e.g., $W = 1, R = 1$ — fastest, but reads can return stale data."
+      "answer": "With $N$ replicas per key, a write succeeds after $W$ confirmations and a read queries $R$ replicas and picks the newest version:\n- **Strong quorum ($R + W > N$):** Guarantees the read set and write set **overlap** on at least 1 replica holding the latest write (e.g., $N = 3, W = 2, R = 2 \\Rightarrow 2 + 2 > 3$).\n- **Fast writes:** $W = 1, R = 3$ (still $R + W > N$).\n- **Fast reads:** $W = 3, R = 1$ (every replica has the write, so 1 read suffices).\n- **Eventual consistency ($R + W \\le N$):** e.g., $W = 1, R = 1$ — fastest, but reads can return stale data.",
+      "components": [
+        "_components/quorum-simulator.html"
+      ]
     },
     {
       "id": "study-w11-q6",

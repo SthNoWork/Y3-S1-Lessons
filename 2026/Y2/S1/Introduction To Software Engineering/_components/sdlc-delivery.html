@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Waterfall vs Incremental vs Agile Delivery</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --warn: #d97706; --bad: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .grp { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  button {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  button.active, button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  input[type="range"] { width: 130px; accent-color: var(--accent); }
+  .rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .model { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; }
+  .mhead { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+  .cells { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+  .cell {
+    height: 22px; border-radius: 4px; background: rgba(148,163,184,.16);
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700;
+  }
+  .cell.demo { background: rgba(52,211,153,.28); color: var(--ok); border: 1px solid var(--ok); }
+  .cell.work { background: rgba(56,189,248,.22); color: var(--accent); }
+  .cell.rework { background: rgba(248,113,113,.25); color: var(--bad); border: 1px solid var(--bad); }
+  .cell.now { box-shadow: 0 0 0 2px var(--warn); }
+  .note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp">
+    <button class="primary" id="playBtn">Play</button>
+    <span>Week: <b id="wkLbl">1</b>/12</span>
+    <input id="wkRange" type="range" min="1" max="12" value="1" />
+  </div>
+  <button id="chgBtn">Inject Scope Change at Week 7: OFF</button>
+</div>
+<div class="rows" id="rows"></div>
+<div class="note" id="note"></div>
+<script>
+let week = 1, chg = false, timer = null;
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+const MODELS = [
+  { name: 'Waterfall', firstDemo: 12, phases: ['Req','Req','Des','Des','Code','Code','Code','Code','Test','Test','Fix','Demo'] },
+  { name: 'Incremental (3 releases)', firstDemo: 4, phases: ['R1','R1','R1','Demo1','R2','R2','R2','Demo2','R3','R3','R3','Demo3'] },
+  { name: 'Agile (2-wk Sprints)', firstDemo: 2, phases: ['S1','Demo','S2','Demo','S3','Demo','S4','Demo','S5','Demo','S6','Demo'] }
+];
+
+function render() {
+  document.getElementById('wkLbl').textContent = week;
+  document.getElementById('wkRange').value = week;
+  document.getElementById('rows').innerHTML = MODELS.map(m => {
+    const seen = week >= m.firstDemo;
+    const cells = m.phases.map((lbl, idx) => {
+      const w = idx + 1;
+      const active = w <= week;
+      const isDemo = lbl.startsWith('Demo');
+      const isRework = chg && m.name === 'Waterfall' && w >= 7 && w <= 10;
+      const cls = ['cell', active ? (isRework ? 'rework' : isDemo ? 'demo' : 'work') : '', w === week ? 'now' : ''].join(' ');
+      return `<div class="${cls}">${active ? lbl : w}</div>`;
+    }).join('');
+    return `<div class="model">
+      <div class="mhead"><b>${m.name}</b><span style="color:${seen?'var(--ok)':'var(--muted)'}">${seen ? '✓ Client saw working feature (Wk ' + m.firstDemo + ')' : 'First client demo: Week ' + m.firstDemo}</span></div>
+      <div class="cells">${cells}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('note').innerHTML = chg
+    ? '<b>Week 7 Scope Change Active:</b> Waterfall suffers costly rework across Design/Code; Agile absorbs the change cleanly in Sprint 4 backlog.'
+    : 'Client first sees <i>"Register for an event"</i> at <b>Week 2</b> (Agile), <b>Week 4</b> (Incremental), and <b>Week 12</b> (Waterfall).';
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+document.getElementById('wkRange').oninput = e => { week = Number(e.target.value); render(); };
+document.getElementById('chgBtn').onclick = () => {
+  chg = !chg;
+  const b = document.getElementById('chgBtn');
+  b.classList.toggle('active', chg);
+  b.textContent = 'Inject Scope Change at Week 7: ' + (chg ? 'ON' : 'OFF');
+  if (chg && week < 7) week = 7;
+  render();
+};
+document.getElementById('playBtn').onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; return; }
+  if (week >= 12) week = 1;
+  document.getElementById('playBtn').textContent = 'Pause';
+  timer = setInterval(() => {
+    if (week < 12) { week++; render(); } else { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; }
+  }, 650);
+};
+window.addEventListener('load', render);
+render();
+</script>
+</body>
+</html>

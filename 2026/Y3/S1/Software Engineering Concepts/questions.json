@@ -3662,7 +3662,10 @@
         "Resilience & Testing"
       ],
       "question": "How do timeouts, backoff retries, circuit breakers, bulkheads, and contract tests protect microservices?",
-      "answer": "Set connect/read timeouts, retry only safe (`GET`) transient errors in one layer (avoiding retry multiplication), and wrap calls in a Circuit Breaker (`CLOSED → OPEN → HALF_OPEN` fail-fast) plus a Bulkhead concurrency cap. Verify client retries and JSON schemas with `MockRestServiceServer` and consumer-driven contract tests."
+      "answer": "Set connect/read timeouts, retry only safe (`GET`) transient errors in one layer (avoiding retry multiplication), and wrap calls in a Circuit Breaker (`CLOSED → OPEN → HALF_OPEN` fail-fast) plus a Bulkhead concurrency cap. Verify client retries and JSON schemas with `MockRestServiceServer` and consumer-driven contract tests.",
+      "components": [
+        "_components/circuit-breaker.html"
+      ]
     },
     {
       "id": "study-ch10-q1",

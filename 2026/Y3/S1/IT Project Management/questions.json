@@ -2249,7 +2249,10 @@
         "CPM"
       ],
       "question": "How do CPM forward/backward passes determine Total Float, Free Float, and the Critical Path?",
-      "answer": "The forward pass computes Early Start ($ES$) and Early Finish ($EF = ES + d$) using `max` at merges, while the backward pass computes Late Finish ($LF$) and Late Start ($LS = LF - d$) using `min` at branches. Total Float is $TF = LS - ES$ (critical path has $TF = 0$), and Free Float is $FF = \\min(ES_{\\text{succ}}) - EF$ (delay allowed without affecting any successor)."
+      "answer": "The forward pass computes Early Start ($ES$) and Early Finish ($EF = ES + d$) using `max` at merges, while the backward pass computes Late Finish ($LF$) and Late Start ($LS = LF - d$) using `min` at branches. Total Float is $TF = LS - ES$ (critical path has $TF = 0$), and Free Float is $FF = \\min(ES_{\\text{succ}}) - EF$ (delay allowed without affecting any successor).",
+      "components": [
+        "_components/cpm-critical-path.html"
+      ]
     },
     {
       "id": "study-ch5-q5",

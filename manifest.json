@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T00:36:45.477Z",
+  "generatedAt": "2026-12-11T03:15:43.005Z",
   "subjects": [
     {
       "name": "Introduction To Software Engineering",
@@ -98,6 +98,7 @@
         "_components/app-types-layers.md",
         "_components/brooks-scale-debt.md",
         "_components/ethics-pour-privacy.md",
+        "_components/sdlc-delivery.html",
         "_components/sdlc-models-overview.md"
       ]
     },
@@ -225,6 +226,7 @@
         }
       ],
       "assets": [
+        "_components/event-loop-stepper.html",
         "_components/js-event-loop.md",
         "_components/nestjs-request-lifecycle.md",
         "_components/vue-spa-architecture.md",
@@ -374,6 +376,7 @@
       ],
       "assets": [
         "_components/approach-decision.md",
+        "_components/cpm-critical-path.html",
         "_components/process-groups.md",
         "_components/v-model-and-lifecycles.md"
       ]
@@ -505,6 +508,7 @@
         "_components/diagnostic-chain.md",
         "_components/encapsulation-forwarding.md",
         "_components/rdt30-ack-loss.md",
+        "_components/tcp-congestion.html",
         "_components/tcp-handshake-bytes.md"
       ]
     },
@@ -657,6 +661,7 @@
       ],
       "assets": [
         "_components/c4-and-atam.md",
+        "_components/circuit-breaker.html",
         "_components/concurrency-decision.md",
         "_components/mvc-mvp-mvvm.md",
         "_components/thread-lifecycle.md"
@@ -803,8 +808,10 @@
         }
       ],
       "assets": [
+        "_components/consistent-hashing.html",
         "_components/quiz-w2-q12-d1.md",
         "_components/quiz-w7-q11-d1.md",
+        "_components/quorum-simulator.html",
         "_components/study-w2-q6-d1.md",
         "_components/study-w2-q8-d1.md",
         "_components/study-w3-q6-d1.md",

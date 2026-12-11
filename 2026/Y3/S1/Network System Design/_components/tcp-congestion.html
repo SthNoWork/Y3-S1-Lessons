@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TCP Congestion Control (Slow Start & AIMD)</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --warn: #d97706; --bad: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+  button {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.warn { border-color: var(--warn); color: var(--warn); }
+  button.bad { border-color: var(--bad); color: var(--bad); }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  svg { width: 100%; height: 200px; display: block; }
+  .stats { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="primary" id="stepBtn">Step +1 RTT</button>
+  <button id="playBtn">Play</button>
+  <button class="warn" id="dupBtn">3-Dup ACK Loss</button>
+  <button class="bad" id="toBtn">Timeout Loss</button>
+  <button id="resetBtn">Reset</button>
+</div>
+<div class="box">
+  <svg id="chart" viewBox="0 0 520 200"></svg>
+  <div class="stats" id="stats"></div>
+</div>
+<script>
+let rtt = 0, cwnd = 1, ssthresh = 16, pts = [{ rtt: 0, cwnd: 1, ss: 16 }], timer = null, lastEvent = 'Start in Slow Start (exponential growth).';
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+function step() {
+  rtt++;
+  if (cwnd < ssthresh) {
+    cwnd = Math.min(ssthresh, cwnd * 2);
+    lastEvent = cwnd >= ssthresh ? 'Reached ssthresh → switching to AIMD Congestion Avoidance (+1 MSS/RTT).' : 'Slow Start: cwnd doubled (exponential).';
+  } else {
+    cwnd = Math.min(32, cwnd + 1);
+    lastEvent = 'AIMD Congestion Avoidance: cwnd += 1 MSS per RTT (linear).';
+  }
+  pts.push({ rtt, cwnd, ss: ssthresh });
+  if (pts.length > 22) pts.shift();
+  render();
+}
+
+function render() {
+  const svg = document.getElementById('chart');
+  const W = 520, H = 200, padL = 34, padB = 24, padT = 12, padR = 12;
+  const maxY = 32, minR = pts[0].rtt, maxR = Math.max(minR + 12, pts[pts.length - 1].rtt);
+  const xOf = r => padL + ((r - minR) / (maxR - minR)) * (W - padL - padR);
+  const yOf = v => (H - padB) - (v / maxY) * (H - padB - padT);
+
+  let out = '';
+  for (let y = 0; y <= 32; y += 8) {
+    const yy = yOf(y);
+    out += `<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+    out += `<text x="${padL-5}" y="${yy+4}" text-anchor="end" font-size="10" fill="var(--muted)">${y}</text>`;
+  }
+  const ssY = yOf(ssthresh);
+  out += `<line x1="${padL}" y1="${ssY}" x2="${W-padR}" y2="${ssY}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  out += `<text x="${W-padR-4}" y="${ssY-4}" text-anchor="end" font-size="10" font-weight="700" fill="var(--warn)">ssthresh=${ssthresh}</text>`;
+
+  const poly = pts.map(p => `${xOf(p.rtt).toFixed(1)},${yOf(p.cwnd).toFixed(1)}`).join(' ');
+  out += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${poly}"/>`;
+  pts.forEach(p => {
+    out += `<circle cx="${xOf(p.rtt).toFixed(1)}" cy="${yOf(p.cwnd).toFixed(1)}" r="3.5" fill="var(--accent)"/>`;
+  });
+  svg.innerHTML = out;
+
+  const phase = cwnd < ssthresh ? '<span style="color:var(--ok)">Slow Start</span>' : '<span style="color:var(--accent)">AIMD Avoidance</span>';
+  document.getElementById('stats').innerHTML =
+    `<span>RTT: <b>${rtt}</b></span><span>cwnd: <b>${cwnd} MSS</b></span><span>ssthresh: <b>${ssthresh}</b></span><span>Phase: <b>${phase}</b></span><span style="color:var(--muted)">${lastEvent}</span>`;
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+document.getElementById('stepBtn').onclick = step;
+document.getElementById('dupBtn').onclick = () => {
+  rtt++;
+  ssthresh = Math.max(2, Math.floor(cwnd / 2));
+  cwnd = ssthresh;
+  pts.push({ rtt, cwnd, ss: ssthresh });
+  if (pts.length > 22) pts.shift();
+  lastEvent = '3-Dup ACK (Fast Recovery): ssthresh = cwnd/2, cwnd = ssthresh.';
+  render();
+};
+document.getElementById('toBtn').onclick = () => {
+  rtt++;
+  ssthresh = Math.max(2, Math.floor(cwnd / 2));
+  cwnd = 1;
+  pts.push({ rtt, cwnd, ss: ssthresh });
+  if (pts.length > 22) pts.shift();
+  lastEvent = 'Timeout! ssthresh = cwnd/2, cwnd drops to 1 MSS (back to Slow Start).';
+  render();
+};
+document.getElementById('playBtn').onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; return; }
+  document.getElementById('playBtn').textContent = 'Pause';
+  timer = setInterval(step, 650);
+};
+document.getElementById('resetBtn').onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; }
+  rtt = 0; cwnd = 1; ssthresh = 16; pts = [{ rtt: 0, cwnd: 1, ss: 16 }];
+  lastEvent = 'Start in Slow Start (exponential growth).';
+  render();
+};
+window.addEventListener('load', render);
+render();
+</script>
+</body>
+</html>

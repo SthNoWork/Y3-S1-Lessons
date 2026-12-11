@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Circuit Breaker State Machine</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --bad: #f87171; --warn: #fbbf24;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --bad: #dc2626; --warn: #d97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  button {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  button.ok { border-color: var(--ok); color: var(--ok); }
+  button.bad { border-color: var(--bad); color: var(--bad); }
+  button.warn { border-color: var(--warn); color: var(--warn); }
+  .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+  .st {
+    background: var(--card); border: 2px solid var(--border); border-radius: 10px;
+    padding: 10px; text-align: center; transition: all .25s ease; opacity: .55;
+  }
+  .st.active { opacity: 1; transform: translateY(-2px); }
+  .st.CLOSED.active { border-color: var(--ok); }
+  .st.OPEN.active { border-color: var(--bad); }
+  .st.HALF_OPEN.active { border-color: var(--warn); }
+  .st h3 { font-size: 13px; margin-bottom: 4px; }
+  .st p { font-size: 11px; color: var(--muted); }
+  .log { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; line-height: 1.5; }
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 700; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="ok" id="okBtn">Send OK Request</button>
+  <button class="bad" id="failBtn">Send Failing Request</button>
+  <button class="warn" id="waitBtn">Advance 10s Cooldown</button>
+  <button id="resetBtn">Reset</button>
+</div>
+<div class="states">
+  <div class="st CLOSED active" id="stCLOSED"><h3>CLOSED</h3><p>Calls pass through.<br>Trips after 3 consecutive failures.</p></div>
+  <div class="st OPEN" id="stOPEN"><h3>OPEN</h3><p>Fail fast (0 ms) → Fallback.<br>Zero remote calls sent.</p></div>
+  <div class="st HALF_OPEN" id="stHALF_OPEN"><h3>HALF_OPEN</h3><p>Lets 1 trial probe through.<br>OK → CLOSED · Fail → OPEN</p></div>
+</div>
+<div class="log">
+  <div class="stats" id="stats"></div>
+  <div id="lastMsg">Ready. Send requests to test threshold = 3 failures.</div>
+</div>
+<script>
+let state = 'CLOSED', failures = 0, remoteCalls = 0, totalReqs = 0;
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+function render(msg) {
+  ['CLOSED','OPEN','HALF_OPEN'].forEach(s => {
+    document.getElementById('st' + s).classList.toggle('active', s === state);
+  });
+  document.getElementById('stats').innerHTML =
+    `<span>State: <b>${state}</b></span><span>Consecutive Failures: <b>${failures}/3</b></span><span>Remote Calls Sent: <b>${remoteCalls}/${totalReqs}</b></span>`;
+  if (msg) document.getElementById('lastMsg').innerHTML = msg;
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+function send(isOk) {
+  totalReqs++;
+  if (state === 'OPEN') {
+    render('<span style="color:var(--warn)">OPEN → Fail fast!</span> Returned fallback <code>UNKNOWN</code> in 0 ms without calling ingestion-service.');
+    return;
+  }
+  remoteCalls++;
+  if (state === 'CLOSED') {
+    if (isOk) {
+      failures = 0;
+      render('<span style="color:var(--ok)">200 OK</span> from ingestion-service (failures reset to 0).');
+    } else {
+      failures++;
+      if (failures >= 3) {
+        state = 'OPEN';
+        render('<span style="color:var(--bad)">Failure 3/3 → Breaker tripped to OPEN!</span> Future requests fail fast for 10s.');
+      } else {
+        render(`<span style="color:var(--bad)">Remote failed (${failures}/3)</span> → returned fallback <code>UNKNOWN</code>.`);
+      }
+    }
+  } else if (state === 'HALF_OPEN') {
+    if (isOk) {
+      state = 'CLOSED'; failures = 0;
+      render('<span style="color:var(--ok)">Trial probe succeeded → CLOSED!</span> Normal traffic resumed.');
+    } else {
+      state = 'OPEN';
+      render('<span style="color:var(--bad)">Trial probe failed → back to OPEN!</span> Cooldown restarted.');
+    }
+  }
+}
+
+document.getElementById('okBtn').onclick = () => send(true);
+document.getElementById('failBtn').onclick = () => send(false);
+document.getElementById('waitBtn').onclick = () => {
+  if (state === 'OPEN') { state = 'HALF_OPEN'; render('10s cooldown elapsed → <b>HALF_OPEN</b> (ready for 1 trial probe).'); }
+  else render('Cooldown only applies when state is <b>OPEN</b>.');
+};
+document.getElementById('resetBtn').onclick = () => { state = 'CLOSED'; failures = 0; remoteCalls = 0; totalReqs = 0; render('Reset to <b>CLOSED</b>.'); };
+window.addEventListener('load', () => render());
+render();
+</script>
+</body>
+</html>

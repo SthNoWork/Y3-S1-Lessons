@@ -55,7 +55,7 @@ function walkAssets(dir, subjectRoot, assets) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       walkAssets(full, subjectRoot, assets);
-    } else if (/\.(md|mmd)$/i.test(entry.name)) {
+    } else if (/\.(md|mmd|html?)$/i.test(entry.name)) {
       assets.push(path.relative(subjectRoot, full).split(path.sep).join('/'));
     }
   }

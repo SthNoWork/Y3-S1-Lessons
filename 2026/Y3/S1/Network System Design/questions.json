@@ -1409,7 +1409,10 @@
         "core"
       ],
       "question": "Contrast Slow Start, AIMD congestion avoidance, and CUBIC.",
-      "answer": "TCP adjusts `cwnd` (measured in **MSS = Maximum Segment Size**, payload bytes only) across three phases (`Slides 22, 24`):\n\n- **Slow Start (`Slide 24`):** Incoming ACKs grow `cwnd` exponentially each RTT (`4 -> 8 -> 16 MSS`) until reaching **`ssthresh`** (slow-start threshold).\n- **AIMD (`Slide 22`):** In congestion avoidance, sender adds **+1 MSS per RTT** (`10, 11, 12 MSS`) and on loss **halves** the window (e.g., `12 -> 6 MSS`).\n- **CUBIC (`Slide 22`):** Uses a cubic growth curve—after a cut, it grows slowly near the previous peak (avoiding immediate repeat loss) and accelerates once beyond that peak.\n- **Real-world proof:** Linux adopted **CUBIC** as its default TCP congestion control (standardized in RFC 9438) because classic AIMD (`+1 MSS/RTT`) recovers far too slowly on high bandwidth-delay-product fiber and cloud paths."
+      "answer": "TCP adjusts `cwnd` (measured in **MSS = Maximum Segment Size**, payload bytes only) across three phases (`Slides 22, 24`):\n\n- **Slow Start (`Slide 24`):** Incoming ACKs grow `cwnd` exponentially each RTT (`4 -> 8 -> 16 MSS`) until reaching **`ssthresh`** (slow-start threshold).\n- **AIMD (`Slide 22`):** In congestion avoidance, sender adds **+1 MSS per RTT** (`10, 11, 12 MSS`) and on loss **halves** the window (e.g., `12 -> 6 MSS`).\n- **CUBIC (`Slide 22`):** Uses a cubic growth curve—after a cut, it grows slowly near the previous peak (avoiding immediate repeat loss) and accelerates once beyond that peak.\n- **Real-world proof:** Linux adopted **CUBIC** as its default TCP congestion control (standardized in RFC 9438) because classic AIMD (`+1 MSS/RTT`) recovers far too slowly on high bandwidth-delay-product fiber and cloud paths.",
+      "components": [
+        "_components/tcp-congestion.html"
+      ]
     },
     {
       "id": "study-w6-q12",

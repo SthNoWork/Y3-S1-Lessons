@@ -32,7 +32,7 @@ Keep the growing whole-course bank at **`<Subject>/`** root so new weeks, quizze
 4. `what-to-remember.json` → **What To Remember** (`source: "questions.json"`, `filter: { "bank": "remember" }`)
 5. `questions.json` → **All Questions** (single source of truth holding all weeks' `study`, `quiz`, and `remember` cards)
 6. `Note.md` → Hidden from website; records Midterm/Final lecture range + teacher exam hints.
-7. `_components/*.md` (or `.mmd`) → Reusable Mermaid / Event-Storming diagrams hidden from sidebar and cached offline via `subject.assets[]`.
+7. `_components/*.md` (or `.mmd`, `.html`) → Reusable Mermaid / Event-Storming diagrams and self-contained interactive HTML visualizers/animations, hidden from the sidebar and cached offline via `subject.assets[]`.
 
 ### Exam Subfolders (`<Subject>/Midterm/`, or `<Subject>/Final/` later) — 2 `.json` Views Only
 1. `midterm-full.json` → **Midterm — Full Guide** (`source: "../questions.json"`, `filter: { "week": [1..7], "bank": ["study", "quiz", "remember"] }`)
@@ -125,6 +125,8 @@ Thin view file (`study.json`, `quiz.json`, `what-to-remember.json`):
 - **Tags:** Use `"theory"`, `"practical"`, `"core"`, `"extra"` (for any AI-created practice/calculation/foundation questions), or custom tags (`"formula"`, `"lab"` — auto-discovered and Title-Cased; `"radar"` displays as `Suggested`).
 - **Math (KaTeX):** Study Hub renders LaTeX via KaTeX (`parseMarkdownWithMath` protects math from Markdown `_` italics). Use `$...$` inline and `$$...$$` display for multi-term equations; escape literal currency dollars as `\$` (`\$100`) and wrap code/shell variables in backticks (`` `$HOME` ``).
 - **Code Formatting & Line-by-Line Explanations:** Never cram multi-statement code, multi-property interfaces/objects, or multi-clause SQL onto one line inside inline backticks—in **either** `"question"` or `"answer"`. Put a `\n` after the prompt sentence and use a properly indented fenced code block (e.g., `` ```ts ``, `` ```java ``, `` ```sql ``). Study Hub automatically renders a 1-based line-number gutter on every fenced code block; whenever an answer explains code, reference exact line numbers (`**Line 1:** ...`, `**Lines 2–3:** ...`) matching the fenced block.
+- **Interactive Visualizations & Animations (`_components/*.html`):** Use selectively across **any subject** only for dynamic, stateful, or algorithmic concepts where live interaction/animation teaches better than static text (e.g., consistent hashing vs `mod N` sharding, quorum $R+W>N$, load balancing, JS event loop, circuit breaker, TCP sliding window, CPM critical path, race conditions/locks). Do **not** add widgets to simple static definitions. Each widget must be a single self-contained `.html` file in `<Subject>/_components/` (inline CSS + SVG/Canvas + vanilla JS, zero external CDN links so it works offline), read `?theme=dark|light`, listen for `postMessage({ type: 'study-theme', theme })`, post `{ type: 'study-widget-height', height }` for auto-sizing, and attach to cards via `"components": ["_components/<name>.html"]`.
+- **Card Display Behavior:** Non-MCQ cards default to auto-open (controllable per user via the **Auto-open** toolbar toggle), while QCM cards remain collapsed until answered.
 - **Audiobook TTS:** Keep each bullet, paragraph, or table row ≤ ~450 chars (1 block = 1 TTS chunk). Wrap any non-spoken hint with `<p data-no-audio>...</p>`.
 - **Diagrams (`_components/*.md`):** Place fenced `mermaid` (`flowchart TD`/`LR`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`) or `event-storming` blocks inside `_components/*.md`. Double-quote Mermaid labels containing `()`, `/`, `:`, or special chars; **never** use HTML tags (`<br>`, `<b>`) inside Mermaid labels; aim for ≤ ~2.5:1 width:height (prefer `flowchart TD` for 3+ subgraphs).
 
@@ -140,4 +142,5 @@ Before finishing any subject:
 - [ ] Any AI-created practice/calculation or foundation questions are tagged `"extra"`, and calculation-heavy subjects include a few worked `["practical", "extra"]` problems with full step-by-step units.
 - [ ] `questions.json` is valid JSON, zero `Question S.N:` prefixes in `"question"`, zero banned labels, every `_components/*.md` file exists on disk, and LaTeX math uses valid `$...$` / `$$...$$`.
 - [ ] All multi-statement/multi-clause code in both `"question"` and `"answer"` uses indented multi-line fenced code blocks (never crammed onto one line) with exact `**Line N:**` explanations.
+- [ ] Any `_components/*.html` interactive widget exists on disk, has zero external CDN links, and supports dark/light themes + `study-widget-height` auto-sizing.
 - [ ] `manifest.json` is regenerated (confirming root docs and `_components/` are excluded from the sidebar while `_components/*` appear in `assets[]`).

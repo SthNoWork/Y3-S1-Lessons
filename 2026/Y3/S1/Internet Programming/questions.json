@@ -248,7 +248,8 @@
       "question": "Predict the exact print order for both snippets:\n```js\n// Snippet A\nsetTimeout(() => console.log(\"timeout\"), 0);\nconsole.log(\"start\");\nPromise.resolve().then(() => console.log(\"then\"));\nconsole.log(\"end\");\n\n// Snippet B\nasync function f() {\n  console.log(\"in f\");\n  await null;\n  console.log(\"after await\");\n}\nf();\nconsole.log(\"outside\");\n```",
       "answer": "- **Snippet A (`Lines 2–5`):** Prints `start`, `end`, `then`, `timeout` — **Lines 3 & 5** run synchronously first, **Line 4** drains from the microtask queue next, and **Line 2** (`setTimeout`) runs last from the task queue.\n- **Snippet B (`Lines 8–14`):** Prints `in f`, `outside`, `after await` — **Line 13** starts `f()`, **Line 9** runs synchronously, **Line 10** yields at `await null`, **Line 14** runs synchronously, and **Line 11** resumes as a microtask.",
       "components": [
-        "js-event-loop.md"
+        "js-event-loop.md",
+        "_components/event-loop-stepper.html"
       ]
     },
     {

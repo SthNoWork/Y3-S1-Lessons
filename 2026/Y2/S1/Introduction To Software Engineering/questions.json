@@ -1395,7 +1395,10 @@
         "Three processes"
       ],
       "question": "When does the client first see \"register for an event\" in waterfall, incremental and iterative?",
-      "answer": "Waterfall: end of week 13 (1 week to react); incremental: end of week 12 (2 weeks); iterative: end of week 10, rough (4 weeks). The earlier the first working version, the cheaper each surprise."
+      "answer": "Waterfall: end of week 13 (1 week to react); incremental: end of week 12 (2 weeks); iterative: end of week 10, rough (4 weeks). The earlier the first working version, the cheaper each surprise.",
+      "components": [
+        "_components/sdlc-delivery.html"
+      ]
     },
     {
       "id": "study-ch4-q12",
