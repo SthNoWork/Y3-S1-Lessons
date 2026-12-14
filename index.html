@@ -2731,7 +2731,7 @@
           slot.innerHTML = '';
           const fr = document.createElement('iframe');
           fr.className = 'md-widget-frame';
-          fr.setAttribute('sandbox', 'allow-scripts');
+          fr.setAttribute('sandbox', 'allow-scripts allow-same-origin');
           fr.setAttribute('loading', 'lazy');
           fr.src = './' + encodePath(srcPath) + '?theme=' + getTheme();
           slot.appendChild(fr);
