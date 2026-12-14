@@ -2909,7 +2909,10 @@
         "Status Reporting"
       ],
       "question": "How do RAG thresholds, EVM metrics, and sprint burndown charts work together in status reporting?",
-      "answer": "RAG status uses written thresholds (overall RAG equals the worst area, never the average) paired with objective EVM numbers (`SPI`, `CPI`, `EAC`) and explicit decisions needed for the sponsor. Meanwhile, the team uses the sprint burndown chart (counting points only at DoD) to track daily execution."
+      "answer": "RAG status uses written thresholds (overall RAG equals the worst area, never the average) paired with objective EVM numbers (`SPI`, `CPI`, `EAC`) and explicit decisions needed for the sponsor. Meanwhile, the team uses the sprint burndown chart (counting points only at DoD) to track daily execution.",
+      "components": [
+        "_components/evm-burndown-anim.html"
+      ]
     },
     {
       "id": "study-ch10-q5",

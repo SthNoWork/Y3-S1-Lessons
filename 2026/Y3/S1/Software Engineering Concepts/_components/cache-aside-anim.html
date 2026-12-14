@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cache-Aside (@Cacheable) &amp; TTL Animation</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --warn: #d97706; --bad: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
+  button { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  svg { width: 100%; height: 120px; display: block; }
+  .note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 12px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="auto-bar">
+  <button id="autoBtn" class="active">Auto: ON</button>
+  <button id="stepBtn">Step</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
+</div>
+<div class="stage"><svg id="svg" viewBox="0 0 540 120"></svg></div>
+<div class="note" id="note"></div>
+<script>
+const STEPS = [
+  { cache: 'EMPTY (MISS)', col: 'var(--warn)', fromX: 80, toX: 270, msg: '<b>1. Request 1 (Cache Check):</b> App checks Cache for key <code>report:2026-10</code> → <b>MISS</b>.' },
+  { cache: 'EMPTY (MISS)', col: 'var(--bad)', fromX: 80, toX: 460, msg: '<b>2. Fallback to DB (Slow):</b> App queries PostgreSQL (~45 ms) to compute the report.' },
+  { cache: 'CACHED (TTL 60s)', col: 'var(--ok)', fromX: 80, toX: 270, msg: '<b>3. Populate Cache:</b> App stores result in Cache with <code>TTL = 60s</code> &amp; <code>maximumSize</code> bound.' },
+  { cache: 'HIT (1 ms!)', col: 'var(--ok)', fromX: 80, toX: 270, msg: '<b>4. Request 2 (Cache HIT):</b> App reads straight from Cache in ~1 ms—<b>Database is skipped!</b>' },
+  { cache: 'EXPIRED (EVICTED)', col: 'var(--muted)', fromX: 270, toX: 270, msg: '<b>5. TTL Expires:</b> Stale entry is evicted after TTL so the next request refreshes from DB.' }
+];
+let idx = 0, pktT = 0, animTimer = null, autoTimer = null, rps = 1, animSpeed = 1;
+
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+function draw() {
+  const s = STEPS[idx];
+  const svg = document.getElementById('svg');
+  const px = s.fromX + (s.toX - s.fromX) * pktT;
+  let out = `
+    <line x1="125" y1="60" x2="215" y2="60" stroke="var(--border)" stroke-width="2.5"/>
+    <line x1="325" y1="60" x2="415" y2="60" stroke="var(--border)" stroke-width="2.5"/>
+
+    <rect x="20" y="30" width="108" height="60" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="74" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Spring App</text>
+    <text x="74" y="72" text-anchor="middle" font-size="9.5" fill="var(--muted)">@Cacheable</text>
+
+    <rect x="210" y="24" width="120" height="72" rx="8" fill="var(--bg)" stroke="${s.col}" stroke-width="2"/>
+    <text x="270" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Cache</text>
+    <text x="270" y="70" text-anchor="middle" font-size="9.5" font-weight="700" fill="${s.col}">${s.cache}</text>
+
+    <rect x="412" y="30" width="108" height="60" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="2"/>
+    <text x="466" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Database</text>
+    <text x="466" y="72" text-anchor="middle" font-size="9.5" fill="var(--muted)">Source of Truth</text>
+
+    <circle cx="${px.toFixed(1)}" cy="105" r="6.5" fill="${s.col}" stroke="#fff" stroke-width="1.5"/>
+  `;
+  svg.innerHTML = out;
+  document.getElementById('note').innerHTML = s.msg;
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+function advance() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  idx = (idx + 1) % STEPS.length;
+  pktT = 0;
+  let step = 0, maxS = 12;
+  let frameMs = Math.max(8, Math.round(28 / animSpeed));
+  if (autoTimer) frameMs = Math.min(frameMs, Math.max(8, Math.floor((1000 / rps) / maxS * 0.8)));
+  animTimer = setInterval(() => {
+    step++;
+    pktT = step / maxS;
+    draw();
+    if (step >= maxS) { clearInterval(animTimer); animTimer = null; }
+  }, frameMs);
+}
+
+document.getElementById('stepBtn').onclick = advance;
+document.getElementById('autoBtn').onclick = () => {
+  const b = document.getElementById('autoBtn');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: ON'; b.classList.add('active');
+  advance();
+  autoTimer = setInterval(advance, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(advance, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+};
+
+window.addEventListener('load', draw);
+draw();
+autoTimer = setInterval(advance, Math.round(1000 / rps));
+</script>
+</body>
+</html>

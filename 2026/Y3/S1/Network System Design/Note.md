@@ -3,7 +3,7 @@
 ## Exam Scope
 
 - **Midterm:** Lectures 1–6 (`Slides/w01-slides.pdf` – `w06-slides.pdf`, Labs 1–6) + Teacher's Week 7 Midterm Review (`Extra/midterm-review.pdf`) · 30% · 90-minute paper exam (written answers + calculation working)
-- **Final:** TBD _(append future weeks here when released)_
+- **Final:** Lectures 7–9 (`Slides/w07-slides.pdf`, `w08-slides.pdf`, `w09-slides.pdf`) are loaded into Weeks 8–10 of `questions.json` for `study` and `what-to-remember`; `Midterm/` remains strictly Weeks 1–7. _(Append additional Final weeks or hints here when released.)_
 
 ## Quiz & Shortcut Guidance
 

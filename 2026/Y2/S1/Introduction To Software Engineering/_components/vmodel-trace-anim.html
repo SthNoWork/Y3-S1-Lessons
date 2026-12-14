@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>V-Model Verification Trace (REQ-07)</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --warn: #d97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
+  button { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  svg { width: 100%; height: 155px; display: block; }
+  .note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 12px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="auto-bar">
+  <button id="autoBtn" class="active">Auto: ON</button>
+  <button id="stepBtn">Step</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
+</div>
+<div class="stage"><svg id="svg" viewBox="0 0 540 155"></svg></div>
+<div class="note" id="note"></div>
+<script>
+const NODES = [
+  { x: 75, y: 24, t: 'Requirements', sub: 'REQ-07', pair: 6, msg: '<b>1. Requirements (REQ-07):</b> "A full event rejects registration." Paired with <b>Acceptance Test</b>.' },
+  { x: 135, y: 60, t: 'Architecture', sub: 'Service/Repo', pair: 5, msg: '<b>2. Architecture:</b> EventService enforces capacity before saving. Paired with <b>System Test</b>.' },
+  { x: 195, y: 96, t: 'Module Design', sub: 'register()', pair: 4, msg: '<b>3. Module Design:</b> Define capacity guard + FullEventError. Paired with <b>Integration Test</b>.' },
+  { x: 270, y: 132, t: 'Code', sub: 'Implementation', pair: -1, msg: '<b>4. Implementation:</b> Write capacity check in <code>register()</code>, then climb the right test branch.' },
+  { x: 345, y: 96, t: 'Unit Test', sub: 'register() throws', pair: 2, msg: '<b>5. Unit Test:</b> Verifies <code>register()</code> rejects when <code>registered === capacity</code>.' },
+  { x: 405, y: 60, t: 'Integration / Sys', sub: 'API returns 409', pair: 1, msg: '<b>6. Integration &amp; System Test:</b> Verifies DB state + HTTP <code>409 Conflict</code> response.' },
+  { x: 465, y: 24, t: 'Acceptance Test', sub: 'User sees "Full"', pair: 0, msg: '<b>7. Acceptance Test:</b> Student clicks Register on a full event and sees "Event is full" (REQ-07 verified ✓).' }
+];
+let idx = 0, autoTimer = null, rps = 1, animSpeed = 1;
+
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+function draw() {
+  const cur = NODES[idx];
+  const svg = document.getElementById('svg');
+  let out = '';
+  // Horizontal verification links
+  [[0,6],[1,5],[2,4]].forEach(([l, r]) => {
+    const hi = idx === l || idx === r;
+    out += `<line x1="${NODES[l].x+48}" y1="${NODES[l].y}" x2="${NODES[r].x-48}" y2="${NODES[r].y}" stroke="${hi?'var(--warn)':'var(--border)'}" stroke-width="${hi?2:1}" stroke-dasharray="4 4"/>`;
+  });
+  // V-path
+  for (let i = 0; i < NODES.length - 1; i++) {
+    out += `<line x1="${NODES[i].x}" y1="${NODES[i].y}" x2="${NODES[i+1].x}" y2="${NODES[i+1].y}" stroke="${i<idx?'var(--accent)':'var(--border)'}" stroke-width="2.5"/>`;
+  }
+  NODES.forEach((n, i) => {
+    const isCur = i === idx, isPair = i === cur.pair;
+    const col = isCur ? 'var(--ok)' : isPair ? 'var(--warn)' : i < idx ? 'var(--accent)' : 'var(--border)';
+    out += `<rect x="${n.x-50}" y="${n.y-16}" width="100" height="32" rx="6" fill="var(--bg)" stroke="${col}" stroke-width="${isCur||isPair?2.5:1.5}"/>`;
+    out += `<text x="${n.x}" y="${n.y-2}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">${n.t}</text>`;
+    out += `<text x="${n.x}" y="${n.y+10}" text-anchor="middle" font-size="8.8" fill="${isCur?'var(--ok)':'var(--muted)'}">${n.sub}</text>`;
+  });
+  svg.innerHTML = out;
+  document.getElementById('note').innerHTML = cur.msg;
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+function advance() {
+  idx = (idx + 1) % NODES.length;
+  draw();
+}
+
+document.getElementById('stepBtn').onclick = advance;
+document.getElementById('autoBtn').onclick = () => {
+  const b = document.getElementById('autoBtn');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: ON'; b.classList.add('active');
+  advance();
+  autoTimer = setInterval(advance, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(advance, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+};
+
+window.addEventListener('load', draw);
+draw();
+autoTimer = setInterval(advance, Math.round(1000 / rps));
+</script>
+</body>
+</html>

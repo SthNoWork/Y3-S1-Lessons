@@ -129,6 +129,50 @@
         "Troubleshoot strictly layer-by-layer: Gateway Ping (ICMP) -> DNS (`A` record) -> TCP Port (`:443`) -> HTTP status & body verification.",
         "Validate access control policies (e.g., staff-only printer) with separate allowed and denied tests using representative accounts."
       ]
+    },
+    {
+      "week": 8,
+      "title": "Week 8 (Lecture 7): Network Layer — Forwarding & IPv4 Networks",
+      "rememberSlide": "Slide 39",
+      "remember": [
+        "A host chooses on-link delivery when the destination matches its prefix, or sends to its default gateway otherwise (while keeping the server as IP destination).",
+        "Forwarding is a per-router data-plane lookup; routing is the control plane that builds forwarding tables.",
+        "Routers use Longest Prefix Match (LPM) across installed forwarding entries; without a match or default route, forwarding fails.",
+        "Across an ordinary router hop, IP source/destination and app data stay unchanged, TTL decrements (triggering ICMP Time Exceeded on expiry), checksum updates, and link encapsulation is replaced.",
+        "IP remains best-effort, and separate subnets/routes do not enforce access policy—routes, capacity, and ACLs all require validation."
+      ],
+      "callout": {
+        "type": "IMPORTANT",
+        "text": "**L7 Rule:** A Layer-2 switch does NOT decrement TTL, and receiving a request never proves a working return route exists for the reply."
+      }
+    },
+    {
+      "week": 9,
+      "title": "Week 9 (Lecture 8): IPv4 & IPv6 Address Planning",
+      "rememberSlide": "Slide 45",
+      "remember": [
+        "Ordinary IPv4 usable addresses = $2^h - 2$ with prefix length $32 - h$ (not a universal rule for `/31`, `/32`, or IPv6).",
+        "VLSM allocates largest required blocks first on aligned power-of-two boundaries, keeping every interval disjoint.",
+        "Resizing a subnet block in place can overlap neighbors and force later blocks to move; both forward and return routes must match the address plan.",
+        "DHCP leases IP + mask, router/gateway, DNS server, and lease timing via Discover -> Offer -> Request -> Acknowledgement (DORA).",
+        "IPv6 uses 128-bit addresses (eight 16-bit hex groups, `::` once), a fixed 40-byte base header, no broadcast, no router fragmentation, and no base-header checksum."
+      ]
+    },
+    {
+      "week": 10,
+      "title": "Week 10 (Lecture 9): Router Forwarding, Queues & SDN",
+      "rememberSlide": "Slide 43",
+      "remember": [
+        "Longest Prefix Match selects the most specific matching destination prefix regardless of forwarding-table row order.",
+        "Input-port Head-of-Line (HoL) blocking stalls queued packets behind a blocked head packet; output queues grow when offered load exceeds link rate $R$ and drop packets via tail drop when full.",
+        "Packet scheduling (FIFO, Strict Priority, Round Robin, WFQ) reallocates finite link service—strict priority can starve low-class traffic, and scheduling never creates extra link bandwidth.",
+        "High-priority packets arriving after a low-priority packet starts transmitting must wait until that packet finishes (non-preemptive link serialization).",
+        "SDN moves control logic to a remote controller that installs priority-ordered match-and-action rules, but physical links, queues, and end-to-end validation still apply."
+      ],
+      "callout": {
+        "type": "TIP",
+        "text": "**L9 Exam Trap:** A default route (`0.0.0.0/0`) alone does NOT prove Internet access, and SDN rule counters only show matches—never full end-to-end app success."
+      }
     }
   ],
   "questions": [
@@ -2355,6 +2399,712 @@
       ],
       "question": "State the 4 Design Validation rules from Lecture 7.",
       "answer": "1. Run representative user-task tests; 2. Measure app completion + network behavior; 3. Test allowed and denied access rules separately; 4. Record unresolved assumptions and distinguish modeled data from live measurements."
+    },
+    {
+      "id": "study-w8-q1",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        3,
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "L7: IP & Framing"
+      ],
+      "question": "What is the IP service model, and how do IP datagrams vs link frames travel across a switch and a router?",
+      "answer": "- **The IP service (Slide 5):** IP carries datagrams across interconnected networks using **destination addresses**. Its **best-effort** service does **not** guarantee delivery, arrival order, or a delivery deadline.\n- **Campus setup (Slide 3):** Student host (`10.20.10.25/24`) sends through **R1** (`10.20.10.1/24` student gateway, `10.20.20.1/24` office gateway) to Office server (`10.20.20.80/24`), assuming no NAT or filtering.\n- **Encapsulation across devices (Slide 4):**\n  - **Switch:** operates at **link + physical** layers only, forwarding the same frame ($H_l\\,H_n\\,H_t\\,M$) inside one subnet.\n  - **Router:** operates up to the **network** layer—strips the incoming link header $H_l$, inspects the IP datagram ($H_n\\,H_t\\,M$), and wraps it in a **new** outgoing link frame $H_l$ for the next hop."
+    },
+    {
+      "id": "study-w8-q2",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        6,
+        7,
+        8
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "L7: Exercise 1"
+      ],
+      "question": "How do forwarding (data plane) and routing (control plane) differ, and how does Exercise 1 classify Events A and B?",
+      "answer": "| Concept | Plane | Scope & Purpose | Road Analogy (Slide 6) |\n| :--- | :--- | :--- | :--- |\n| **Forwarding** | **Data plane** | Chooses the next output link for **one arriving packet** at **one router** using installed header-lookup entries. | Getting through **one interchange** |\n| **Routing** | **Control plane** | Determines end-to-end **paths** and supplies/maintains the information used to build forwarding tables. | Planning the **entire trip** |\n- **Exercise 1 (Slide 8):**\n  - **Event A** (*router selects an output link for an arriving packet using its installed table*): **Data-plane task** — per-packet local lookup using existing table entries.\n  - **Event B** (*routing information changes and the router updates the paths it can use*): **Control-plane task** — recomputing routes and updating forwarding state."
+    },
+    {
+      "id": "study-w8-q3",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "L7: Router Internals"
+      ],
+      "question": "What are the 4 internal components of a router and the 4 stages of processing an arriving packet?",
+      "answer": "- **Inside a router (Slide 9):** **Input interfaces** (receive link data), **high-speed switching fabric** (transfers packets internally), **output interfaces** (send to next hop), and **routing processor** (control plane).\n- **4 processing stages (Slide 10):**\n  1. **Receive:** Accept the frame on an input interface.\n  2. **Inspect and select:** Read the IP header; check validity and select a route.\n  3. **Transfer and queue:** Move towards the output; wait if it is busy.\n  4. **Send:** Use outgoing link encapsulation for the next hop.\n- **Exam note:** Selecting a next step does **not** establish end-to-end application success."
+    },
+    {
+      "id": "study-w8-q4",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "L7: IPv4 & Subnets"
+      ],
+      "question": "How are 32-bit IPv4 addresses, `/24` subnet masks, and separate subnet boundaries structured?",
+      "answer": "- **Interfaces & 32-bit structure (Slides 11–12):** An IPv4 address identifies an **interface** (a router has distinct interfaces towards different networks). It consists of **4 octets $\\times$ 8 bits = 32 bits**, each decimal octet `0–255` (e.g. `10.20.10.25` = `00001010.00010100.00001010.00011001`).\n- **Prefix & mask (Slide 13):** In `10.20.10.25/24`, `/24` fixes the first 24 bits (3 octets) → network prefix `10.20.10`, subnet mask `255.255.255.0`, network `10.20.10.0/24`.\n- **Separate subnets (Slide 14):** Interfaces sharing a subnet can reach each other without crossing a router; reaching another subnet crosses the router. **Important:** a subnet boundary and an access-control rule are **separate design decisions**."
+    },
+    {
+      "id": "study-w8-q5",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L7: Exercise 2"
+      ],
+      "question": "How does a host choose local delivery vs default gateway (and first-hop MAC vs IP dst), and what happens in Exercise 2?",
+      "answer": "- **Local vs remote (Slides 15–17):** Source `10.20.10.25/24` sends to `10.20.10.60` **locally** (prefix `10.20.10` matches), but sends to `10.20.20.80` via **gateway `10.20.10.1`** (prefix differs). On the first hop: **IP source** = `10.20.10.25`, **IP destination** = `10.20.20.80` (stays the server!), **Next-hop IP** = `10.20.10.1`, **First Ethernet frame destination** = gateway interface's **MAC address**.\n- **Exercise 2 (Slide 18):** Host `10.30.8.44/24`, default gateway `10.30.8.1`:\n  - To `10.30.8.90`: prefix `10.30.8` matches → first delivery target is **`10.30.8.90` directly (on-link)**.\n  - To `10.30.9.90`: prefix differs → first delivery target is **default gateway `10.30.8.1`**.\n  - **Does IP destination become the gateway?** **No** — the IP destination remains `10.30.9.90`; only the link-layer frame destination (MAC) targets the gateway.\n- **Wrong gateway symptom (Slide 19):** Reaching a local `/24` printer while failing to reach a server in another subnet points to a **wrong default gateway** as a hypothesis to check."
+    },
+    {
+      "id": "study-w8-q6",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L7: Exercise 3 & LPM"
+      ],
+      "question": "How does Longest Prefix Match (LPM) select routes (including default/absent routes), and what are the answers to Exercise 3?",
+      "answer": "- **Forwarding table & LPM (Slides 21–25, 27):** An `On-link` route delivers directly; otherwise the router forwards to the **next hop** (which must itself be reachable). When multiple installed prefixes match, **Longest Prefix Match (LPM)** picks the largest `/x` (most fixed bits). `0.0.0.0/0` is the fallback **default route**; if no entry matches and no default exists, the router cannot forward.\n- **Exercise 3 (Slide 26):** Table: `10.40.0.0/16` → **A**, `10.40.8.0/24` → **B**, `0.0.0.0/0` → **C**:\n  1. `10.40.8.30` → matches `/0`, `/16`, and `/24` → **B** (`/24` is the longest match).\n  2. `10.40.9.30` → matches `/0` and `/16` (not `10.40.8.0/24`) → **A** (`/16` is longer than `/0`).\n  3. `203.0.113.8` → matches only `0.0.0.0/0` → **C** (default fallback)."
+    },
+    {
+      "id": "study-w8-q7",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        28,
+        29
+      ],
+      "tag": [
+        "theory"
+      ],
+      "meta": [
+        "L7: Routes & Return Path"
+      ],
+      "question": "What are the 3 sources of forwarding routes, and does receiving a request prove the reply has a working return path?",
+      "answer": "- **3 route sources (Slide 28):** **Connected** (an interface has a configured network prefix), **Static** (an administrator specifies a route), and **Dynamic** (a routing protocol exchanges reachability information).\n- **Return path (Slide 29):** For a request (`10.20.10.25` → `10.20.20.80`), the reply swaps them (`10.20.20.80` → `10.20.10.25`). **No** — receiving the request does **not** prove the reply has a working route back; return routing must also exist and be verified."
+    },
+    {
+      "id": "study-w8-q8",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L7: TTL, ICMP & Exercise 4"
+      ],
+      "question": "What changes at an ordinary router hop, how do TTL and ICMP work (Exercise 4), and how is IPv4 Total Length calculated?",
+      "answer": "| IPv4 Field / Item (Slides 30, 34) | Behaviour Across an Ordinary Router Hop (no NAT/tunnel/fragmentation) |\n| :--- | :--- |\n| **IP source / destination** | **Unchanged** — remain the end-host addresses |\n| **TTL (Time To Live)** | **Decremented** by 1 before forwarding; discarded if it reaches 0 (Slide 31) |\n| **Header checksum** | **Updated** for the changed header (because TTL changed) |\n| **Link encapsulation** | **Replaced** for the outgoing link |\n| **Application data** | **Unchanged** — carried onward without modification |\n- **ICMP feedback (Slide 33):** Carries IP control/error messages — **Time Exceeded** reports TTL expiry; **Destination Unreachable** reports certain delivery failures.\n- **Exercise 4 (Slide 32):** Packet starts with `TTL = 2` through `R1` then `R2`: `R1` forwards with **`TTL = 1`**; `R2` decrements to `0` and **discards** the packet (can send ICMP Time Exceeded). **Does a Layer-2 switch consume a hop?** **No** — switches do not process IP headers or decrement TTL.\n- **IPv4 Total Length (Slide 35):** $\\text{Total Length} = \\text{IPv4 header} + \\text{TCP header} + \\text{App data} = 20 + 20 + 1,000 = \\mathbf{1,040\\text{ bytes}}$ (link framing is outside IP length).",
+      "components": [
+        "_components/router-hop-anim.html"
+      ]
+    },
+    {
+      "id": "study-w8-q9",
+      "bank": "study",
+      "week": 8,
+      "slides": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L7: Exercise 5"
+      ],
+      "question": "What happens when offered flows exceed an output link rate, and why are routes not enough in Exercise 5?",
+      "answer": "- **Output queue overflow (Slide 36):** Flow A (`8 Mbit/s`) + Flow B (`8 Mbit/s`) = `16 Mbit/s` offered to a `10 Mbit/s` output link. With finite buffering and unchanged sending rates, the output queue **fills and drops packets**.\n- **Exercise 5 — Routed campus design (Slides 37–38):** Students use `10.20.10.0/24`, office uses `10.20.20.0/24`, and `R1` has connected routes to both. **Are the address plan and routes enough?** **No** — routes provide reachability *between* subnets, so students could reach the office printer!\n  - **Additional requirement:** Enforce an **access-control policy (ACL/firewall rule)** on `R1` (or printer host firewall) permitting `10.20.20.0/24` to print and **denying** `10.20.10.0/24` traffic to the office printer.\n  - **Two acceptance tests:** (1) Allowed test: office host (`10.20.20.x`) prints successfully; (2) Denied test: student host (`10.20.10.x`) attempts to connect/print and is **blocked**."
+    },
+    {
+      "id": "study-w9-q1",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L8: CIDR & /26"
+      ],
+      "question": "How do CIDR prefixes work, how does bitwise AND find `192.168.50.70/26`'s network, and what are the four `/26` blocks in a `/24`?",
+      "answer": "- **Subnets & CIDR (Slides 4–5):** A subnet is device interfaces that physically reach each other without an intervening router (sharing high-order subnet bits). **CIDR** (`a.b.c.d/x`) allows arbitrary prefix length $x$ (e.g., `200.23.16.0/23`).\n- **`/26` mask (Slide 6):** $26$ prefix bits, $6$ host bits → last octet `11000000` = `192` → full mask **`255.255.255.192`**, giving $2^6 = 64$ total addresses ($62$ ordinary usable).\n- **Bitwise AND for `192.168.50.70/26` (Slide 7):** Host `70` (`01000110`) AND mask `192` (`11000000`) = `01000000` (`64`) → network **`192.168.50.64/26`** (usable `.65–.126`, broadcast `.127`, Slide 9).\n- **Four `/26` blocks in `192.168.50.0/24` (Slide 8):** `.0/26` (`0–63`), `.64/26` (`64–127`), `.128/26` (`128–191`), `.192/26` (`192–255`)."
+    },
+    {
+      "id": "study-w9-q2",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        10,
+        11,
+        12
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L8: Exercise 1"
+      ],
+      "question": "How does a wrong subnet mask break delivery (`PC-A /24` vs `/26`), and what are Exercise 1's results for `192.168.50.140/26`?",
+      "answer": "- **Prefix-bit decision & wrong mask (Slides 10–11):** Compare prefix bits, never decimal resemblance! For `PC-A` (`192.168.50.2`) sending to `PC-B` (`192.168.50.66`): with `/26`, `.2` is in `.0–.63` so `.66` is **off-link** (uses gateway `.1`). With a wrong `/24` mask, `PC-A` thinks `.66` is **on-link** and tries ARP on LAN A where `PC-B` does not exist.\n- **Exercise 1 (`192.168.50.140/26`, Slide 12):**\n  - **Network:** `192.168.50.128/26` (block `128–191`)\n  - **Ordinary usable range:** `192.168.50.129` – `192.168.50.190`\n  - **Broadcast:** `192.168.50.191`\n  - **On-link check:** `.150` is **on-link** (inside `128–191`); `.200` is **off-link** (in `192–255`, requires next hop/gateway)."
+    },
+    {
+      "id": "study-w9-q3",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L8: VLSM Branch Plan"
+      ],
+      "question": "How do you size IPv4 subnets with $2^h - 2$ and allocate `192.168.50.0/24` via VLSM for LAN A (60), B (30), C (12), and Transit (2)?",
+      "answer": "- **Sizing formula (Slides 13–14):** $\\text{Ordinary usable} = 2^h - 2$, $\\text{Prefix} = 32 - h$ (note: ordinary IPv4 LANs + `/30` transit; not `/31`, `/32`, or IPv6). Sizes: `/25` (`126`), `/26` (`62`), `/27` (`30`), `/28` (`14`), `/29` (`6`), `/30` (`2`).\n- **VLSM rule (Slide 15):** Allocate the **largest** blocks first, then place smaller blocks on valid aligned boundaries. Demands include router/gateway interfaces (Slide 16: `h=5 /27` gives 30, too small for 60 → use `h=6 /26` = 62 usable).\n| Role (Slides 17–21) | Demand | Subnet | Usable Range | Broadcast |\n| :--- | :--- | :--- | :--- | :--- |\n| **LAN A** | 60 | `192.168.50.0/26` | `.1–.62` | `.63` |\n| **LAN B** | 30 | `192.168.50.64/27` | `.65–.94` | `.95` |\n| **LAN C** | 12 | `192.168.50.96/28` | `.97–.110` | `.111` |\n| **Transit** | 2 | `192.168.50.112/30` | `.113–.114` | `.115` |\n- **Spare vs unallocated (Slide 22):** LAN B (`30` demand, `30` capacity) has **0 spare usable addresses**. Unallocated space `.116–.255` belongs to no planned subnet yet and cannot extend B without a different prefix or another subnet."
+    },
+    {
+      "id": "study-w9-q4",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L8: Exercise 2 & Validation"
+      ],
+      "question": "What causes alignment/overlap/growth errors in VLSM, what are the 5 validation checks, and how do you solve Exercise 2 (`192.168.90.0/24`)?",
+      "answer": "- **Alignment & growth (Slides 24–25):** `.60/27` is invalid (`60` is not divisible by `32`); `.32/27` (`.32–.63`) overlaps LAN A (`.0–.63`). If LAN B grows from 30 to **40** (needs `/26` = `.64/26`, `.64–.127`), LAN C must move to **`.128/28`** and Transit to **`.144/30`**.\n- **5 validation checks (Slide 27):** Capacity, Alignment & pool, Non-overlap (disjoint intervals), Interface assignment (distinct & usable), Growth & return routes.\n- **Exercise 2 (`192.168.90.0/24` for 80, 35, 12, and `/30` transit, Slide 26):**\n  - **LAN 1 (80):** $2^7-2 = 126$ → **`192.168.90.0/25`** (`255.255.255.128`, usable `.1–.126`).\n  - **LAN 2 (35):** $2^6-2 = 62$ → **`192.168.90.128/26`** (`255.255.255.192`, usable `.129–.190`).\n  - **LAN 3 (12):** $2^4-2 = 14$ → **`192.168.90.192/28`** (`255.255.255.240`, usable `.193–.206`).\n  - **Transit (2):** $2^2-2 = 2$ → **`192.168.90.208/30`** (`255.255.255.252`, usable `.209–.210`). All intervals are disjoint inside `.0–.255`."
+    },
+    {
+      "id": "study-w9-q5",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        28,
+        29,
+        30,
+        31
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L8: Exercise 3"
+      ],
+      "question": "How do interface plans map to bidirectional static routes, and why does Exercise 3's incomplete return route fail?",
+      "answer": "- **Interfaces & routes (Slides 28–30):** `R1` has `.1/26` (LAN A) & `.113/30` (transit); `R2` has `.65/27` (LAN B) & `.114/30` (transit); `PC-A` `.2/26` (gw `.1`), `PC-B` `.66/27` (gw `.65`). Both directions need routes: `R1` routes `192.168.50.64/27` → next hop `.114`; `R2` routes `192.168.50.0/26` → next hop `.113`.\n- **Exercise 3 (Slide 31):** `PC-A` is `192.168.50.40/26` and `PC-B` is `.66/27`, but `R2` has a return route to `192.168.50.0/27` (`.0–.31`) instead of `/26` (`.0–.63`).\n  - **Why request arrives & reply fails:** Forward routing to `.66` works, so the request reaches `PC-B`. On the reply to `.40`, `192.168.50.40` is **outside `.0–.31`**, so `R2`'s `/27` return route does not match `.40` and the reply fails."
+    },
+    {
+      "id": "study-w9-q6",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        32,
+        33,
+        34,
+        35
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L8: DHCP & Exercise 4"
+      ],
+      "question": "What are the 4 DHCP DORA steps and leased parameters, and what does Exercise 4's observation indicate?",
+      "answer": "- **Static vs DHCP (Slides 32–34):** Static assigns settings manually; DHCP leases them dynamically via **DORA**: **D**iscover (client asks) → **O**ffer (server proposes) → **R**equest (client selects offer) → **A**cknowledgement (server confirms).\n- **4 leased parameters:** IPv4 address & mask (identity + subnet boundary), Router/gateway (off-link next hop), **DNS server** (name resolution), and lease timing (validity/renewal).\n- **Exercise 4 (Slide 35):** Host reaches its local gateway and a remote test service **by IP**, but the service **name** does not resolve.\n  - **Next check:** **DNS server configuration** (client DNS setting / resolver reachability).\n  - **Does it prove the gateway is wrong?** **No** — reaching the remote service by IP proves the local gateway is already forwarding traffic.",
+      "components": [
+        "_components/dhcp-dora-anim.html"
+      ]
+    },
+    {
+      "id": "study-w9-q7",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        36,
+        37,
+        38,
+        39,
+        42
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L8: IPv6 & Exercise 5"
+      ],
+      "question": "How do you compress/expand IPv6 addresses and compare `/64` prefixes (including Exercise 5)?",
+      "answer": "- **IPv6 notation & compression (Slides 36–39):** **128 bits** = **eight 16-bit hex groups**. Compress by (1) removing leading zeros in each group, then (2) replacing the longest run of all-zero groups with **`::` at most once** (e.g., `2001:0db8:1234:0000:0000:0000:0000:0020` → `2001:db8:1234::20`). A **`/64` prefix** spans the **first 4 hex groups** ($4 \\times 16 = 64$ bits).\n- **Exercise 5 (Slide 42):**\n  - Expand `2001:db8:50::9`: **`2001:0db8:0050:0000:0000:0000:0000:0009`** (8 groups; `::` expands to 4 zero groups).\n  - Source `2001:db8:50::9/64` has `/64` prefix **`2001:0db8:0050:0000`**. Comparing `2001:db8:50::a` (`2001:0db8:0050:0000:...` → **shares `/64`**) vs `2001:db8:50:1::a` (`2001:0db8:0050:0001:...` → **different `/64`**)."
+    },
+    {
+      "id": "study-w9-q8",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        40,
+        41
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "L8: IPv4 vs IPv6"
+      ],
+      "question": "What fields are in the 40-byte IPv6 base header, and what are the 5 key differences between IPv4 and IPv6?",
+      "answer": "- **IPv6 base header (40 bytes fixed, Slide 40):** Version (4 bits), Traffic Class (8 bits), Flow Label (20 bits), Payload Length (16 bits, bytes *after* base header), Next Header (8 bits), Hop Limit (8 bits), Source address (128 bits), Destination address (128 bits).\n| Property (Slide 41) | IPv4 | IPv6 |\n| :--- | :--- | :--- |\n| **Address size** | 32 bits | 128 bits |\n| **Broadcast address** | Yes | **No** |\n| **Router fragmentation** | Possible when permitted | **Routers do not fragment** |\n| **IP-header checksum** | Present | **No base-header checksum** |\n| **Additional header info** | Options | **Extension headers** |"
+    },
+    {
+      "id": "study-w9-q9",
+      "bank": "study",
+      "week": 9,
+      "slides": [
+        43,
+        44,
+        45
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "L8: Design Decisions"
+      ],
+      "question": "How do you map address-plan faults to checks, and what are the answers to Slide 44's design decision questions?",
+      "answer": "- **Fault checks (Slide 43):** Wrong host mask → compare host on-link decision vs subnet; Wrong gateway → check local router interface & host route; Missing remote/return route → inspect both routers; Conflict/reserved address → compare every interface against the plan.\n- **Slide 44 — Explain the design decisions:**\n  1. **Spare capacity in LAN B now vs after growth to 40:** Now (`/27`, 30 usable for 30 demand) = **0 spare**; after resizing to `/26` (62 usable for 40 demand) = **22 spare** usable addresses.\n  2. **Why enlarging B in place forces C and Transit to move:** Expanding B from `.64/27` (`.64–.95`) to `.64/26` (`.64–.127`) overlaps the existing `.96/28` (LAN C) and `.112/30` (Transit) intervals.\n  3. **Test exposing a partial `/27` return route for LAN A:** Send traffic from a host in the upper half of LAN A (`.32–.62`, e.g., **`.40`**) to `PC-B`; `.1–.30` would succeed while `.32–.62` fails on the return path."
+    },
+    {
+      "id": "study-w10-q1",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L9: Exercise 1 & Binary LPM"
+      ],
+      "question": "How does Longest Prefix Match work in decimal and binary (Exercise 1 & Slide 10), and why does row order not matter?",
+      "answer": "- **LPM & Default Route (Slides 6–8, 11):** The control plane installs routes (different prefix lengths can coexist); the data plane picks the **longest matching prefix**. A `0.0.0.0/0` default alone does **not** prove Internet access; with no match and no default, the router discards the packet.\n- **Exercise 1 (Slide 9)** — Table: `0.0.0.0/0`→Default, `192.168.0.0/16`→Core, `192.168.10.0/24`→Office, `192.168.10.128/25`→Special LAN:\n  - `192.168.10.20` matches `/0`, `/16`, `/24` → **Office** (`/24`)\n  - `192.168.10.200` matches `/0`, `/16`, `/24`, `/25` → **Special LAN** (`/25`)\n  - `192.168.20.1` matches `/0`, `/16` → **Core** (`/16`)\n  - `203.0.113.10` matches `/0` → **Default** (`/0`). **Row reordering does not change the answer** because LPM picks the longest prefix, not first-row match.\n- **Binary LPM (Slide 10):** `11001000 00010111 00010110 10100001` matches prefix `0` (`00010***`) → **Interface 0**; `... 00011000 ...` matches both `1` (`00011000`, 24 bits) and `2` (`00011***`, 21 bits) → **Interface 1** (longer prefix)."
+    },
+    {
+      "id": "study-w10-q2",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "L9: Switching & HoL"
+      ],
+      "question": "How do router data/control timeframes, input-port match-plus-action, switching fabric rate $NR$, and Head-of-Line (HoL) blocking work?",
+      "answer": "- **Timeframes & Input Ports (Slides 12–14):** Data plane runs in **hardware (nanoseconds)**; control plane runs in **software (milliseconds)** (either per-router or remote SDN). Input ports terminate physical/link layers and run decentralized **match-plus-action** forwarding lookups at line speed; input queueing occurs if datagrams arrive faster than fabric transfer.\n- **Switching Fabric (Slide 15):** Transfers packets from $N$ input ports (rate $R$) to $N$ output ports; a fabric rate of **$NR$** is desirable so all ports can transfer simultaneously without input contention.\n- **Head-of-Line (HoL) Blocking (Slides 16–17):** When two inputs target the same output port, one is blocked. In a shared input queue (`B for output 2` behind `A for output 1` at HEAD, where Output 1 is busy and Output 2 is free), **B cannot advance while A waits at the head**."
+    },
+    {
+      "id": "study-w10-q3",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        18,
+        19,
+        20,
+        21,
+        23
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L9: Output Queues & Exercise 2"
+      ],
+      "question": "Why do output queues grow and tail-drop packets, and how do you compute waiting/finish times in Exercise 2?",
+      "answer": "- **Output queue growth & tail drop (Slides 18–19, 23):** Buffering is needed when fabric rate ($NR$) exceeds link rate $R$. Two `0.8 Mbit/s` inputs (`1.6 Mbit/s` offered) into a `1 Mbit/s` output create a `0.6 Mbit/s` excess; a finite buffer fills and uses **tail drop** (discarding arriving `New C` when all waiting slots are full).\n- **Transmission time (Slide 20):** $L = 1,000\\text{ bytes} = 8,000\\text{ bits}$, $R = 1\\text{ Mbit/s} = 10^6\\text{ bit/s}$ → $T_{\\text{tx}} = L/R = 0.008\\text{ s} = \\mathbf{8\\text{ ms}}$.\n- **Exercise 2 (Slide 21):** `A, B, C` (`1000 B` each) arrive at `0 ms` on an idle `1 Mbit/s` link (FIFO):\n  - **A:** `0–8 ms` (waits `0 ms`); **B:** `8–16 ms` (waits `8 ms`); **C:** `16–24 ms` → **`C` spends `16 ms` waiting**."
+    },
+    {
+      "id": "study-w10-q4",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L9: Exercise 3 & Priority"
+      ],
+      "question": "How do FIFO and Strict Priority differ (including non-preemptive arrival), and what happens in Exercise 3 (starvation)?",
+      "components": [
+        "_components/packet-scheduling.html"
+      ],
+      "answer": "- **FIFO vs Strict Priority (Slides 24–28):** FIFO (FCFS) transmits strictly in arrival order. **Strict priority** classifies packets into high/low queues and always serves the highest non-empty queue (FCFS within each class). Because link transmission is **non-preemptive**, if low packet `A` starts at `0 ms` (`8 ms` tx) and high packet `B` arrives at `2 ms`, `B` still waits until `8 ms` (`8–16 ms`).\n- **Exercise 3 (Slide 29):** `A (low), B (high), C (low), D (high)` wait at `t = 0` (`8 ms` each):\n  - **Strict-priority order:** **`B, D, A, C`** (`B: 0–8`, `D: 8–16`, `A: 16–24`, `C: 24–32 ms`).\n  - **Waiting time of `A`:** **`16 ms`** (vs `0 ms` under FIFO).\n  - **If high queue never empties:** Low-priority traffic suffers **starvation** (waits indefinitely / buffers overflow)."
+    },
+    {
+      "id": "study-w10-q5",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        30,
+        31,
+        32,
+        33
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L9: RR & WFQ"
+      ],
+      "question": "How do Round Robin (RR) and Weighted Fair Queueing (WFQ) schedule packets and compute ideal bandwidth shares?",
+      "answer": "- **Round Robin (Slides 30–31):** Cyclically scans class queues, sending 1 complete packet per non-empty class in turn (FIFO inside each class). For `A(low), B(high), C(low), D(high)` starting with high: **RR order = `B, A, D, C`** (`0–8`, `8–16`, `16–24`, `24–32 ms`).\n- **Weighted Fair Queueing (WFQ, Slides 32–33):** Generalized RR where each class $i$ has weight $w_i$ and receives ideal service share $\\frac{w_i}{\\sum_j w_j}$ when all classes remain backlogged.\n- **Worked example (`10 Mbit/s` link, Interactive $w=1$, Bulk $w=3$):**\n  - Interactive share: $10 \\times \\frac{1}{1+3} = \\mathbf{2.5\\text{ Mbit/s}}$\n  - Bulk share: $10 \\times \\frac{3}{1+3} = \\mathbf{7.5\\text{ Mbit/s}}$."
+    },
+    {
+      "id": "study-w10-q6",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        34,
+        35
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "L9: Branch Load"
+      ],
+      "question": "On a `1 Mbit/s` branch link carrying calls (`0.6 Mbit/s`) and backups (`1.2 Mbit/s`), how should you schedule and measure it?",
+      "answer": "- **Classification & anti-starvation (Slide 34):** Classify interactive voice/video **calls** separately from bulk **scheduled backups**. Avoid unbounded strict priority (which could starve backups); use **WFQ** (giving calls sufficient share/priority without zeroing backups) or rate-limit/reschedule backups off-hours.\n- **Measurements:** Track per-class **latency/jitter/packet loss** for calls and **completion time / throughput** for backups before and after policy changes.\n- **Offered-load reality check (Slide 35):** `0.6 + 1.2 = 1.8 Mbit/s` exceeds the **`1 Mbit/s`** link. Scheduling only **reallocates** the `1 Mbit/s`—demand management (throttling/off-peak backups) or higher link capacity is also needed."
+    },
+    {
+      "id": "study-w10-q7",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "L9: SDN & Exercise 4"
+      ],
+      "question": "How does SDN control differ from per-router control, and how does Exercise 4's match-and-action table classify 3 packets?",
+      "answer": "- **Per-router vs SDN (Slides 36–37):** Per-router runs distributed routing logic locally on each router; **SDN** computes forwarding tables in a **remote controller** and installs **match-and-action** rules into devices (CA + data-plane tables).\n- **Exercise 4 (Slides 38–39):** Table: Priority `100` (Guest src, TCP dst 80, approved server → *Forward to service output*); Priority `50` (Guest src, any other IPv4 → *Drop*); Priority `0` (Any remaining → *Ordinary routing*). Highest numerical priority wins:\n  1. **Guest TCP to approved server port 80:** Matches `100`, `50`, `0` → **Row 100 → Forward to service output**.\n  2. **Guest UDP to approved server port 53:** Matches `50`, `0` → **Row 50 → Drop**.\n  3. **Staff TCP to approved server port 80:** Matches `0` only → **Row 0 → Use ordinary routing**."
+    },
+    {
+      "id": "study-w10-q8",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        40,
+        41,
+        42,
+        43
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "L9: SDN Limits & Review"
+      ],
+      "question": "What can SDN not change, what should you investigate in Slide 41's branch case, and what are Slide 42's 3 understanding checks?",
+      "answer": "- **SDN limits (Slide 40):** A controller coordinates rules and collects match counters across devices, **but cannot remove physical/operational limits** (link serialization, output queues, bad rules, control failures). Counters prove rule matches, not end-to-end app success.\n- **Branch troubleshooting (Slide 41):** Correct route + low-load works, but calls lag during backups → **investigate output queue congestion, scheduling discipline, and offered load** before touching the address plan.\n- **Check your understanding (Slide 42):**\n  1. *Why `/25` beats `/24`:* Longest Prefix Match chooses the most specific prefix (25 fixed bits > 24).\n  2. *Why high-priority waits for low-priority already transmitting:* Link serialization is non-preemptive; the in-flight packet finishes first.\n  3. *Why SDN does not remove output congestion:* The controller only installs rules; finite link rate $R$ and offered excess still queue at the output port."
+    },
+    {
+      "id": "remember-w8-q1",
+      "bank": "remember",
+      "week": 8,
+      "slides": [
+        6,
+        7,
+        26
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 8 Core"
+      ],
+      "question": "Forwarding vs Routing & Longest Prefix Match (W8)",
+      "answer": "**Forwarding (data plane)** picks one output link per packet; **routing (control plane)** builds the table. Among matching prefixes, routers pick **Longest Prefix Match** (largest `/x`); `0.0.0.0/0` is fallback."
+    },
+    {
+      "id": "remember-w8-q2",
+      "bank": "remember",
+      "week": 8,
+      "slides": [
+        15,
+        17,
+        29
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 8 Core"
+      ],
+      "question": "On-Link vs Gateway & Return Path (W8)",
+      "answer": "Matching prefix → direct on-link delivery; different prefix → **next-hop gateway MAC**, while **IP destination remains the final host**. Receiving a request never proves a working return route."
+    },
+    {
+      "id": "remember-w8-q3",
+      "bank": "remember",
+      "week": 8,
+      "slides": [
+        32,
+        34,
+        38
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 8 Core"
+      ],
+      "question": "Router Hop Changes, TTL & Access Policy (W8)",
+      "answer": "Routers preserve IP src/dst and app data, **decrement TTL** (switches do not), update checksum, and replace link frames. Separate subnets/routes never enforce access control—an **ACL + allowed/denied tests** are still required."
+    },
+    {
+      "id": "remember-w9-q1",
+      "bank": "remember",
+      "week": 9,
+      "slides": [
+        13,
+        15,
+        24,
+        25
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 9 Core"
+      ],
+      "question": "VLSM Sizing, Alignment & Growth (W9)",
+      "answer": "Ordinary IPv4 usable = $2^h - 2$ (prefix $32-h$). Allocate **largest blocks first** on aligned boundaries (`64, 32, 16, 4`); resizing in place can overlap and force later blocks + return routes to move."
+    },
+    {
+      "id": "remember-w9-q2",
+      "bank": "remember",
+      "week": 9,
+      "slides": [
+        33,
+        34,
+        35
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 9 Core"
+      ],
+      "question": "DHCP DORA & Diagnostic Evidence (W9)",
+      "answer": "**D**iscover → **O**ffer → **R**equest → **A**ck supplies IP/mask, gateway, **DNS**, and lease time. If IP works but hostnames fail, check **DNS** (the gateway is already working)."
+    },
+    {
+      "id": "remember-w9-q3",
+      "bank": "remember",
+      "week": 9,
+      "slides": [
+        37,
+        38,
+        40,
+        41
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 9 Core"
+      ],
+      "question": "IPv6 Notation, /64 & Header Differences (W9)",
+      "answer": "128-bit IPv6 = eight 16-bit hex groups (`::` once, `/64` = first 4 groups). Fixed **40-byte** base header; **no broadcast, no router fragmentation, no base-header checksum**, uses extension headers."
+    },
+    {
+      "id": "remember-w10-q1",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        15,
+        16,
+        18,
+        23
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 10 Core"
+      ],
+      "question": "Switching Fabric, HoL Blocking & Tail Drop (W10)",
+      "answer": "Desired fabric rate is **$NR$**. Shared input queues suffer **HoL blocking** (`B` stuck behind `A`). Output queues grow when offered load $> R$ and discard arriving packets via **tail drop** when full."
+    },
+    {
+      "id": "remember-w10-q2",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        24,
+        26,
+        29,
+        30,
+        32
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 10 Core"
+      ],
+      "question": "FIFO, Strict Priority, Round Robin & WFQ (W10)",
+      "answer": "Link tx is non-preemptive. **Strict priority** risks low-class **starvation**; **RR** alternates 1 packet/class; **WFQ** shares rate $R$ by $w_i / \\sum w_j$. Scheduling reallocates $R$—it never creates bandwidth."
+    },
+    {
+      "id": "remember-w10-q3",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        36,
+        38,
+        40
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 10 Core"
+      ],
+      "question": "SDN Match-and-Action & Physical Limits (W10)",
+      "answer": "SDN remote controller installs **priority-ordered** match-and-action rules (highest priority wins). Rule counters confirm matches, but physical serialization, output queues, and end-to-end validation still apply."
     }
   ]
 }

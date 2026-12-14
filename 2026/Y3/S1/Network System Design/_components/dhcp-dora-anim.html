@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DHCP DORA Lease Animation</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --warn: #d97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
+  button { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  svg { width: 100%; height: 110px; display: block; }
+  .lease { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  @media (max-width: 560px) { .lease { grid-template-columns: repeat(2, 1fr); } }
+  .lbox { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+  .lbox h4 { font-size: 10px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .lbox div { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; }
+  .lbox.ok { border-color: var(--ok); }
+  .note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 12px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="auto-bar">
+  <button id="autoBtn" class="active">Auto: ON</button>
+  <button id="stepBtn">Step</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
+</div>
+<div class="stage"><svg id="svg" viewBox="0 0 540 110"></svg></div>
+<div class="lease">
+  <div class="lbox" id="lIp"><h4>IPv4 &amp; Mask</h4><div id="vIp">0.0.0.0 (unassigned)</div></div>
+  <div class="lbox" id="lGw"><h4>Router / Gateway</h4><div id="vGw">—</div></div>
+  <div class="lbox" id="lDns"><h4>DNS Server</h4><div id="vDns">—</div></div>
+  <div class="lbox" id="lTime"><h4>Lease Timing</h4><div id="vTime">—</div></div>
+</div>
+<div class="note" id="note"></div>
+<script>
+const DORA = [
+  { code: 'D', label: '1. Discover (Client → Server)', dir: 1, col: 'var(--accent)', leased: false, msg: '<b>Discover:</b> New host broadcasts to find a DHCP server on the LAN.' },
+  { code: 'O', label: '2. Offer (Server → Client)', dir: -1, col: 'var(--warn)', leased: false, msg: '<b>Offer:</b> DHCP server proposes <code>192.168.50.25/26</code> + gateway + DNS + lease.' },
+  { code: 'R', label: '3. Request (Client → Server)', dir: 1, col: 'var(--accent)', leased: false, msg: '<b>Request:</b> Client formally requests the selected offer.' },
+  { code: 'A', label: '4. Acknowledgement (Server → Client)', dir: -1, col: 'var(--ok)', leased: true, msg: '<b>Acknowledgement:</b> Server confirms the lease—client configures IP, gateway, DNS, and timer.' }
+];
+let idx = 0, pktT = 0, animTimer = null, autoTimer = null, rps = 1, animSpeed = 1;
+
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+function draw() {
+  const s = DORA[idx];
+  const svg = document.getElementById('svg');
+  const px = s.dir === 1 ? 130 + 280 * pktT : 410 - 280 * pktT;
+  let out = `
+    <line x1="125" y1="56" x2="415" y2="56" stroke="var(--border)" stroke-width="3"/>
+    <rect x="20" y="26" width="110" height="58" rx="9" fill="var(--bg)" stroke="${s.leased ? 'var(--ok)' : 'var(--accent)'}" stroke-width="2"/>
+    <text x="75" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">DHCP Client</text>
+    <text x="75" y="68" text-anchor="middle" font-size="10" fill="${s.leased ? 'var(--ok)' : 'var(--muted)'}">${s.leased ? '192.168.50.25' : '0.0.0.0'}</text>
+
+    <rect x="410" y="26" width="110" height="58" rx="9" fill="var(--bg)" stroke="var(--warn)" stroke-width="2"/>
+    <text x="465" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">DHCP Server</text>
+    <text x="465" y="68" text-anchor="middle" font-size="10" fill="var(--muted)">192.168.50.1</text>
+
+    <text x="270" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="${s.col}">${s.label}</text>
+    <circle cx="${px.toFixed(1)}" cy="56" r="10" fill="${s.col}" stroke="#fff" stroke-width="2"/>
+    <text x="${px.toFixed(1)}" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">${s.code}</text>
+  `;
+  svg.innerHTML = out;
+
+  document.getElementById('vIp').textContent = s.leased ? '192.168.50.25/26' : '0.0.0.0 (waiting)';
+  document.getElementById('vGw').textContent = s.leased ? '192.168.50.1' : '—';
+  document.getElementById('vDns').textContent = s.leased ? '192.168.50.53' : '—';
+  document.getElementById('vTime').textContent = s.leased ? '24h (T1=12h)' : '—';
+  ['lIp','lGw','lDns','lTime'].forEach(id => document.getElementById(id).classList.toggle('ok', s.leased));
+  document.getElementById('note').innerHTML = s.msg;
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+function advance() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  idx = (idx + 1) % DORA.length;
+  pktT = 0;
+  let step = 0, maxS = 14;
+  let frameMs = Math.max(8, Math.round(28 / animSpeed));
+  if (autoTimer) frameMs = Math.min(frameMs, Math.max(8, Math.floor((1000 / rps) / maxS * 0.8)));
+  animTimer = setInterval(() => {
+    step++;
+    pktT = step / maxS;
+    draw();
+    if (step >= maxS) { clearInterval(animTimer); animTimer = null; }
+  }, frameMs);
+}
+
+document.getElementById('stepBtn').onclick = advance;
+document.getElementById('autoBtn').onclick = () => {
+  const b = document.getElementById('autoBtn');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: ON'; b.classList.add('active');
+  advance();
+  autoTimer = setInterval(advance, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(advance, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+};
+
+window.addEventListener('load', draw);
+draw();
+autoTimer = setInterval(advance, Math.round(1000 / rps));
+</script>
+</body>
+</html>

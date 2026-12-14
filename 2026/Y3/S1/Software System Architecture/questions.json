@@ -1585,7 +1585,8 @@
         11
       ],
       "components": [
-        "_components/study-w7-q12-d1.md"
+        "_components/study-w7-q12-d1.md",
+        "_components/outbox-pattern-anim.html"
       ]
     },
     {

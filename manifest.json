@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T00:51:00.285Z",
+  "generatedAt": "2026-12-14T09:14:21.762Z",
   "subjects": [
     {
       "name": "Introduction To Software Engineering",
@@ -99,7 +99,8 @@
         "_components/brooks-scale-debt.md",
         "_components/ethics-pour-privacy.md",
         "_components/sdlc-delivery.html",
-        "_components/sdlc-models-overview.md"
+        "_components/sdlc-models-overview.md",
+        "_components/vmodel-trace-anim.html"
       ]
     },
     {
@@ -233,6 +234,7 @@
       ],
       "assets": [
         "_components/event-loop-stepper.html",
+        "_components/http-auth-flow-anim.html",
         "_components/js-event-loop.md",
         "_components/nestjs-request-lifecycle.md",
         "_components/vue-spa-architecture.md",
@@ -383,6 +385,7 @@
       "assets": [
         "_components/approach-decision.md",
         "_components/cpm-critical-path.html",
+        "_components/evm-burndown-anim.html",
         "_components/process-groups.md",
         "_components/v-model-and-lifecycles.md"
       ]
@@ -488,6 +491,24 @@
               "name": "w06-slides.pdf",
               "path": "Slides/w06-slides.pdf",
               "type": "pdf"
+            },
+            {
+              "title": "Week 07 Slides",
+              "name": "w07-slides.pdf",
+              "path": "Slides/w07-slides.pdf",
+              "type": "pdf"
+            },
+            {
+              "title": "Week 08 Slides",
+              "name": "w08-slides.pdf",
+              "path": "Slides/w08-slides.pdf",
+              "type": "pdf"
+            },
+            {
+              "title": "Week 09 Slides",
+              "name": "w09-slides.pdf",
+              "path": "Slides/w09-slides.pdf",
+              "type": "pdf"
             }
           ]
         },
@@ -511,9 +532,12 @@
       ],
       "assets": [
         "_components/campus-topology.md",
+        "_components/dhcp-dora-anim.html",
         "_components/diagnostic-chain.md",
         "_components/encapsulation-forwarding.md",
+        "_components/packet-scheduling.html",
         "_components/rdt30-ack-loss.md",
+        "_components/router-hop-anim.html",
         "_components/tcp-congestion.html",
         "_components/tcp-handshake-bytes.md"
       ]
@@ -667,6 +691,7 @@
       ],
       "assets": [
         "_components/c4-and-atam.md",
+        "_components/cache-aside-anim.html",
         "_components/circuit-breaker.html",
         "_components/concurrency-decision.md",
         "_components/mvc-mvp-mvvm.md",
@@ -815,6 +840,7 @@
       ],
       "assets": [
         "_components/consistent-hashing.html",
+        "_components/outbox-pattern-anim.html",
         "_components/quiz-w2-q12-d1.md",
         "_components/quiz-w7-q11-d1.md",
         "_components/quorum-simulator.html",

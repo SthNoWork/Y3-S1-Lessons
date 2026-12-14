@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EVM (PV / EV / AC) &amp; RAG Status Animation</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --warn: #d97706; --bad: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
+  button { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  svg { width: 100%; height: 145px; display: block; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 12px; }
+  .rag { padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 11px; }
+  .rag.G { background: rgba(52,211,153,.2); color: var(--ok); }
+  .rag.A { background: rgba(251,191,36,.2); color: var(--warn); }
+  .rag.R { background: rgba(248,113,113,.2); color: var(--bad); }
+</style>
+</head>
+<body>
+<div class="auto-bar">
+  <button id="autoBtn" class="active">Auto: ON</button>
+  <button id="stepBtn">Step</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
+</div>
+<div class="stage"><svg id="svg" viewBox="0 0 540 145"></svg></div>
+<div class="stats" id="stats"></div>
+<script>
+const WEEKS = [
+  { w: 1, pv: 10, ev: 10, ac: 10 },
+  { w: 2, pv: 20, ev: 20, ac: 20 },
+  { w: 3, pv: 30, ev: 28, ac: 31 },
+  { w: 4, pv: 40, ev: 34, ac: 42 },
+  { w: 5, pv: 50, ev: 38, ac: 52 },
+  { w: 6, pv: 60, ev: 44, ac: 62 }
+];
+let wkIdx = 0, autoTimer = null, rps = 1, animSpeed = 1;
+
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+function draw() {
+  const cur = WEEKS.slice(0, wkIdx + 1);
+  const last = cur[cur.length - 1];
+  const spi = (last.ev / last.pv).toFixed(2);
+  const cpi = (last.ev / last.ac).toFixed(2);
+  const rag = Number(cpi) >= 0.95 && Number(spi) >= 0.95 ? 'G' : Number(cpi) >= 0.85 ? 'A' : 'R';
+  const ragTxt = rag === 'G' ? 'GREEN (On Track)' : rag === 'A' ? 'AMBER (Watch Drift)' : 'RED (Over Budget & Behind)';
+
+  const svg = document.getElementById('svg');
+  const xOf = w => 45 + (w - 1) * 90;
+  const yOf = v => 122 - (v / 65) * 102;
+  let out = '';
+  [0, 20, 40, 60].forEach(v => {
+    const y = yOf(v);
+    out += `<line x1="40" y1="${y}" x2="515" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+    out += `<text x="34" y="${y+4}" text-anchor="end" font-size="9.5" fill="var(--muted)">$${v}k</text>`;
+  });
+  WEEKS.forEach(d => {
+    out += `<text x="${xOf(d.w)}" y="138" text-anchor="middle" font-size="9.5" fill="var(--muted)">Wk ${d.w}</text>`;
+  });
+
+  const line = (key, col) => {
+    const pts = cur.map(d => `${xOf(d.w)},${yOf(d[key]).toFixed(1)}`).join(' ');
+    let s = `<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${pts}"/>`;
+    cur.forEach(d => { s += `<circle cx="${xOf(d.w)}" cy="${yOf(d[key]).toFixed(1)}" r="3.5" fill="${col}"/>`; });
+    return s;
+  };
+  out += line('pv', 'var(--accent)');
+  out += line('ac', 'var(--bad)');
+  out += line('ev', 'var(--ok)');
+  out += `<text x="48" y="14" font-size="10" font-weight="700" fill="var(--accent)">— PV (Planned)</text>`;
+  out += `<text x="155" y="14" font-size="10" font-weight="700" fill="var(--ok)">— EV (Earned)</text>`;
+  out += `<text x="255" y="14" font-size="10" font-weight="700" fill="var(--bad)">— AC (Actual Cost)</text>`;
+  svg.innerHTML = out;
+
+  document.getElementById('stats').innerHTML =
+    `<span>Week <b>${last.w}/6</b></span>` +
+    `<span>SPI = <b>${spi}</b></span>` +
+    `<span>CPI = <b>${cpi}</b></span>` +
+    `<span class="rag ${rag}">${ragTxt}</span>`;
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+function advance() {
+  wkIdx = (wkIdx + 1) % WEEKS.length;
+  draw();
+}
+
+document.getElementById('stepBtn').onclick = advance;
+document.getElementById('autoBtn').onclick = () => {
+  const b = document.getElementById('autoBtn');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: ON'; b.classList.add('active');
+  advance();
+  autoTimer = setInterval(advance, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(advance, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+};
+
+window.addEventListener('load', draw);
+draw();
+autoTimer = setInterval(advance, Math.round(1000 / rps));
+</script>
+</body>
+</html>

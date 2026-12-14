@@ -41,6 +41,9 @@ Network System Design (`SE026`) is the discipline of architecting, analyzing, an
 | **Week 5** | Lecture 5 + Lab 5 | Multiplexing/demultiplexing, UDP header, `rdt1.0` → `rdt3.0` (checksums, 0/1 labels, timers, ACK loss), stop-and-wait utilisation $U = T_{\text{tx}}/(T_{\text{tx}}+\text{RTT})$, pipelining |
 | **Week 6** | Lecture 6 + Lab 6 | TCP segment header (RFC 9293), byte numbering & cumulative ACKs, `EstimatedRTT` & `TimeoutInterval`, `rwnd` vs `cwnd`, AIMD/CUBIC/Slow Start, 3-way handshake, ideal transfer time & reproducible tests |
 | **Week 7** | Lecture 7 | **Midterm Review:** Campus network example, acceptance criteria, diagnostic chains, upgrade bottlenecks, printer access control & design validation |
+| **Week 8** | Lecture 7 (L7) | **Network Layer — Forwarding & IPv4 Networks:** Forwarding vs routing, data/control planes, IPv4 prefixes & gateways, LPM, TTL/ICMP, router packet changes, access policy |
+| **Week 9** | Lecture 8 (L8) | **IPv4 & IPv6 Address Planning:** CIDR, `/25`–`/30` sizing ($2^h - 2$), VLSM & alignment, growth/return routes, DHCP (DORA), IPv6 compression & 40-byte header |
+| **Week 10** | Lecture 9 (L9) | **Router Forwarding, Queues & SDN:** Binary LPM, switching fabric & HoL blocking, output queues & tail drop, FIFO / Strict Priority / RR / WFQ, SDN match-and-action |
 
 ---
 
@@ -81,6 +84,8 @@ flowchart TD
 | **TCP Byte Numbering** | $\text{Last byte} = \text{Seq} + \text{Bytes} - 1$; $\text{ACK} = \text{Seq} + \text{Bytes}$ | **SYN** and **FIN** each consume **1** sequence number; a pure **ACK** consumes **0**. |
 | **TCP Window & Rate** | $\text{Sendable} = \min(\text{rwnd}, \text{cwnd}) - \text{Outstanding}$ | Window-limited rate $\approx \text{Window (bytes)} / \text{RTT (s)} \times 8$. |
 | **TCP Timeout** | $\text{TimeoutInterval} = \text{EstimatedRTT} + 4 \times \text{DevRTT}$ | $\text{DevRTT} = (1-\beta)\text{DevRTT} + \beta\lvert\text{SampleRTT} - \text{EstimatedRTT}\rvert$ ($\beta = 0.25$). |
+| **IPv4 Usable Hosts (VLSM)** | $\text{Usable} = 2^h - 2$; $\text{Prefix} = 32 - h$ | Ordinary IPv4 LANs & `/30` transit (excludes network ID & broadcast; not `/31`, `/32`, or IPv6). |
+| **WFQ Ideal Share** | $\text{Share}_i = R \times \frac{w_i}{\sum_j w_j}$ | Assumes all compared classes remain backlogged and share link rate $R$ by weights $w_i$. |
 
 ### HTTP Status Codes & DNS Record Types
 
@@ -119,6 +124,14 @@ flowchart TD
 | **ECN** | Explicit Congestion Notification lets routers set IP/TCP congestion bits (`C`/`E`) instead of dropping packets to signal queue buildup early. | Receiver echoes the mark back to the sender so `cwnd` can back off without waiting for packet loss. |
 | **Head-of-Line (HoL) Blocking** | When one lost packet stalls delivery of unrelated subsequent objects sharing the same ordered stream. | HTTP/2 over a single TCP connection suffers transport HoL blocking; HTTP/3 over QUIC isolates streams. |
 | **0-RTT (QUIC)** | Returning QUIC client sends early application data on the first flight before handshake completion. | Early data can be **replayed** by an attacker, so applications restrict 0-RTT to idempotent requests. |
+| **Forwarding vs Routing** | **Data plane** forwards one packet per router using installed entries; **control plane** computes routes and builds forwarding tables. | Selecting an output link is forwarding; updating paths after a topology change is routing. |
+| **Longest Prefix Match (LPM)** | Among all installed prefixes matching a destination IP, the router selects the entry with the most fixed prefix bits (longest `/x`). | `10.20.20.80` matches `/0`, `/16`, and `/24` → `/24` wins regardless of table row order. |
+| **CIDR & VLSM** | Classless Inter-Domain Routing (`a.b.c.d/x`) and Variable Length Subnet Masking allocate largest subnet blocks first on aligned boundaries. | `192.168.50.0/24` splits into `.0/26` (62 usable), `.64/27` (30), `.96/28` (14), `.112/30` (2). |
+| **DHCP (DORA)** | Dynamic Host Configuration Protocol leases IP + mask, gateway, DNS, and lease timing via **D**iscover → **O**ffer → **R**equest → **A**ck. | IP works but hostname fails → check DHCP/manual DNS settings, not just the gateway. |
+| **IPv6 Compression & Header** | 128-bit address (8 × 16-bit hex groups); drop leading zeros and compress longest zero run with `::` once; fixed **40-byte** base header. | `2001:0db8:1234:0000:0000:0000:0000:0020` → `2001:db8:1234::20`; `/64` = first 4 groups. |
+| **Tail Drop & HoL Blocking** | **Tail drop** discards arriving packets when a finite output buffer is full; **HoL blocking** stalls queued packets behind a blocked head packet. | `1.6 Mbit/s` offered into `1 Mbit/s` fills the buffer; in a shared input queue, `B` waits behind `A`. |
+| **FIFO / Priority / RR / WFQ** | Packet scheduling disciplines: arrival order (**FIFO**), strict class priority (risks low-class **starvation**), cyclic **RR**, and weighted **WFQ**. | `A(low), B(high), C(low), D(high)` → Priority sends `B,D,A,C`; RR sends `B,A,D,C`. |
+| **SDN Match-and-Action** | Remote controller installs priority-ordered header-match rules across switches/routers; highest numerical priority wins. | Guest TCP:80 (priority 100) forwards, other Guest IPv4 (50) drops, Staff (0) uses ordinary routing. |
 
 ---
 

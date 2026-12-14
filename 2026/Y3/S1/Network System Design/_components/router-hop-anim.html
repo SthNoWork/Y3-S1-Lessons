@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Router Hop: Encapsulation, TTL &amp; IP Persistence</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --warn: #d97706; --bad: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
+  button { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  svg { width: 100%; height: 115px; display: block; }
+  .hdr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+  @media (max-width: 600px) { .hdr-grid { grid-template-columns: 1fr; } }
+  .hcard { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .hcard h4 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 3px; }
+  .hcard .val { font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 700; }
+  .hcard.changed { border-color: var(--warn); }
+  .note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 12px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="auto-bar">
+  <button id="autoBtn" class="active">Auto: ON</button>
+  <button id="stepBtn">Step</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
+</div>
+<div class="stage"><svg id="svg" viewBox="0 0 540 115"></svg></div>
+<div class="hdr-grid">
+  <div class="hcard" id="ipCard">
+    <h4>IP Header (L3 — End-to-End)</h4>
+    <div class="val" id="ipVal">10.20.10.25 → 10.20.20.80</div>
+  </div>
+  <div class="hcard" id="macCard">
+    <h4>Link Frame (L2 — Per Hop)</h4>
+    <div class="val" id="macVal">MAC_A → MAC_R1_in</div>
+  </div>
+  <div class="hcard" id="ttlCard">
+    <h4>TTL &amp; Checksum</h4>
+    <div class="val" id="ttlVal">TTL = 64 (original)</div>
+  </div>
+</div>
+<div class="note" id="note"></div>
+<script>
+const STEPS = [
+  { seg: 0, mac: 'MAC_A → MAC_R1_in', ttl: 'TTL = 64 (original)', macChg: false, ttlChg: false, msg: '<b>1. Host A sends:</b> IP dst is <code>10.20.20.80</code> (off-link), so L2 frame targets <b>R1</b> (<code>MAC_R1_in</code>).' },
+  { seg: 1, mac: 'MAC_A → MAC_R1_in', ttl: 'TTL = 64 (unchanged!)', macChg: false, ttlChg: false, msg: '<b>2. L2 Switch forwards:</b> Switch reads only the L2 frame—<b>TTL stays 64</b> and MAC addresses stay intact.' },
+  { seg: 2, mac: 'MAC_R1_out → MAC_B', ttl: 'TTL = 63 (decremented!)', macChg: true, ttlChg: true, msg: '<b>3. Router R1 processes hop:</b> Strips old L2 frame, decrements <b>TTL 64→63</b>, updates IP checksum, wraps in <b>new L2 frame</b>.' },
+  { seg: 3, mac: 'MAC_R1_out → MAC_B', ttl: 'TTL = 63 (checksum updated)', macChg: false, ttlChg: false, msg: '<b>4. Arrives at Server B:</b> IP src/dst (<code>10.20.10.25 → 10.20.20.80</code>) and app data stayed unchanged end-to-end.' }
+];
+const X_POS = [60, 195, 340, 480];
+let idx = 0, pktX = X_POS[0], animTimer = null, autoTimer = null, rps = 1, animSpeed = 1;
+
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+function draw() {
+  const s = STEPS[idx];
+  const svg = document.getElementById('svg');
+  const nodes = [
+    { x: 60, t1: 'Host A', t2: '10.20.10.25', col: 'var(--accent)' },
+    { x: 195, t1: 'L2 Switch', t2: 'No TTL dec', col: 'var(--muted)' },
+    { x: 340, t1: 'Router R1', t2: 'TTL−1, New L2', col: 'var(--warn)' },
+    { x: 480, t1: 'Server B', t2: '10.20.20.80', col: 'var(--ok)' }
+  ];
+  let out = `<line x1="60" y1="54" x2="480" y2="54" stroke="var(--border)" stroke-width="3"/>`;
+  nodes.forEach((n, i) => {
+    const active = i === s.seg;
+    out += `<rect x="${n.x-44}" y="26" width="88" height="54" rx="8" fill="var(--bg)" stroke="${active ? n.col : 'var(--border)'}" stroke-width="${active ? 2.5 : 1.5}"/>`;
+    out += `<text x="${n.x}" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${n.t1}</text>`;
+    out += `<text x="${n.x}" y="66" text-anchor="middle" font-size="9.5" fill="${n.col}">${n.t2}</text>`;
+  });
+  out += `<circle cx="${pktX.toFixed(1)}" cy="96" r="7" fill="var(--accent)" stroke="#fff" stroke-width="2"/>`;
+  out += `<text x="${pktX.toFixed(1)}" y="111" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--accent)">IP Packet</text>`;
+  svg.innerHTML = out;
+
+  document.getElementById('macVal').textContent = s.mac;
+  document.getElementById('ttlVal').textContent = s.ttl;
+  document.getElementById('macCard').classList.toggle('changed', s.macChg);
+  document.getElementById('ttlCard').classList.toggle('changed', s.ttlChg);
+  document.getElementById('note').innerHTML = s.msg;
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+function advance() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  const prevX = X_POS[idx];
+  idx = (idx + 1) % STEPS.length;
+  const targetX = X_POS[idx];
+  if (idx === 0) { pktX = targetX; draw(); return; }
+  let step = 0, maxS = 14;
+  let frameMs = Math.max(8, Math.round(28 / animSpeed));
+  if (autoTimer) frameMs = Math.min(frameMs, Math.max(8, Math.floor((1000 / rps) / maxS * 0.8)));
+  animTimer = setInterval(() => {
+    step++;
+    pktX = prevX + (targetX - prevX) * (step / maxS);
+    draw();
+    if (step >= maxS) { clearInterval(animTimer); animTimer = null; }
+  }, frameMs);
+}
+
+document.getElementById('stepBtn').onclick = advance;
+document.getElementById('autoBtn').onclick = () => {
+  const b = document.getElementById('autoBtn');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: ON'; b.classList.add('active');
+  advance();
+  autoTimer = setInterval(advance, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(advance, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+};
+
+window.addEventListener('load', draw);
+draw();
+autoTimer = setInterval(advance, Math.round(1000 / rps));
+</script>
+</body>
+</html>

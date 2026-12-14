@@ -3739,7 +3739,10 @@
         "Caching"
       ],
       "question": "How does the cache-aside pattern (`@Cacheable`) work, and why do caches require TTL, `maximumSize`, and `@CacheEvict`?",
-      "answer": "Cache-aside checks the cache first, computing and storing only on a miss (`0.9 × 2 + 0.1 × 300 = 31.8 ms` at 90% hits). Without `expireAfterWrite` (TTL), `maximumSize`, and `@CacheEvict` on data updates, stale reports persist or memory overflows (and `this.method()` bypasses Spring’s cache proxy)."
+      "answer": "Cache-aside checks the cache first, computing and storing only on a miss (`0.9 × 2 + 0.1 × 300 = 31.8 ms` at 90% hits). Without `expireAfterWrite` (TTL), `maximumSize`, and `@CacheEvict` on data updates, stale reports persist or memory overflows (and `this.method()` bypasses Spring’s cache proxy).",
+      "components": [
+        "_components/cache-aside-anim.html"
+      ]
     },
     {
       "id": "study-ch10-q5",

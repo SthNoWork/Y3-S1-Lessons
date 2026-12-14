@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Transactional Outbox &amp; CDC Animation</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --warn: #d97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
+  button { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  svg { width: 100%; height: 130px; display: block; }
+  .note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 12px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="auto-bar">
+  <button id="autoBtn" class="active">Auto: ON</button>
+  <button id="stepBtn">Step</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
+</div>
+<div class="stage"><svg id="svg" viewBox="0 0 540 130"></svg></div>
+<div class="note" id="note"></div>
+<script>
+const STEPS = [
+  { active: 0, order: 'PENDING', outbox: 'PENDING', broker: '—', msg: '<b>1. Begin 1 Atomic DB Transaction:</b> Order Service writes both <code>orders</code> and <code>outbox</code> rows inside the same PostgreSQL transaction.' },
+  { active: 1, order: 'COMMITTED', outbox: 'UNPUBLISHED', broker: '—', msg: '<b>2. DB COMMIT:</b> Both rows commit atomically—no dual-write gap even if the app crashes right now.' },
+  { active: 2, order: 'COMMITTED', outbox: 'READ BY CDC', broker: '—', msg: '<b>3. CDC / Relay Polls Outbox:</b> Relay tails the WAL / <code>outbox</code> table and picks up the new <code>OrderPlaced</code> row.' },
+  { active: 3, order: 'COMMITTED', outbox: 'PUBLISHED ✓', broker: 'OrderPlaced ✓', msg: '<b>4. Publish to Broker:</b> Kafka receives <code>OrderPlaced</code> and the outbox row is marked published (idempotent consumers handle retries).' }
+];
+let idx = 0, animTimer = null, autoTimer = null, rps = 1, animSpeed = 1, pktT = 0;
+
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+function draw() {
+  const s = STEPS[idx];
+  const svg = document.getElementById('svg');
+  const px = idx === 0 ? 75 + 140 * pktT : idx === 1 ? 215 : idx === 2 ? 250 + 100 * pktT : 350 + 125 * pktT;
+  const py = idx <= 1 ? 66 : 86;
+  let out = `
+    <line x1="120" y1="66" x2="180" y2="66" stroke="var(--border)" stroke-width="2.5"/>
+    <line x1="305" y1="86" x2="345" y2="86" stroke="var(--border)" stroke-width="2.5"/>
+    <line x1="425" y1="86" x2="455" y2="86" stroke="var(--border)" stroke-width="2.5"/>
+
+    <rect x="18" y="36" width="102" height="60" rx="8" fill="var(--bg)" stroke="${s.active===0?'var(--accent)':'var(--border)'}" stroke-width="2"/>
+    <text x="69" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Order Service</text>
+    <text x="69" y="78" text-anchor="middle" font-size="9.5" fill="var(--muted)">1 DB Tx</text>
+
+    <rect x="175" y="14" width="135" height="102" rx="10" fill="var(--bg)" stroke="${s.active<=1?'var(--ok)':'var(--border)'}" stroke-width="2"/>
+    <text x="242" y="30" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--ok)">PostgreSQL (ACID)</text>
+    <rect x="186" y="38" width="113" height="28" rx="5" fill="var(--card)" stroke="var(--border)"/>
+    <text x="242" y="56" text-anchor="middle" font-size="9.5" fill="var(--text)">orders: ${s.order}</text>
+    <rect x="186" y="74" width="113" height="32" rx="5" fill="var(--card)" stroke="${s.active===2?'var(--warn)':'var(--border)'}"/>
+    <text x="242" y="94" text-anchor="middle" font-size="9.5" fill="var(--warn)">outbox: ${s.outbox}</text>
+
+    <rect x="342" y="56" width="84" height="58" rx="8" fill="var(--bg)" stroke="${s.active===2?'var(--warn)':'var(--border)'}" stroke-width="2"/>
+    <text x="384" y="81" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">CDC Relay</text>
+    <text x="384" y="97" text-anchor="middle" font-size="9.5" fill="var(--muted)">Reads WAL</text>
+
+    <rect x="452" y="56" width="76" height="58" rx="8" fill="var(--bg)" stroke="${s.active===3?'var(--ok)':'var(--border)'}" stroke-width="2"/>
+    <text x="490" y="79" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">Broker</text>
+    <text x="490" y="96" text-anchor="middle" font-size="9" fill="var(--ok)">${s.broker}</text>
+
+    <circle cx="${px.toFixed(1)}" cy="${py}" r="6" fill="var(--accent)" stroke="#fff" stroke-width="1.5"/>
+  `;
+  svg.innerHTML = out;
+  document.getElementById('note').innerHTML = s.msg;
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+function advance() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  idx = (idx + 1) % STEPS.length;
+  pktT = 0;
+  let step = 0, maxS = 12;
+  let frameMs = Math.max(8, Math.round(28 / animSpeed));
+  if (autoTimer) frameMs = Math.min(frameMs, Math.max(8, Math.floor((1000 / rps) / maxS * 0.8)));
+  animTimer = setInterval(() => {
+    step++;
+    pktT = step / maxS;
+    draw();
+    if (step >= maxS) { clearInterval(animTimer); animTimer = null; }
+  }, frameMs);
+}
+
+document.getElementById('stepBtn').onclick = advance;
+document.getElementById('autoBtn').onclick = () => {
+  const b = document.getElementById('autoBtn');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; b.textContent = 'Auto: OFF'; b.classList.remove('active'); return; }
+  b.textContent = 'Auto: ON'; b.classList.add('active');
+  advance();
+  autoTimer = setInterval(advance, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(advance, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+};
+
+window.addEventListener('load', draw);
+draw();
+autoTimer = setInterval(advance, Math.round(1000 / rps));
+</script>
+</body>
+</html>

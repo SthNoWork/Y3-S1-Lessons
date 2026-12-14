@@ -1344,7 +1344,10 @@
         "V-model mapping"
       ],
       "question": "How is REQ-07 \"a full event rejects registration\" traced through the V-model test levels?",
-      "answer": "Requirement -> acceptance test AT-07 (31st student sees \"Event full\"); system spec -> system test ST-07; architecture -> integration test IT-07; module design -> unit test UT-07 (GoogleTest with in-memory fakes). The shared number is traceability, and tests are planned on the way down."
+      "answer": "Requirement -> acceptance test AT-07 (31st student sees \"Event full\"); system spec -> system test ST-07; architecture -> integration test IT-07; module design -> unit test UT-07 (GoogleTest with in-memory fakes). The shared number is traceability, and tests are planned on the way down.",
+      "components": [
+        "_components/vmodel-trace-anim.html"
+      ]
     },
     {
       "id": "study-ch4-q9",

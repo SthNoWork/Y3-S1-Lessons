@@ -696,7 +696,10 @@
         "w08-auth.pdf · Slides 19–27 & Review Guide W8 Q4–Q7"
       ],
       "question": "Answer these JWT & Guard questions:\n1. A student decodes their JWT (`header.payload.signature`), edits `\"role\": \"STUDENT\"` to `\"ADMIN\"`, re-encodes, and keeps the old signature. What happens? What if the attacker had `JWT_SECRET`?\n2. Which may go in a JWT payload: `userId (sub)`, `role`, `email`, `passwordHash`, `exp`?\n3. Can a copied JWT still be used after clicking Log out (`localStorage`)? How do production apps enable real revocation?\n4. Where do (i) valid token, (ii) admin role, and (iii) reservation ownership live in NestJS, and why can't (iii) live in a guard?",
-      "answer": "1. **`401 Unauthorized`:** Signature verification (`HMAC(header.payload, JWT_SECRET)`) fails. With `JWT_SECRET`, an attacker could forge any token/role — keep it 32+ random bytes in `.env`.\n2. **Payload:** `sub`, `role`, `exp` (and `email` if needed) are OK; **never** `passwordHash` or secrets (payload is only base64url-encoded, readable via `atob()`).\n3. **Yes**, until `exp` expires (stateless JWT). Real revocation uses short-lived access tokens + **refresh tokens** stored in DB (deleted on logout).\n4. (i) `JwtAuthGuard`; (ii) `RolesGuard`; (iii) **Service** — guards only see the token & route, whereas ownership requires fetching the record from the DB."
+      "answer": "1. **`401 Unauthorized`:** Signature verification (`HMAC(header.payload, JWT_SECRET)`) fails. With `JWT_SECRET`, an attacker could forge any token/role — keep it 32+ random bytes in `.env`.\n2. **Payload:** `sub`, `role`, `exp` (and `email` if needed) are OK; **never** `passwordHash` or secrets (payload is only base64url-encoded, readable via `atob()`).\n3. **Yes**, until `exp` expires (stateless JWT). Real revocation uses short-lived access tokens + **refresh tokens** stored in DB (deleted on logout).\n4. (i) `JwtAuthGuard`; (ii) `RolesGuard`; (iii) **Service** — guards only see the token & route, whereas ownership requires fetching the record from the DB.",
+      "components": [
+        "_components/http-auth-flow-anim.html"
+      ]
     },
     {
       "id": "ip-w08-037",

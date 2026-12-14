@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Router Output Queue &amp; Packet Scheduling Simulator</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #0284c7; --ok: #059669; --warn: #d97706; --bad: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; font-size: 12.5px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .grp { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  button {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  button.active, button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.high { border-color: var(--bad); color: var(--bad); }
+  button.low { border-color: var(--ok); color: var(--ok); }
+  .auto-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 9px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; font-size: 11.5px; color: var(--muted); }
+  .auto-bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .auto-bar select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-bar input[type="range"] { width: 85px; accent-color: var(--accent); cursor: pointer; }
+  .stage { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  svg { width: 100%; height: 148px; display: block; }
+  .gantt { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; min-height: 30px; align-items: center; }
+  .slot { padding: 3px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; font-family: ui-monospace, monospace; border: 1px solid var(--border); }
+  .slot.H { background: rgba(248,113,113,.18); border-color: var(--bad); color: var(--bad); }
+  .slot.L { background: rgba(52,211,153,.18); border-color: var(--ok); color: var(--ok); }
+  .note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 12px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp">
+    <button class="mbtn active" data-m="FIFO">FIFO</button>
+    <button class="mbtn" data-m="PRIORITY">Strict Priority</button>
+    <button class="mbtn" data-m="RR">Round Robin</button>
+    <button class="mbtn" data-m="WFQ">WFQ (H:1, L:3)</button>
+  </div>
+  <div class="grp">
+    <button class="high" id="addHighBtn">+ High (Call)</button>
+    <button class="low" id="addLowBtn">+ Low (Backup)</button>
+    <button class="primary" id="sendBtn">Send Next (8 ms)</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+</div>
+<div class="auto-bar">
+  <button id="autoBtn">Auto: OFF</button>
+  <label>Req/s:
+    <select id="rpsSel">
+      <option value="0.5">0.5/s</option>
+      <option value="1" selected>1/s</option>
+      <option value="2">2/s</option>
+      <option value="3">3/s</option>
+      <option value="5">5/s</option>
+    </select>
+  </label>
+  <label>Anim Speed: <b id="speedLbl">1.0x</b>
+    <input id="speedRange" type="range" min="0.5" max="3" step="0.25" value="1" />
+  </label>
+</div>
+<div class="stage">
+  <svg id="svg" viewBox="0 0 540 148"></svg>
+  <div class="gantt" id="gantt"></div>
+</div>
+<div class="note" id="note"></div>
+<script>
+const MAX_WAIT = 4;
+let mode = 'FIFO', clockMs = 0, seqNum = 0, dropped = 0;
+let queue = [], departed = [], rrLast = 'L', wfqCycle = ['L','L','L','H'], wfqIdx = 0;
+let inFlight = null, animTimer = null, pendingDone = null;
+let autoTimer = null, autoStep = 0, rps = 1, animSpeed = 1;
+
+function setTheme(t) { document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
+setTheme(new URLSearchParams(location.search).get('theme') || 'dark');
+window.addEventListener('message', e => { if (e.data && e.data.type === 'study-theme') setTheme(e.data.theme); });
+
+function initPreset() {
+  queue = [
+    { id: 'A', cls: 'L', arr: 0 },
+    { id: 'B', cls: 'H', arr: 0 },
+    { id: 'C', cls: 'L', arr: 0 },
+    { id: 'D', cls: 'H', arr: 0 }
+  ];
+  seqNum = 4; clockMs = 0; dropped = 0; departed = [];
+  rrLast = 'L'; wfqIdx = 0;
+}
+
+function enqueue(cls) {
+  if (queue.length >= MAX_WAIT) {
+    dropped++;
+    draw(`Tail drop! Buffer full (${MAX_WAIT}/${MAX_WAIT} waiting slots) — incoming <b>${cls === 'H' ? 'High' : 'Low'}</b> packet discarded (total dropped: ${dropped}).`);
+    return;
+  }
+  const ch = String.fromCharCode(65 + (seqNum % 26));
+  seqNum++;
+  queue.push({ id: ch, cls, arr: clockMs });
+  draw(`Enqueued <b>${ch}</b> (${cls === 'H' ? 'High' : 'Low'}) at ${clockMs} ms.`);
+}
+
+function pickNextIndex() {
+  if (queue.length === 0) return -1;
+  if (mode === 'FIFO') return 0;
+  if (mode === 'PRIORITY') {
+    const hi = queue.findIndex(p => p.cls === 'H');
+    return hi !== -1 ? hi : 0;
+  }
+  if (mode === 'RR') {
+    const want = rrLast === 'L' ? 'H' : 'L';
+    let idx = queue.findIndex(p => p.cls === want);
+    if (idx === -1) idx = 0;
+    rrLast = queue[idx].cls;
+    return idx;
+  }
+  // WFQ (H:1, L:3)
+  for (let tries = 0; tries < wfqCycle.length; tries++) {
+    const want = wfqCycle[(wfqIdx + tries) % wfqCycle.length];
+    const idx = queue.findIndex(p => p.cls === want);
+    if (idx !== -1) {
+      wfqIdx = (wfqIdx + tries + 1) % wfqCycle.length;
+      return idx;
+    }
+  }
+  return 0;
+}
+
+function sendNext() {
+  if (animTimer) { clearInterval(animTimer); animTimer = null; inFlight = null; if (pendingDone) { const fn = pendingDone; pendingDone = null; fn(); } }
+  const idx = pickNextIndex();
+  if (idx === -1) {
+    draw(`Queue empty at ${clockMs} ms. Add High/Low packets or turn on <b>Auto</b>.`);
+    return;
+  }
+  const pkt = queue.splice(idx, 1)[0];
+  const start = clockMs, end = clockMs + 8;
+  clockMs = end;
+  const finish = () => {
+    departed.push({ ...pkt, start, end });
+    if (departed.length > 8) departed.shift();
+    const waitMs = start - pkt.arr;
+    draw(`<b>${mode}</b> sent <b>${pkt.id}</b> (${pkt.cls === 'H' ? 'High' : 'Low'}) during <b>${start}–${end} ms</b> (waited ${waitMs} ms).`);
+  };
+  pendingDone = finish;
+  let step = 0, maxS = 14;
+  inFlight = { pkt, t: 0 };
+  let frameMs = Math.max(8, Math.round(28 / animSpeed));
+  if (autoTimer) frameMs = Math.min(frameMs, Math.max(8, Math.floor((1000 / rps) / maxS * 0.8)));
+  animTimer = setInterval(() => {
+    step++;
+    inFlight.t = step / maxS;
+    draw();
+    if (step >= maxS) {
+      clearInterval(animTimer); animTimer = null; inFlight = null; pendingDone = null;
+      finish();
+    }
+  }, frameMs);
+}
+
+function draw(msg) {
+  const svg = document.getElementById('svg');
+  const highs = queue.filter(p => p.cls === 'H');
+  const lows = queue.filter(p => p.cls === 'L');
+  let out = `
+    <rect x="12" y="14" width="168" height="48" rx="8" fill="var(--bg)" stroke="var(--bad)" stroke-width="1.5"/>
+    <text x="22" y="30" font-size="10.5" font-weight="700" fill="var(--bad)">High Queue (Calls)</text>
+    <rect x="12" y="78" width="168" height="48" rx="8" fill="var(--bg)" stroke="var(--ok)" stroke-width="1.5"/>
+    <text x="22" y="94" font-size="10.5" font-weight="700" fill="var(--ok)">Low Queue (Backups)</text>
+
+    <line x1="180" y1="38" x2="232" y2="66" stroke="var(--border)" stroke-width="2"/>
+    <line x1="180" y1="102" x2="232" y2="74" stroke="var(--border)" stroke-width="2"/>
+
+    <rect x="230" y="42" width="110" height="56" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="285" y="66" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--accent)">${mode}</text>
+    <text x="285" y="83" text-anchor="middle" font-size="10" fill="var(--muted)">Buffer: ${queue.length}/${MAX_WAIT} | Drop: ${dropped}</text>
+
+    <line x1="340" y1="70" x2="520" y2="70" stroke="var(--border)" stroke-width="4" stroke-linecap="round"/>
+    <text x="430" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--muted)">1 Mbit/s Output Link (8 ms / 1000B)</text>
+  `;
+
+  highs.forEach((p, i) => {
+    const x = 148 - i * 32;
+    out += `<rect x="${x}" y="36" width="26" height="20" rx="4" fill="rgba(248,113,113,.22)" stroke="var(--bad)"/><text x="${x+13}" y="50" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--bad)">${p.id}</text>`;
+  });
+  lows.forEach((p, i) => {
+    const x = 148 - i * 32;
+    out += `<rect x="${x}" y="100" width="26" height="20" rx="4" fill="rgba(52,211,153,.22)" stroke="var(--ok)"/><text x="${x+13}" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--ok)">${p.id}</text>`;
+  });
+
+  if (inFlight) {
+    const px = 345 + 160 * inFlight.t;
+    const col = inFlight.pkt.cls === 'H' ? 'var(--bad)' : 'var(--ok)';
+    out += `<rect x="${px.toFixed(1)}" y="58" width="24" height="24" rx="5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
+    out += `<text x="${(px+12).toFixed(1)}" y="74" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${inFlight.pkt.id}</text>`;
+  }
+  svg.innerHTML = out;
+
+  document.getElementById('gantt').innerHTML =
+    '<span style="color:var(--muted);font-size:11px;margin-right:4px;">Timeline:</span>' +
+    (departed.map(d => `<span class="slot ${d.cls}">${d.id} (${d.start}–${d.end}ms)</span>`).join('') || '<span style="color:var(--muted);font-size:11px;">No packets transmitted yet</span>');
+
+  if (msg) document.getElementById('note').innerHTML = msg;
+  parent.postMessage({ type: 'study-widget-height', height: Math.ceil(document.body.scrollHeight + 16) }, '*');
+}
+
+function autoTick() {
+  if (autoStep % 3 === 0 || queue.length < 2) enqueue(autoStep % 2 === 0 ? 'H' : 'L');
+  else sendNext();
+  autoStep++;
+}
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  const b = document.getElementById('autoBtn');
+  b.textContent = 'Auto: OFF'; b.classList.remove('active');
+}
+document.getElementById('autoBtn').onclick = () => {
+  if (autoTimer) { stopAuto(); return; }
+  const b = document.getElementById('autoBtn');
+  b.textContent = 'Auto: ON'; b.classList.add('active');
+  autoTick();
+  autoTimer = setInterval(autoTick, Math.round(1000 / rps));
+};
+document.getElementById('rpsSel').onchange = e => {
+  rps = Number(e.target.value);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(autoTick, Math.round(1000 / rps)); }
+};
+document.getElementById('speedRange').oninput = e => {
+  animSpeed = Number(e.target.value);
+  document.getElementById('speedLbl').textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+};
+
+document.querySelectorAll('.mbtn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.mbtn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  mode = b.dataset.m;
+  draw(`Switched scheduler to <b>${mode}</b>. ${mode === 'PRIORITY' ? 'High queue drains first (Low can starve if High never empties).' : mode === 'WFQ' ? 'Weighted share: 1 High : 3 Low (25% / 75% when both backlogged).' : mode === 'RR' ? 'Alternates 1 packet per non-empty class.' : 'Strict arrival order.'}`);
+});
+document.getElementById('addHighBtn').onclick = () => enqueue('H');
+document.getElementById('addLowBtn').onclick = () => enqueue('L');
+document.getElementById('sendBtn').onclick = sendNext;
+document.getElementById('resetBtn').onclick = () => {
+  stopAuto();
+  if (animTimer) { clearInterval(animTimer); animTimer = null; inFlight = null; pendingDone = null; }
+  initPreset();
+  draw('Loaded Lecture 9 preset: <b>A (Low), B (High), C (Low), D (High)</b> waiting at 0 ms.');
+};
+
+window.addEventListener('load', () => draw());
+initPreset();
+draw('Loaded Lecture 9 preset: <b>A (Low), B (High), C (Low), D (High)</b> waiting at 0 ms.');
+</script>
+</body>
+</html>
