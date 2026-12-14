@@ -45,6 +45,13 @@ npx prisma migrate dev --name init   # create + apply SQL migration (dev)
 npx prisma migrate deploy            # apply existing migrations (tests/prod)
 npx prisma generate                  # regenerate typed PrismaClient
 npx prisma db seed                   # run seed script
+
+# Playwright Browser E2E (in e2e/)
+npx playwright test                  # run all browser E2E tests headless
+npx playwright test --headed         # watch tests in a visible browser
+npm run test:ui                      # interactive UI mode + locator picker
+npm run codegen                      # record user clicks as starter code
+npx playwright test --repeat-each=4 --workers=4  # detect hidden sharing / flakiness
 ```
 
 ---
@@ -70,3 +77,7 @@ npx prisma db seed                   # run seed script
 | **Test Doubles (`Stub`/`Mock`/`Spy`/`Fake`) (W10)** | Stubs return fixed answers, Mocks verify calls (`vi.fn()`), Spies wrap real functions (`vi.spyOn`), and Fakes provide working in-memory replacements (`mockFetch`). |
 | **Supertest E2E & `fileParallelism` (W10)** | Supertest sends real HTTP to NestJS in memory against a migrated `.env.test` DB; `fileParallelism: false` prevents parallel files from colliding on `resetDatabase()`. |
 | **Prisma `P2002` Unique Constraint (W10)** | Database `@@unique([userId, eventId])` eliminates check-then-insert double-click races; catch `P2002` to return `409 ConflictException`. |
+| **Playwright Browser / Context / Page (W10b)** | One **Browser** process per worker; a fresh incognito **BrowserContext** (isolated cookies/`localStorage`) per test; a **Page** is one tab (two contexts = two logged-in users in one test). |
+| **Web-First Assertions & Auto-Waiting (W10b)** | `await expect(locator).toBeVisible()` retries until true (default 5s) and actions check visibility, stability, enabled, and pointer-events automatically—eliminating flaky `waitForTimeout()` sleeps. |
+| **`storageState` & Playwright Fixtures (W10b)** | `auth.setup.ts` logs in once and saves cookies/`localStorage` JWT to `.auth/*.json` (keep out of Git); custom `base.extend` fixtures arrange test data via API before `use()` and clean up after `use()` even on failure. |
+| **`page.route()` & Page Object Model (W10b)** | `page.route()` intercepts browser HTTP requests (`abort`, `fulfill`, `continue`) to test offline/409/500 UI states; Page Objects centralize a shared page's locators while keeping assertions in test files. |

@@ -112,14 +112,18 @@
     },
     {
       "id": "w10-testing",
-      "title": "Week 10: Testing — Unit, API E2E, Vue Component & TDD",
+      "title": "Week 10: Testing — Unit, API E2E, Vue & Playwright Browser E2E",
       "week": 10,
       "remember": [
         "Test the rules that would hurt if they broke",
         "Arrange, act, assert; one rule per test; see it fail",
         "Unit tests with fakes are fast, but blind to the database",
         "E2E on a test database catches constraints and races",
-        "Test Vue by what the user sees; names are the spec"
+        "Test Vue by what the user sees; names are the spec",
+        "A real browser finds what the others cannot: CSS, clicks, the web app and the API together. Use it for the main journeys only.",
+        "Locators by role, assertions that wait: getByRole, getByLabel; await expect(...). Never a sleep.",
+        "Each test owns its data: arrange through the API, act and assert in the UI; log in once with storage state.",
+        "Flaky is a bug in the test: find it by repeating the test and reading the trace; do not hide it with retries."
       ]
     }
   ],
@@ -1271,6 +1275,254 @@
       ],
       "question": "Vue Testing & Eliminating Races with `P2002` (W10)",
       "answer": "Test Vue by what users see (`w.text()`, `[role=alert]`, `emitted()`), never `w.vm` internals; `await` `setValue`/`trigger`/`flushPromises()`. Replace racy `findFirst` + `insert` with DB `@@unique` and map `P2002` → `409 ConflictException`."
+    },
+    {
+      "id": "ip-w10b-001",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        4,
+        5
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "W10b",
+        "Architecture"
+      ],
+      "question": "What bugs can only a real browser E2E test catch, and how do Playwright's Browser, Context, and Page work?",
+      "answer": "- **What other tests miss (Slide 4):**\n  - **Unit (28):** replaces Prisma & DB → misses SQL, constraints, and wiring.\n  - **Component (47):** replaces the API (`fake fetch`) & layout (`jsdom`) → misses CSS, real clicks, and the real API.\n  - **API E2E (35):** replaces the browser & Vue app → misses anything on the page.\n  - **Browser E2E:** replaces **nothing** (trade-off: speed — seconds per test).\n- **3 bugs only a browser finds:**\n  1. Front end and API disagree (field name, URL, or CORS).\n  2. CSS hides or blocks a button — `jsdom` has no layout, so `trigger('submit')` passes all 47 Vue tests even with:\n\n```css\nbutton {\n  align-self: flex-start;\n  margin-top: 8px;\n  pointer-events: none;\n}\n```\n\n**Lines 1–5:** Playwright fails 3 tests with `\"element does not receive pointer events\"` because no real user can click the button.\n  3. Routing, login state, and browser reloads across multiple pages.\n- **Playwright architecture (Slide 5):** `Your test (Node)` → `Playwright (runner + library)` → CDP / protocol → `Browser (Chromium, Firefox, WebKit)` → `Your app (Vue :5174, API :3100)`.\n  - **Browser:** 1 process started once per worker (headless by default; pass `--headed` to watch).\n  - **Browser context:** fresh incognito window per test with its own cookies, `localStorage`, and cache so tests cannot see each other's login.\n  - **Page:** 1 tab inside a context (`{ page }` fixture; create two contexts for two users in one test)."
+    },
+    {
+      "id": "ip-w10b-002",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        6,
+        7
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "W10b",
+        "Activity 1"
+      ],
+      "question": "What belongs in browser E2E vs lower test levels, and what is the cheapest level for each of Activity 1's 8 checks?",
+      "answer": "- **Rule of thumb (Slide 6):** One browser test per important user journey, plus its main failure; keep details in faster tests (`Unit` ms/many → `Component` ms/many → `API E2E` ~50 ms/dozens → `Browser E2E` ~0.5 s/few).\n- **Browser E2E Yes:** login & redirect back; find event → book seats → see in My bookings; organiser creates event → student books it; what the user sees when the API says no (`409`, `500`, down). **No:** every validation message (unit `validateEvent()`), every status code of every route (API E2E), date/seat math (unit), every filter combination (component).\n- **Activity 1 — cheapest level & 1-sentence reason (Slide 7):**\n  1. `seatsLeft()` never returns a negative number → **Unit**: pure function math with no DOM or database needed.\n  2. `POST /events` answers `403` for a student → **API E2E**: tests NestJS role guards over HTTP without needing a browser.\n  3. After logging in from `/my-bookings`, user is back on `/my-bookings` → **Component** (or **Browser E2E** for full reload persistence): Vue Router redirect logic is cheapest to verify in a component/router test with mocked fetch, while Browser E2E verifies it with real login & reload.\n  4. Booking form shows `\"You can book at most 3 seats.\"` for 4 seats → **Component**: client-side Vue validation UI needs no real API or CSS layout.\n  5. Two requests at the same moment give one `201` and one `409` → **API E2E**: requires real PostgreSQL concurrency/unique constraints, not a browser.\n  6. Student finds an event, books 2 seats, and sees them in My bookings → **Browser E2E**: multi-page critical user journey spanning real Vue, API, and DB.\n  7. Web app sends the token in the header the API expects → **Browser E2E**: verifies the real frontend `fetch` wrapper against real NestJS auth (component tests mock `fetch`).\n  8. Book button can be clicked on a `375 px` wide phone screen → **Browser E2E**: requires real CSS layout and hit-testing (`jsdom` has no layout)."
+    },
+    {
+      "id": "ip-w10b-003",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        9,
+        10
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "W10b",
+        "Locators"
+      ],
+      "question": "How is a Playwright test structured, what is the locator priority order, and what do strict mode and laziness mean?",
+      "answer": "- **Anatomy of a test (`e2e/tests/browse.spec.ts`, Slide 9):**\n\n```ts\nimport { test, expect } from '@playwright/test';\n\ntest('clicking a title opens the event page', async ({ page }) => {\n  await page.goto('/');\n  await page.getByRole('link', { name: 'Vue in Practice' }).click();\n  await expect(page).toHaveURL(/\\/events\\/\\d+$/);\n  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vue in Practice');\n  await expect(page.getByText('15 seats left.')).toBeVisible();\n});\n```\n\n**Lines 1–3:** Import Playwright's `test`/`expect` and request the `{ page }` fixture (fresh page per test). **Lines 4–5:** Act like a user (`goto` uses `baseURL + '/'`; every browser command is `await`ed). **Lines 6–8:** Web-first `await expect(...)` assertions wait until URL, heading, and text match. Run with `npx playwright test browse`, `--headed`, or `-g \"Full\"`.\n- **Locator priority (Slide 10):** `1.` `getByRole('button', { name: 'Book' })` (role + accessible name) → `2.` `getByLabel('Seats')` → `3.` `getByText(...)` → `4.` `getByPlaceholder` / `getByAltText` → `5.` `getByTestId(...)` (last resort) → `✗` avoid `locator('div.grid > article:nth-child(2)')` (breaks when DOM structure changes).\n- **Narrowing down with chaining & `.filter()`:**\n\n```ts\nconst football = page.getByRole('article').filter({\n  has: page.getByRole('link', { name: 'Football Friday' }),\n});\nawait expect(football.getByText('Full')).toBeVisible();\n```\n\n**Lines 1–4:** Chains `filter({ has: ... })` (or `filter({ hasText: ... })`) so the locator targets only the matching card.\n- **Strict mode & laziness:** Actions fail in **strict mode** if a locator matches 2+ elements (Playwright refuses to guess). A locator is **lazy** (a recipe, not a cached DOM element) — re-queried on every action and assertion so it never goes stale."
+    },
+    {
+      "id": "ip-w10b-004",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        11,
+        12
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "W10b",
+        "Auto-Waiting"
+      ],
+      "question": "How do Playwright actionability checks and web-first assertions prevent flakiness compared to `isVisible()`?",
+      "answer": "- **Actionability pipeline (Slide 11):** `click()` → **Find** (exactly 1 element) → **Actionable?** (5 checks: **Visible** not `display:none`/zero-size, **Stable** not animating, **Enabled** not `disabled`, **Receives events** nothing covers it & no `pointer-events: none`, **Editable** for `fill` not `readonly`) → **Act** (scroll into view + real mouse click). Core actions: `goto`, `fill`, `selectOption`, `click`, `press`, `reload`.\n- **Web-first assertions vs one-shot checks (Slide 12):**\n\n```ts\n// GOOD: retries until true (5s default)\nawait expect(locator).toBeVisible();\nawait expect(page).toHaveURL('/my-bookings');\n\n// BAD: reads the page once right now (flaky!)\nexpect(await row.isVisible()).toBe(true);\nexpect(page.url()).toContain('/my-bookings');\n```\n\n**Lines 2–3:** `await expect(locator or page).toSomething()` retries automatically until the API/UI catches up (other assertions: `toBeHidden`, `toHaveText`, `toContainText`, `toHaveCount`, `toBeEnabled`). **Lines 6–7:** `isVisible()` and `page.url()` evaluate **once** immediately, passing on a fast laptop and failing on slower CI.\n- **Timeouts (`playwright.config.ts`):** One `expect(...)` defaults to **5 s** (`expect: { timeout: 10_000 }`); one whole test defaults to **30 s** (`timeout: 60_000`)."
+    },
+    {
+      "id": "ip-w10b-005",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        13
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "W10b",
+        "Config"
+      ],
+      "question": "How does `e2e/playwright.config.ts` orchestrate servers, database reset, auth setup, and parallel tests in one command?",
+      "answer": "- **Config structure (`e2e/playwright.config.ts`, Slide 13):**\n\n```ts\nexport default defineConfig({\n  testDir: './tests',\n  globalSetup: './global-setup.ts',\n  use: { baseURL: 'http://localhost:5174', trace: 'on-first-retry' },\n  projects: [\n    { name: 'setup', testMatch: /.*\\.setup\\.ts/ },\n    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },\n  ],\n  webServer: [\n    { command: 'npx prisma migrate deploy && npx nest start', cwd: '../api', url: 'http://localhost:3100/events', env: apiEnv },\n    { command: 'npx vite --port 5174 --strictPort', cwd: '../web', url: 'http://localhost:5174', env: { VITE_API_URL: 'http://localhost:3100' } },\n  ],\n});\n```\n\n**Lines 2–4:** Sets test folder, DB-resetting `globalSetup`, shared `baseURL`, and `trace: 'on-first-retry'`. **Lines 5–8:** Runs `setup` first to log in once per role before `chromium` runs. **Lines 9–12:** Starts NestJS (`:3100` against `campus_events_e2e` DB) and Vite (`:5174 --strictPort`).\n- **5-step run order:** 1. Start API & web app (`webServer`, wait for URLs) → 2. Reset/seed DB (`global-setup.ts`) → 3. Log in once per role (`setup` project) → 4. Run tests in parallel (1 worker per file) → 5. Stop servers (unless already running)."
+    },
+    {
+      "id": "ip-w10b-006",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        14,
+        15
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "W10b",
+        "Activity 2"
+      ],
+      "question": "What do `codegen`, UI mode, Inspector, and Trace Viewer do, and how do you turn Activity 2's recorded code into a real test?",
+      "answer": "- **Playwright tools (`e2e/`, Slide 14):** `npm run codegen` (records clicks as code), `npm run test:ui` (watch, step through, pick locators), `npm run test:debug` (Inspector step-by-step), `npx playwright test --trace on` (record trace for every test), `npm run report` (open HTML report). A **trace** shows: before/after DOM snapshots, action + click location, network requests/responses, console messages/errors, and test source line.\n- **Rule:** *\"Codegen is a starting point, not a test\"* — it records what you did (extra clicks, hardcoded URLs/data), not assertions.\n- **Activity 2 cleaned-up test (`tests/codegen.spec.ts`, Slide 15):**\n\n```ts\ntest('search filters Welcome Party', async ({ page }) => {\n  await page.goto('/');\n  await page.getByRole('searchbox', { name: 'Search' }).fill('party');\n  await page.getByRole('link', { name: 'Welcome Party' }).click();\n  await expect(page.getByRole('heading', { name: 'Welcome Party' })).toBeVisible();\n  await expect(page.getByText('Student Hall')).toBeVisible();\n});\n```\n\n**Lines 2–4:** Replaces `http://localhost:5174/` with `/` and drops the redundant `.click()` before `.fill()`. **Lines 5–6:** Adds web-first assertions for heading and location (changing `'party'` to `'parti'` proves the test fails red).\n- **Slide 15 questions:** (1) Raw codegen only checks that elements exist and don't throw — zero business assertions; (2) Hardcoded seed title (`Welcome Party`) or hardcoded URL breaks if data or host/port changes; (3) `page.goto('/')` uses `baseURL` from config so specs work locally and in CI."
+    },
+    {
+      "id": "ip-w10b-007",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        17,
+        18
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "W10b",
+        "Fixtures"
+      ],
+      "question": "How do `storageState` and custom Playwright API fixtures speed up E2E tests and keep test data isolated?",
+      "answer": "- **`storageState` — log in once (`tests/auth.setup.ts`, Slide 17):**\n\n```ts\nsetup('log in as student', async ({ page }) => {\n  const login = new LoginPage(page);\n  await login.goto();\n  await login.logIn('dara@example.edu', 'student-pass');\n  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();\n  await page.context().storageState({ path: STATE.student });\n});\n```\n\n**Lines 4–6:** Waiting for `Log out` ensures the JWT is saved in `localStorage` before `storageState()` writes `playwright/.auth/student.json` (also saves `httpOnly` cookies). Specs opt in with `test.use({ storageState: STATE.student })`. **Why:** faster, avoids hitting Week 9 rate limits, login is still tested in setup + its own spec, and keep `.auth/` out of Git.\n- **API fixtures (`fixtures.ts`, Slide 18):**\n\n```ts\ncreateEvent: async ({ organiserApi }, use) => {\n  const created: number[] = [];\n  await use(async (fields = {}) => {\n    const res = await organiserApi.post('/events', { data: { title: `E2E ${Date.now()}`, capacity: 10, ...fields } });\n    const event = await res.json();\n    created.push(event.id);\n    return event;\n  });\n  for (const id of created) await organiserApi.delete(`/events/${id}`);\n},\n```\n\n**Lines 3–8:** Arranges test data via API before `await use(...)` (seconds faster than filling the UI form; each test owns its own event). **Line 9:** Code after `use()` runs after the test to delete created events **even if the test failed**."
+    },
+    {
+      "id": "ip-w10b-008",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        19,
+        20
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "W10b",
+        "Isolation & Network"
+      ],
+      "question": "How do you isolate parallel Playwright tests (including 2-user tests) and mock network failures with `page.route()`?",
+      "answer": "- **Parallel isolation rules (Slide 19):** Browser state → new context per test; DB → reset once in `globalSetup`; mutated data → own event via `createEvent()`; names/emails → `lina.${Date.now()}@example.edu`; home page `\"All events\"` → **never assert total count** (other workers add events); test order → no test depends on another. Check for hidden sharing with `npx playwright test --repeat-each=4 --workers=4`.\n- **Two users in one test:**\n\n```ts\nconst orgCtx = await browser.newContext({ storageState: STATE.organiser });\nconst stuCtx = await browser.newContext({ storageState: STATE.student });\nconst organiser = await orgCtx.newPage();\nconst student = await stuCtx.newPage();\n```\n\n**Lines 1–4:** Separate `BrowserContext`s give each role isolated `localStorage`/cookies inside the same test.\n- **Network interception (`tests/network.spec.ts`, Slide 20):**\n\n```ts\nawait page.route(`${API_URL}/events`, (route) => route.abort('connectionrefused'));\nawait page.goto('/');\nawait expect(page.getByRole('alert')).toContainText('Cannot reach the server');\nawait page.unroute(`${API_URL}/events`);\nawait page.getByRole('button', { name: 'Try again' }).click();\n```\n\n**Lines 1–5:** Simulates API down with `route.abort()`, verifies the UI error alert, then removes the route with `page.unroute()` to verify recovery. Other helpers: `route.fulfill({ status: 409, json: ... })` (custom response), `route.continue()` (real request), `page.waitForResponse(url)`, `page.on('request', ...)`. **Rule:** *\"A mocked test does not test the API\"* — mock only down/slow/500 states; keep main journeys on the real API."
+    },
+    {
+      "id": "ip-w10b-009",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        21,
+        22
+      ],
+      "tag": [
+        "theory",
+        "core"
+      ],
+      "meta": [
+        "W10b",
+        "Flakiness"
+      ],
+      "question": "What are the 3 common Playwright traps (dialogs, dates, missing `await`), and what causes flaky tests and how do you fix them?",
+      "answer": "- **3 traps (Slide 21):**\n  1. **`confirm()` / `alert()`:** Playwright auto-dismisses dialogs (`false`) unless handled before clicking:\n\n```ts\npage.once('dialog', async (d) => {\n  expect(d.message()).toContain('Cancel 3 seat(s)');\n  await d.accept();\n});\nawait row.getByRole('button', { name: 'Cancel' }).click();\n```\n\n**Lines 1–4:** Registers a one-time dialog handler **before** triggering `Cancel` on **Line 5**.\n  2. **Hardcoded dates (time bomb):** `\"2026-11-20T10:00\"` fails once that date passes — compute a future year (`new Date().getFullYear() + 1`) or freeze time with `await page.clock.setFixedTime(new Date('2026-10-01T09:00'))`.\n  3. **Missing `await`:** `expect(page.getByText('Saved')).toBeVisible()` without `await` lets the test finish before checking — enforce with ESLint `no-floating-promises`.\n- **Flaky causes & fixes (Slide 22):** `waitForTimeout(1000)` → web-first assertion; `expect(await x.isVisible())` → `await expect(x).toBeVisible()`; CSS path/`nth-child` → `getByRole`/`getByLabel`; shared/leftover data → own data + unique names; depends on another test → fixture arrangement; real dates → computed dates/`page.clock`; missing `await` → lint rule.\n- **Policy:** *\"A flaky test is worse than no test.\"* `retries: 2` in CI only marks a test flaky (a to-do, not a fix); catch flakiness early with `--repeat-each=5` and inspect the trace."
+    },
+    {
+      "id": "ip-w10b-010",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        23
+      ],
+      "tag": [
+        "practical",
+        "core"
+      ],
+      "meta": [
+        "W10b",
+        "Activity 3"
+      ],
+      "question": "In Activity 3 (\"Why will it break?\"), what makes each of the 4 Playwright tests fail and how do you fix each one?",
+      "answer": "- **Test 1 (`waitForTimeout(1000)` + `expect(await ...isVisible()).toBe(true)`):**\n\n```ts\n// Broken: fails on slow CI if > 1s; wastes 1s when fast\nawait page.goto('/');\nawait expect(page.getByText('Git Workshop')).toBeVisible();\n```\n\n**Lines 2–3:** Removing `waitForTimeout` and using web-first `await expect(...).toBeVisible()` waits only as long as needed (up to 5 s).\n- **Test 2 (`page.locator('div.grid > article:nth-child(2) > h2 > a')`):**\n\n```ts\n// Broken: fails if event order changes or HTML tags/classes change\nawait page.goto('/');\nawait expect(page.getByRole('link', { name: 'Git Workshop' })).toBeVisible();\n```\n\n**Line 3:** `getByRole('link', { name: 'Git Workshop' })` survives layout, sorting, and CSS refactors.\n- **Test 3 (`await expect(page.getByText('6 of 6 events')).toBeVisible()`):**\n  - **Why it breaks:** Fails whenever parallel workers create extra events via `createEvent()` or seed data changes.\n  - **Fix:** Never assert global total counts on the shared home page; assert a specific seeded or fixture-created event is visible.\n- **Test 4 (`expect(page.getByText('No events match your search.')).toBeVisible()`):**\n\n```ts\nawait page.goto('/');\nawait page.getByRole('searchbox', { name: 'Search' }).fill('no such event');\nawait expect(page.getByText('No events match your search.')).toBeVisible();\n```\n\n**Line 3:** Adding the missing `await` prevents the test from exiting before the assertion completes."
+    },
+    {
+      "id": "ip-w10b-011",
+      "bank": "study",
+      "week": 10,
+      "slides": [
+        24,
+        25,
+        26
+      ],
+      "tag": [
+        "practical"
+      ],
+      "meta": [
+        "W10b",
+        "POM & CI"
+      ],
+      "question": "When should you use a Page Object (`LoginPage`), and how does GitHub Actions run Playwright E2E tests in CI?",
+      "answer": "- **Page Object Model (`e2e/pages/LoginPage.ts`, Slide 24):**\n\n```ts\nexport class LoginPage {\n  readonly email: Locator;\n  readonly error: Locator;\n  constructor(private readonly page: Page) {\n    this.email = page.getByLabel('Email');\n    this.error = page.getByRole('alert');\n  }\n  async goto() { await this.page.goto('/login'); }\n  async logIn(email: string, password: string) { /* fill + click */ }\n}\n```\n\n**Lines 1–10:** Centralizes locators and actions for a page shared by many tests (e.g. `auth.setup.ts` + 3 login tests) so UI changes touch one file. **Keep assertions in the tests** (`await expect(login.error).toHaveText(...)`), and skip POM for pages used by only one test.\n- **GitHub Actions CI (`.github/workflows/ci.yml`, Slide 25):**\n\n```yaml\n- run: npx playwright install --with-deps chromium\n  working-directory: e2e\n- run: npx playwright test\n  working-directory: e2e\n  env: { CI: 'true' }\n- uses: actions/upload-artifact@v4\n  if: always()\n  with: { name: playwright-report, path: e2e/playwright-report }\n```\n\n**Lines 1–2:** Installs Chromium + OS dependencies against a fresh `postgres:17` service and Node 24. **Lines 3–5:** Runs Playwright with `CI: 'true'` (fresh servers, `retries: 2` + trace on first retry, `forbidOnly` fails on `test.only`, 2 workers). **Lines 6–8:** Uploads `playwright-report` even on failure (`if: always()`); inspect locally with `npx playwright show-report`."
+    },
+    {
+      "id": "ip-rem-010c",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        4,
+        5,
+        10,
+        11,
+        12
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 10b Core"
+      ],
+      "question": "Playwright Browser, Locators & Web-First Assertions (W10b)",
+      "answer": "Browser E2E tests the real FE+API+CSS together (only for main journeys). Each test gets a fresh `BrowserContext`. Prefer `getByRole`/`getByLabel` (strict + lazy) and `await expect(locator).toBeVisible()` (retries 5s)—never `waitForTimeout()` or `expect(await x.isVisible())`."
+    },
+    {
+      "id": "ip-rem-010d",
+      "bank": "remember",
+      "week": 10,
+      "slides": [
+        17,
+        18,
+        19,
+        20,
+        22,
+        24,
+        25
+      ],
+      "tag": [
+        "core"
+      ],
+      "meta": [
+        "Week 10b Core"
+      ],
+      "question": "Playwright storageState, API Fixtures, Isolation & CI (W10b)",
+      "answer": "Save login once with `storageState` (`.auth/` out of Git); arrange & clean up per-test data in fixtures (`after use()`). Check parallel isolation with `--repeat-each=4 --workers=4`; mock only offline/409/500 with `page.route()`. Keep assertions out of Page Objects; `CI=true` enables `forbidOnly`, `retries: 2`, and trace-on-retry."
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T03:26:22.152Z",
+  "generatedAt": "2026-12-14T00:51:00.285Z",
   "subjects": [
     {
       "name": "Introduction To Software Engineering",
@@ -162,6 +162,12 @@
         {
           "name": "Slides",
           "files": [
+            {
+              "title": "W10b Playwright",
+              "name": "w10b-playwright.pdf",
+              "path": "Slides/w10b-playwright.pdf",
+              "type": "pdf"
+            },
             {
               "title": "Week 02 Intro",
               "name": "w02-intro.pdf",
